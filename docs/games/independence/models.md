@@ -98,3 +98,10 @@ Everything else is reused or recoloured. Before any building starts: the owner c
 - **Props drawn for the game:** the ticket (words from the National Library of Jamaica's ticket, number 12956), the five-shilling note, the dollar note and coins on the print shop's sill, the plaque, a television cabinet, the bonfire. The notes and coins are plain stand-ins.
 - **Sound:** the anthem recording is the owner's (instrumental, both verses, 109 s; verse 2 starts at 49.7 s); the look sounds `cheer`, `fire`, `dig`, `boom` and `flag` are made in code (`engine/look-sounds.js`).
 - **The two men in good suits** at the stadium rail (the lights look, chapter 4; 12 December 2026): `sg_mp63a_crowd` and `sg_mp63b_crowd`, two of the suited MPs of 1963 from Sir Donald Sangster: 48 Days, copied into `site/models/`. They stand in for Donald Sangster and Theodore Sealy with no faces of the real men, as the look's words say.
+- **The film people of 1938 and 1961, the school girls and the band** (12 December 2026, copied into `site/models/`, listed in `FOLK_BG` and `LATE_BG` in `src/main.js`):
+  - the 1938 street: `br_man33a_crowd`, `br_man33b_crowd` and `br_woman33_crowd` (Sangster's 1933 Black River), and `wr_kman48_crowd`, `wr_kwoman48_crowd`, `wr_kboy48_crowd`, `wr_kgirl48_crowd` (young Cissie) and `wr_kelder48_crowd` (Windrush's 1948 Kingston family);
+  - the bells night of 1961, from Kendal's 1957 people: `man_work_lo` (also the 1938 street cleaner), `man_shirt_b_lo`, `man_elder_lo` (the bell ringer), `woman57_lo`, `woman57_b_lo`, `boy_b_lo`, `girl_b_lo` and `girl_small_b_lo`;
+  - two more 2027 school girls, so no two alike stand side by side (`docs/PEOPLE.md` 5b): `girl_small_b_lo` and `girl_small_c_lo`;
+  - the JCF Band: `sel_police66_lo` (Selassie), dressed in white with dark caps when the film plays (`jcfBand`, `src/filmfolk.js`).
+
+  Each film names a 1966 crowd body to fall back on if its own has not loaded. Rule 15 full-check was run for every one of these in the clips it plays (see the review doc).

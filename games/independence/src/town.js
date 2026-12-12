@@ -132,7 +132,10 @@ export function buildTown(root) {
     press: (k) => { press.visible = k < 1.5; const { platen, lever, sheet } = press.userData.parts, down = ease(clamp01(k / 0.35)) * (1 - ease(clamp01((k - 0.55) / 0.2)));
       platen.position.y = 0.34 - 0.255 * down; lever.rotation.x = 0.7 * down; sheet.visible = k > 0.58; sheet.position.z = 0.16 * ease(clamp01((k - 0.7) / 0.3)); sheet.position.y = 0.078 + 0.01 * ease(clamp01((k - 0.7) / 0.3)); },
     flagboard: (k) => { board.visible = k < 1.5; const q = Math.round(k * 40) / 40; if (q !== paintAt) { paintAt = q; paintBoard(q); } },
-    money: (k) => { money.visible = k > 0.001; newNote.position.x = 1.36 + 0.5 * (1 - Math.min(1, k * 1.5)) * (k < 1 ? 1 : 0); } };
+    money: (k) => { money.visible = k > 0.001; newNote.position.x = 1.36 + 0.5 * (1 - Math.min(1, k * 1.5)) * (k < 1 ? 1 : 0); },
+    /* Uncle Roy lays the 1961 note on the sill (the dollar look's second line): k 0 hides it (still in his hand), then it comes down from 12 cm above the
+       sill, under his reaching hand, to lie beside the dollar; k 1 (or the look over) leaves it lying there */
+    lay: (k) => { oldNote.visible = k > 0.001; oldNote.position.y = 0.002 + 0.12 * (1 - Math.min(1, k)); } };
 
   /* the still scenery is joined into a few meshes (engine/batch.js); the print shop's radio stays apart. Dev test views leave it alone. */
   if (!/[?&](test|nobatch)\b/.test(location.search)) { g.traverse((o) => { if (o.isMesh && !o.visible) o.userData.noBatch = true; }); batchStill(g, [...P.keep, money, gleaner, press, board], { lines: true }); }

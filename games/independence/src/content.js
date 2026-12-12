@@ -363,9 +363,10 @@ export const LOOKS = {
   years: { bed: 'dusk', sound: 'static', view: { p: [-1.3, 1.45, 1.9], look: [-1.3, 1.1, -2.0], fov: 66 }, act: 14.4, line: 3.6,
     say: ['August 1963. One year has gone by.', 'Miss Vera\'s yard has its first television. The whole yard crowds round it.', 'Even the dog comes to look.', 'Seven years pass like this: new songs, new dances, new schools.'],
     lines: ['Television began in Jamaica in August 1963. The sources differ on the exact day.'], page: 'tv', cast: [{ who: 'vera', clip: 'Clap', line: 1 }, { who: 'winston', clip: 'Cheer', line: 1 }] },
-  dollar: { label: 'Look at the money', sound: 'coins', view: { p: [1.3, 1.5, -3.4], look: [1.3, 0.97, -4.8], fov: 38 }, act: 11, line: 3.8,
+  dollar: { label: 'Look at the money', sound: 'coins', view: { p: [2.3, 1.6, -3.7], look: [0.98, 1.2, -4.55], fov: 50 }, act: 11, line: 3.8,
+    cuts: [{ line: 2, p: [1.3, 1.5, -3.4], look: [1.3, 0.97, -4.8], fov: 38 }],   /* Uncle Roy at the sill, then close on the coins for the symbols */
     say: ['Monday, 8 September 1969. Changeover Day.', 'On the sill, Uncle Roy lays a five-shilling note from 1961 beside a new dollar.', 'The new coins carry the symbols chosen in 1962: ackee, crocodile, lignum vitae, blue mahoe, doctor bird.'],
-    lines: ['The dollar shows Sir Alexander Bustamante. The notes in the game are plain stand-ins.'], page: 'money', cast: [{ who: 'roy', clip: 'Point', line: 1 }] },
+    lines: ['The dollar shows Sir Alexander Bustamante. The notes in the game are plain stand-ins.'], page: 'money' },   /* Roy comes to the sill and lays the note down (main.js folkFor) */
   mahoe: { bed: 'story', sound: 'wind', view: { p: [0.4, 1.5, 6.2], look: [6.8, 2.8, 1.6], fov: 56 }, act: 14.4, line: 3.6,
     say: ['2027. A school yard in Kingston, sixty-five years after independence.', 'A great blue mahoe shades the yard. Someone planted it long ago.', 'An old man stops under it. His grandchild runs ahead.', 'You are Jada, his grandchild.'],
     lines: ['Jada and her grandfather are fictional.'], page: 'mahoe' },

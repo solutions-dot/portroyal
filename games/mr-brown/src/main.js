@@ -29,6 +29,7 @@ import { touchFirst } from '../../../engine/device.js';
 import { createAmbient, ambientTest } from '../../../engine/ambient.js';
 import { hillRange } from '../../../engine/hills.js';
 import { snapMeshes, auditPlace, auditCloth, auditWalk } from '../../../engine/audit.js';
+import { faceCheck } from '../../../engine/faces.js';
 import { flowTest } from '../../../engine/story.js';
 import { skinProbe } from '../../../engine/skinprobe.js';
 import { $, SV, dialogue, card, journal, chapters, closeAll, toast, showCount, newPage, goalSetup, setGoal, showHint, startHint, hintTick, createMarks, openPanel } from './ui.js';
@@ -263,13 +264,17 @@ const SURGE_SECONDS = LOOKS.surge.act * 0.96;   /* how long the crowd runs, at t
 function makeCrowd(byBase) {
   crowd = []; PAR.crowdRoot.visible = false;
   const rnd = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
-  const TN = [[1, 1, 1], [0.78, 0.88, 1.18], [1.18, 1.0, 0.78], [0.84, 1.1, 0.86], [1.12, 0.84, 1.0], [0.92, 0.92, 0.92], [1.2, 0.8, 0.8], [0.8, 1.0, 1.15], [1.05, 1.12, 0.9]];
+  const TN = [[1, 1, 1], [0.6, 0.75, 1.25], [1.25, 0.95, 0.6], [0.65, 1.1, 0.7], [1.15, 0.65, 0.9], [0.75, 0.75, 0.75], [1.25, 0.6, 0.6], [0.6, 1.0, 1.15], [1.1, 1.1, 0.65]];   /* cloth tints: white, blue, warm, green, rose, grey, red, sky, straw (strong enough that two runners in one body read as two outfits, 12 December 2026) */
   for (let i = 0; i < CROWD_N; i++) {
-    const kid = i % 5 === 4, pool = kid ? BG_KIDS : CROWD_BASES, base = pool[Math.floor(rnd(i, 1) * pool.length) % pool.length], m = makeBody(cloneBody(byBase[base].scene));
-    const tn = TN[(i * 5 + 2) % TN.length];   /* a different cloth colour for each runner (the same body in a different tint) */
+    /* no two in the same outfit run side by side (owner, 12 December 2026; docs/PEOPLE.md 5b): the k-th grown-up takes body k mod 8, the k-th child body
+       k mod 4, and the runners who share a body wear tints far apart (TRI: indices into TN, at least 60 apart in colour as engine/faces.js faceCheck measures) */
+    const kid = i % 5 === 4, k = kid ? Math.floor(i / 5) : i - Math.floor((i + 1) / 5), pool = kid ? BG_KIDS : CROWD_BASES, b = k % pool.length, base = pool[b], m = makeBody(cloneBody(byBase[base].scene));
+    const TRI = kid ? [[2, 7], [1, 6], [3, 4], [4, 8]] : [[1, 3, 6], [2, 4, 7], [0, 3, 6], [1, 4, 8], [6, 7, 5], [2, 7, 1], [0, 1, 6], [3, 4, 2]];
+    const tn = TN[TRI[b][Math.floor(k / pool.length) % TRI[b].length]];   /* a different cloth colour for each runner (the same body in a different tint) */
     m.traverse((o) => { if (o.material && o.material.vertexColors) { o.material = o.material.clone(); o.material.color.setRGB(tn[0], tn[1], tn[2]); } });
     m.scale.setScalar(kid ? 0.72 + rnd(i, 2) * 0.1 : 0.9 + rnd(i, 2) * 0.14);
     const x0 = 11 + i * 0.3 + rnd(i, 3) * 1.2, z0 = -3.3 + rnd(i, 4) * 6.6, sp = 0.9 + rnd(i, 5) * 0.1;   /* sp: the share of the body's top running speed (engine/anim.js topSpeed), so no runner's ground speed is more than the legs can keep time with (3 December 2026: the crowd ran 26 to 37 m a second on legs that matched 4, and every foot slid) */
+    m.userData.base = base;
     const role = i === 9 ? 'hat' : [3, 14, 21].includes(i) ? 'trip' : rnd(i, 7) < 0.35 ? 'glance' : 'run';
     m.userData.run = { clip: rnd(i, 11) < 0.5 ? 'Run' : 'RunSprint', x0, z0, sp, v: 0, dist: 0, wob: rnd(i, 6) * 6, role, at: 0.25 + rnd(i, 8) * 0.4, side: rnd(i, 9) < 0.5 ? -1 : 1, tripped: false,
       head: m.getObjectByName('mixamorigHead'), neck: m.getObjectByName('mixamorigNeck') };
@@ -593,7 +598,13 @@ async function devTests() {
       setCast(ch); Y.setNews(ch === 5); const name = PLACE_OF[ch], sp = PL[name]; setPlace(name);
       const people = Object.values(P).filter((p) => p.place === name).map(pp);
       const r = auditPlace({ passage: false, props: false, id: name, snap: snapMeshes(sp.g, { shown: true }), npcs: people, people, walls: sp.walls, groundAt: () => 0, bounds: sp.b, start: { x: sp.start[0], z: sp.start[1] }, actions: [...sp.acts, ...people.map((p) => ({ label: 'talk ' + p.id, x: p.x, z: p.z, r: 2.6 }))] });
-      const errs = [...r.floating, ...r.inside, ...r.stuck]; n += errs.length; out.push('AUDIT chapter ' + ch + ' (' + name + ') ' + errs.length, ...errs);
+      /* no two people with one face or one outfit side by side (docs/PEOPLE.md 5b): the story people and the place's background people, each over where it goes */
+      const W = Object.fromEntries(BG_SPEC[name].who.map((w) => [w.id, w]));
+      const faces = faceCheck([...Object.values(P).filter((p) => p.place === name && p.m.visible).map((p) => ({ id: p.id, face: CAST[p.id].base, x: p.m.position.x, z: p.m.position.z, m: p.m, story: true, who: CAST[p.id].who })),
+        ...(LIFE[name] ? LIFE[name].people : []).filter((q) => W[q.id]).map((q) => ({ id: q.id, face: W[q.id].base, x: W[q.id].at[0], z: W[q.id].at[1], m: q.m, life: W[q.id].spec }))]);
+      /* the running crowd of the surge: each runner wears its own cloth tint, so only two runners in one body AND one tint (the same outfit) are reported */
+      if (name === 'parade' && crowd) faces.push(...faceCheck(crowd.map((m, i) => { const rn = m.userData.run; return { id: 'runner ' + i, face: m.userData.base || String(i), x: rn.x0, z: rn.z0, path: [[rn.x0, rn.z0], [rn.x0 - rn.dist, rn.z0]], m }; })).filter((l) => l.startsWith('lookalike')));
+      const errs = [...r.floating, ...r.inside, ...r.stuck, ...faces]; n += errs.length; out.push('AUDIT chapter ' + ch + ' (' + name + ') ' + errs.length, ...errs);
     }
     resetCast(); Y.setNews(false); setPlace('yard');
   }

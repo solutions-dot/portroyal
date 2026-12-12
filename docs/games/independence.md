@@ -237,4 +237,14 @@ The owner's own saved Cartesia voices, named by the owner in the chat. `node too
 
 The films now show what their words say: the 1938 street in Grandma's memory, the bells and tins of 1961 by night, Cliff's anthem sheet, the cuts at midnight, the bonfire dancers and the school row under the tree. The people for these films are listed in `src/filmfolk.js` (`filmFolk()` puts them in and takes them out line by line, through `onLine` in `engine/lookshot.js`). The full list and what is still open are in `docs/reviews/visual-guidance-20261212.md`, "Independence, 1962".
 
-**Stand-ins:** the 1938 and 1961 film people wear the 1966 crowd clothes from Selassie's game, and the two men in good suits are Sangster's 1963 MPs, with no real faces. Clothes sourced to 1938 and 1961 photographs are still to do.
+Since the follow-up the same day:
+- the yard dog walks into the television film (`engine/dogs.js` `goTo`);
+- Roy lays the note beside the dollar;
+- the JCF Band plays the British anthem at midnight (`jcfBand` in `src/filmfolk.js`, with music from `tools/audio/make-band.py godsave`);
+- a far crowd sings in the 1938 memory (an original tune with no words heard, `make-band.py crowd`; no real song is claimed);
+- the audit runs the look-alike check (`faceCheck`, `docs/PEOPLE.md` 5b) over every place and every film, and reports 0.
+
+**Stand-ins:**
+- The 1938 film people wear the nearest period clothes in the repo: Sangster's 1933 Black River people, Windrush's 1948 Kingston family and a Kendal street cleaner. The 1961 bells night uses Kendal's 1957 people. They are general clothes of those years, not modelled on 1938 or 1961 Kingston photographs, which are still to be read.
+- The JCF Band's white tunics and dark caps are drawn over Selassie's 1966 police body. The fanfare trumpets and banners follow NLJ photograph 1075 only in outline.
+- The two men in good suits are Sangster's 1963 MPs, with no real faces.

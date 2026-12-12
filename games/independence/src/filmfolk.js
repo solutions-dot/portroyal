@@ -7,9 +7,12 @@
                  (a loop; [clip, true] plays it once)
      holds: 'sign' | 'broom' | 'cup' | 'bell' | 'tin' (a tin in the left hand and a stick in the right)
      lights: [x, y, z, colour, intensity, distance]   warm light from open doors and windows while the film plays (everyone is awake)
-   The bodies are the 1966 crowd bodies the game already loads: no 1938 or 1961 clothes are made yet (a stand-in, docs/games/independence.md). */
+   A base may be a list: the first that is loaded is used (the period bodies come in their own small pack, main.js loadFolk; the 1966 crowd is the
+   fallback if that pack failed). 1938 wears Sangster's Black River townsfolk of 1933 and Windrush's Kingston family of 1948; 1961 wears Kendal's
+   Jamaicans of 1957: the nearest years any game has made (docs/games/independence.md, "Visual review"). */
 import * as THREE from 'three';
 import { grip, gripTick, handsOn, reachTo } from '../../../engine/grip.js';
+import { flutter } from '../../../engine/cloth-wind.js';
 
 const std = (c, r = 1, x = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...x });
 function signBoard() {   /* a board on a stick, lettered by hand in black paint; origin at the stick's foot */
@@ -64,21 +67,19 @@ function hold(m, what) {
    memory itself is fictional and its page says so. Young Cissie stands on the veranda of Grandma's house (floor 0.2 m up) with a cup; a woman below the rail. */
 export const MEMORY_1938 = {
   from: 1, to: 3, filter: 'sepia(0.7) saturate(0.75) contrast(0.96) brightness(1.04)',
-  walk: [
-    ['sel_crowdman66_crowd', 1.02, 1.0, -1.2, 0.95, 'sign'],
-    ['sel_crowdman66_c_crowd', 1.0, 2.4, 0.4, 0.95, null],
-    ['sel_crowdwoman66_crowd', 0.98, 0.2, 1.3, 0.9, null],
-    ['sel_girl66_crowd', 0.78, 0.9, 1.9, 0.9, null],
-    ['sel_crowdman66_crowd', 1.0, -0.8, -0.3, 0.92, 'broom'],
-    ['sel_crowdwoman66_b_crowd', 0.96, -1.6, 1.0, 0.9, null],
-    ['sel_boy66_crowd', 0.8, -2.2, -1.0, 0.92, null],
-    ['sel_crowdman66_c_crowd', 1.0, -3.4, 0.6, 0.95, null],
-    ['sel_crowdwoman66_crowd', 0.98, 3.6, -0.6, 0.9, null],
-    ['sel_crowdman66_crowd', 1.0, -4.6, -1.5, 0.95, null],
+  walk: [   /* every walker a different body, so no two alike walk side by side (docs/PEOPLE.md 5b; the audit measures each walker over the whole street) */
+    [['br_man33a_crowd', 'sel_crowdman66_crowd'], 1.02, 1.0, -1.2, 0.95, 'sign'],
+    [['wr_kman48_crowd', 'sel_crowdman66_c_crowd'], 1.0, 2.4, 0.4, 0.95, null],
+    [['br_woman33_crowd', 'sel_crowdwoman66_crowd'], 0.98, 0.2, 1.3, 0.9, null],
+    [['man_work_lo', 'sel_crowdman66_b_crowd'], 1.0, -0.8, -0.3, 0.92, 'broom'],   /* the street cleaner */
+    [['wr_kwoman48_crowd', 'sel_crowdwoman66_b_crowd'], 0.96, -1.6, 1.0, 0.9, null],
+    [['wr_kboy48_crowd', 'sel_boy66_crowd'], 0.86, -2.2, -1.0, 0.92, null],
+    [['br_man33b_crowd', 'sel_crowdman66_d_crowd'], 1.0, -3.4, 0.6, 0.95, null],
+    [['wr_kelder48_crowd', 'sel_crowdwoman66_c_crowd'], 0.96, 3.6, -0.6, 0.86, null],
   ],
   stand: [
-    ['sel_girl66_crowd', 0.8, 9.35, 0.2, -7.55, 0, { 2: ['ReachOut', true] }, 'cup'],   /* young Cissie, on the veranda */
-    ['sel_crowdwoman66_b_crowd', 0.96, 9.35, 0, -6.5, Math.PI, { 2: ['Thankful', true] }, null],   /* the woman below the rail, taking the cup */
+    [['wr_kgirl48_crowd', 'sel_girl66_crowd'], 0.88, 9.35, 0.2, -7.55, 0, { 2: ['ReachOut', true] }, 'cup'],   /* young Cissie, on the veranda */
+    [['br_woman33_crowd', 'sel_crowdwoman66_b_crowd'], 0.96, 9.35, 0, -6.5, Math.PI, { 2: ['Thankful', true] }, null],   /* the woman below the rail, taking the cup */
   ],
 };
 
@@ -89,47 +90,48 @@ export const BELLS_1961 = {
   from: 0, to: 99,
   lights: [[-7.4, 2.4, 4.6, 0xffc27a, 6, 9], [3.6, 2.6, 3.6, 0xffc27a, 5, 9], [-2, 2.6, 4.6, 0xffb36a, 4, 8], [7, 2.6, -4.6, 0xffb36a, 4, 8]],
   walk: [
-    ['sel_crowdman66_c_crowd', 1.0, -14, 1.6, 0.8, null],
-    ['sel_crowdwoman66_crowd', 0.98, -15.2, 0.9, 0.78, null],
-    ['sel_crowdman66_crowd', 1.0, 9.5, -1.2, -0.7, null],
+    [['man_shirt_b_lo', 'sel_crowdman66_c_crowd'], 1.0, -14, 1.6, 0.8, null],
+    [['woman57_lo', 'sel_crowdwoman66_crowd'], 0.98, -15.2, 0.9, 0.78, null],
+    [['man_work_lo', 'sel_crowdman66_crowd'], 1.0, 9.5, -1.2, -0.7, null],
   ],
   stand: [
-    ['sel_crowdman66_crowd', 1.02, -8.2, 0, 3.9, 1.2, { 1: 'Wave' }, 'bell'],   /* the bell ringer */
-    ['sel_girl66_crowd', 0.78, 3.0, 0, 1.5, 1.0, { 2: 'Clap' }, 'tin'],
-    ['sel_boy66_crowd', 0.8, 3.5, 0, 0.4, 1.1, { 2: 'Clap' }, 'tin'],
-    ['sel_boy66_crowd', 0.8, 4.3, 0, 1.1, 0.7, { 2: 'Clap' }, 'tin'],
-    ['sel_crowdwoman66_b_crowd', 0.96, -2.4, 0, 3.7, 2.6, { 3: 'Cheer' }, null],
-    ['sel_crowdman66_c_crowd', 1.0, -1.6, 0, 4.1, -2.8, { 3: 'Clap' }, null],
-    ['sel_crowdwoman66_crowd', 0.98, 6.8, 0, -3.6, 0.2, {}, null],   /* she voted no: she only watches */
-    ['sel_crowdman66_crowd', 1.0, 7.6, 0, -3.9, -0.3, { 3: 'Cheer' }, null],
-    ['sel_crowdwoman66_b_crowd', 0.96, -9.5, 0, -3.8, 0.4, { 3: 'Cheer' }, null],
+    [['man_elder_lo', 'sel_crowdman66_crowd'], 1.0, -8.2, 0, 3.9, 1.2, { 1: 'Wave' }, 'bell'],   /* the bell ringer, an older man */
+    [['girl_b_lo', 'sel_girl66_crowd'], 0.78, 3.0, 0, 1.5, 1.0, { 2: 'Clap' }, 'tin'],
+    [['boy_b_lo', 'sel_boy66_crowd'], 0.8, 3.5, 0, 0.4, 1.1, { 2: 'Clap' }, 'tin'],
+    [['girl_small_b_lo', 'sel_boy66_b_crowd'], 0.8, 4.3, 0, 1.1, 0.7, { 2: 'Clap' }, 'tin'],   /* not girl_small: her shirt shows the body in Clap (full-check, 12 December 2026) */
+    [['woman57_b_lo', 'sel_crowdwoman66_b_crowd'], 0.96, -2.4, 0, 3.7, 2.6, { 3: 'Cheer' }, null],
+    [['man_work_lo', 'sel_crowdman66_c_crowd'], 1.0, -1.6, 0, 4.1, -2.8, { 3: 'Clap' }, null],
+    [['woman57_lo', 'sel_crowdwoman66_crowd'], 0.98, 6.8, 0, -3.6, 0.2, {}, null],   /* she voted no: she only watches */
+    [['man_shirt_b_lo', 'sel_crowdman66_crowd'], 1.0, 7.6, 0, -3.9, -0.3, { 3: 'Cheer' }, null],
+    [['woman57_b_lo', 'sel_crowdwoman66_b_crowd'], 0.96, -9.5, 0, -3.8, 0.4, { 3: 'Cheer' }, null],
   ],
 };
 
 /* 2027, the last look (chapter 8, "sings"): "The bell rings. The whole school lines up under the tree." Eight children stand in a row in front of the
-   great blue mahoe, facing the yard. The bodies are stand-ins (the 2027 school's girls and two 1966 boys; no school uniform is made yet). */
+   great blue mahoe, facing the yard, no two alike side by side. The bodies are stand-ins (the 2027 school's girls and two 1966 boys; no school uniform is made yet). */
 const ROW = (n, cx, cz, dx, dz, gap) => Array.from({ length: n }, (_, i) => [cx + (i - (n - 1) / 2) * gap * dx, cz + (i - (n - 1) / 2) * gap * dz]);
 export const SCHOOL_2027 = {
   from: 0, to: 99, keep: ['oldtrev'],   /* Grandpa stays in the picture (keep: story people who are not stepped out) */
-  stand: ROW(8, 5.7, 3.0, 0.67, 0.74, 0.62).map(([x, z], i) => [['girl_small', 'sel_boy66_crowd', 'girl_small', 'sel_girl66_crowd', 'girl_small', 'sel_boy66_crowd', 'girl_small', 'sel_girl66_crowd'][i], [0.8, 0.8, 0.78, 0.78, 0.82, 0.78, 0.8, 0.76][i], x, 0, z, -0.84, { 1: 'ListenMusic' }, null]),
+  stand: ROW(8, 5.7, 3.0, 0.67, 0.74, 0.62).map(([x, z], i) => [['girl_small', 'sel_boy66_crowd', 'girl_small_b_lo', 'sel_girl66_crowd', 'girl_small_c_lo', 'sel_boy66_b_crowd', 'girl_b_lo', 'sel_boy66_c_crowd'][i], [0.8, 0.8, 0.78, 0.78, 0.82, 0.78, 0.8, 0.76][i], x, 0, z, -0.84, { 1: 'ListenMusic' }, null]),
 };
 
 /* Grandpa's hand on the trunk (the same look: "Old and young, side by side. Grandpa has his hand on the trunk."). handOn(body, { at, face, hand, from })
    -> { line(i), tick(dt), end() }: from line `from` he stands at `at` facing `face`, and his right hand reaches to the point `hand` (engine/grip.js
-   reachTo, two bones, the elbow down) every frame after his clip; end() puts him back where he was. */
+   reachTo, two bones, the elbow down) every frame after his clip; end() puts him back where he was. .target is the point (move it to move the hand). */
 export function handOn(body, { at, face, hand, from = 2 }) {
   let on = false, prev = null; const T = new THREE.Vector3(...hand), pole = new THREE.Vector3(0, -1, 0);
   return {
     line(i) { if (i >= from && !on) { on = true; prev = [body.position.clone(), body.rotation.y]; body.position.set(at[0], 0, at[1]); body.rotation.y = face; body.updateMatrixWorld(true); } },
     tick() { if (on) reachTo(body, 'Right', T, pole); },
     end() { if (!on) return; on = false; body.position.copy(prev[0]); body.rotation.y = prev[1]; },
+    target: T,
   };
 }
 
 export function filmFolk(spec, { group, BY, makeBody, cloneBody, animate, present, canvas }) {
   let walk = null, stand = null, on = false, hidden = [], t = 0;
   const lamps = (spec.lights || []).map(([x, y, z, c, k, d]) => { const l = new THREE.PointLight(c, 0, d, 1.6); l.position.set(x, y, z); l.userData.k = k; group.add(l); return l; });
-  const make = (base, scale, clip) => { if (!BY[base]) return null; const m = makeBody(cloneBody(BY[base].scene)); m.scale.setScalar(scale); m.visible = false; group.add(m); animate(m, clip); m.userData.anim?.mx?.update?.(0.01); return m; };
+  const make = (want, scale, clip) => { const base = [].concat(want).find((b) => BY[b]); if (!base) return null; const m = makeBody(cloneBody(BY[base].scene)); m.scale.setScalar(scale); m.visible = false; group.add(m); animate(m, clip); m.userData.anim?.mx?.update?.(0.01); return m; };
   const play = (m, clip, once) => m && m.userData.anim && m.userData.anim.cue(clip, once);
   function build() {
     if (walk) return;
@@ -188,5 +190,56 @@ export function sheetUp(body, { from = 1 } = {}) {
     line(i) { if (i >= from && !on) { on = true; body.add(holder); holder.scale.setScalar(1 / sc()); holder.position.set(0, 1.18 / sc(), 0.3 / sc()); holder.rotation.set(-0.25, 0, 0); holder.visible = true; } },
     tick() { if (on) handsOn(body, edges, 1); },
     end() { if (!on) return; on = false; holder.visible = false; body.remove(holder); },
+  };
+}
+
+/* The JCF Band at midnight (chapter 5: "The band plays the British anthem as it falls"). NLJ photograph 1075, "The JCF Band at the flag raising", shows
+   them in a row in front of the grandstand: white tunics and white trousers, dark peaked caps, each with a long fanfare trumpet held level at the mouth
+   and a dark banner hanging from it; the bandmaster at the end of the row in a white tunic and dark trousers. jcfBand(group, deps) -> { show(on), tick(dt) }:
+   seven trumpeters and the bandmaster from the 1966 police body (Selassie's game), dressed as in the photograph; the banners blow in the shared breeze
+   (engine/cloth-wind.js, rule 22); both hands go to the trumpet every frame (engine/grip.js reachTo). Their faces are not anyone's (rule 3). */
+function fanfare() {   /* a long straight herald trumpet, mouthpiece at the origin, the bell along +z, a banner hanging from the middle of the tube */
+  const g = new THREE.Group(), brass = std(0xd6ad48, 0.3, { metalness: 0.85 });
+  const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.01, 0.92, 8), brass); tube.rotation.x = Math.PI / 2; tube.position.z = 0.46; g.add(tube);
+  const bell = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.065, 0.16, 16, 1, true), std(0xd6ad48, 0.3, { metalness: 0.85, side: THREE.DoubleSide })); bell.rotation.x = Math.PI / 2; bell.position.z = 0.99; g.add(bell);
+  const mouth = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.006, 0.04, 8), brass); mouth.rotation.x = Math.PI / 2; mouth.position.z = 0.0; g.add(mouth);
+  const cv = document.createElement('canvas'); cv.width = 64; cv.height = 96; const x = cv.getContext('2d');
+  x.fillStyle = '#1e2a46'; x.fillRect(0, 0, 64, 96); x.strokeStyle = '#d6ad48'; x.lineWidth = 4; x.strokeRect(3, 3, 58, 90);
+  x.fillStyle = '#d6ad48'; x.beginPath(); x.arc(32, 42, 13, 0, Math.PI * 2); x.fill(); x.fillStyle = '#1e2a46'; x.beginPath(); x.arc(32, 42, 8, 0, Math.PI * 2); x.fill();
+  for (let k = 0; k < 8; k++) x.fillStyle = '#d6ad48', x.fillRect(4 + k * 7.5, 90, 3, 6);   /* the fringe */
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  const banner = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.32, 8, 4), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9, side: THREE.DoubleSide }));
+  banner.rotation.y = Math.PI / 2; banner.position.set(0, -0.17, 0.52); banner.userData.flagKind = 'banner'; g.add(banner);
+  flutter(banner, { kind: 'banner', free: 'down' });
+  return g;
+}
+export function jcfBand(group, { BY, makeBody, cloneBody, animate, base = 'sel_police66_lo', row = [-3.4, 13.2], gap = 1.0, n = 7, face = Math.PI, master = [-4.7, 12.6, Math.PI / 2] }) {
+  if (!BY[base]) return null;
+  const WHITE = 0xefeee8, CAP = 0x1b2233, DARK = 0x1d2233;
+  const dress = (m, trousers) => m.traverse((o) => { if (!o.isMesh || !o.material) return; const nm = o.material.name, c = nm === 'Coat' || nm === 'Belt' ? WHITE : nm === 'Breeches' ? trousers : nm === 'Cap' || nm === 'CapBand' ? CAP : null;
+    if (c === null) return; o.material = o.material.clone(); o.material.vertexColors = false; o.material.map = null; o.material.color.setHex(c); o.material.needsUpdate = true; });
+  const people = [], horns = [];
+  for (let i = 0; i < n; i++) {
+    const m = makeBody(cloneBody(BY[base].scene)); m.scale.setScalar([1.0, 0.97, 1.02, 0.98, 1.03, 0.99, 1.01][i % 7]); m.position.set(row[0] + i * gap, 0, row[1]); m.rotation.y = face;
+    dress(m, WHITE); m.visible = false; group.add(m); animate(m, 'Idle'); m.userData.anim?.mx?.update?.(0.3 * i);
+    const h = fanfare(); h.visible = false; group.add(h); people.push(m); horns.push(h);
+  }
+  const bm = makeBody(cloneBody(BY[base].scene)); bm.position.set(master[0], 0, master[1]); bm.rotation.y = master[2]; dress(bm, DARK); bm.visible = false; group.add(bm); animate(bm, 'Idle');
+  const head = (m) => m.getObjectByName('mixamorigHead'), _h = new THREE.Vector3(), _f = new THREE.Vector3(), down = new THREE.Vector3(0, -1, 0), _a = new THREE.Vector3(), _b = new THREE.Vector3();
+  let on = false;
+  return {
+    show(v) { on = v; for (const m of [...people, bm]) m.visible = v; for (const h of horns) h.visible = v; },
+    tick(dt) {
+      if (!on) return;
+      bm.userData.anim?.tick?.(dt);
+      people.forEach((m, i) => {
+        m.userData.anim?.tick?.(dt); m.updateMatrixWorld(true);
+        const hd = head(m); if (!hd) return; hd.getWorldPosition(_h); _f.set(Math.sin(m.rotation.y), 0, Math.cos(m.rotation.y));
+        const h = horns[i], s = m.scale.x; h.position.copy(_h).addScaledVector(_f, 0.11 * s); h.position.y -= 0.035 * s;   /* at the lips, raised a little toward the stand */
+        h.rotation.set(-0.12, m.rotation.y, 0, 'YXZ'); h.updateMatrixWorld(true);
+        _a.set(0, -0.012, 0.12).applyMatrix4(h.matrixWorld); _b.set(0, -0.012, 0.36).applyMatrix4(h.matrixWorld);
+        reachTo(m, 'Right', _a, down); reachTo(m, 'Left', _b, down);
+      });
+    },
   };
 }

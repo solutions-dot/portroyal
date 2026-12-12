@@ -7,7 +7,8 @@ import { hudTidy } from '../../../engine/hud.js';
    simple collisions, one person who plays shared animations, talking with a dialogue box,
    a goal line, footsteps and UI sounds, and a link back to the game menu.
    RULE for every game (CLAUDE.md rule 8): before the first PR, wire the automatic audits from engine/audit.js (floating objects, people in solids,
-   unreachable spots, held items, overlapping people) and a layout test into the dev build, and fix everything they report.
+   unreachable spots, held items, overlapping people), the look-alike check (engine/faces.js faceCheck: nobody beside a person in the same body and
+   outfit, the films' own crowds included; docs/PEOPLE.md 5b) and a layout test into the dev build, and fix everything they report.
    See docs/TESTING.md section 5 and games/kendal/src/main.js ("the place audit"). */
 import * as THREE from 'three';
 import { CL, mixers, loadClips, animate } from '../../../engine/anim.js';
