@@ -104,6 +104,13 @@ export function createLookRequest({ player, camera, scene, quiet }) {
   const cancel = () => { if (pending) pending.resolve(false); pending = null; clear(); };
   return {
     get pending() { return !!pending; },
+    activate() {
+      if (!pending || !button || button.hidden || !quiet() || !pending.valid()) return false;
+      const p = player();
+      if (Math.hypot(p.x - pending.at[0], p.z - pending.at[1]) > 2.5) return false;
+      button.click();
+      return true;
+    },
     request(o) {
       cancel();
       return new Promise(resolve => { pending = { ...o, resolve }; });

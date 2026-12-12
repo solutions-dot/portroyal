@@ -23,11 +23,11 @@ const DOG = { 1: [[7.2, 1.5], [5.4, 2.6], [6, 0.4]], 2: [[-4.5, 4.8], [-5.2, 3.7
 export const CH = { on: false, talked: {}, ended: false, id: 1 };
 export const WALKS = {
   1: { build: buildBackOWall, text: CH1, order: ['ivy', 'pearl', 'roy'], loading: 'Loading Back-o-Wall.', sky: [0xdbe6ea, 0xcfdde4] },
-  4: { build: streetPlace, text: CH4, order: ['brown', 'dawn', 'gran'],   /* one way home: the bus stop, the shop, Gran at the gate (it was Gran, then 40 m west and 40 m back) */ mood: 'calm', loading: 'Loading Tivoli Gardens, 2010.', sky: [0xd8e4ec, 0xcfdbe2], camY: 1.25 },
+  4: { build: streetPlace, text: CH4, order: ['brown', 'dawn', 'gran'],   /* one way home: the bus stop, the shop, Gran at the gate (it was Gran, then 40 m west and 40 m back) */ mood: 'calm', loading: 'Loading Tivoli Gardens, 2010.', sky: [0xd8e4ec, 0xcfdbe2] },
   6: { build: (o) => buildNewTivoli({ ...o, year: 2010, cast: [
     { id: 'gran', name: 'Gran Ivy', look: 'ivyGran', x: -4.5, z: -2.6, ry: 0.4, anim: 'Idle' },
     { id: 'brown', name: 'Mr Brown', look: 'brown', x: 12, z: 7.6, ry: Math.PI, anim: 'Idle' },
-    { id: 'pastor', name: 'Pastor Grant', look: 'pastor', x: 29.2, z: 3.8, ry: -Math.PI / 2, anim: 'Idle' }] }), text: CH6, look: { after: 'brown', view: { p: [6.6, 1.5, -1.0], look: [10.3, 1.1, -4.7], fov: 42 }, lines: ['Neighbours stand close and talk low.'], murmur: true }, order: ['gran', 'brown', 'pastor'], mood: 'sad', loading: 'Loading Tivoli Gardens, 2010.', sky: [0xd8e2ea, 0xcdd8e0], camY: 1.25 },
+    { id: 'pastor', name: 'Pastor Grant', look: 'pastor', x: 29.2, z: 3.8, ry: -Math.PI / 2, anim: 'Idle' }] }), text: CH6, look: { after: 'brown', goal: 'Look at the neighbours talking together.', view: { p: [6.6, 1.5, -1.0], look: [10.3, 1.1, -4.7], fov: 42 }, lines: ['Neighbours stand close and talk low.'], murmur: true }, order: ['gran', 'brown', 'pastor'], mood: 'sad', loading: 'Loading Tivoli Gardens, 2010.', sky: [0xd8e2ea, 0xcdd8e0] },
   3: { build: (o) => buildHall({ ...o, year: 1980, cast: [   /* about 1980, inside the community centre: the dance troupe and the football club (hall.js) */
     { id: 'ivy', name: 'Ivy', look: 'ivyMum', x: -4.4, z: 1.4, ry: 0, anim: 'Idle' },
     { id: 'roy', name: 'Mass Roy', look: 'roy', x: -0.6, z: -0.9, ry: Math.PI, anim: 'Idle' },
@@ -39,7 +39,7 @@ export const WALKS = {
   8: { build: (o) => buildNewTivoli({ ...o, year: 2025, cast: [
     { id: 'gran', name: 'Gran Ivy', look: 'ivyGran', x: -4.5, z: -2.6, ry: 0.4, anim: 'Idle' },
     { id: 'andre', name: 'Andre', look: 'andre', x: 2.5, z: -7.6, ry: Math.PI, anim: 'Idle' },
-    { id: 'kemesha', name: 'Kemesha', look: 'kemesha', x: 29.2, z: 3.8, ry: -Math.PI / 2, anim: 'Idle' }] }), text: CH8, look: { after: 'andre', view: { p: [3.6, 1.6, -6.0], look: [1.0, 4.6, -13.0], fov: 50 }, lines: ['A sunrise is painted across the wall.'] }, order: ['gran', 'andre', 'kemesha'], loading: 'Loading Tivoli Gardens today.', sky: [0xd4e4f0, 0xc8dbe8] },
+    { id: 'kemesha', name: 'Kemesha', look: 'kemesha', x: 29.2, z: 3.8, ry: -Math.PI / 2, anim: 'Idle' }] }), text: CH8, look: { after: 'andre', goal: 'Look at the sunrise mural.', view: { p: [3.78, 4.0, -12.8], look: [1.03, 4.0, -13.0], fov: 90 }, lines: ['A sunrise is painted across the wall.'] }, order: ['gran', 'andre', 'kemesha'], loading: 'Loading Tivoli Gardens today.', sky: [0xd4e4f0, 0xc8dbe8] },
   2: { build: (o) => buildNewTivoli({ ...o, moving: true }), text: CH2, order: ['ivy', 'pearl', 'clarke'], loading: 'Loading Tivoli Gardens.', sky: [0xd6e4ee, 0xcbdbe6] },
 };
 const $ = (id) => document.getElementById(id);
@@ -67,7 +67,7 @@ export async function begin(id = 1, opts = {}) {
   CH.life = await addLife(id, pl, scene, { phone: matchMedia('(pointer: coarse)').matches || /[?&]noshadow/.test(location.search) });   /* &noshadow: measure as a phone (?test=all budget) */   /* the neighbours who are not in the story (life.js) */
   CH.story = Talk.npcs.map((n) => ({ x: n.x, z: n.z, m: n.body }));
   $('fightload').hidden = true;
-  state.x = pl.start.x; state.z = pl.start.z; state.yaw = pl.start.yaw; state.pitch = 0; state.camY = W.camY || 1.3; state.started = true; E.setBusy(!!opts.defer);   /* held still under the title card until reveal() */
+  state.x = pl.start.x; state.z = pl.start.z; state.yaw = pl.start.yaw; state.pitch = 0; state.camY = 1.58; state.started = true; E.setBusy(!!opts.defer);   /* held still under the title card until reveal() */
   if (DOG[id]) { CH.dog = yardDog({ points: DOG[id], seed: 20 + id }); pl.group.add(CH.dog); } else CH.dog = null;
   CH.on = true;
   if (!opts.defer) reveal();   /* a chapter that came in under its title card (main.js startChapter) is revealed when the card has gone */
@@ -90,7 +90,7 @@ export function onTalked(npc) {   /* each finished talk moves the goal on */
     const chapter = CH.id;
     CH.lookPending = true;
     CH.lookAt = [E.state.x, E.state.z];
-    E.setGoal('Look around you.');
+    E.setGoal(L.goal);
     Promise.resolve(E.look(L)).then(() => {
       if (CH.on && CH.id === chapter && !CH.ended) { CH.lookPending = false; E.setGoal(goalNow()); sendHome(npc); callNext(); }
     });

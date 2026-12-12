@@ -39,6 +39,16 @@ Seen, and decided or fixed afterwards:
 - Each automatic Look was tried once per page load, so after "start this chapter again" in the same page the Looks needed the button. Fixed in `engine/auto-look.js`: a Look whose objective has been gone more than 2 seconds is armed again.
 - The hawk's bell close-up says "You shake it". Stills taken while the camera glides in do not show the hop clearly; it should be watched in motion.
 
+## Tivoli Gardens
+
+Compared 98 displayed lines and speaker labels with the script across 21 first conversations in seven walking chapters. Inspected their opening views at 640 by 360. These initial captures predate the Xaymaca camera changes. Fixed test offsets placed some cameras inside buildings, so these images do not establish clearance from every approach.
+
+Retested Mr Brown and Andre from the courtyard on the updated branch. With Automatic Look off, pressing E now starts the requested Look instead of repeating the talk. Verified the neighbours and sunrise shots and the return to Pastor Grant and Kemesha. Goals name the subject. The walking eye height is 1.58 m in all walking chapters.
+
+Sampled every shot of Moving Day, the flat and the waterfront. Reframed the sunrise from across the gap so the sun is visible. In the flat the camera isolates the lamp and curtains as they change. The scene still uses object animation without hand contact. At the waterfront Gran Ivy now turns and smiles on the caption before the wide view returns.
+
+Also sampled four chapter 5 street captions with the opening fade cleared. The final cue uses a first-person pullback. The curtain starts later than that sample. These are staged browser captures. Continuous walking, all automatic activations, portrait layouts and recorded audio remain unverified.
+
 ## Remaining review
 
-Tivoli remains partially reviewed. The remaining games have not yet received this complete review. Their existing build/smoke results must not be reported as full visual approval.
+The remaining games have not yet received this complete review. Their existing build/smoke results must not be reported as full visual approval.
