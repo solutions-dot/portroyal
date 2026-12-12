@@ -11,6 +11,7 @@ The camera checks nine rays across a 44 cm wide, 36 cm high footprint, and anima
 - Full regression suite, 424 tests passed with no new content lint findings.
 - All 26 development bundles built.
 - Browser fixture verified a blocked Look retries after removing the obstruction, queued manual activation works, and the preference survives reload.
+- Windrush displayed its queued Read the letter button without a page error.
 - Tivoli chapter 6 displayed the shared queued Look button in its rendered scene without a page error.
 - Source coverage test checks every released game imports and calls the shared Look controller.
 - Geometry tests cover an obstacle beside the centre ray, a moving skeleton, and a scene object replaced without changing the mesh count.

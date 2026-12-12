@@ -1240,7 +1240,7 @@ function findNear() {
 }
 let GUIDE = null;
 function hint(now) {
-  const quiet = S.started && !busy && !openPanel() && !DIR.on,
+  const quiet = S.started && !busy && !openPanel() && !DIR.on && !lookRequest.pending,
     h = story.tick(now, quiet);
   $("nudge").hidden = true;
   if (!GUIDE) GUIDE = createGuide({ scene, camera, ground: () => 0 });

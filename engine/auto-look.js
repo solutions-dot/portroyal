@@ -77,6 +77,7 @@ export function createLookRequest({ player, camera, scene, quiet }) {
   const clear = () => { if (button) button.hidden = true; };
   const cancel = () => { if (pending) pending.resolve(false); pending = null; clear(); };
   return {
+    get pending() { return !!pending; },
     request(o) {
       cancel();
       return new Promise(resolve => { pending = { ...o, resolve }; });
