@@ -269,6 +269,8 @@ export function dev(D) {
     log('plan: chapters ' + plan.join(', ')); D.beginChapter(plan[0]);   /* not awaited: the chapter's fade runs on the game's own clock, which this loop drives */
     for (let it = 0; it < 80000; it++) {
       if (D.fading) { await sleep(40); step(1); lastT = simT; progressAt = simT; continue; }   /* a chapter fade waits for its title to be read (NARR.done, real time): give it real time, not game time, or 120 game seconds pass in a moment and it reads as a stall */
+      // Chapter offers wait for 2.5 seconds of real time while the simulation runs ahead.
+      if ((D.stage === 24 || D.stage === 55) && $('card').hidden) await sleep(25);
       if (it % 6 === 0) await sleep(0); step(6);
       const lk = D.stage + '|' + D.cur + '|' + N.phase + '|' + ($('card').hidden ? '' : $('ctitle').textContent), key = D.stage + '|' + D.cur + '|' + N.phase + '|' + D.unlocked.length + '|' + ($('card').hidden ? '' : $('ctitle').textContent) + '|' + ($('dialogue').hidden ? '' : $('line').textContent) + '|' + ($('puzzle').hidden ? '' : $('pzmsg').textContent);
       if (key !== lastKey) { lastKey = key; lastT = simT; } if (lk !== D.__lk) { D.__lk = lk; const ph = D.cur === 'tube' ? N.phase : D.cur; if (seen[seen.length - 1] !== ph) seen.push(ph); log(simT.toFixed(1) + 's s' + D.stage + ' ' + D.cur + ' ' + N.phase + ' pages=' + D.unlocked.length + ($('card').hidden ? '' : ' card="' + $('ctitle').textContent + '"') + ' goal="' + $('goal').textContent + '"'); }
@@ -309,7 +311,7 @@ export function dev(D) {
       if (!$('holdbox').hidden) { D.HOLD.on = true; continue; }
       const P = PL[D.cur]; if (!P || !P.populated) continue;
       const actionKey = (x) => D.stage + '|' + D.cur + '|' + x.label;
-      const a = P.actions.find((x) => x.on() && !usedActions.has(actionKey(x))); if (a) { usedActions.add(actionKey(a)); S.x = a.x; S.z = a.z + 0.4; step(2); if (D.near === a) a.go(); else { S.x = a.x; S.z = a.z; step(2); if (D.near === a) a.go(); } continue; }
+      const a = P.actions.find((x) => x.on() && !x.manual && !usedActions.has(actionKey(x))); if (a) { usedActions.add(actionKey(a)); S.x = a.x; S.z = a.z + 0.4; step(2); if (D.near === a) a.go(); else { S.x = a.x; S.z = a.z; step(2); if (D.near === a) a.go(); } continue; }
       if (D.stage === 15) { S.x = P.spots.valve[0]; S.z = P.spots.valve[1]; step(2); continue; }
       const n = P.people.find((p) => D.wantsTalk(p) || (p.see && D.stage === 51 && !D.ctr['seen_' + ({ hammond: 'hammond', minister1: 'ministers', minister2: 'ministers', haggart: 'haggart', osborne: 'osborne' })[p.id]]));
       if (n) { const ang = Math.atan2(S.x - n.x, S.z - n.z), dd = 1.2; S.x = n.x + Math.sin(ang) * dd; S.z = n.z + Math.cos(ang) * dd; step(2); if (D.near !== n) { S.x = n.x + 1.0; S.z = n.z + 0.3; step(2); } D.activate(n); continue; }

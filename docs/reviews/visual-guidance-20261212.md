@@ -69,6 +69,14 @@ Checked objective destinations and sampled dialogue, Look views and earthquake s
 
 Checked 14 objective steps, seven dialogue openings and the Wint transition. Sampled 52 caption cues across seven Looks and eight films in staged landscape views. Reframed the stopwatch and moved the baton shot and interaction to its table. Verified both retakes. The relay now ends on the recorded world record result. Removed the unsupported hug line after sampling. Recheck the last lap and finish in motion. Staged captures bypassed voice timing and did not verify continuous animation, portrait mode or audio.
 
+## Bog Walk
+
+Scripted all six chapters to The End and sampled landscape dialogue frames. Corrected both board focus points. The ruins board now allows manual rereading after step 61 and gives the requested speaker priority. Replayed the final chapter and saw one board card. The test driver now allows time for chapter offers.
+
+## Pirates of Negril and Shark Papers
+
+Scripted runs reached steps 64 and 48 respectively. Corrected the reversed Pirates courtroom targets and repeated the run. Shark Papers already matched the paper locations. These runs skip cinematics and do not verify every visual, audio cue or normal walking approach.
+
 ## Remaining review
 
 The remaining games have not yet received this complete review. Their existing build/smoke results must not be reported as full visual approval.

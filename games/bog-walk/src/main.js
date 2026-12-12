@@ -165,7 +165,7 @@ async function readNotice(P) {   /* the notice by the turbine house door: the br
 let reading = false;   /* one look at a time: a second tap while the first is still opening would put a second card over the first (the autoplayer found it at the end card) */
 async function readBoard(P) {   /* the information board at the ruins: the old Gleaner headlines light one by one */
   if (reading || !$('card').hidden) return; reading = true; const ep = EP; P = P || P_(); unlock('ruins');
-  await LOOK.look({ id: 'board', view: { p: [4.2, 1.5, 0.6], look: [4.2, 1.35, -2.18], fov: 38 }, push: 0.08, act: 5.0, line: 2.5, sound: 'board', lines: ['The Gleaner, 28 June 1904.', '"Fearful Catastrophe At Bog Walk."'], reveal: (k) => P.infoLit?.(k) }); reading = false; if (ep !== EP) return; if (!$('card').hidden) { LOOK.cancel(); return; }
+  await LOOK.look({ id: 'board', view: { p: [4.2, 1.5, 0.6], look: P.boardFocus, fov: 38 }, push: 0.08, act: 5.0, line: 2.5, sound: 'board', lines: ['The Gleaner, 28 June 1904.', '"Fearful Catastrophe At Bog Walk."'], reveal: (k) => P.infoLit?.(k) }); reading = false; if (ep !== EP) return; if (!$('card').hidden) { LOOK.cancel(); return; }
   card('The information board', ['"Drowning Men Fight For Life. Sudden Rush of Water Causes Panic. 33 Able-Bodied Men Drowned In Water-Pipe. No Accurate Information as To Cause Of The Disaster."', 'In 1904, 33 men died here when water came into the pipe.'], [{ t: 'Close', go: async () => { hideCard(); await LOOK.back(); if (stage === 61) setStage(62); } }]);
 }
 function calcLift() {   /* how far the hand must rise to keep the fist out from under the bottom bar (7% of the screen), at this screen size */
@@ -678,11 +678,11 @@ function startScene(i, st) {
 }
 const ACTIONS_FOR = {
   station: (P) => [
-    { label: 'Read the notice board', x: P.spots.notice[0], z: P.spots.notice[1], r: 2.2, on: () => stage === 13, look: 'notice', go: () => readNotice(P) },
+    { label: 'Read the notice board', x: P.spots.notice[0], z: P.spots.notice[1], r: 2.2, on: () => stage === 13, look: 'notice', focus: P.noticeFocus, go: () => readNotice(P) },
   ],
   kingston: (P) => [{ label: 'Climb on to the car', get x() { return P.car.position.x - 4.4; }, z: 1.3, r: 2.2, on: () => stage === 22, go: () => setStage(23) }],   /* at the back platform, wherever the car is */
   yard: () => [],
-  ruins: (P) => [{ label: 'Read the information board', look: 'board', x: P.spots.board[0], z: P.spots.board[1], r: 2.2, on: () => stage === 61 || stage >= 62, go: () => readBoard(P) }],
+  ruins: (P) => [{ label: 'Read the information board', look: 'board', focus: P.boardFocus, x: P.spots.board[0], z: P.spots.board[1], r: 2.2, get manual() { return stage > 61; }, on: () => stage >= 61, go: () => readBoard(P) }],
 };
 function onTalked(n) {
   const t = TALK_TARGETS[stage] || []; if (stage === 20) { ctr.talked = t.filter((id) => byId(id) && byId(id).talked).length; refreshGoal(true); }
@@ -861,7 +861,7 @@ let last = performance.now(), manual = false, frames = 0, POSTER = false;
 function worldTick(dt, ft) {
   const P = P_(); if (!P) return;
   for (const n of P.npcs) npcTick(n, dt);
-  near = null; if (S.started && !locked() && !RIDE.on) { let b = 2.6; for (const n of P.people) { const d = Math.hypot(S.x - n.x, S.z - n.z); if (n.m && n.m.visible && d < b) { b = d; near = n; } } for (const a of P.actions) if (a.on() && Math.hypot(S.x - a.x, S.z - a.z) < a.r) near = a; }
+  near = null; if (S.started && !locked() && !RIDE.on) { let b = 2.6; for (const n of P.people) { const d = Math.hypot(S.x - n.x, S.z - n.z); if (n.m && n.m.visible && d < b) { b = d; near = n; } } for (const a of P.actions) if (a.on() && !(a.manual && near && wantsTalk(near)) && Math.hypot(S.x - a.x, S.z - a.z) < a.r) near = a; }
   const showAct = !!(near && near.go); if ($('act').hidden === showAct) $('act').hidden = !showAct; if (showAct && $('act').textContent !== near.label) $('act').textContent = near.label;
   autoLook(S, camera, scene, $('act'), near?.go && near.look && near, near && (near.id || near.label), near && [near.x, near.z]);
   for (const n of P.npcs) if (n.m.visible && n.ctl) { n.ctl.mx.update(dt); n.ctl.tick(dt); gripTick(n.m); }
