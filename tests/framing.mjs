@@ -150,3 +150,46 @@ test('Rose Hall window uses world Z for facing and world Y for obstruction', t =
   tick();
   assert.equal(clicks, 1);
 });
+
+test('a Look with only a stand spot aims at its close-up, so facing away does not fire it', t => {
+  let now = 0, clicks = 0;
+  t.mock.method(performance, 'now', () => now);
+  const old = globalThis.document;
+  t.after(() => { if (old === undefined) delete globalThis.document; else globalThis.document = old; });
+  globalThis.document = { querySelectorAll: () => [], body: { matches: () => false } };
+  const camera = new PerspectiveCamera(), scene = new Scene();
+  camera.position.set(6.8, 1.58, -5.2);
+  // Xaymaca's zemi: the player stands on the ring at [6.8, -5.2]; the zemi is east, at [10.3, 0.42, -4.2]
+  const zemi = { at: [6.8, -5.2], view: { p: [7.3, 1.05, -5.6], look: [10.3, 0.42, -4.2] } };
+  const player = { x: 6.8, z: -5.2, yaw: -Math.PI / 2 + Math.PI, pitch: 0 };   // facing west, away from it
+  const button = { textContent: 'Look inside', getClientRects: () => [1], click: () => clicks++ };
+  const tick = (item, id, view) => autoLook(player, camera, scene, button, item, id, item.at, view);
+  for (; now <= 1200; now += 100) tick(zemi, 'zemi-away');
+  assert.equal(clicks, 0, 'facing away from the zemi');
+  // the place's own framing (Q.lookViews) is used when the Look has no view
+  const bay = { at: [6.8, -5.2] };
+  for (; now <= 2600; now += 100) tick(bay, 'bay-away', { look: [10.3, 0.42, -4.2] });
+  assert.equal(clicks, 0, 'facing away from the place view');
+  player.yaw = Math.atan2(-(10.3 - 6.8), -(-4.2 + 5.2));   // now face the zemi
+  for (; now <= 4000; now += 100) tick(zemi, 'zemi-facing');
+  assert.equal(clicks, 1, 'facing the zemi');
+});
+
+test('a Look at a thing whose own mesh holds the subject is not blocked by it', t => {
+  let now = 0, clicks = 0;
+  t.mock.method(performance, 'now', () => now);
+  const old = globalThis.document;
+  t.after(() => { if (old === undefined) delete globalThis.document; else globalThis.document = old; });
+  globalThis.document = { querySelectorAll: () => [], body: { matches: () => false } };
+  const camera = new PerspectiveCamera(), scene = new Scene();
+  camera.position.set(-3.6, 1.58, -2.4);
+  // Xaymaca's round house: the close-up looks at a point inside the house, so the ray meets the wall first
+  const house = new Mesh(new BoxGeometry(4, 3, 4), new MeshStandardMaterial());
+  house.position.set(-6.5, 1.5, -4.5);
+  scene.add(house); scene.updateMatrixWorld(true);
+  const item = { at: [-3.6, -2.4], view: { look: [-6.0, 1.4, -4.0] } };
+  const player = { x: -3.6, z: -2.4, yaw: Math.atan2(-(-6.0 + 3.6), -(-4.0 + 2.4)), pitch: 0 };
+  const button = { textContent: 'Look at the house', getClientRects: () => [1], click: () => clicks++ };
+  for (; now <= 1200; now += 100) autoLook(player, camera, scene, button, item, 'house', item.at);
+  assert.equal(clicks, 1);
+});

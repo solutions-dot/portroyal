@@ -1,6 +1,6 @@
 import { placeActionButton } from './action-button.js';
-import { firstHit } from './lens-check.js';
-import { Vector3 } from 'three';
+import { firstHit, solids } from './lens-check.js';
+import { Vector3, Box3 } from 'three';
 
 const key = 'pastport.autoLook';
 let enabled = true;
@@ -51,14 +51,17 @@ export function createDwell() {
 
 const dwell = createDwell();
 const retry = new Map();
-export function autoLook(player, camera, scene, button, item, id, at) {
+export function autoLook(player, camera, scene, button, item, id, at, view) {
   const now = performance.now();
   if (!enabled || !item || !at || item.game || item.manual || button.hidden || button.disabled ||
       !/^(Look|Read|Watch|Examine|Observe)\b/i.test(button.textContent.trim()) ||
       document.hidden || Array.from(document.querySelectorAll('[role="dialog"]:not([hidden])')).some(el => el.getClientRects().length) ||
       document.body.matches('.cine,.ls-cine,.talking')) return dwell(null, player, now, false);
   // Authored shots use [x, y, z]; queued requests can supply [x, z] and focusY.
-  const focus = item.focus || at;
+  // `at` is where the player stands, not the thing: aim at the Look's own close-up
+  // (item.view.look) or the place's (view.look) so the player must face the subject
+  // and the scenery check reaches it (12 December 2026, Xaymaca review).
+  const focus = item.focus || item.view?.look || view?.look || at;
   const z = focus[2] ?? focus[1];
   const y = item.focusY ?? (focus.length >= 3 ? focus[1] : camera.position.y - .25);
   const dx = focus[0] - player.x, dz = z - player.z, d = Math.hypot(dx, dz);
@@ -69,8 +72,11 @@ export function autoLook(player, camera, scene, button, item, id, at) {
   // the manual button stays available.
   if (now < (retry.get(id) || 0)) return;
   retry.set(id, now + 300);
-  const target = new Vector3(focus[0], y, z).sub(camera.position);
-  const blocked = firstHit(camera.position, target.clone().normalize(), Math.max(0, target.length() - .2), scene);
+  const subject = new Vector3(focus[0], y, z), target = subject.clone().sub(camera.position);
+  // A mesh whose box holds the subject is the thing looked at (a house's wall, the
+  // ground under a ship at sea), not something in front of it.
+  const box = new Box3(), between = solids(scene).filter(o => !box.setFromObject(o).expandByScalar(.3).containsPoint(subject));
+  const blocked = firstHit(camera.position, target.clone().normalize(), Math.max(0, target.length() - .2), scene, between);
   if (!blocked && button.getClientRects().length) {
     dwell(id, player, now, true);
     retry.delete(id);
