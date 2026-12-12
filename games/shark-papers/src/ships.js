@@ -5,7 +5,7 @@
    What each ship is modelled on, and what is still a general picture, is in docs/games/shark-papers.md ("Places"). */
 import * as THREE from "three";
 import { cv, std, solid, mesh, box, cyl, grp } from "./gfx.js";
-import { loftSkin } from "../../../engine/loft.js";
+
 import { cannon } from "../../../engine/cannon.js";
 
 const DS = { side: THREE.DoubleSide };
@@ -948,82 +948,98 @@ export function fin(s = 1) {
 /* ---------- the shark ---------- */
 /* A large shark, about 3.4 m, lying on its belly. No kind of shark is recorded, so it is a plain large shark: grey above, pale below,
    a blunt pointed snout, five gill slits, a tall back fin and a tail with a long upper lobe. Head toward -z. */
-export function shark(L = 3.4) {
-  const g = grp(),
-    k = L / 3.4,
-    top = 0x68737c,
-    pale = 0xdcdfd8,
-    R = (z, w, h, y = 0.3, x = 0) => [x * k, y * k, z * k, w * k, h * k, top, pale],
-    rings = [R(-1.7, 0.02, 0.02, 0.26), R(-1.6, 0.1, 0.07, 0.27), R(-1.42, 0.19, 0.13, 0.28), R(-1.15, 0.27, 0.2, 0.3), R(-0.8, 0.32, 0.25, 0.31), R(-0.35, 0.33, 0.27, 0.32), R(0.15, 0.29, 0.25, 0.31), R(0.6, 0.22, 0.2, 0.29, 0.03), R(1.0, 0.14, 0.14, 0.27, 0.1), R(1.3, 0.08, 0.09, 0.26, 0.2), R(1.52, 0.045, 0.06, 0.26, 0.31)],
-    skin = new THREE.Mesh(loftSkin(rings, 14), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55 })),
-    grey = solid(0x5c676f, 0.55, 0, DS);
-  g.add(skin);
-  const finShape = (pts) => {
-    const s = new THREE.Shape();
-    s.moveTo(pts[0][0], pts[0][1]);
-    for (let i = 1; i < pts.length; i += 2) s.quadraticCurveTo(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]);
-    return new THREE.ExtrudeGeometry(s, { depth: 0.03 * k, bevelEnabled: false, curveSegments: 5 });
-  };
-  /* fins are drawn in the z-y plane (x is the thickness), then turned into place */
-  const put = (geo, x, y, z, rx = 0, ry = 0, rz = 0) => {
-    const o = new THREE.Mesh(geo, grey);
-    o.position.set(x * k, y * k, z * k);
-    o.rotation.set(rx, ry, rz);
-    g.add(o);
-    return o;
-  };
-  const S = (a) => a.map((p) => [p[0] * k, p[1] * k]);
-  /* shapes in x-y (x back along the body); turned so x runs along +z */
-  const dorsal = finShape(S([[0, 0], [0.12, 0.3], [0.42, 0.46], [0.4, 0.2], [0.5, 0], [0.25, -0.04], [0, 0]])),
-    dorsal2 = finShape(S([[0, 0], [0.04, 0.08], [0.14, 0.12], [0.14, 0.05], [0.18, 0], [0.09, -0.02], [0, 0]])),
-    pect = finShape(S([[0, 0], [0.16, 0.06], [0.62, -0.08], [0.36, -0.14], [0.16, -0.2], [0.04, -0.1], [0, 0]])),
-    tailUp = finShape(S([[0, 0], [0.16, 0.26], [0.5, 0.62], [0.36, 0.3], [0.2, 0.02], [0.1, -0.02], [0, 0]])),
-    tailLo = finShape(S([[0, 0], [0.1, -0.12], [0.2, -0.3], [0.16, -0.12], [0.18, 0], [0.1, 0.02], [0, 0]]));
-  put(dorsal, 0.015, 0.54, -0.45, 0, -Math.PI / 2);
-  put(dorsal2, 0.14, 0.34, 0.98, 0, -Math.PI / 2 - 0.25);
-  put(tailUp, 0.3, 0.27, 1.44, 0, -Math.PI / 2 - 0.5);
-  put(tailLo, 0.3, 0.27, 1.44, 0, -Math.PI / 2 - 0.5);
-  /* the side fins lie out flat on the deck */
-  const pl = put(pect, 0.24, 0.14, -0.86, Math.PI / 2 - 0.1, -Math.PI / 2 + 0.9, 0),
-    prt = put(pect, -0.24, 0.17, -0.86, -Math.PI / 2 + 0.1, -Math.PI / 2 - 0.9, 0);
-  void pl;
-  void prt;
-  /* eyes and gill slits */
-  for (const s of [-1, 1]) {
-    mesh(new THREE.SphereGeometry(0.022 * k, 8, 6), solid(0x0c0d0e, 0.3), s * 0.168 * k, 0.33 * k, -1.42 * k, g);
-    for (let i = 0; i < 5; i++) {
-      const sl = box(0.008 * k, 0.15 * k, 0.012 * k, solid(0x3a4248, 0.7), s * (0.285 + i * 0.008) * k, 0.3 * k, (-1.06 + i * 0.065) * k, g);
-      sl.rotation.z = s * 0.25;
-      sl.rotation.x = -0.15;
+export function shark(L = 3.4, swimming = false) {
+  const g = grp(), k = L / 3.4;
+  g.scale.setScalar(k);
+  // Sections from nose to caudal peduncle: z, half breadth, half depth, centre height.
+  const stations = [
+    [-1.7,.003,.004,.268],[-1.67,.085,.035,.27],[-1.58,.156,.074,.27],
+    [-1.43,.214,.125,.266],[-1.22,.254,.19,.264],[-.92,.292,.244,.273],
+    [-.57,.303,.269,.288],[-.19,.278,.25,.285],[.2,.227,.205,.272],
+    [.56,.157,.149,.256],[.88,.089,.10,.246],[1.1,.052,.066,.249],
+    [1.23,.047,.059,.282],[1.36,.014,.02,.404]
+  ];
+  const back = new THREE.Color(0x394e5b), flank = new THREE.Color(0x88979a), belly = new THREE.Color(0xe6e3d6);
+  const material = new THREE.MeshStandardMaterial({vertexColors:true, roughness:.4, side:THREE.DoubleSide});
+  // Connect elliptical sections. The fin sections narrow towards both edges.
+  function loft(rows, section) {
+    const points = [], colors = [], faces = [], n = swimming ? 10 : 24;
+    for (let i=0; i<rows.length; i++) for (let j=0; j<n; j++) {
+      const a = 2*Math.PI*j/n, [x,y,z,c] = section(rows[i], Math.sin(a), Math.cos(a));
+      points.push(x,y,z); colors.push(c.r,c.g,c.b);
+      const u=i*n+j, v=i*n+(j+1)%n;
+      if (i) faces.push(u-n,u,v,v,v-n,u-n);
     }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
+    geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+    geo.setIndex(faces); geo.computeVertexNormals();
+    g.add(new THREE.Mesh(geo,material));
   }
-  g.traverse((o) => (o.userData.noBatch = true));
-  /* The body can bend, so a caught shark thrashes (owner, 25 November 2026: "no wriggle or any kind of animation for the shark"). Every part is
-     baked into the shark's own frame and keeps its rest shape; wriggle(a, ph) sweeps the body side to side in a wave that runs back along it, the
-     head nearly still and the tail swinging most, and curls it up a little (b) as a hooked fish does. wriggle(0) puts it back straight. */
-  g.updateMatrixWorld(true);
-  const parts = [];
-  for (const o of [...g.children]) {
-    if (!o.isMesh) continue;
+  const curve = z => .075*Math.max(0,z-.1)**2;
+  loft(stations, ([z,w,h,y],s,c) => {
+    const shade = flank.clone().lerp(back,Math.max(0,c));
+    shade.lerp(belly, THREE.MathUtils.smoothstep(-c+.045*Math.sin(z*13),.13,.47));
+    return [curve(z)+s*w,y+h*c,z,shade];
+  });
+  // Each row sets span, leading edge, trailing edge and thickness.
+  function upright(rows) {
+    loft(rows, ([y,z,end,w],s,c) => [curve(z)+s*w,y,z+(end-z)*(1+c)/2,back.clone().lerp(flank,.24+.13*c)]);
+  }
+  upright([[.48,-.61,-.04,.056],[.62,-.46,-.1,.046],[.8,-.32,-.12,.027],[.947,-.16,-.09,.012],[.97,-.092,-.083,.002]]);
+  upright([[.31,.66,.97,.023],[.423,.79,.895,.014],[.466,.868,.873,.002]]);
+  upright([[.018,1.393,1.397,.002],[.08,1.29,1.39,.014],[.22,1.12,1.33,.037],[.31,1.135,1.34,.044],[.48,1.272,1.45,.027],[.675,1.46,1.61,.018],[.715,1.51,1.59,.013],[.825,1.663,1.7,.003]]);
+  for (const side of [-1,1]) {
+    function paired(rows) {
+      loft(rows, ([x,y,z,end,w],s,c) => [side*x,y+w*s,z+(end-z)*(1+c)/2,flank.clone().lerp(s>0?back:belly,.52)]);
+    }
+    paired([[.18,.184,-.95,-.39,.061],[.35,.142,-.77,-.38,.046],[.57,.113,-.55,-.285,.028],[.79,.103,-.23,-.145,.011],[.823,.106,-.131,-.127,.002]]);
+    paired([[.092,.147,.2,.57,.03],[.24,.096,.42,.57,.022],[.286,.088,.58,.59,.002]]);
+    if (swimming) continue;
+    const dark = solid(0x263038,.48);
+    const crease = (points,r) => {
+      const path = new THREE.CatmullRomCurve3(points.map(([x,y,z])=>new THREE.Vector3(side*x,y,z)));
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(path,10,r,5,false),dark));
+    };
+    for (let i=0;i<5;i++) {
+      const z=-1.19+.057*i, x=.258+.007*i;
+      crease([[x-.029,.366,z],[x,.29,z-.021],[x-.006,.205,z-.018],[x-.039,.15,z+.004]],.006);
+    }
+    crease([[0,.198,-1.585],[.104,.193,-1.536],[.17,.19,-1.43],[.209,.196,-1.345]],.006);
+    mesh(new THREE.SphereGeometry(.011,8,6),dark,side*.135,.24,-1.596,g);
+    mesh(new THREE.SphereGeometry(.029,14,10),solid(0x586361,.31),side*.204,.311,-1.417,g);
+    mesh(new THREE.SphereGeometry(.021,12,8),solid(0x0b1217,.13),side*.218,.313,-1.42,g);
+    mesh(new THREE.SphereGeometry(.0045,6,5),solid(0xd4e1df,.2),side*.235,.322,-1.426,g);
+  }
+  // Bake the eye and crease offsets into the same deformation space as the skin.
+  const parts = g.children.map(o => {
+    o.userData.noBatch = true;
     o.updateMatrix();
-    const geo = o.geometry.clone();
-    geo.applyMatrix4(o.matrix);
+    const geo = o.geometry.clone().applyMatrix4(o.matrix);
     o.geometry = geo;
-    o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1);
-    parts.push({ geo, rest: Float32Array.from(geo.attributes.position.array) });
-  }
-  const head = -1.7 * k, len = 3.25 * k;
-  g.userData.wriggle = (a = 0, ph = 0, b = 0) => {
-    for (const { geo, rest } of parts) {
-      const P = geo.attributes.position, arr = P.array;
-      for (let i = 0; i < arr.length; i += 3) {
-        const z = rest[i + 2], u = Math.max(0, Math.min(1, (z - head) / len)), w = 0.12 + 0.88 * u * u;
-        arr[i] = rest[i] + a * k * w * Math.sin(ph - u * 4.2);
-        arr[i + 1] = rest[i + 1] + b * k * (u - 0.35) * (u - 0.35);
-        arr[i + 2] = z;
+    o.position.set(0,0,0);
+    geo.computeBoundingSphere();
+    geo.boundingSphere.radius += .55;
+    return {geo, rest:geo.attributes.position.array.slice()};
+  });
+  let moving = false;
+  g.userData.wriggle = (strength=0, phase=0, curl=0) => {
+    if (!moving && !strength && !curl) return;
+    moving = !!(strength || curl);
+    for (const {geo,rest} of parts) {
+      const pos = geo.attributes.position;
+      for (let i=0; i<rest.length; i+=3) {
+        const x=rest[i], y=rest[i+1], z=rest[i+2], u=(z+1.7)/3.4;
+        const wave=phase-u*5.1, amp=strength*u*u;
+        const sweep=amp*Math.sin(wave);
+        // Turn each section with the lateral wave and flex the extended fin tips.
+        const slope=strength*u*(2*Math.sin(wave)-5.1*u*Math.cos(wave))/3.4;
+        pos.array[i]=x+ sweep;
+        pos.array[i+1]=y+curl*(u-.35)**2+strength*Math.max(0,Math.abs(x)-.32)*(.36+.28*Math.sin(phase-.8));
+        pos.array[i+2]=z-(x-curve(z))*slope;
       }
-      P.needsUpdate = true;
-      geo.computeBoundingSphere();
+      pos.needsUpdate=true;
+      if (!swimming && geo.attributes.color) geo.computeVertexNormals();
     }
   };
   return g;

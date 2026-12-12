@@ -69,6 +69,41 @@ Checked objective destinations and sampled dialogue, Look views and earthquake s
 
 Checked 14 objective steps, seven dialogue openings and the Wint transition. Sampled 52 caption cues across seven Looks and eight films in staged landscape views. Reframed the stopwatch and moved the baton shot and interaction to its table. Verified both retakes. The relay now ends on the recorded world record result. Removed the unsupported hug line after sampling. Recheck the last lap and finish in motion. Staged captures bypassed voice timing and did not verify continuous animation, portrait mode or audio.
 
+## Bog Walk
+
+Scripted all six chapters to The End and sampled landscape dialogue frames. Corrected both board focus points. The ruins board now allows manual rereading after step 61 and gives the requested speaker priority. Replayed the final chapter and saw one board card. The test driver now allows time for chapter offers.
+
+## Pirates of Negril and Shark Papers
+
+Scripted runs reached steps 64 and 48 respectively. Corrected the reversed Pirates courtroom targets and repeated the run. Shark Papers already matched the paper locations. These runs skip cinematics and do not verify every visual, audio cue or normal walking approach.
+
+## Cutscene follow-up for Bog Walk, Pirates of Negril and Shark Papers
+
+Compared landscape renders with the active caption text. For the two maritime games, sampled every film at the camera keys, near each caption onset and midway through the cue, and at the end. Retook the changed shots. These were stepped browser captures at a 640 by 360 viewport. They do not establish continuous motion quality, voice synchronization, subtitle layout or portrait framing.
+
+- Bog Walk completed the six-chapter story with the tram route and the water sequence enabled. Checked the station notice, midnight change, power shutdown, tram departure and ride, Tube entry, boots, trickle, rising water, darkness, escape, train and ruins board. The special train was largely hidden from the conversation position. A separate camera now follows it past the station. Replayed the yard chapter to verify the arrival.
+- Checked three frames per Look for nine Pirates observations and eight Shark Papers observations. The night Look now frames both lanterns and the approaching light through the last caption.
+- Pirates covered the yard, Dry Harbour Bay, Negril and sentencing. Raised the closing yard angle above a bystander and widened the views of the two ships. Dillon going ashore remains in the written account because that action is off camera.
+- Shark Papers covered dawn, the catch, the boat coming alongside and the verdict. Moved the stowed boat forward and aligned the exposed hatch with the paper placement. Reframed the catch from outside the rail to clear the crew and sail. The species is unspecified. The new shark uses a general countershaded body and a traveling tail motion. Checked the lift and settling on deck at additional intervals and replayed through step 48.
+
+## Air Jamaica
+
+[DC-8 comparison](air-jamaica-20261212/DC8.jpg) · [DC-9 comparison](air-jamaica-20261212/DC9.jpg) · [A320 comparison](air-jamaica-20261212/A320.jpg)
+
+Each pair uses the same Chromium camera and lighting with the game models isolated. The A320 had a gap across the front and the DC-9 glass curved up over the roof. Both now have separate panes and frames fitted to horizontal sections of the nose, with closed nose tips. The DC-8 retains the supplied model with the posts mapped along the slope of its glass. The pane shapes approximate the reference photographs. The full views show the extent of the changes.
+
+The gallery and chef goals now ask for a conversation. The shared Automatic Look check now gets the place's close-up target for each observation. Opening the keepsake box remains a deliberate button press. No voices changed.
+
+**Visual review.** Sampled all five films in landscape and portrait in Chromium. Checked the 1969 departure, cockpit approach, 1994 colours, second departure and last landing against the captions. Moved the first departure camera behind the families to show them and the moving steps together. Retook the opening and move over the rail. Sampled 13 conversation openings including the seated passengers, and the ten Look sequences using staged positions. The A320 flag fell outside the portrait view. The name and flag now have separate angles on their own lines.
+
+**Automation.** The scripted run reached step 96. Place, carry and layout checks reported zero issues. The 438 passing tests include a front glass and centre post check. The playthrough skips cinematic timing.
+
+**Continuous playback follow-up.** Ran all five films at normal speed in Chromium with audio enabled and no seeking. All 24 caption texts and playing clip IDs matched. The film clocks advanced without reversing. The first last-landing recording started 0.18 seconds late. Moved its caption and voice cue to 0.6 seconds to allow loading, keeping the original recording. Replayed the first nine seconds and both voices started on their caption frames. Timing used Web Audio playback data. Drawing was suppressed for that run. In a separate continuous departure run, inspected eight rendered frames from 5.9 to 8.43 seconds showing the family waving and the stairs moving away.
+
+At step 42, facing away gave zero automatic clicks. Facing the aircraft with a temporary solid mesh in the way still gave zero. Removing it without moving triggered exactly one click and opened the Look.
+
+**Still open.** Check ordinary walking approaches, other Look locations, full-speed rendering on devices and spoken delivery by ear. Check the final tail logo in sunset light on a phone. It was dark in the browser sample.
+
 ## Remaining review
 
 The remaining games have not yet received this complete review. Their existing build/smoke results must not be reported as full visual approval.

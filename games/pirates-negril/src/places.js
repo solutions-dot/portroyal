@@ -460,11 +460,20 @@ function deck({ night = false } = {}) {
   if (night) {
     place(rackam, [-9.5, SEA + 1.0, -14, 0.25]);
     /* where you look for the lights: Rackam's two, and the one coming */
-    Q.lookViews = { lights: { p: [0.6, 1.9, 7.4], look: [-9.5, SEA + 3.2, -14], fov: 34 } };
+    Q.lookViews = { lights: { p: [-4, 2.5, -0.8], look: [-9, SEA + 3.2, -7.5], fov: 49 } };
+    // Only the approaching light is visible before Barnet enters the night scene.
+    const distant = Q.approachingLight = dyn(S.hornLantern(3));
+    Q.group.add(distant);
+    distant.visible = false;
+    Q.reveal.lights = (k) => {
+      distant.position.set(-35 + 10 * k, SEA + 3, -13 + 2 * k);
+    };
     Q.lookFirst = {};
   }
   Q.enter = (stage) => {
     if (night) {
+      Q.approachingLight.visible = stage === 42;
+      if (stage === 42) Q.reveal.lights(0);
       barnet.visible = stage < 43 ? false : true;
       place(barnet, stage < 43 ? [-60, SEA + 1.2, 70, 0.9] : stage < 45 ? [-60, SEA + 1.2, 70, 0.9] : [-5.2, SEA + 1.0, 4.0, 0.15]);
       for (const k of ["hosea", "eaton"]) void k;

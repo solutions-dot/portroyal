@@ -518,3 +518,45 @@ import './framing.mjs';
 import './talk-cam.mjs';
 import './follow-lead.mjs';
 import './return-talk.mjs';
+
+test('Shark Papers: the tail flexes more than the nose and settles without drift', async () => {
+  const { shark } = await import('../games/shark-papers/src/ships.js');
+  for (const swimming of [true, false]) {
+    const fish = shark(3.4, swimming);
+    const parts = fish.children.map(o => o.geometry.attributes.position.array);
+    const rest = parts.map(a => a.slice());
+    fish.userData.wriggle(0.3, 0.2);
+    let nose = 0, tail = 0;
+    parts.forEach((vertices, part) => {
+      assert.ok(vertices.every(Number.isFinite));
+      for (let i = 0; i < vertices.length; i += 3) {
+        const z = rest[part][i + 2], dx = Math.abs(vertices[i] - rest[part][i]);
+        if (z < -1.4) nose = Math.max(nose, dx);
+        if (z > 1.4) tail = Math.max(tail, dx);
+      }
+    });
+    assert.ok(nose < 0.01 && tail > 0.15);
+    fish.userData.wriggle(0.2, 3, 0.1);
+    fish.userData.wriggle(0);
+    assert.deepEqual(parts, rest);
+  }
+});
+
+test('Air Jamaica front glass spans both sides of a narrow centre post', async () => {
+  const { Raycaster } = await import('three');
+  const { flightDeck, DC9, A320 } = await import('../games/air-jamaica/src/planes.js');
+  for (const spec of [DC9, A320]) {
+    const scene = new Scene();
+    flightDeck(scene, spec);
+    const ray = new Raycaster();
+    const front = (z) => {
+      ray.set(new Vector3(24, spec.Y0 + 0.5, z), new Vector3(-1, 0, 0));
+      return ray.intersectObjects(scene.children)[0].object.material;
+    };
+    const glass = front(0.35);
+    assert.equal(front(-0.35), glass);
+    assert.equal(front(0.1), glass);
+    assert.notEqual(front(0.01), glass);
+    assert.ok(glass.color.r < front(0.01).color.r);
+  }
+});

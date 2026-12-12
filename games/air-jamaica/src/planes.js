@@ -21,7 +21,6 @@ const M = {
   seam: own(0x55595a, 0.7),
   tyre: own(0x1b1d1c, 0.92),
   glass: own(0x0f1a20, 0.12, 0.5),
-  frame: own(0x2a2f31, 0.5, 0.2),
   rim: own(0xd2d4cf, 0.45, 0.3), /* pale rims round the cabin windows (photograph of 6Y-JGB) */
   reveal: (() => { const m = own(0xb8bcb9, 0.6, 0.2); m.side = THREE.DoubleSide; return m; })(),
   cabin: own(0x5a5650, 0.9),
@@ -62,7 +61,7 @@ export const DC8 = {
   stripeEnd: 17.6, roofEnd: 18.3, /* both begin just behind the forward door, the cockpit area all white (photograph of 6Y-JGB, 25 November 2026; they ran on round the windscreen). Earlier: where the orange stripe and the yellow roof band stop; the nose beyond is white (photograph 6Y-JIJ, Airliners Gallery image 102905) */
   title: { x: 8.4, w: 6.2 },
   flag: { x: -14.5, dy: -0.3 },   /* low on the rear body, in the white under the window stripe, aft of the wing, where the registration goes (the 727 photograph 6Y-JMO and the 1969 postcard; owner, 30 November 2026: "flag placement is off"). It sat mid-body against the pink line */
-  cockpit: { x: 19.45, front: 20.95, n: 0, painted: false }, /* the glass and its frames are the model's own (parts) */ /* the glass 2.0 to 3.5 m behind the tip, 0.57 to 1.14 m above the body's centre line, its front edge leaning back (the model) */ /* as on the DC-9: just ahead of the door, high on the nose */ /* side panes and the windscreen block: high on the nose, above the window line (photograph 6Y-JIJ) */
+  cockpit: { x: 19.45, posts: [0, 40, 66, 90], sill: 0.47, brow: 0.83 }, /* fallback without the packed DC-8 */
 };
 export const DC9 = {
   name: "DC-9-30",
@@ -83,7 +82,7 @@ export const DC9 = {
   stripeEnd: 13.7, roofEnd: 14.3, /* just behind the forward door (photograph of 6Y-JGB) */
   title: { x: 4.9, w: 5.6 },
   flag: { x: -3.0, onEngine: true }, /* the flag is on the engine pod (photograph 6Y-JIJ) */
-  cockpit: { x: 15.1, front: 16.4, painted: true, side: { xb: 15.1, xf: 16.4, lo: 0.17, hi: 0.9, lean: 0.33, posts: [15.95, 15.55] } }, /* glass 1.8 to 3.1 m behind the tip, as on the DC-8 model scaled */
+  cockpit: { x: 15.1, posts: [0, 31, 60, 90], sill: 0.22, brow: 0.77 },
 };
 
 /* The Airbus A320, in the airline's later look (the blue tail: ref-a320-blue-tail.jpg, ref-a340-blue-tail.jpg, ref-727-and-a321.jpg). Published
@@ -105,7 +104,7 @@ export const A320 = {
   stripeEnd: 99, roofEnd: 14.6,
   title: { x: 6.0, w: 9.6, dy: 1.36 },
   flag: { x: 15.9, dy: -1.45 }, /* on the white under the blue (photograph) */
-  cockpit: { x: 14.95, dx: 0.5, n: 3, dy: 0.95, front: 17.15, glassEnd: 18.15, painted: true, a320: true }, /* panes a little shorter than first drawn (the owner's photograph) */ /* the flight deck's glass, from the last side window's back edge to the windscreen's front (photograph) */ /* windows painted into the skin (noseWindows) */
+  cockpit: { x: 14.95, posts: [0, 15, 39, 90], sill: 0.32, brow: 0.94 },
   tipFence: true, /* the A320's wingtip fences: a small arrowhead plate standing above and below each wing tip */
   tailBlue: -8.6, /* where the bands start to sweep up toward the fin; behind it the rear body is dark blue */
 };
@@ -177,72 +176,51 @@ function skinTexture(len) {
     x.fillStyle = g; x.fillRect(0, H * 0.38, W, H * 0.24); /* the belly (v about 0.5) picks up a little grime */
   }));
 }
-/* The A320's flight deck windows, painted into the skin (ref-a320-blue-tail.jpg; owner, 25 November 2026: the nose was "all wrong", a dark slab on
-   top and black squares at the sides). A black band wraps round the nose; the windows sit in it as dark glass with thin pale frames: the two side
-   windows and the windscreen, whose panes run round the front. Toward the front the band and the glass slope down with the nose, and the black
-   dips below the windscreen to the orange. Painted by height, so the band goes right round the front with no seam. Returns a colour or null. */
-function noseWindows(S, x, dy) {
-  const C = S.cockpit;
-  if (!C.painted) return null;
-  if (C.side) {      /* drawn in side view at fixed heights (h above the body's level centre line), as measured on the DC-8 model */
-    const W = C.side, h = dy + centreY(S, x) - S.Y0, fr = 0.06;
-    if (h < W.lo || h > W.hi) return null;
-    const front = W.xf - (h - W.lo) / (W.hi - W.lo) * W.lean;
-    if (x < W.xb || x > front) return null;
-    if (h < W.lo + fr || h > W.hi - fr || x < W.xb + fr || x > front - fr) return 0xe8e8e2;
-    for (const px of W.posts) if (Math.abs(x - px + (h - W.lo) * 0.35) < fr / 2) return 0xe8e8e2;
-    return 0x16222a;
+/* Wrap the glass around the nose in horizontal sections. In side projection the two
+   front panes disappeared where the top of the nose dropped below the glass.
+   Post angles and heights approximate the photos ref-a320-blue-tail and ref-dc9-6Y-JGB. */
+export function flightDeck(g, S) {
+  const { x, posts, sill, brow } = S.cockpit;
+  const frame = own(WHITE, 0.4, 0.15), glass = own(0x253d4e, 0.16, 0.28);
+  const blue = S.livery === "blue";
+  for (const side of [-1, 1]) {
+    const panel = (start, end, bottom, top, lift, material) => {
+      const pos = [], idx = [], cols = 16, rows = 8;
+      for (let i = 0; i <= cols; i++) {
+        const angle = lerp(start, end, i / cols);
+        const front = Math.max(0, 1 - angle / posts[1]);
+        for (let j = 0; j <= rows; j++) {
+          const height = lerp(bottom, top, j / rows);
+          const v = (height - sill) / (brow - sill);
+          const y = S.Y0 + height - (blue ? front * lerp(0.19, 0.08, v) : 0);
+          const a = THREE.MathUtils.degToRad(angle + v * Math.min(angle * 0.18, 4));
+          const dx = Math.cos(a), dz = Math.sin(a);
+          /* Intersect a ray from inside the cockpit with the same rings as the skin. */
+          let lo = 0, hi = 5;
+          for (let k = 0; k < 15; k++) {
+            const d = (lo + hi) / 2, u = x + d * dx;
+            if (Math.hypot(d * dz, y - centreY(S, u)) < radiusAt(S, u)) lo = d;
+            else hi = d;
+          }
+          pos.push(x + (lo + lift) * dx, y, side * (lo + lift) * dz);
+          if (i && j) {
+            const p = i * (rows + 1) + j, q = p - rows - 1;
+            if (side > 0) idx.push(q - 1, q, p, q - 1, p, p - 1);
+            else idx.push(q - 1, p, q, q - 1, p - 1, p);
+          }
+        }
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+      geo.setIndex(idx);
+      geo.computeVertexNormals();
+      mesh(geo, material, 0, 0, 0, g);
+    };
+    if (blue) panel(0, 30, sill - 0.16, sill - 0.03, 0.016, M.glass);
+    panel(0, 91, sill - 0.045, brow + 0.045, 0.032, frame);
+    for (let i = 1; i < posts.length; i++)
+      panel(posts[i - 1] + 0.85, posts[i] - 0.85, sill + 0.025, brow - 0.02, 0.05, glass);
   }
-  /* Measured from the enlarged photograph (ref-a320-blue-tail.jpg, the nose): no band round the windows. Each pane is dark glass in a broad white
-     frame, low on the nose (a fifth to a half of the radius up at the side windows); the white cap comes down to their tops. The windscreen's front
-     panes climb over the top of the nose to its centre post. The only black is a strip under the windscreen that runs forward and down to the nose
-     tip, over the pink. Heights are shares of the radius round the drooping nose's own centre. */
-  const r = radiusAt(S, x), back = C.x, xf = C.front, tip = S.profile[S.profile.length - 1][0], L = C.lo || [0.17, 0.32], U = C.hi || [0.5, 0.55];
-  const f = Math.max(0, Math.min(1, (x - back) / (xf - back))), ff = f * f;
-  const g0 = r * (L[0] + L[1] * ff), g1 = r * (U[0] + U[1] * ff), fr = C.frame || 0.045;
-  const glassBack = back + Math.max(0, dy - g0) * 0.3, xg = C.glassEnd;
-  /* the windscreen's front panes run on over the top of the nose to xg, their foot at half the radius: from the front they read as glass across
-     the top of the nose with the black strip under it, as in the photograph */
-  if (x >= glassBack && x <= xg && dy >= g0 && dy <= g1) {
-    if (dy > g1 - fr || dy < g0 + fr || x < glassBack + fr || x > xg - fr || Math.abs(x - xf) < fr / 2) return 0xeeeeea;
-    for (const px of C.posts || [back + 0.55, back + 1.32]) if (Math.abs(x - px - (dy - g0) * 0.3) < fr / 2) return 0xeeeeea;
-    return 0x16222a;
-  }
-  if (C.noStrip) return null;   /* the first look has no black under its windscreen: the nose is white (photograph of 6Y-JGB) */
-  /* the black strip: from under the sliding window's front, deepening forward under the windscreen, then down round the nose to the tip */
-  const bs = back + 1.32;
-  if (x > bs) {
-    const k = Math.min(1, (x - bs) / (xf - bs)), rf = radiusAt(S, xf);
-    if (x <= xf) { if (dy < g0 && dy > g0 - 0.38 * k * k) return 0x101214; }
-    else {
-      /* ahead of the windscreen only a narrow strip, sloping down toward the tip and ending short of it; above it the nose is white (the photograph,
-         seen from the front: the black covered the whole tip) */
-      const u = Math.sqrt((x - xf) / (tip - xf)), sb = lerp(rf * 0.49 - 0.38, -0.05, u), st = sb + lerp(0.3, 0.12, u);
-      if (u < 0.88 && dy > sb && dy < st && (dy < g0 || x > xg)) return 0x101214;
-      if (x > xg && dy >= st) return WHITE;
-    }
-  }
-  return null;
-}
-/* The A320's flight deck, drawn as the photograph shows it from the side (ref-a320-blue-tail.jpg; owner, 25 November 2026: "very wrong, try a different
-   approach"): x along the body, h the height above the body's level centre line (not the drooping nose's). A row of four panes with level bottoms in the
-   top of the orange band, their tops level, then curving down over the nose; each pane dark, in a broad white frame, the posts leaning back. Above them
-   the white cap, which reaches back over the forward door; ahead of them the nose is white down to a short black strip under the front panes, then
-   orange, pink and blue round the tip. Returns a colour, or null where the bands below decide. */
-function a320Nose(S, x, h) {
-  if (!S.cockpit.a320) return null;
-  /* panes about as tall as the orange band is deep, the front pane's foot sloping down toward the nose (the photograph) */
-  const XB = 14.95, XF = 17.95, bot = (q) => 0.27 - Math.max(0, q - 16.5) * 0.2, top = (q) => (q < 16.45 ? 1.08 : 1.08 - (q - 16.45) * 0.55), fr = 0.06, G0 = bot(x);
-  const back = XB + Math.max(0, h - G0) * 0.25;
-  if (x >= back && x <= XF && h >= G0 && h <= top(x)) {
-    if (h < G0 + fr || h > top(x) - fr || x < back + fr || x > XF - fr) return 0xf2f2ee;
-    for (const px of [15.62, 16.32, 17.0]) if (Math.abs(x - px - (h - G0) * 0.3) < fr / 2) return 0xf2f2ee;
-    return 0x16222a;
-  }
-  const capBack = h > 1.08 ? 14.75 - (h - 1.08) * 1.1 : back;
-  if (h > G0 && x > capBack && (x > back || h > 0.77) && (h > top(Math.min(x, XF)) - 0.02 || x < back)) return 0xf1efe8;   /* white only over the panes and behind them: ahead of the front pane the black strip and the bands run on to the tip */   /* the white cap over and ahead of the windows */
-  if (x > 16.6 && x < 18.7 && h < top(Math.min(x, XF)) && h > bot(Math.min(x, XF)) - 0.08 - (x - 16.6) * 0.08) return 0x111315;   /* the black under and ahead of the front panes, up to the white cap, sweeping down toward the tip (the photograph) */   /* the black strip under the front panes, tapering forward */
-  return null;
 }
 function liveryPaint(S) {
   const C = (h) => new THREE.Color(h);
@@ -253,8 +231,7 @@ function liveryPaint(S) {
     /* toward the nose the bands are painted at fixed heights, level, and the drooping nose passes down through them, so its tip is pink and blue
        (owner, 25 November 2026, the photograph: measured from the nose's own centre line, every band bent down with it) */
     const dy = x > 0 ? dy0 + centreY(S, x) - S.Y0 : dy0;
-    const n = a320Nose(S, x, dy);
-    if (n !== null) return C(n);
+    if (x > S.cockpit.x && dy > 0.77) return C(WHITE);
     /* the blue-tail look: a yellow roof, then orange (the windows), pink, a thin purple line, a blue stripe and a white belly; toward the tail the bands
        sweep up into the fin and the body behind and below them is dark blue. The nose has no yellow: its top is white. */
     const lift = x < S.tailBlue ? (S.tailBlue - x) * 0.42 : 0, d = dy - lift;
@@ -272,8 +249,6 @@ function liveryPaint(S) {
     if (d > -1.08) return C(NAVY);
     return x < S.tailBlue - 1.6 - (dy + 2) * 0.3 ? C(NAVY) : C(WHITE);
   } : (dy, x) => {
-    const w = noseWindows(S, x, dy);
-    if (w) return C(w);
     if (x > S.roofEnd) return C(WHITE);
     if (dy <= 1.0 && x > S.stripeEnd - (dy - 0.3) * 1.2) return C(WHITE); /* the orange stripe ends behind the forward door in a slant; the yellow runs on */
     return C(ribbonColour(S, x, dy + centreY(S, x) - S.Y0));
@@ -284,7 +259,7 @@ function fuselage(S, holes = []) {
   const paint = liveryPaint(S);
   const x0 = S.profile[0][0], x1 = S.profile[S.profile.length - 1][0], TAU = Math.PI * 2;
   /* the rings along the body and the lines round it, with the edges of every hole added exactly, so a cut-out has straight, clean edges */
-  const xs = [], as = [];
+  const xs = S.profile.map(([x]) => x), as = [];
   for (let i = 0; i <= 150; i++) xs.push(lerp(x0, x1, i / 150));
   for (let x = x0; x < S.lift.from + 0.5; x += 0.06) xs.push(x); /* where the tail cone rises, the stripes cross the rings on a slant: fine rings keep their edges smooth */
   for (let j = 0; j < 160; j++) as.push((j / 160) * TAU);
@@ -294,7 +269,7 @@ function fuselage(S, holes = []) {
   const inHole = (x, a) => holes.some((h) => { const lo = wrap(Math.min(h.a0, h.a1)), hi = wrap(Math.max(h.a0, h.a1)); return x > h.x0 && x < h.x1 && (lo <= hi ? a > lo && a < hi : a > lo || a < hi); });
   const pos = [], uvs = [], Mn = as.length, DY = 2.2; /* the paint is a picture: u along the body, v the height above the centre line (from -DY to +DY), so every stripe's edge is sharp per pixel */
   const UV = (q) => [(q[0] - x0) / (x1 - x0), (q[1] - centreY(S, q[0]) + DY) / (2 * DY)];
-  const P = (x, a) => { const r = radiusAt(S, x), cy = centreY(S, x); return [x, cy + Math.cos(a) * r, Math.sin(a) * r]; };
+  const P = (x, a) => { const r = x === x1 ? 0 : radiusAt(S, x), cy = centreY(S, x); return [x, cy + Math.cos(a) * r, Math.sin(a) * r]; };
   for (let i = 0; i < xs.length - 1; i++) {
     if (xs[i + 1] - xs[i] < 1e-5) continue;
     for (let j = 0; j < Mn; j++) {
@@ -600,22 +575,29 @@ function jetFromModel(S, opts, MODEL) {
     const k = Object.keys(mats).find((n) => o.name.startsWith(n) || (o.parent && o.parent.name.startsWith(n))) || "metal";
     o.material = mats[k];
     if (k === "glass") {
-      /* the model's windscreen is one sheet (its posts were only in its old picture): a picture laid on from above gives it the centre post between the
-         two front panes and the posts between the side panes, pale like the frames, as on a DC-8 */
-      const pos = o.geometry.attributes.position, v = new THREE.Vector3(), q = [];
-      for (let i = 0; i < pos.count; i++) q.push(v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld).clone());
-      const gx0 = Math.min(...q.map((p) => p.x)), gx1 = Math.max(...q.map((p) => p.x)), gz = Math.max(...q.map((p) => Math.abs(p.z))) + 0.01;
-      const uv = new Float32Array(pos.count * 2); q.forEach((p, i) => { uv[i * 2] = (p.x - gx0) / (gx1 - gx0); uv[i * 2 + 1] = (p.z + gz) / (2 * gz); });
-      o.geometry = o.geometry.clone(); o.geometry.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
-      const gt = cv(512, 512, (x, W, H) => {
-        x.fillStyle = "#4a6878"; x.fillRect(0, 0, W, H);
-        const g2 = x.createLinearGradient(0, 0, W, 0); g2.addColorStop(0, "rgba(255,255,255,0.0)"); g2.addColorStop(0.7, "rgba(200,225,240,0.18)"); g2.addColorStop(1, "rgba(255,255,255,0.0)"); x.fillStyle = g2; x.fillRect(0, 0, W, H);   /* a little sky in it */
-        x.fillStyle = "#f1efe8"; const px = (m) => ((m - gx0) / (gx1 - gx0)) * W, pw = (m) => (m / (2 * gz)) * H;
-        x.fillRect(0, H / 2 - pw(0.035), W, pw(0.07));                                   /* the centre post */
-        for (const m of [gx1 - 0.55, gx1 - 1.05]) x.fillRect(px(m) - 5, 0, 10, H);     /* the posts between the side panes */
-        x.fillRect(0, 0, W, 6); x.fillRect(0, H - 6, W, 6); x.fillRect(0, 0, 6, H); x.fillRect(W - 6, 0, 6, H);
+      /* Follow the rake of the DC-8 glass. Projecting down from above made the
+         side posts cut diagonally across the forward panes and eyebrow windows. */
+      const pos = o.geometry.attributes.position, v = new THREE.Vector3();
+      const uv = new Float32Array(pos.count * 2);
+      for (let i = 0; i < pos.count; i++) {
+        v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+        const sweep = Math.abs(v.z) + Math.max(0, 20.57 - v.x - 0.56 * (v.y - 4.61));
+        uv[i * 2] = 0.5 + Math.sign(v.z) * sweep / 8;
+        uv[i * 2 + 1] = v.y - 4.4;
+      }
+      o.geometry = o.geometry.clone();
+      o.geometry.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+      glassM.color.set(0xffffff);
+      glassM.map = cv(1024, 128, (ctx, w, h) => {
+        const sky = ctx.createLinearGradient(0, 0, 0, h);
+        sky.addColorStop(0, "#547488");
+        sky.addColorStop(1, "#203544");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = "#f1efe8";
+        for (const post of [-1.87, -1.04, 0, 1.04, 1.87])
+          ctx.fillRect((0.5 + post / 8) * w - 4, 0, 8, h);
       });
-      o.material = new THREE.MeshStandardMaterial({ map: gt, roughness: 0.1, metalness: 0.45 }); o.material.userData.noGrain = true;
     }
     if (k === "fin") {
       const pos = o.geometry.attributes.position, uv = new Float32Array(pos.count * 2), v = new THREE.Vector3();
@@ -682,19 +664,7 @@ export function makeJet(S, opts = {}) {
   );
   gi.name = "windows"; fi.name = "windowRims";
   g.add(fi, gi);
-  /* the flight deck's windows, high on the nose above the cabin window line: on each side a short row of panes with pale frames, and across the top of
-     the nose the windscreen itself, a dark glazed block that slopes down to the front (as in the photograph of 6Y-JIJ) */
-  const C = S.cockpit;
-  if (!C.painted) for (const s of [-1, 1])
-    for (let i = 0; i < C.n; i++) {
-      const x = C.x + i * C.dx, r = radiusAt(S, x), o = onSide(S, x, Math.min(C.dy, r * 0.8), s);
-      const w = i === C.n - 1 ? 0.3 : 0.4;
-      const fr = box(w + 0.07, 0.4, 0.03, M.frame, x, o.y, o.z + s * 0.004, g);
-      const pn = box(w, 0.34, 0.04, M.glass, x, o.y, o.z + s * 0.012, g);
-      pn.rotation.x = fr.rotation.x = s > 0 ? -o.tilt : o.tilt;
-      pn.rotation.y = fr.rotation.y = s * Math.max(0, i - 1) * 0.35; /* the last pane turns in toward the front */
-    }
-  /* the windscreen: dark glass laid over the curve of the nose, in two panes either side of a centre post, with a pale frame round it */
+  flightDeck(g, S);
   const patch = (x0, x1, a0, a1, mat, lift, nx = 6, na = 6) => {
     const pos = [], idx = [];
     for (let i = 0; i <= nx; i++) {
@@ -718,17 +688,6 @@ export function makeJet(S, opts = {}) {
     g.add(m);
     return m;
   };
-  if (C.painted) {
-    /* the windscreen's centre post, along the top of the nose where the painted glass crosses it */
-    let xa = null, xb = null;
-    for (let x = C.x; x < S.profile[S.profile.length - 1][0]; x += 0.01) { const r = radiusAt(S, x); if ((C.a320 ? a320Nose(S, x, r * 0.999 + centreY(S, x) - S.Y0) : noseWindows(S, x, r * 0.999)) === 0x16222a) { if (xa === null) xa = x; xb = x; } }
-    if (xa !== null) patch(xa - 0.02, xb + 0.02, -0.022, 0.022, own(0xd9dcd8, 0.5, 0.1), 0.004, 8, 1);
-  } else {
-    const xa = C.front - 0.7, xb = C.front + 0.35, A = 0.6; /* two panes each side of a centre post, about 35 degrees round the nose each way (photograph 6Y-JIJ) */
-    patch(xa - 0.05, xb + 0.05, -A - 0.05, A + 0.05, M.frame, 0.006);
-    patch(xa, xb, -A, -0.04, M.glass, 0.014);
-    patch(xa, xb, 0.04, A, M.glass, 0.014);
-  }
   /* Doors. A closed door is painted with the plane, so only its outline shows: a thin dark seam on the curve of the skin. The open boarding door (opts.doorOpen)
      is a real opening: the skin is cut away (holes, above), a reveal 14 cm deep lines its four sides, the cabin shows inside (a dim wall, a lit ceiling
      strip, the floor at the sill), and the door itself, a thick curved slab, has swung out and forward to lie along the body beside it, on two hinge arms. */

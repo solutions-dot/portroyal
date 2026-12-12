@@ -470,7 +470,7 @@ function noticeBoard(g, P) {   /* the notice board by the turbine house door */
   const x = 3.8, z = -3.9, b = grp(g, x, 0, z); for (const s of [-1, 1]) cyl(0.06, 0.07, 2.3, M.woodDark, s * 0.92, 1.15, -0.06, b, 8);
   box(2.0, 1.4, 0.07, M.woodDark, 0, 1.55, -0.06, b); const face = mesh(new THREE.PlaneGeometry(1.86, 1.28), new THREE.MeshStandardMaterial({ map: noticeTex(false), roughness: 0.85 }), 0, 1.55, -0.02, b); face.userData.noBatch = true;
   const roof = box(2.3, 0.06, 0.42, M.woodDark, 0, 2.32, 0.02, b); roof.rotation.x = -0.2; box(2.2, 0.08, 0.1, M.woodDark, 0, 2.28, -0.08, b);
-  P.notice = face; P.walls.push([x - 1.05, z - 0.25, x + 1.05, z + 0.15]); P.spots.notice = [x, z + 1.3];
+  P.notice = face; P.noticeFocus = [x, 1.55, z - 0.02]; P.walls.push([x - 1.05, z - 0.25, x + 1.05, z + 0.15]); P.spots.notice = [x, z + 1.3];
 }
 function superHouse(g, P, kind) {   /* the superintendent's house: wooden, with a veranda facing the yard */
   const h = boardHouse(8, 6, 3.0, { wall: [214, 200, 170], roof: [140, 96, 76], seed: 5, door: { kind: 'panel', color: 0x2f5a44, frame: 0xf0eadc, metal: 0xb08a40, handle: 'knob', step: 0 } });   /* the superintendent's house: a good four-panel front door, painted green, a brass knob */ h.position.set(16.2, 0, 4.5); h.rotation.y = -PI / 2; g.add(h);
@@ -611,7 +611,7 @@ export function buildRuins() {   /* chapter 5: today, bright day among trees */
   /* the information board: two posts, a sloping panel under a little roof */
   { const x = 4.2, z = -2.2, b = grp(g, x, 0, z); for (const s of [-1, 1]) cyl(0.06, 0.06, 2.1, solid(0x2a3a34, 0.5, 0.4), s * 0.86, 1.05, 0, b, 10); box(1.9, 1.3, 0.06, solid(0x1f4a3a, 0.6), 0, 1.35, -0.02, b);
     const face = mesh(new THREE.PlaneGeometry(1.8, 1.26), new THREE.MeshStandardMaterial({ map: infoTex(), roughness: 0.6 }), 0, 1.35, 0.015, b); face.userData.noBatch = true; P.infoLit = (k) => { const c = face.material.map.image; drawInfo(c.getContext('2d'), c.width, c.height, k >= 1 ? 9 : 0.4 + k * 7.4); face.material.map.needsUpdate = true; }; const roof = box(2.1, 0.05, 0.34, solid(0x2a3a34, 0.6), 0, 2.08, 0.05, b); roof.rotation.x = -0.15;
-    box(1.82, 0.04, 0.04, solid(0x2a3a34, 0.5, 0.4), 0, 0.7, 0, b); P.walls.push([x - 1.0, z - 0.25, x + 1.0, z + 0.2]); P.spots.board = [x, z + 1.3]; }
+    box(1.82, 0.04, 0.04, solid(0x2a3a34, 0.5, 0.4), 0, 0.7, 0, b); P.walls.push([x - 1.0, z - 0.25, x + 1.0, z + 0.2]); P.boardFocus = [x, 1.35, z + 0.015]; P.spots.board = [x, z + 1.3]; }
   /* where the superintendent's house stood: its stone piers in the grass */
   for (const [x, z] of [[13.5, 1], [13.5, 4.5], [13.5, 8], [18.5, 1], [18.5, 4.5], [18.5, 8]]) { cyl(0.16, 0.2, 0.32, solid(0x9a968a, 1), x, 0.16, z, g, 8); }
   /* a low wall to sit on, a path sign, and some modern things: a bin, a bench */
