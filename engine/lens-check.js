@@ -22,20 +22,18 @@ const nameOf = (o) => {
   const m = Array.isArray(o.material) ? o.material[0] : o.material, col = m?.color ? '#' + m.color.getHexString() : '';
   return (o.name || n || o.geometry?.type || 'a mesh') + (o.name && n && o.name !== n ? ' in ' + n : '') + ' (' + o.geometry.type + ' ' + col + ', centre ' + c.toArray().map((v) => v.toFixed(1)).join(',') + ')';
 };
-/* the solid meshes of a scene, gathered once and kept until the scene's mesh count changes (a full-scene raycast walks every skinned body
-   on the CPU, which made ?test=lens time out); only meshes whose bounding sphere reaches the ray are tested */
-const _cache = new WeakMap(), _s = new THREE.Sphere(), _s2 = new THREE.Sphere();
-function solids(scene) {
-  let n = 0; scene.traverse((o) => { if (o.isMesh) n++; });
-  const c = _cache.get(scene);
-  if (c && c.n === n) return c.list;
-  const list = []; scene.traverse((o) => { if (o.isMesh && !o.isSkinnedMesh) list.push(o); });
-  _cache.set(scene, { n, list }); return list;
+/* Gather the current visible scenery so replacing a mesh does not leave stale
+   ray targets. Callers sweeping several rays can reuse this list for one probe. */
+const _s = new THREE.Sphere(), _s2 = new THREE.Sphere();
+export function solids(scene) {
+  const list = [];
+  scene.traverseVisible(o => { if (o.isMesh && !o.isSkinnedMesh) list.push(o); });
+  return list;
 }
-export function firstHit(from, dir, far, scene) {
+export function firstHit(from, dir, far, scene, candidates = null) {
   ray.set(from, dir); ray.far = far; ray.near = 0.02;
   const near = [];
-  for (const o of solids(scene)) {
+  for (const o of candidates || solids(scene)) {
     if (!solid(o)) continue;
     if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
     _s.copy(o.geometry.boundingSphere).applyMatrix4(o.matrixWorld);

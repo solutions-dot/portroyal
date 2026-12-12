@@ -572,7 +572,7 @@ const ACTIONS_FOR = {
     { label: 'Go up the back trail', st: 54, x: P.spots.backGate[0] + 1.4, z: P.spots.backGate[1] + 1.4, r: 3.0, on: () => stage === 54 && !GUNS.on && !ctr.climb, go: () => gunsIntro() },
   ],
   watch: (P) => [
-    { label: 'Look out over the valley', st: 31, x: P.spots.look[0], z: P.spots.look[1], r: 2.0, on: () => stage === 31, go: () => lookOut() },
+    { label: 'Look out over the valley', st: 31, focus: [0, 8], x: P.spots.look[0], z: P.spots.look[1], r: 2.0, on: () => stage === 31, go: () => lookOut() },
     /* forked sticks: pick one up from the pile, carry it (it shows in your hands), set it by a trench; three times (owner, 30 November 2026: "We dont
        actually pickup and carry the forked sticks") */
     { label: 'Pick up a forked stick', st: 33, x: P.spots.sticks.position.x + 0.9, z: P.spots.sticks.position.z + 0.9, r: 2.2, on: () => stage === 33 && !ctr.carry && (ctr.fork || 0) < 3, go: () => { ctr.carry = 1; const k = P.spots.sticks.children[ctr.fork || 0]; if (k) k.visible = false; heldStick(true); SFX.rustle(); refreshGoal(true); } },
@@ -580,7 +580,7 @@ const ACTIONS_FOR = {
     { label: 'Take your place', st: 41, x: P.spots.place[0], z: P.spots.place[1], r: 2.0, on: () => stage === 41 && !FIGHT.on, go: () => fightIntro() },
   ],
   newtown: (P) => [
-    { label: 'Look at the paper', st: 61, x: P.spots.paper[0] - 0.9, z: P.spots.paper[1] + 1.1, r: 2.4, on: () => stage === 61, look: 'paper', go: () => lookPaper(P) },
+    { label: 'Look at the paper', st: 61, focus: P.spots.paper, focusY: P.spots.stone.position.y + P.spots.stone.userData.top, x: P.spots.paper[0] - 0.9, z: P.spots.paper[1] + 1.1, r: 2.4, on: () => stage === 61, look: 'paper', go: () => lookPaper(P) },
   ],
 };
 
@@ -784,7 +784,7 @@ ON[64] = () => { unlock('hero'); unlock('mooretown'); unlock('journey'); const c
 /* ---------- the helper arrow: stand still or stall for a while and the goal pops open and a gold arrow shows the way ---------- */
 const NUDGE = { goal: '', since: 0, still: 0, lx: 0, lz: 0, on: false }, _nv = new THREE.Vector3();
 const ahead = (dense, d = 9) => { const [x, z] = pathAt(dense, Math.min(pathLength(dense), pathS(dense, state.x, state.z) + d)); return [x, z]; };
-const NUDGE_EXTRA = { 11: () => ahead(PL.estate.spots.trail.dense), 12: () => ahead(PL.estate.spots.trail.dense), 13: () => ahead(PL.estate.spots.trail.dense), 20: () => ahead(PL.town.spots.pathIn.dense), 53: () => [PL.town.spots.tree[0] + 2, PL.town.spots.tree[1] - 1.4] };
+const NUDGE_EXTRA = { 11: () => ahead(PL.estate.spots.trail.dense), 12: () => ahead(PL.estate.spots.trail.dense), 13: () => ahead(PL.estate.spots.trail.dense), 20: () => ahead(PL.town.spots.pathIn.dense) };
 function nudgeTarget() {
   const P = P_(); if (!P) return null; if (ctr.climb && cur === 'town') return ahead(P.spots.back.dense); if (NUDGE_EXTRA[stage]) return NUDGE_EXTRA[stage](); let bestT = null, bd = 1e9; for (const n of P.people) if (n.m && n.m.visible && wantsTalk(n)) { const d = Math.hypot(state.x - n.x, state.z - n.z); if (d < bd) { bd = d; bestT = [n.x, n.z]; } } if (bestT) return bestT;
   const a = P.actions.find((x) => x.on()); return a ? [a.x, a.z] : null;
@@ -795,8 +795,10 @@ function nudgeTick(now) {
   if (Math.hypot(state.x - NUDGE.lx, state.z - NUDGE.lz) > 0.6) { NUDGE.lx = state.x; NUDGE.lz = state.z; NUDGE.still = now; }
   if (!quiet) { NUDGE.since = now; NUDGE.on = false; } /* Never display guidance over a panel or dialogue. */
   const tgt = quiet ? nudgeTarget() : null;
-  if (!NUDGE.on && quiet && tgt && Math.hypot(state.x - tgt[0], state.z - tgt[1]) >= 2.2 && now - NUDGE.since >= 2500) { NUDGE.on = true; showGoal(); const g = $('goal'); g.classList.remove('nudge'); void g.offsetWidth; g.classList.add('nudge'); }
-  if (NUDGE.on && tgt && Math.hypot(state.x - tgt[0], state.z - tgt[1]) < 2.2) NUDGE.on = false; /* Hide while the player is close enough to interact. */
+  // Keep guiding right up to the button, including the two-metre rock zones.
+  const reach = (tgt && P_().actions.find(a => a.x === tgt[0] && a.z === tgt[1] && a.on())?.r) || 2.2;
+  if (!NUDGE.on && quiet && tgt && Math.hypot(state.x - tgt[0], state.z - tgt[1]) >= reach && now - NUDGE.since >= 2500) { NUDGE.on = true; showGoal(); const g = $('goal'); g.classList.remove('nudge'); void g.offsetWidth; g.classList.add('nudge'); }
+  if (NUDGE.on && tgt && Math.hypot(state.x - tgt[0], state.z - tgt[1]) < reach) NUDGE.on = false; /* Hide while the player is close enough to interact. */
   el.hidden = true; if (!GUIDE) GUIDE = createGuide({ scene, camera, ground: (x, z) => groundAt(x, z) });
   if (!NUDGE.on || !tgt) { GUIDE.hide(now); return; }
   GUIDE.point(now, { x: tgt[0], z: tgt[1] });   /* a gold arrow on the ground points the way, a gold ring marks the place */

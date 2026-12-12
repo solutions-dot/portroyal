@@ -1,3 +1,4 @@
+import { createLookRequest } from "../../../engine/auto-look.js";
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { touchFirst } from '../../../engine/device.js';
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';
@@ -744,7 +745,7 @@ function filmRead(key) {
 /* close-ups before a talk (owner rule 13, engine/lookshot.js): a step with closeup: id first eases the camera to the thing, the place moves it
    (Q.reveal[id](k)) with a sound and a short line, eases back, and then the talk begins */
 const LOOKSHOTS = {
-  letter62: { view: { p: [9.25, 1.15, 4.75], look: [9.0, 0.44, 4.3], fov: 40 }, act: 2.6, sound: "paper", say: ["A letter from London, and something folded inside."] },
+  letter62: { view: { p: [9.25, 1.15, 4.75], look: [9.0, 0.46, 4.3], fov: 40 }, act: 2.6, sound: "paper", say: ["A letter from London, and something folded inside."] },
   letter18: { view: { p: [-2.25, 1.15, -1.05], look: [-2.55, 0.46, -1.45], fov: 40 }, act: 2.2, sound: "paper", say: ["The letter asks Iris to prove her right to be here."] },
 };
 const _lq = new THREE.Quaternion(),
@@ -768,6 +769,8 @@ const LS = createLookShot({ scene, read: (what, go) => readWhatHappened(card, { 
   reduced,
   home: () => ({ pos: new THREE.Vector3(S.x, camera.position.y, S.z), quat: _lq.setFromEuler(_le.set(S.pitch, S.yaw, 0, "YXZ")) }),
 });
+const lookRequest = createLookRequest({ player: () => S, camera, scene,
+  quiet: () => S.started && !busy && !openPanel() && !DIR.on });
 async function closeup(id) {
   const L = LOOKSHOTS[id],
     Q = world(),
@@ -892,9 +895,13 @@ const DC = createDialogueCast({ voiceBusy: SV.busy, moods: LINE_MOOD });   /* th
 function talk(n) {
   if (busy || openPanel() || DIR.on) return;
   const row = STEPS[S.stage];
-  if (row.closeup && story.needs(n.id) && !(S.closeSeen ||= {})[S.stage]) {
-    S.closeSeen[S.stage] = true;
-    closeup(row.closeup).then((ok) => ok && talk(n));
+  if (!QUICK && row.closeup && story.needs(n.id) && !(S.closeSeen ||= {})[S.stage]) {
+    const stage = S.stage, view = LOOKSHOTS[row.closeup].view;
+    lookRequest.request({ id: stage + '/' + row.closeup, label: 'Read the letter',
+      at: where(n.id, 'talk'), focus: [view.look[0], view.look[2]], focusY: view.look[1],
+      valid: () => S.stage === stage,
+      play: () => closeup(row.closeup)
+    }).then(ok => { if (ok && S.stage === stage) { S.closeSeen[stage] = true; talk(n); } });
     return;
   }
   const response = story.talk(n.id),
@@ -1233,7 +1240,7 @@ function findNear() {
 }
 let GUIDE = null;
 function hint(now) {
-  const quiet = S.started && !busy && !openPanel() && !DIR.on,
+  const quiet = S.started && !busy && !openPanel() && !DIR.on && !lookRequest.pending,
     h = story.tick(now, quiet);
   $("nudge").hidden = true;
   if (!GUIDE) GUIDE = createGuide({ scene, camera, ground: () => 0 });
@@ -1385,6 +1392,7 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   tick(dt, now);
+  lookRequest.tick();
 }
 async function start() {
   if (!ready) return;
@@ -1443,6 +1451,7 @@ onLoadFail(() => {
     if (__DEV__) {
       const { dev } = await import("./dev.js");
       await dev({
+        lookRequest,
         q,
         S,
         story,

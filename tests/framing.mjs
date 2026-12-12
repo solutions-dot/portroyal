@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { Scene, PerspectiveCamera, Mesh, BoxGeometry, MeshStandardMaterial } from 'three';
 import { createTalkCam } from '../engine/talk-cam.js';
 import { composition, drawConversation } from '../engine/composition.js';
-import { createDwell } from '../engine/auto-look.js';
+import { autoLook, createDwell } from '../engine/auto-look.js';
 import { comeOver } from '../engine/return-talk.js';
 import { goTo, tick } from '../engine/follow.js';
 
@@ -92,4 +92,61 @@ test('cinematic takeover discards queued conversation framing and return', async
   });
   assert.equal(T.relax, 0);
   assert.equal(T.direction, null);
+});
+
+test('a blocked observation can retry before its activation is committed', () => {
+  const d = createDwell(), p = { x: 0, z: 0, yaw: 0, pitch: 0 };
+  for (let t = 0; t <= 600; t += 100) d('blocked', p, t, true, false);
+  assert.equal(d('blocked', p, 700, true, false), true);
+  assert.equal(d('blocked', p, 800, true), true);
+  assert.equal(d('blocked', p, 900, true), false);
+});
+
+test('clearance catches scenery beside the centre ray and a moving skeleton', async () => {
+  const { clearance } = await import('../engine/composition.js');
+  const { Bone, Skeleton, SkinnedMesh, Vector3 } = await import('three');
+  const scene = new Scene(), p = new Vector3(), dir = new Vector3(0, 0, 1);
+  const edge = new Mesh(new BoxGeometry(.1, 1, .1), new MeshStandardMaterial());
+  edge.position.set(.22, 0, .7); scene.add(edge); scene.updateMatrixWorld(true);
+  assert.ok(clearance(scene, p, dir, 1) < .5);
+  scene.remove(edge);
+  const body = new SkinnedMesh(), bone = new Bone();
+  body.skeleton = new Skeleton([bone]); body.add(bone); scene.add(body);
+  bone.position.set(3, 0, .6);
+  assert.equal(clearance(scene, p, dir, 1), 1);
+  bone.position.x = 0;
+  assert.ok(clearance(scene, p, dir, 1) < .3);
+});
+
+test('all released games use the shared automatic Look controller', async () => {
+  const { readdirSync, readFileSync } = await import('node:fs');
+  const games = readdirSync('games').filter(g => !g.startsWith('_'));
+  assert.equal(games.length, 26);
+  for (const game of games) {
+    const src = readFileSync('games/' + game + '/src/main.js', 'utf8');
+    assert.match(src, /from ['"]\.\.\/\.\.\/\.\.\/engine\/auto-look.js['"]/, game);
+    assert.match(src, /autoLook\(|createLookRequest\(/, game);
+  }
+});
+
+test('Rose Hall window uses world Z for facing and world Y for obstruction', t => {
+  let now = 0, clicks = 0;
+  t.mock.method(performance, 'now', () => now);
+  const old = globalThis.document;
+  t.after(() => { if (old === undefined) delete globalThis.document; else globalThis.document = old; });
+  globalThis.document = { querySelectorAll: () => [], body: { matches: () => false } };
+  const camera = new PerspectiveCamera(), scene = new Scene();
+  camera.position.set(-2.7, 1.6, -3);
+  const player = { x: -2.7, z: -3, yaw: 0, pitch: 0 };
+  const button = { textContent: 'Look', getClientRects: () => [1], click: () => clicks++ };
+  const wall = new Mesh(new BoxGeometry(1, .2, .1), new MeshStandardMaterial());
+  wall.position.set(-2.7, 1.8, -3.9);
+  scene.add(wall);
+  scene.updateMatrixWorld(true);
+  const tick = () => autoLook(player, camera, scene, button, { focus: [-2.7, 2, -4.8] }, 'window', [-2.7, -3]);
+  for (; now <= 800; now += 100) tick();
+  assert.equal(clicks, 0);
+  scene.remove(wall);
+  tick();
+  assert.equal(clicks, 1);
 });

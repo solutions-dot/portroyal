@@ -218,7 +218,7 @@ function yard(id) {
     /* the letter from London on an upturned crate by Pearl: it opens out, and the postal order slides from inside (the look before the talk) */
     solid1(Q, crate(0.55), 9.0, 4.3, 0.6, 0.6, 0.3);
     const letter = P.foldedLetter("Dear Pearl and Naomi", "#e8ddc4", "London is home now. We miss you.");
-    add(Q, letter, 8.98, 4.3, 0.442, 0.2);
+    add(Q, letter, 8.98, 4.3, 0.456, 0.2);
     const order = P.paper("Postal order", "#d9c9a0");
     order.scale.set(0.55, 1, 0.55);
     add(Q, order, 8.98, 4.3, 0.452, 0.2);
@@ -228,7 +228,7 @@ function yard(id) {
         v = Math.max(0, Math.min(1, (+k - 0.55) / 0.35));
       letter.userData.open(u * u * (3 - 2 * u));
       order.visible = +k > 0.5;
-      order.position.set(8.98 + 0.2 * v, 0.452, 4.3 + 0.17 * v);
+      order.position.set(8.98 + 0.2 * v, 0.468, 4.3 + 0.17 * v);
     };
   }
   // neighbours: a woman bringing a basket in on her head, an old woman resting under the breadfruit tree, dominoes on the piazza, children at play
