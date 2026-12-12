@@ -9,6 +9,44 @@ ours=bpy.data.objects['Human.rig']
 for pb in ours.pose.bones: pb.matrix_basis.identity()
 ours.animation_data_create(); ours.animation_data.action=None
 sc=bpy.context.scene; sc.render.fps=30
+from mathutils import Matrix, Vector, Quaternion
+def retarget_foreign(name,src,ours,f0,f1,k):
+    """A clip on a Mixamo character of its own (Typing, owner 12 December 2026). Its bones point the same ways as ours but are rolled
+    differently (most of all the fingers), so copying world rotations twists them. Each of our bones takes the DIRECTION of the source
+    bone but keeps its own roll: target = source pose @ (source rest^-1 @ our rest turned to point along the source rest).
+    The hips follow the source hips, their height scaled by k (our hip height over the source's)."""
+    Y=Vector((0,1,0)); SW=src.matrix_world; OW=ours.matrix_world; OWi=OW.inverted()
+    names=[pb.name for pb in ours.pose.bones if pb.name in src.pose.bones]
+    off={}
+    for n in names:
+        sr=(SW@src.data.bones[n].matrix_local).to_quaternion(); orr=(OW@ours.data.bones[n].matrix_local).to_quaternion()
+        al=(orr@Y).rotation_difference(sr@Y)@orr; off[n]=sr.inverted()@al
+    order=[pb for pb in ours.pose.bones]   # Blender lists parents before children
+    act=bpy.data.actions.new(name); ours.animation_data.action=act
+    prev={}   # the rig's bones are Euler: each frame's angles are chosen next to the last frame's, so no bone flips round
+    sc=bpy.context.scene
+    for f in range(f0,f1+1):
+        sc.frame_set(f); pose={}
+        for pb in order:
+            b=pb.bone; n=pb.name
+            if b.parent: lr=b.parent.matrix_local.inverted()@b.matrix_local; par=pose[b.parent.name]
+            else: lr=b.matrix_local; par=Matrix.Identity(4)
+            rest_here=par@lr   # where the bone sits with no pose of its own (armature space)
+            if n in off:
+                q=OWi.to_quaternion()@((SW@src.pose.bones[n].matrix).to_quaternion()@off[n])
+                head=rest_here.to_translation()
+                if b.parent is None:
+                    h=SW@src.pose.bones[n].head; head=OWi@Vector((h.x*k,h.y*k,h.z*k))
+                M=Matrix.LocRotScale(head,q,Vector((1,1,1)))
+            else: M=rest_here
+            pose[n]=M
+            basis=(par@lr).inverted()@M
+            loc,rq,_=basis.decompose(); pb.location=loc
+            if pb.rotation_mode=='QUATERNION': pb.rotation_quaternion=rq; path='rotation_quaternion'
+            else:
+                e=rq.to_euler(pb.rotation_mode,prev[n]) if n in prev else rq.to_euler(pb.rotation_mode); prev[n]=e; pb.rotation_euler=e; path='rotation_euler'
+            pb.keyframe_insert('location',frame=f,group=n); pb.keyframe_insert(path,frame=f,group=n)
+    return act
 for name,path in clips.items():
     path=path if os.path.isabs(path) else os.path.abspath(os.path.join('shared/anim-sources',path))   # clips.json lists file names in shared/anim-sources
     if path.endswith('.glb'):   # a clip made on another skeleton (ActionForge, 28 November 2026): tools/anims/retarget_gltf.py
@@ -22,8 +60,21 @@ for name,path in clips.items():
     bpy.ops.import_scene.fbx(filepath=path,automatic_bone_orientation=False)
     new=[o for o in bpy.data.objects if o not in before]
     src=[o for o in new if o.type=='ARMATURE'][0]
-    src.matrix_world=ours.matrix_world.copy()
+    foreign=abs(src.scale[0]-1)>1e-3   # a Mixamo character of its own (Y-up, centimetres: the armature imports turned 90 degrees and scaled 0.01), not a clip made on our body
+    if not foreign: src.matrix_world=ours.matrix_world.copy()
+    else:   # keep its import turn and scale so it stands Z-up in metres, and note its hip height to scale the hips' travel to ours
+        hs=[b for b in src.data.bones if 'Hips' in b.name][0]; ho=[b for b in ours.data.bones if 'Hips' in b.name][0]
+        k=(ours.matrix_world@ho.head_local).z/(src.matrix_world@hs.head_local).z; print('FOREIGN',name,'hip ratio',round(k,3))
     act=src.animation_data.action; f0,f1=int(act.frame_range[0]),int(act.frame_range[1])
+    if foreign:
+        baked=retarget_foreign(name,src,ours,f0,f1,k); baked.use_fake_user=True; ours.animation_data.action=None
+        for pb in ours.pose.bones: pb.matrix_basis.identity()
+        tr=ours.animation_data.nla_tracks.new(); tr.name=name; st=tr.strips.new(name,f0,baked)
+        try:
+            if baked.slots: st.action_slot=baked.slots[0]
+        except Exception as e: print('SLOT',repr(e))
+        for o in new: bpy.data.objects.remove(o)
+        print('CLIP',name,f0,f1); continue
     cons=[]
     for pb in ours.pose.bones:
         if pb.name not in src.pose.bones: continue

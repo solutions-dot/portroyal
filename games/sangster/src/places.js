@@ -120,11 +120,12 @@ function ministry() {
   }
   Q.tickers.push((t, dt) => fans.forEach((s, i) => (s.rotation.y += (dt || 0.016) * (3.4 + i * 0.3))));
   /* ---- Miss Gayle's desk: the typewriter, the speech in its folder beside it, a tray of carbons ---- */
-  const gayleDesk = O.clerkDesk(1.3, 0.7);
+  const gayleDesk = O.clerkDesk(1.3, 0.7, undefined, 0.665), GT = 0.665;   /* a typing desk, lower than a clerk's (26 inches, as typing tables were), so her hands reach the keys */
   solid1(Q, gayleDesk, -3.45, -2.3, 1.3, 0.7, Math.PI);
   const tw = dyn(O.typewriter());
-  add(Q, tw, -3.45, -2.36, 0.76, Math.PI);
-  add(Q, O.trays(), -3.95, -2.12, 0.76, Math.PI);
+  tw.scale.setScalar(1.15);   /* a full office machine (about 48 cm across, as the big standards of the 1960s were), wide enough for both her hands on the keys */
+  add(Q, tw, -3.45, -2.42, GT, Math.PI);
+  add(Q, O.trays(), -3.95, -2.12, GT, Math.PI);
   add(Q, O.swivelChair(), -3.45, -3.02, 0, 0);
   /* the last page coming out of the machine: three lines are typed when you come, the top of the sheet just over the roller. She types six more: the carriage steps along a letter at a
      time as the marks appear at the roller, the bell rings near the end of a line, she throws the lever and the carriage slides back, and the

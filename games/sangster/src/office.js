@@ -46,8 +46,8 @@ export function pedestalDesk(w = 1.5, d = 0.8, { wood = MAHOG, leather = 0x2f4a3
   return g;
 }
 /* a plain clerk's desk: a top, square legs, one drawer (the long room has rows of these) */
-export function clerkDesk(w = 1.2, d = 0.7, wood = 0x7a5232) {
-  const g = grp(), m = solid(wood, 0.6), top = 0.76;
+export function clerkDesk(w = 1.2, d = 0.7, wood = 0x7a5232, top = 0.76) {   /* top: 0.69 for a typist's desk, lower so the keys sit at her hands */
+  const g = grp(), m = solid(wood, 0.6);
   box(w, 0.035, d, m, 0, top - 0.0175, 0, g);
   for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box(0.045, top - 0.035, 0.045, m, x * (w / 2 - 0.04), (top - 0.035) / 2, z * (d / 2 - 0.04), g);
   box(w - 0.12, 0.1, d - 0.1, m, 0, top - 0.09, 0, g);
@@ -62,10 +62,17 @@ export function swivelChair(wood = MAHOG) {
     const a = (i / 4) * Math.PI * 2 + Math.PI / 4, f = box(0.3, 0.03, 0.04, iron, Math.cos(a) * 0.14, 0.03, Math.sin(a) * 0.14, g);
     f.rotation.y = -a;
   }
-  cyl(0.025, 0.025, 0.36, iron, 0, 0.22, 0, g, 10);
-  box(0.46, 0.05, 0.44, m, 0, 0.435, 0, g);
-  box(0.44, 0.34, 0.035, m, 0, 0.7, -0.2, g);
-  for (const s of [-1, 1]) { box(0.04, 0.22, 0.04, m, s * 0.21, 0.56, 0.12, g); box(0.05, 0.03, 0.4, m, s * 0.21, 0.68, -0.02, g); }
+  cyl(0.025, 0.025, 0.33, iron, 0, 0.2, 0, g, 10);   /* the screw column */
+  box(0.2, 0.025, 0.2, iron, 0, 0.385, 0, g);   /* the iron plate under the seat */
+  box(0.46, 0.04, 0.44, m, 0, 0.415, 0, g);   /* the seat frame */
+  const pad = rests(box(0.4, 0.025, 0.38, solid(0x5a3424, 0.75), 0, 0.447, 0.01, g));   /* a leather pad on the seat (the seat top is 0.46) */
+  /* the back: two posts from the seat frame up past the back, a rail under and over it, and the back itself bowed a little to the body */
+  for (const s of [-1, 1]) box(0.04, 0.5, 0.04, m, s * 0.2, 0.64, -0.2, g);
+  box(0.4, 0.04, 0.035, m, 0, 0.52, -0.2, g);
+  box(0.44, 0.05, 0.04, m, 0, 0.88, -0.2, g);
+  for (let i = 0; i < 5; i++) { const x = -0.16 + i * 0.08, b = box(0.08, 0.3, 0.025, m, x, 0.7, -0.2 + Math.abs(x) * 0.12, g); b.rotation.y = -x * 0.6; }   /* five staves make the bowed back */
+  /* the arms: a front post, the arm rest running back into the back post */
+  for (const s of [-1, 1]) { box(0.04, 0.22, 0.04, m, s * 0.21, 0.545, 0.14, g); box(0.05, 0.03, 0.4, m, s * 0.21, 0.67, -0.03, g); }
   g.userData.seat = 0.46;
   return g;
 }

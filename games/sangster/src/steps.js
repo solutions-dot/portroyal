@@ -88,7 +88,7 @@ export const STEPS = {
 };
 /* the speech: three typed copies in a buff folder, from Miss Gayle's desk to the Minister's desk in the inner office */
 export const TASKS = {
-  speech: { place: "ministry", item: "speech", start: [-2.95, 0.762, -2.1, 0.15], from: [-2.6, -1.4], to: [3.4, -3.25], at: [3.55, 0.766, -4.05], ry: 0.1, label: "Pick up the speech", put: "Put it on the Minister's desk" },
+  speech: { place: "ministry", item: "speech", start: [-2.95, 0.667, -2.1, 0.15], from: [-2.6, -1.4], to: [3.4, -3.25], at: [3.55, 0.766, -4.05], ry: 0.1, label: "Pick up the speech", put: "Put it on the Minister's desk" },
   /* Budget Day: a copy of the speech, from the officials' box to the Minister's bench desk (places.js gordon) */
   speech63: { place: "gordon", item: "speech", start: [3.95, 0.772, 5.25, 0.2], from: [3.35, 5.15], to: [-1.7, -1.55], at: [-2.35, 0.759, -1.55], ry: Math.PI / 2, label: "Pick up the speech", put: "Put it on his desk" },
   /* 1965: the files, from Miss Patrick's desk to Mr Sangster's, by his lamp (places.js office) */
@@ -110,12 +110,13 @@ export const LOOKS = {
     say: ["You key in the figures and pull the crank.", "The wheels turn and click. The total comes up."],
     lines: ["Money in 1963 was pounds, shillings and pence.", "Twelve pence made a shilling. Twenty shillings made a pound.", "Jamaica changed to dollars in 1969."], page: "money" },
   typing: { place: "ministry", at: [-2.6, -1.3], label: "Watch Miss Gayle type", title: "The last page", sound: "", act: 9,
-    view: V([-3.92, 1.04, -2.62], [-3.4, 0.98, -2.3], 34),   /* low, past her right shoulder: her hands, the keys, the carriage */
+    view: V([-2.6, 1.32, -1.95], [-3.45, 0.95, -2.75], 36),   /* three-quarter from the front: Miss Gayle at the machine, not a close look at her fingers (owner, 12 December 2026) */
     cuts: [
       { line: 1, p: [-3.74, 1.4, -2.98], look: [-3.42, 1.0, -2.3], fov: 26, push: 0.06 },   /* over her shoulder to the page at the roller: the new line comes up */
       { line: 2, p: [-3.02, 1.24, -1.8], look: [-3.45, 1.06, -2.85], fov: 34, push: 0.1 },   /* across the machine to her face, the page in front */
       { line: 4, p: [-2.25, 1.68, -1.55], look: [-3.45, 0.95, -2.5], fov: 40, push: 0.12 },   /* the desk and the office round it */
     ],
+    cast: [{ who: "gayle", clip: "SitType" }],   /* Mixamo "Typing" (owner, 12 December 2026): her fingers on the keys from the first shot */
     say: ["Clack, clack, clack. Ding! The carriage slides back.", "The last lines come up on the page."],
     lines: ["Farming and the countryside come first.", "New factories get help, so more is made at home.", "Carbon paper makes the copies as she types."], page: "typing" },
   mace: { place: "gordon", at: [0.6, 5.0], label: "Watch the mace", title: "The mace", view: V([-1.1, 1.8, -1.8], [0.5, 1.12, 0.5], 42), sound: "mace", act: 3.0,   /* the shot of the Table after the cut (places.js Q.lookFirst.mace) */
