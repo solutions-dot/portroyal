@@ -86,6 +86,20 @@ Compared landscape renders with the active caption text. For the two maritime ga
 - Pirates covered the yard, Dry Harbour Bay, Negril and sentencing. Raised the closing yard angle above a bystander and widened the views of the two ships. Dillon going ashore remains in the written account because that action is off camera.
 - Shark Papers covered dawn, the catch, the boat coming alongside and the verdict. Moved the stowed boat forward and aligned the exposed hatch with the paper placement. Reframed the catch from outside the rail to clear the crew and sail. The species is unspecified. The new shark uses a general countershaded body and a traveling tail motion. Checked the lift and settling on deck at additional intervals and replayed through step 48.
 
+## Air Jamaica
+
+[DC-8 comparison](air-jamaica-20261212/DC8.jpg) · [DC-9 comparison](air-jamaica-20261212/DC9.jpg) · [A320 comparison](air-jamaica-20261212/A320.jpg)
+
+Each pair uses the same Chromium camera and lighting with the game models isolated. The A320 had a gap across the front and the DC-9 glass curved up over the roof. Both now have separate panes and frames fitted to horizontal sections of the nose, with closed nose tips. The DC-8 retains the supplied model with the posts mapped along the slope of its glass. The pane shapes approximate the reference photographs. The full views show the extent of the changes.
+
+The gallery and chef goals now ask for a conversation. The shared Automatic Look check now gets the place's close-up target for each observation. Opening the keepsake box remains a deliberate button press. No voices changed.
+
+**Visual review.** Sampled all five films in landscape and portrait in Chromium. Checked the 1969 departure, cockpit approach, 1994 colours, second departure and last landing against the captions. Moved the first departure camera behind the families to show them and the moving steps together. Retook the opening and move over the rail. Sampled 13 conversation openings including the seated passengers, and the ten Look sequences using staged positions. The A320 flag fell outside the portrait view. The name and flag now have separate angles on their own lines.
+
+**Automation.** The scripted run reached step 96. Place, carry and layout checks reported zero issues. The 438 passing tests include a front glass and centre post check. The playthrough skips cinematic timing.
+
+**Still open.** These are stepped samples. Check walking approaches, live Automatic Look activation and retries, continuous gestures including the gallery wave, and voice timing in real time. Check the final tail logo in sunset light on a phone. It was dark in the browser sample.
+
 ## Remaining review
 
 The remaining games have not yet received this complete review. Their existing build/smoke results must not be reported as full visual approval.

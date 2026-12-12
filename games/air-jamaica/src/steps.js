@@ -19,7 +19,7 @@ export const STEPS = {
   12: l("apron", "Look along the line of crew.", ["crew"], 13, { show: ALL, journal: "uniforms" }),
   13: t("apron", "Talk to Captain Ross by the nose.", ["ross"], 14, { show: ALL, journal: "captain" }),
   14: l("apron", "Look at the bird on the plane's tail.", ["tail"], 15, { show: ALL, journal: "lovebird" }),
-  15: t("gallery", "Join Mum in the waving gallery.", ["mum"], 16, { show: ["mum"], journal: "gallery" }),
+  15: t("gallery", "Talk to Mum in the waving gallery.", ["mum"], 16, { show: ["mum"], journal: "gallery" }),
   16: w("gallery", "The first flight leaves.", "film", 17, { film: "takeoff", show: ["mum"] }),
   17: w("gallery", "The first flight leaves.", "playing", 18, { film: "takeoff", show: ["mum"] }),
   18: w("gallery", "Chapter finished.", "skip", 30, { journal: "today" }),   /* no quiz here: the questions come once, after the story (step 95) */
@@ -45,7 +45,7 @@ export const STEPS = {
   /* 3. The flying chef: the cabin of a jet in the 2000s, flying to Toronto */
   50: t("cabin", "Talk to Mum in her seat near the back.", ["dee2"], 51, { show: CABIN_ALL, journal: "tia" }),
   51: l("cabin", "Look at the magazine in your seat pocket.", ["magazine"], 52, { show: CABIN_ALL, journal: "skywritings" }),
-  52: t("cabin", "Meet the chef at the front of the cabin.", ["chef"], 53, { show: CABIN_ALL, journal: "chef" }),
+  52: t("cabin", "Talk to the chef at the front of the cabin.", ["chef"], 53, { show: CABIN_ALL, journal: "chef" }),
   53: l("cabin", "Look at the chef's trolley.", ["trolley"], 54, { show: CABIN_ALL, journal: "menu" }),
   54: d("cabin", "Carry the ackee and saltfish to Mr Clarke.", ["plate"], 55, { show: CABIN_ALL }),
   55: t("cabin", "Talk to Mr Clarke.", ["clarke"], 56, { show: CABIN_ALL, journal: "taste" }),
@@ -119,6 +119,10 @@ LOOKS.nose = {
   place: "newlook", at: [-8.6, 2.4], label: "Look at the name", title: "The name and the flag",
   sound: "cheer",
   say: ["You walk round to the front of the plane."],
+  cuts: [
+    { line: 1, p: [-2, 3.6, 7.8], look: [2, 5.1, -6.6], fov: 48 },
+    { line: 2, p: [-10, 2.1, 1], look: [-7.9, 3.25, -6.9], fov: 40 },
+  ],
   lines: ["The name reads air in pink and Jamaica in dark blue.", "The Jamaican flag sits under the cockpit windows.", "People called these some of the prettiest planes in the sky."],
 };
 LOOKS.box = {

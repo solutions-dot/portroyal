@@ -347,10 +347,10 @@ export const FILMS = {
       [37, "The nose lifts. It is flying!", "takeoff-36"],   /* the nose comes up at 36.8 s and the wheels leave the runway at 38 s (places.js jetAt) */
       [41, "Jamaica falls away below."],
     ],
-    /* at the rail and above the families' heads (1.3 m up and 1.2 m back, the camera looked through their heads and backs: the sweep, 26 November 2026) */
+    /* Start behind and above the families so their wave and the steps share the shot. Move over the rail for the taxi. */
     shots: [
-      { t: 0, p: [38.6, 6.9, 29.4], look: [4, 3.2, -8] },
-      { t: 6, p: [38.2, 6.9, 29.4], look: [0, 3.0, -8] },
+      { t: 0, p: [41.8, 7.55, 34.6], look: [10, 3.2, -8] },
+      { t: 6, p: [41.2, 7.55, 34.3], look: [6, 3.0, -8] },
       { t: 12, p: [37.6, 6.9, 29.4], look: [-18, 2.8, -8] },
       { t: 19, p: [37.0, 6.9, 29.4], look: [-44, 2.8, -20] },
       { t: 26, p: [36.6, 6.9, 29.4], look: [-46, 2.6, -60] },
@@ -359,7 +359,7 @@ export const FILMS = {
       { t: 41, p: [36.0, 6.9, 29.4], look: [205, 15, -83] },   /* aimed where she is: 14 m up and 205 m along the runway at 41 s */
       { t: 46, p: [36.0, 6.9, 29.4], look: [510, 76, -83] },
     ],
-    fov: [[0, 36], [12, 30], [26, 24], [31, 20], [37, 16], [46, 14]],
+    fov: [[0, 42], [6, 40], [12, 30], [26, 24], [31, 20], [37, 16], [46, 14]],
     acts: [],
     sounds: [[0.3, "begin"], [5.4, "jetstart"], [8, "drum"]],   /* the engines are a continuous sound now (places.js Q.jetLevel, engine/audio.js jetEngines), not two short swells */
     duration: 46,

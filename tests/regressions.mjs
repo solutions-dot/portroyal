@@ -541,3 +541,22 @@ test('Shark Papers: the tail flexes more than the nose and settles without drift
     assert.deepEqual(parts, rest);
   }
 });
+
+test('Air Jamaica front glass spans both sides of a narrow centre post', async () => {
+  const { Raycaster } = await import('three');
+  const { flightDeck, DC9, A320 } = await import('../games/air-jamaica/src/planes.js');
+  for (const spec of [DC9, A320]) {
+    const scene = new Scene();
+    flightDeck(scene, spec);
+    const ray = new Raycaster();
+    const front = (z) => {
+      ray.set(new Vector3(24, spec.Y0 + 0.5, z), new Vector3(-1, 0, 0));
+      return ray.intersectObjects(scene.children)[0].object.material;
+    };
+    const glass = front(0.35);
+    assert.equal(front(-0.35), glass);
+    assert.equal(front(0.1), glass);
+    assert.notEqual(front(0.01), glass);
+    assert.ok(glass.color.r < front(0.01).color.r);
+  }
+});
