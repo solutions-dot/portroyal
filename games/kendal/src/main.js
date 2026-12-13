@@ -16,7 +16,7 @@ import { pickPerson, nearPerson } from '../../../engine/tap.js';   /* tap a pers
 import { lightSkin, skinFill, applySkinLight, SKIN_LIGHT } from '../../../engine/skin.js';   /* skin that reads in every light and stays brown under a strong lamp (owner rule 9) */
 const TC = createTalkCam({ cameraOf: () => camera });
 const FACE_VARIANTS = { man_suit: 2, man_work: 2, man_shirt: 2, man_elder: 2, woman57: 2, woman_long: 2, woman_elder: 2, girl: 2, boy: 2, girl_small: 2 };   /* how many more faces each crowd body has (<base>_b_lo, <base>_c_lo; tools/people/rebuild.mjs) */
-import { slideWalls, routeIssues, walkRoute, unwall } from '../../../engine/placement.js';
+import { slideWalls, routeIssues, walkRoute, unwall, standSpot, useSpot, frontOf } from '../../../engine/placement.js';
 import { follow, stop as stopFollow, tick as followTick, isFollowing, watch as followWatch, drive, goTo } from '../../../engine/follow.js';   /* people who walk with you: one system for every game */
 import { releaseOnBlur, useInteractionKey } from '../../../engine/input.js';
 /* games/kendal/src/main.js: Kendal 1957, The Excursion Train.
@@ -69,7 +69,7 @@ import { snapMeshes, auditPlace as auditPlaceE, auditBodyPairs, auditInTheWay, a
 import { skinProbe } from '../../../engine/skinprobe.js';
 import { motionCheck } from './motioncheck.js';
 import { storyLifeTick } from './storylife.js';
-import { checkAll, CHECKS } from '../../../engine/checks.js';   /* ?test=all (dev only) */
+import { checkAll, CHECKS, wireChecks } from '../../../engine/checks.js';   /* ?test=all (dev only) */
 import { makeAdapter, CHECK_TABLES } from './checktables.js';   /* ?test=motion: nobody frozen, in step, snapping their head, running in place or sliding (dev only) */
 import { makeBirds } from './detail.js';
 import { tunePixels } from '../../../engine/perf.js';
@@ -488,6 +488,7 @@ function startTalk(n) {
   talkFull = r.kind === 'story';
   if (talkFull || (r.kind === 'meet' && TALK[id])) lines = [...TALK[id](story)];   /* a story talk, or a flavour person's one full talk (meet) */
   else { const later = r.line ? [r.line] : (LATER[id] || LATER[n.id] || (() => ['...']))(flavourArg()); const l = r.line || later[n.heard++ % later.length]; lines = [{ who: n.who, text: typeof l === 'string' ? l : l.text }]; }
+  if (P_().ride && n.m && isSeated(n.anim)) { const f = frontOf({ x: n.x, z: n.z, ry: n.m.rotation.y }, { x: state.x, z: state.z }); if (f) { [state.x, state.z] = clampPos(f[0], f[1]); state.yaw = Math.atan2(-(n.x - state.x), -(n.z - state.z)); } }   /* a seated passenger is talked to from the aisle in front of them (engine/placement.js frontOf) */
   convoForced = false; if (n.amb) P_().life.hold(n, true); openConvo(lines, null, n);
 }
 function convo(ls, onEnd, who) { if (busy && !$('card').hidden) hideCard(); talkFull = false; convoForced = true; openConvo([...ls], onEnd, who || null); }
@@ -550,7 +551,8 @@ function meetPeople(P) {   /* this place's people into the story's tables: their
    In every day place (Kingston in the morning, the day ride, the beach) it is put away (owner, 6 December 2026: "I am now in Montego Bay, at the sea, with a lamp??").
    The rule is the light itself, so no day place can show it: the sun is weak at dusk, night and dawn (1.1 and under) and strong by day (1.7 and over, golden hour too). */
 const isDark = (e) => !!e && e.sun[1] < 1.5;
-const lampOn = () => !!story.lamp && stage >= 40 && stage < 66 && cur !== 'memorial' && isDark(envNow);
+let lampPut = false;   /* the morning film puts the lamp away as the daylight comes (ON[65]); setEnv would otherwise bring it back while the dawn light is still dim */
+const lampOn = () => !!story.lamp && stage >= 40 && stage < 66 && cur !== 'memorial' && isDark(envNow) && !(lampPut && stage === 65);
 function updateLamp() { const on = lampOn(); handLamp.intensity = on && cur === 'crash' ? 3.6 : 0; lampMesh.visible = on; }   /* it is lit at Kendal */
 const LAMP_HOME = [0.36, -0.42, -0.62]; const lampMesh = lantern(); lampMesh.scale.setScalar(1.0); lampMesh.position.set(...LAMP_HOME); lampMesh.visible = false; camera.add(lampMesh);
 
@@ -665,7 +667,8 @@ const RIDE = { on: false, v: 0, target: 0, accel: 0.6, kind: 'diesel', dist: 0, 
 function setRigTheme(P, theme) { if (!P.rig || P.rig.theme === theme) return; const old = P.rig.group, st = theme !== 'station' && stage === 42 && P.rig.station && P.rig.station.parent ? P.rig.station : null; const r = makeRig(theme); r.group.position.copy(old.position); P.group.remove(old); P.group.add(r.group); if (st) r.adopt(st); P.rig = r; }   /* Kingston's platform, if it is still by the window, goes on sliding away */
 function rideTick(dt, t) {
   if (!RIDE.on) return; const P = P_(); if (!P || !P.rig) return; const v = (RIDE.v += (RIDE.target - RIDE.v) * Math.min(1, dt * RIDE.accel)); if (Math.abs(RIDE.target - v) < 0.03) RIDE.v = RIDE.target;
-  RIDE.dist += v * dt; P.rig.update(dt, v); if (P.wheels) for (const o of P.wheels) o.w.rotation.z -= v * dt / o.r;
+  RIDE.dist += v * dt; P.rig.update(dt, v);
+  if (P.id === 'ride45') { const st = P.rig.station, on = st && st.parent; for (const n of P.extras) if (n.strip && n.m) { n.x = n.sx + (on ? st.position.x : 0); n.m.position.x = n.x; n.m.visible = !!on && n.x < 60; } }   /* the opening-day crowd rides on the sliding platform (places1.js buildRide45) */ if (P.wheels) for (const o of P.wheels) o.w.rotation.z -= v * dt / o.r;
   const k = Math.min(1, v / 12); if (!CR.on || CR.phase < 3) { FX.bob = Math.sin(t * 9.3) * 0.004 * k; FX.roll = Math.sin(t * 1.7) * 0.004 * k + Math.sin(t * 5.1) * 0.0025 * k; }
   if (v > 1.5) { RIDE.clackT -= dt; if (RIDE.clackT <= 0) { RIDE.clackT = Math.max(0.3, 11 / v); if (!sfxHas('rail_clatter')) SFX.clack(v); } }
   if (RIDE.kind === 'steam' && v > 0.5) { RIDE.chuffT -= dt; if (RIDE.chuffT <= 0) { RIDE.chuffT = Math.max(0.17, 0.95 / (v + 1)); SFX.chuff(0.16); } }
@@ -759,7 +762,10 @@ async function lookBoard(P) {   /* each line of the board lights as you read it 
 async function lookMonument(P) {   /* the camera starts close on the top of the main panel (its title), then moves down it to the Chi-Rho and the last words; you brush the dry leaves off the chips at its foot.
      The words are the monument's own (monument.js, from the owner's photographs, 6 December 2026). No pop-up card. */
   const ep = EP, [mx, mz] = P.monument.main;
-  await LOOK.look({ id: 'mn', first: { p: [mx, 2.3, mz + 1.9], look: [mx, 2.25, mz], fov: 40, hold: 2.6, share: 0.3 }, view: { p: [mx, 1.15, mz + 2.0], look: [mx, 0.95, mz], fov: 48 }, push: 0.08, act: 3.4, sound: 'brush',
+  /* each line over the words it speaks of (13 December 2026: the lines all played over the Chi-Rho at the foot): the souls and the unknown on the upper panel,
+     the survivors at the foot, then the walls of names (engine/lookshot.js cuts) */
+  await LOOK.look({ id: 'mn', first: { p: [mx, 2.3, mz + 1.9], look: [mx, 2.25, mz], fov: 40, hold: 2.0, share: 0.3 }, view: { p: [mx, 1.9, mz + 2.4], look: [mx, 1.85, mz], fov: 46 }, push: 0.08, act: 3.4, sound: 'brush',
+    cuts: [{ line: 2, p: [mx, 1.05, mz + 2.0], look: [mx, 0.92, mz], fov: 48 }, { line: 3, p: [mx + 1.2, 1.6, mz + 4.0], look: [7.4, 1.3, -10.9], fov: 56 }],
     lines: ['It remembers 177 precious souls, lost here in 1957.', 'And the unknown, whose names nobody knows.', 'It also remembers the people who survived.', 'Their names go all round the walls.'],
     reveal: (k) => P.reveal.mn(k) }); if (ep !== EP) return;
   await LOOK.back(); uiSound('goal'); STORY.done('mn');
@@ -804,10 +810,12 @@ function storyScene(finish, what) {   /* what: the scene's caption lines, shown 
 ON[23] = async () => {
   await ensurePlace('ride45'); if (!(await transition('ride45', { after: () => { RIDE.on = true; RIDE.v = RIDE.target = 0; RIDE.kind = 'steam'; bars(true); frozen = false; } }))) return;
   const P = P_(); RIDE45.busy = false; if (HAND.holding()) HAND.drop(); rideBucket.visible = false;
+  { const st = P.group.userData.station45; if (st) { st.position.x = 0; if (!st.parent) P.rig.adopt(st); } state.yaw = -1.25; state.pitch = -0.05; }   /* at the terminus, looking back at the Governor's carriage and the platform */
+  const turnView = (to, sec) => { const from = state.yaw, d = Math.atan2(Math.sin(to - from), Math.cos(to - from)), t0 = performance.now(), ep = EP; const f = () => { if (ep !== EP) return; const k = Math.min(1, (performance.now() - t0) / (sec * 1000)), e = k * k * (3 - 2 * k); state.yaw = from + d * e; if (k < 1) requestAnimationFrame(f); }; f(); };
   const finish = storyScene(() => {
     RIDE.v = RIDE.target = 0; RIDE45.busy = false; setStage(23.5); resumeFirstTrain();
   }, ['The Governor takes his seat. The whistle blows!', 'The train jerks forward. The crowd cheers!', 'Out across wet, marshy land, on a raised bank.', 'At the new bridge over the Rio Cobre, the engine stops for water.']);
-  if (await run([[200, () => { say('The Governor takes his seat. The whistle blows!', 3200); SFX.whistleSteam(1.0); SFX.hiss(1.4); }], [3200, () => { RIDE.target = 4; say('The train jerks forward. The crowd cheers!', 3400); SFX.cheer(); }], [3600, () => { RIDE.target = 8; }], [400, () => { RIDE.target = 10; say('Out across wet, marshy land, on a raised bank.', 3600); }], [5500, () => { RIDE.target = 0; say('At the new bridge over the Rio Cobre, the engine stops for water.', 4200); SFX.steamStop(); }], [900, () => { const k0 = [state.x, 1.32, state.z]; cut(k0, [-1.0, 1.28, 0.2], [-2.4, 1.1, 0], [-2.72, 0.85, 0], 2.8); }], [3000, () => {}]]))   /* the camera goes to the water boy and his bucket, so you see what the stop is for before the task begins */ finish();
+  if (await run([[200, () => { say('The Governor takes his seat. The whistle blows!', 3200); SFX.whistleSteam(1.0); SFX.hiss(1.4); }], [3200, () => { RIDE.target = 4; say('The train jerks forward. The crowd cheers!', 3400); SFX.cheer(); turnView(-PI * 0.72, 1.4); }], [3600, () => { RIDE.target = 8; turnView(PI / 2, 2.2); }], [400, () => { RIDE.target = 10; say('Out across wet, marshy land, on a raised bank.', 3600); }], [5500, () => { RIDE.target = 0; say('At the new bridge over the Rio Cobre, the engine stops for water.', 4200); SFX.steamStop(); }], [900, () => { const k0 = [state.x, 1.32, state.z]; cut(k0, [-1.0, 1.28, 0.2], [-2.4, 1.1, 0], [-2.72, 0.85, 0], 2.8); }], [3000, () => {}]]))   /* the camera goes to the water boy and his bucket, so you see what the stop is for before the task begins */ finish();
 };
 async function resumeFirstTrain() {
   if (!(await waitFor(() => stage === 23.6))) return;
@@ -850,7 +858,7 @@ ON[42] = async () => {
   }, ['The doors close. A whistle blows. Gran squeezes your hand.', 'Spanish Town, Old Harbour, May Pen. The towns roll by.', 'Now the hills. The engines work hard.', 'Greenvale, the highest station on the line.', 'Down toward the sea, in the bright afternoon.', 'Montego Bay! The sea!']);
   await ensurePlace('coach'); if (ep !== EP || !(await transition('coach', { env: ENV.day, after: () => { const P = P_(); bars(true); setRigTheme(P, 'station'); setHamperDown(false); RIDE.on = true; RIDE.v = RIDE.target = 0; RIDE.kind = 'diesel'; P.lamp.intensity = 0.8; } }))) return;
   const P = P_();
-  const ok = await run([[300, () => { say('The doors close. A whistle blows. Gran squeezes your hand.', 3600); SFX.doorClose(); SFX.hornDiesel(1.2); }], [3600, () => { RIDE.target = 8; }], [800, () => { RIDE.target = 15; say('Spanish Town, Old Harbour, May Pen. The towns roll by.', 3800); }]]);
+  const ok = await run([[300, () => { say('The doors close. A whistle blows. Gran squeezes your hand.', 3600); SFX.doorClose(); SFX.hornDiesel(1.2); granReach(3.3); }], [3600, () => { RIDE.target = 8; }], [800, () => { RIDE.target = 15; say('Spanish Town, Old Harbour, May Pen. The towns roll by.', 3800); }]]);
   if (!ok) return;
   if (!(await run([[7000, () => { setRigTheme(P, 'hills'); say('Now the hills. The engines work hard.', 3600); RIDE.target = 9; }], [7000, () => { say('Greenvale, the highest station on the line.', 3600); unlock('greenvale'); }], [6500, () => { setRigTheme(P, 'coast'); RIDE.target = 14; say('Down toward the sea, in the bright afternoon.', 3600); }], [6500, () => { RIDE.target = 4; say('Montego Bay! The sea!', 3200); SFX.hornDiesel(1.0); }]]))) return;
   await wait(1600); if (ep === EP) finish();
@@ -874,6 +882,10 @@ function crashSkip() { endSceneWarning(); lightBeat(null);
 const HOLD = { on: false, v: 0 };
 for (const ev of ['pointerdown', 'pointerup', 'pointerleave', 'pointercancel']) $('hold').addEventListener(ev, (e) => { HOLD.on = ev === 'pointerdown'; $('hold').classList.toggle('on', HOLD.on); e.preventDefault(); });
 addEventListener('keydown', (e) => { if ($('holdwrap').hidden) return; if (e.key === ' ' || e.key === 'Enter') HOLD.on = true; }); addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') HOLD.on = false; });
+function granReach(sec) {   /* Gran, from the seat beside her: she reaches over to you (the coach films' "Gran squeezes your hand" and "Gran takes your hand") */
+  const g = byId('gran5'); if (g && g.ctl && g.ctl.get('SitComfortGive')) g.ctl.play('SitComfortGive', true);
+  cut([1.02, 1.12, -0.12], [1.06, 1.1, -0.16], [1.42, 0.95, -0.8], [1.42, 0.93, -0.82], sec).then(() => { if (DIR.on) endCut(); });
+}
 function brace(P) {   /* the coach goes quiet and tense: nobody chats now; Lloyd and some passengers hold on to their seats (SitScared, a gentle seated clip) */
   if (P.life) P.life.mood('sad'); let k = 0; for (const n of P.npcs) { if (!isSeated(n.anim)) continue; const scared = n.id === 'lloyd5' || (n.extra && (k++ % 3 === 0)); if (n.amb) P.life.hold(n, true); if (scared && CL.SitScared) n.ctl.play('SitScared'); else if (n.ctl.cur !== n.ctl.base) n.ctl.play(null); } }
 let hideCrashSkip;
@@ -889,7 +901,7 @@ async function crashRun() {
   BAND.level(0); say('Greenvale. The highest station on the line.', 3600); RIDE.target = 8; await wait(3600);
   if (!(await step(300, () => { say('The train starts the long way down.', 3400); RIDE.target = 16; CR.phase = 1; })) ) return;
   if (!(await step(3500, () => { say('Lloyd: “We are going so fast!”', 3200); RIDE.target = 22; FX.shake = 0.08; }))) return;
-  if (!(await step(3500, () => { say('Gran takes your hand. “Hold on, my dear.”', 3400); lightBeat('cold', 3);   /* the colour drains as the train runs away (engine/look.js, "drama"; owner, 28 November 2026); it comes back at Kendal, or if the scene is skipped */ RIDE.target = 27; FX.shake = 0.16; CR.phase = 2; moveLock = true; HUSH = true; CRBEDS = { rumble: 0.7, rush: 0.3 }; brace(P); }))) return;
+  if (!(await step(3500, () => { say('Gran takes your hand. “Hold on, my dear.”', 3400); granReach(3.2); lightBeat('cold', 3);   /* the colour drains as the train runs away (engine/look.js, "drama"; owner, 28 November 2026); it comes back at Kendal, or if the scene is skipped */ RIDE.target = 27; FX.shake = 0.16; CR.phase = 2; moveLock = true; HUSH = true; CRBEDS = { rumble: 0.7, rush: 0.3 }; brace(P); }))) return;
   if (!(await step(3500, () => { say('Three long whistle blasts.', 3600); SFX.threeBlasts(); FX.shake = 0.2; }))) return;
   if (!(await step(3100, () => { say('The brakes scream.', 3000); SFX.screech(3.4); FX.shake = 0.5; CR.phase = 3; flash(0.35, 60, '#ff9a40'); setTimeout(() => flash(0, 220, '#ff9a40'), 90); $('holdwrap').hidden = false; HOLD.v = 0; goalText = 'Hold on!'; showGoal(); }))) return;
   const t0 = performance.now(); let tilt = 0;
@@ -916,11 +928,27 @@ ON[61] = () => { const P = PL.crash; if (P) for (const b of P.buckets) { if (b =
 const FOLLOW = { dawn: { gap: 1.3, side: 0.5, space: 0.8 } };   /* Dawn is small: she keeps close, a step behind you and to one side (engine/follow.js) */
 ON[63] = () => { const d = byId('dawn'); if (d) { d.ctl.play(null); follow(d, FOLLOW.dawn); } };
 async function holdLamp() {
-  frozen = true; busy = false; const P = P_(), ep = EP; say('You hold the lamp high.', 2600); const l = handLamp, base = l.intensity; l.intensity = 7; LAMP_HOME[1] = -0.18; await wait(2800); if (ep !== EP) return;
-  say('Helpers carry people up the path, safe in your light.', 3800); await wait(3800); if (ep !== EP) return; l.intensity = base; LAMP_HOME[1] = -0.42; frozen = false; STORY.done('lamp');
+  frozen = true; busy = false; const P = P_(), ep = EP; say('You hold the lamp high.', 2600); const l = handLamp, base = l.intensity; l.intensity = 7; LAMP_HOME[1] = -0.18; LAMP_HOME[0] = 0.6;   /* held high and out to the right, so the path ahead stays in view */
+  lampParty(P, true); { const y0 = state.yaw, d = Math.atan2(Math.sin(-0.18 - y0), Math.cos(-0.18 - y0)); tween(1.6, (k) => { state.yaw = y0 + d * ease(k); state.pitch = -0.08 * ease(k); }); }   /* you turn toward the path down to the wreck */
+  await wait(2800); if (ep !== EP) return;
+  say('Helpers carry people up the path, safe in your light.', 3800); await wait(5200); if (ep !== EP) return; l.intensity = base; LAMP_HOME[1] = -0.42; LAMP_HOME[0] = 0.36; frozen = false; STORY.done('lamp');
+}
+/* the helpers who come up the path in your lamp light (places2.js, party): a man walks up carrying a small girl in his arms (her seated pose held at his hands every
+   frame), and a woman helps a hurt passenger along a little behind. They walk on past you up to the road and go. */
+const PARTY = { on: false, t: 0 };
+function lampParty(P, on) { PARTY.on = on; PARTY.t = 0; for (const n of P.extras) if (n.party) { n.hidden = !on; n.m.visible = on; n.z = n.party === 'carrier' || n.party === 'child' ? 6.5 : 4.6; n.m.position.z = n.z;
+  if (n.party === 'child') { n.m.userData.noGround = true; } else if (on) n.ctl.play(n.party === 'carrier' ? 'Carry' : n.party === 'limp' ? 'HurtWalk' : 'Walk'); } }
+const _hl = new THREE.Vector3(), _hr = new THREE.Vector3();
+function partyTick(dt) {
+  if (!PARTY.on || cur !== 'crash') return; const P = P_(); PARTY.t += dt; let carrier = null;
+  for (const n of P.extras) { if (!n.party || n.party === 'child' || !n.m.visible) continue; const v = n.party === 'carrier' ? 0.9 : 0.6; n.z += v * dt; n.m.position.z = n.z; n.m.rotation.y = 0; n.ctl.pace?.(v); if (n.party === 'carrier') carrier = n; if (n.z > 21) { n.m.visible = false; n.hidden = true; } }
+  const ch = P.extras.find((n) => n.party === 'child'); if (!ch || !carrier) return; ch.m.visible = carrier.m.visible; if (!carrier.m.visible) { ch.hidden = true; return; }
+  const b = carrier.m.userData.bones || (carrier.m.userData.bones = {}); if (!b.l) carrier.m.traverse((o) => { if (o.isBone && /LeftHand$/.test(o.name)) b.l = o; if (o.isBone && /RightHand$/.test(o.name)) b.r = o; });
+  if (!b.l || !b.r) return; carrier.m.updateMatrixWorld(true); b.l.getWorldPosition(_hl); b.r.getWorldPosition(_hr); _hl.add(_hr).multiplyScalar(0.5);
+  const s = ch.m.scale.y; ch.m.position.set(_hl.x - 0.06, _hl.y - 0.36 * s, _hl.z + 0.02); ch.m.rotation.y = PI / 2; ch.x = ch.m.position.x; ch.z = ch.m.position.z;   /* sitting across his arms, facing his left: her hips at his hands */
 }
 ON[65] = async () => {
-  const P = P_(), ep = EP; if (cur !== 'crash') return; frozen = true; busy = false; bars(true); goalText = '';
+  const P = P_(), ep = EP; if (cur !== 'crash') return; frozen = true; busy = false; bars(true); goalText = ''; lampPut = false;
   const finish = storyScene(() => {
     setEnv(ENV.morning); for (const L of P.lights) L.userData.k = 0.3;
     P.torches.forEach((t) => { t.visible = false; }); P.flame.visible = false;
@@ -930,10 +958,12 @@ ON[65] = async () => {
   await wait(2500); if (ep !== EP) return; say('Slowly, the sky turns from black to blue.', 3800); const a = envNow;
   showPlace('Kendal. The morning after: Monday, 2 September 1957.');   /* the morning after is named as it begins, not after it (owner, 6 December 2026) */
   const t1 = tween(14, (k) => { setEnv(mixEnv(a, ENV.dawn, ease(k))); const f = 1 - 0.7 * k; for (const L of P.lights) L.userData.k = f; handLamp.intensity = 3.6 * (1 - k * 0.8); });
+  const fx = -Math.sin(state.yaw), fz = -Math.cos(state.yaw), lookAhead = [state.x + fx * 8, 1.3, state.z + fz * 8], sky = [state.x + fx * 8, 6.5, state.z + fz * 8];
+  cut([state.x, EYE, state.z], [state.x, EYE, state.z], lookAhead, sky, 14);   /* the view lifts slowly to the sky as it turns from black to blue (it held still for the whole dawn) */
   await wait(4500); if (ep !== EP) return; say('Birds start to sing. It is nearly morning.', 3600); chirp();
   if (!(await t1)) return; say('In the morning light, you see all of it.', 3800);
   const t2 = tween(12, (k) => { setEnv(mixEnv(ENV.dawn, ENV.morning, ease(k))); for (const L of P.lights) L.userData.k = 0.3 * (1 - k); const x0 = state.x, z0 = state.z; }); P.torches.forEach((t) => { t.visible = false; }); P.flame.visible = false;
-  const camA = [state.x, EYE, state.z]; await cut(camA, [state.x - 6, 3.2, state.z - 2], [state.x - 8, 1.4, state.z - 10], [-12, 1.2, -9], 8); if (ep !== EP) return;
+  lampPut = true; lampMesh.visible = false; const camA = [state.x, EYE, state.z]; await cut(camA, [state.x - 6, 3.2, state.z - 2], sky, [-12, 1.2, -9], 8); if (ep !== EP) return;   /* no lamp in daylight; down from the sky to the wreck */
   await t2; await wait(1200); if (ep === EP) finish();
 };
 /* The morning after (owner, 6 December 2026: "some of these people need to go. It's the same people, in the positions of the night before"). By sunrise most
@@ -1071,7 +1101,7 @@ function update(dt, now) {
     if (m.visible && !m.userData.noGround && !m.userData.amb && (groundEveryone || n.fol)) groundFeet(m);
   }
   turnLimit(P, dt);
-  if (P.tick) P.tick(dt, (now || 0) / 1000); rideTick(dt, (now || 0) / 1000); smokeTick(dt);
+  if (P.tick) P.tick(dt, (now || 0) / 1000); rideTick(dt, (now || 0) / 1000); partyTick(dt); smokeTick(dt);
   for (let i = TICKS.length - 1; i >= 0; i--) if (TICKS[i](dt)) TICKS.splice(i, 1);
   if (cur === 'road' && STORY.needs('poles') && state.x > 24) STORY.done('poles');   /* you reached the men with the poles */
   if (cur === 'hill' && P.train.visible) { for (const o of P.train.userData.wheels || []) o.w.rotation.z += 0; }
@@ -1103,9 +1133,9 @@ const NORENDER = __DEV__ && /[?&]auto=/.test(location.search);   /* the scripted
 requestAnimationFrame(frame);
 
 /* ---------- the place audit (dev builds): the checks live in engine/audit.js. Run ?test=audit and expect 0 issues in every place. ---------- */
-const auditPlace = (P) => { const r = auditPlaceBase(P); for (const n of P.npcs) if (isSeated(n.anim) && n.m.userData.anim) { n.m.userData.anim.mx.update(0.1); if (!n.m.userData.noGround) groundFeet(n.m);   /* the same step the game runs every other frame */
+const auditPlace = (P) => { const r = auditPlaceBase(P); for (const n of P.npcs) if (!n.hidden && isSeated(n.anim) && n.m.userData.anim) {   /* a hidden body (the carried girl of the lamp scene, held in arms when shown) is not on any seat */ n.m.userData.anim.mx.update(0.1); if (!n.m.userData.noGround) groundFeet(n.m);   /* the same step the game runs every other frame */
        for (const l of auditSeated(n.id || n.base, n.m, P.snap, n.m.userData.ground || 0, SEATLOG)) r.inside.push(l); }
-  r.inside.push(...auditBodyPairs(P.npcs.filter((n) => isSeated(n.anim) && n.m.userData.anim).map((n) => ({ id: n.id || n.base, body: n.m }))));   /* seated neighbours whose arms, shoulders or knees cut into each other (engine/audit.js) */
+  r.inside.push(...auditBodyPairs(P.npcs.filter((n) => !n.hidden && isSeated(n.anim) && n.m.userData.anim).map((n) => ({ id: n.id || n.base, body: n.m }))));   /* seated neighbours whose arms, shoulders or knees cut into each other (engine/audit.js) */
   r.stuck.push(...auditInTheWay({ snap: P.snap, walls: P.walls, bounds: P.bounds, keepOut: P.keepOut, all: /[?&]inway/.test(location.search) }));   /* a bag or a crate on the floor you can walk into: in the coach aisle (&inway: on open ground too) */
   r.inside.push(...placeFaces(P.npcs.filter((n) => !n.hidden)));   /* look-alikes: two people with one body and face within 2.5 m, story people and extras (engine/faces.js) */
   return r; };
@@ -1346,10 +1376,22 @@ function devViews() {
         total += n; out.push(id + ': ' + txt.split('\n').filter((l, i) => i === 0 || (l && !/^\S+: (wander|chat|work|sit|watch|errand|play),/.test(l)) || q.has('stats')).join('\n  ')); await new Promise((r) => setTimeout(r, 0)); }
       out.unshift('AMBIENT ' + total); const el = $('autolog'); if (el) el.textContent = out.join('\n'); document.title = 'AMBIENT ' + total; })();
   }
-  if (q.get('test') === 'all') {   /* ?test=all : the shared runner (engine/checks.js, docs/TESTING.md section 7) with this game's hooks (checktables.js), plus this game's motion check. &checks=journal,map runs some. Expect ALL 0. */
-    if (!CHECKS.some((c) => c.id === 'motion')) CHECKS.push({ id: 'motion', needs: [], async run() { const r = await motionCheck(motionAdapter(null)); return { lines: r.lines, note: r.stats.length + ' steps watched' }; } });
-    checkAll(makeAdapter(checkHooks()), CHECK_TABLES);
-  }
+  /* the shared checks adapter, handed out for ?test=all and the review tools (engine/checks.js wireChecks, docs/TESTING.md section 7): next() does the story's next thing the way a player would, busy() says a scene is playing */
+  if (q.get('test') === 'all' && !CHECKS.some((c) => c.id === 'motion')) CHECKS.push({ id: 'motion', needs: [], async run() { const r = await motionCheck(motionAdapter(null)); return { lines: r.lines, note: r.stats.length + ' steps watched' }; } });
+  const AD = makeAdapter(checkHooks()), face = (x, z) => { state.yaw = Math.atan2(-(x - state.x), -(z - state.z)); state.pitch = 0; };
+  { const open = AD.openChapter; AD.openChapter = async (i) => { await waitFor(() => modelsReady); if (!state.started) startGame(true); return open(i); }; }
+  AD.chapterDone = (ch) => (ch === 4 ? stage >= 60 : stage >= DONE[ch]);
+  AD.busy = () => busy || frozen || DIR.on || fading || CR.on || ['look-on', 'ls-cine', 'cine'].some((c) => document.body.classList.contains(c));
+  AD.next = () => {
+    if (!$('holdwrap').hidden) { HOLD.on = true; return 'hold'; }
+    const P = P_(); if (!P) return ''; const W = followWorld(), a = P.actions.find((x) => x.on());
+    if (a) { [state.x, state.z] = useSpot({ x: a.x, z: a.z, r: a.r || 1.2 }, { x: state.x, z: state.z }, (x, z, r) => W.blocked(x, z, r)); face(a.x, a.z); update(0.016); a.go(); return 'use ' + (a.id || a.need || ''); }
+    const n = P.people.find((p) => wantsTalk(p));
+    if (n) { const sp = standSpot({ x: n.x, z: n.z, ry: n.m ? n.m.rotation.y : 0 }, (x, z) => W.blocked(x, z), W.others.filter((o) => o !== n)) || [n.x + 1.1, n.z + 0.4]; [state.x, state.z] = sp; face(n.x, n.z); update(0.016); startTalk(n); return 'talk ' + n.id; }
+    if (cur === 'road' && stage === 12) { state.x = 26; state.z = 0; update(0.016); return 'go poles'; }
+    return '';
+  };
+  wireChecks(AD, CHECK_TABLES);
   if (['motion', 'feet'].includes(q.get('test'))) {   /* &st=40,61 selects story steps */
     (async () => { startGame(true); await waitFor(() => modelsReady); const feetOnly = q.get('test') === 'feet'; const r = await motionCheck(motionAdapter(q.get('st') ? q.get('st').split(',') : null), { feetOnly });
       const title = (feetOnly ? 'FEET ' : 'MOTION ') + r.lines.length; const el = $('autolog'); if (el) el.textContent = [title, ...r.lines, '', ...r.stats].join('\n'); document.title = title; })();

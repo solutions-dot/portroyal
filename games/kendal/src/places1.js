@@ -56,18 +56,8 @@ export function buildRoad() {
 }
 
 /* ============ chapter 2: the Kingston terminus, 21 November 1845 ============ */
-export function buildStation45() {
-  const g = grp(), walls = [], people = [], extras = [];
-  stationBase(g, { x0: -50, x1: 60, zc: -3, zBack: 17, wood: true });
-  const train = grp(g, 0, 0, -3); const loco = steamLoco('early'); loco.position.x = -10.4; train.add(loco); loco.userData.hollow = true;   /* the fireman stands in its cab (engine/audit.js, outline test) */
-  const kinds = ['first', 'third', 'third', 'first']; const cars = kinds.map((k, i) => { const c = carriage1845(k); c.position.x = i * 6; train.add(c); return c; });
-  train.userData.wheels = [loco, ...cars].flatMap((v) => v.userData.wheels);
-  walls.push([-13.5, -4.6, 21, -1.2]);   /* the train is a wall: you stand on the platform side */
-  /* The terminus as the Illustrated London News engraving shows it on opening day ("Opening of the Jamaica Railway, Kingston Terminus", 31 January 1846; NLJ Print
-     Collection, https://nljdigital.nlj.gov.jm/items/show/436; a larger scan on the Historic Jamaica blog): a long single-storey shed of plastered masonry, its front an
-     arcade of round-headed arches between square pilasters under a plain band, a low roof with deep eaves, and the carriages and flags seen through the arches.
-     It was drawn as a board house with one arch (18 November 2026). The number of arches (nine) and the depth of the shed are read from the engraving, not measured. */
-  const shedH = grp(); shedH.position.set(10, 0, 15.2); shedH.rotation.y = PI; g.add(shedH); walls.push([-7.5, 12, 27.5, 18.4]);
+/* the terminus arcade (see buildStation45 for the source), built into shedH: used on the platform and in the ride's opening view */
+function terminus45(shedH) {
   { const L = 34, D = 6, H = 4.6, n = 9, bay = L / n, aw = 2.5, r0 = aw / 2, sp = 2.7, plaster = solid(0xe6dfca, 0.92), trim = solid(0xf1ebdb, 0.85), dark = solid(0x17130f, 1), roofM = solid(0x7c6a5a, 0.9);
     const bayShape = () => { const sh = new THREE.Shape(); sh.moveTo(-bay / 2, 0); sh.lineTo(bay / 2, 0); sh.lineTo(bay / 2, H); sh.lineTo(-bay / 2, H); sh.lineTo(-bay / 2, 0);
       const hole = new THREE.Path(); hole.moveTo(-r0, 0); hole.lineTo(-r0, sp); hole.absarc(0, sp, r0, PI, 0, true); hole.lineTo(r0, 0); hole.lineTo(-r0, 0); sh.holes.push(hole); return sh; };
@@ -81,6 +71,21 @@ export function buildStation45() {
     box(L - 0.8, H - 0.2, 0.05, dark, 0, (H - 0.2) / 2, -D / 2 + 0.43, shedH); box(L - 0.8, 0.05, D - 1, dark, 0, 0.03, 0, shedH);   /* the dark shed inside, seen through the arches */
     const pitch = 0.32, half = D / 2 + 0.8, sl = half / Math.cos(pitch); for (const sz of [-1, 1]) { const r = box(L + 1.4, 0.14, sl, roofM, 0, H + Math.tan(pitch) * half / 2 + 0.05, sz * half / 2, shedH); r.rotation.x = sz * pitch; }   /* a low roof with deep eaves */
     for (const sx of [-1, 1]) { const tri = new THREE.Shape(); tri.moveTo(-D / 2, 0); tri.lineTo(D / 2, 0); tri.lineTo(0, Math.tan(pitch) * D / 2); tri.lineTo(-D / 2, 0); const t = mesh(new THREE.ShapeGeometry(tri), plaster, sx * (L / 2 - 0.02), H, 0, shedH); t.rotation.y = sx * PI / 2; t.material.side = THREE.DoubleSide; } }   /* the gable at each end */
+}
+
+export function buildStation45() {
+  const g = grp(), walls = [], people = [], extras = [];
+  stationBase(g, { x0: -50, x1: 60, zc: -3, zBack: 17, wood: true });
+  const train = grp(g, 0, 0, -3); const loco = steamLoco('early'); loco.position.x = -10.4; train.add(loco); loco.userData.hollow = true;   /* the fireman stands in its cab (engine/audit.js, outline test) */
+  const kinds = ['first', 'third', 'third', 'first']; const cars = kinds.map((k, i) => { const c = carriage1845(k); c.position.x = i * 6; train.add(c); return c; });
+  train.userData.wheels = [loco, ...cars].flatMap((v) => v.userData.wheels);
+  walls.push([-13.5, -4.6, 21, -1.2]);   /* the train is a wall: you stand on the platform side */
+  /* The terminus as the Illustrated London News engraving shows it on opening day ("Opening of the Jamaica Railway, Kingston Terminus", 31 January 1846; NLJ Print
+     Collection, https://nljdigital.nlj.gov.jm/items/show/436; a larger scan on the Historic Jamaica blog): a long single-storey shed of plastered masonry, its front an
+     arcade of round-headed arches between square pilasters under a plain band, a low roof with deep eaves, and the carriages and flags seen through the arches.
+     It was drawn as a board house with one arch (18 November 2026). The number of arches (nine) and the depth of the shed are read from the engraving, not measured. */
+  const shedH = grp(); shedH.position.set(10, 0, 15.2); shedH.rotation.y = PI; g.add(shedH); walls.push([-7.5, 12, 27.5, 18.4]);
+  terminus45(shedH);
   const sg = signBoard('JAMAICA RAILWAY', 6, 0.8, { bg: '#2a3a52', fg: '#f3e6b8', font: '700 62px Georgia, serif' }); sg.position.set(10, 4.32, 11.6); g.add(sg);   /* on the band over the middle arch */
   /* bunting between poles along the platform edge, and flags */
   const bt = T.bunting().clone(); bt.needsUpdate = true; bt.repeat.set(3, 1);
@@ -113,6 +118,19 @@ export function buildRide45() {
      on (owner, 6 December 2026: "I didn't see any bucket before"). He stands in the aisle at the front end, clear of the benches, facing the carriage. */
   people.push(person('waterboy', 'boy45', 'The water boy', -2.3, 0, PI / 2, { h: 1.2, props: [['RightHand', 'bucketKid']], ground: 0.17 }));
   extras.push(extra('lady45', 0.5, 0.9, PI, 'SitIdle', { ground: 0.17, seat: 0.48 }), extra('worker45', -1.2, -0.9, 0, 'SitTalk', { ground: 0.17, seat: 0.48 }), extra('woman45', 0.5, -0.9, 0, 'SitIdle', { ground: 0.17, seat: 0.48 }));
+  /* Opening day: the ride begins at the Kingston terminus, so the film's first lines ("The Governor takes his seat", "The crowd cheers!") show what they say. A plank
+     platform at floor height on the +z side, the terminus arcade behind it (terminus45, the same building as the station place), and townspeople of 1845 on the
+     platform. It rides in the scenery rig (common.js makeRig adopt) and slides away behind as the train pulls out; the people on it are moved with it by main.js
+     rideTick (strip: true, sx = their x on the platform). The Governor sits in the carriage behind, where the view turns first. */
+  { const st = grp(), top = -TRACK_Y, x0 = -8, x1 = 38, z0 = 1.55, z1 = 21, L = x1 - x0, W = z1 - z0;
+    const t = T.plank([128, 98, 66], 12, [L / 3, 1], true).clone(); t.needsUpdate = true; t.repeat.set(L / 3, W / 3);
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(L, top, W), [solid(0x5a5a50, 1), solid(0x5a5a50, 1), std(t, 0.95), solid(0x3a3a34, 1), solid(0x6a6a5e, 1), solid(0x6a6a5e, 1)]); slab.position.set((x0 + x1) / 2, top / 2, (z0 + z1) / 2); st.add(slab);
+    const sh = grp(); terminus45(sh); sh.position.set(16, top, 18.2); sh.rotation.y = PI; st.add(sh);
+    rig.adopt(st); g.userData.station45 = st; }
+  { const kept = [];   /* spaced here, not by the place's spread step, which keeps people inside the carriage's bounds (noSpread) */
+    for (const e of crowd45(24, 45, [5, 3.2, 31, 7.5], { faceZ: PI, anims: ['Cheer', 'Wave', 'Clap', 'Cheer', 'Wave', 'Idle'] })) if (kept.length < 18 && kept.every((k) => Math.hypot(k.x - e.x, k.z - e.z) > 0.9)) kept.push(e);
+    extras.push(...kept.map((e) => ({ ...e, strip: true, sx: e.x, noSpread: true }))); }
+  extras.push(extra('governor', 6.0, -0.9, 0, 'SitIdle', { ground: 0.17, seat: 0.48, name: 'governor' }));
   return { id: 'ride45', group: g, walls, bounds: { x0: -2.5, x1: 2.5, z0: -0.5, z1: 0.5 }, start: { x: 0.2, z: 0, yaw: PI / 2 }, people, extras, env: ENV.day, rig, wheels, loco, ride: true,
     smokers: [{ obj: loco.userData.chimney, rate: 8, v: 0.5 }], spots: { water: [-1.8, 0] }, tick: () => {} };
 }

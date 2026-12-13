@@ -301,3 +301,16 @@ The owner, with photographs of the real Kendal Train Crash Monument (Kendal, Man
 - Tapping and the Talk key use `engine/tap.js` (`pickPerson`, `nearPerson`): the person aimed at, the story's person first.
 - The lamp in your hand draws in from walls, bench backs and passengers every frame (`engine/viewmodel.js`, `P.heldWalls`); the bounds keep you 45 cm from the end doors.
 - New audit lines: seated neighbours whose bodies cut into each other (`auditBodyPairs`) and a floor prop you can walk into in a narrow place (`auditInTheWay`; `&inway` judges open ground too: the open places' props were sorted the same day: every crate, barrel, bush, stump, milestone, carrier's banana pile and bag now has a wall from `propWall` in `engine/placement.js`, the three mule loads lose theirs as they are lifted, and `?test=audit&inway` reports 0 in every place).
+
+## Visual review (13 December 2026)
+
+Part of the game-by-game review in `docs/reviews/visual-guidance-20261212.md` (what was seen and what was fixed is listed there). Changes in this game:
+
+- **The 1845 ride starts at the Kingston terminus** (`places1.js` `buildRide45`): a plank platform with the terminus arcade (`terminus45`, shared with the station place), a cheering 1845 crowd and the Governor seated in the carriage behind. The platform rides in the scenery rig and slides away as the train pulls out; its people (`strip: true`, `noSpread: true`) move with it in `rideTick`. The arcade and clothes are the same guesses as the station place.
+- **Gran reaches across** (`granReach` in `main.js`, Gran's `SitComfortGive`) for "Gran squeezes your hand" and "Gran takes your hand".
+- **Talks to seated people on the rides are face-on:** the player is stood in the aisle in front of the speaker (`frontOf`, `engine/placement.js`).
+- **The lamp scene's helpers** (`places2.js` party extras, `lampParty` and `partyTick` in `main.js`): a man carrying a small girl and a woman helping a hurt passenger walk up the path while you hold the lamp high. The girl is a hidden seated body placed in the man's arms each frame; the place audit skips hidden seated bodies.
+- **Dawn:** the view lifts to the sky before the wreck is shown; the lamp is put down.
+- **Memorial look:** the cuts follow the words (upper panel, its foot, the name walls).
+- **Sandcastle:** the beach's sand grain, tinted.
+- **Review adapter:** Kendal hands out the shared adapter (`wireChecks`), so `tools/review/story-shots.mjs` plays it.

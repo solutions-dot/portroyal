@@ -62,8 +62,8 @@ const PLACES = {
     gov.forEach((e) => at(e, 'chat', { group: 'governor', talks: ['TalkM1', 'TalkM2'], idles: ['IdleM', 'Idle'] }));
     crowd(ex, { id: 's45', seed: 45, area: [-20, 2.4, 30, 11.5], playArea: [0, 9.4, 26, 11.8], watch: (e) => [clampTo(e.x, -12, 18), -3], react: ['Cheer', 'Clap', 'WaveSlow', 'Nod'], chat: 0.35, wander: 0.25, errand: (e) => [clampTo(e.x + 9, -18, 28), e.z] });
   },
-  ride45(P, people, extras) {   /* the open carriage: two on one bench talk in turn; the lady looks out */
-    for (const e of extras) { const row = e.z < 0 ? 'back' : 'front'; at(e, 'sit', { group: row === 'back' ? 'bench1' : undefined, clips: e.base === 'man_work' ? ['SitIdle', 'SitPoseM'] : ['SitIdle', 'SitPoseF'] }); }
+  ride45(P, people, extras) {   /* the open carriage: two on one bench talk in turn; the lady looks out. The opening-day crowd on the platform (strip) keeps its own cheering clips */
+    for (const e of extras) { if (e.strip) continue; const row = e.z < 0 ? 'back' : 'front'; at(e, 'sit', { group: row === 'back' ? 'bench1' : undefined, clips: e.base === 'man_work' ? ['SitIdle', 'SitPoseM'] : ['SitIdle', 'SitPoseF'] }); }
   },
   hill(P, people, extras) {   /* the banana harvest: two carriers walk bunches on their heads from the field gate to the far wagon */
     const c = [[{ ...LOOKS.worker45, skin: 1.08 }, [-4.2, 12.6], [-21.6, 0.9], [-17.9, 7.9]], [{ ...LOOKS.woman45, skin: 0.96 }, [8.2, 12.9], [-18.8, 0.8], [-17.3, 8.5]], [{ ...LOOKS.worker45, skin: 0.92, hat: false }, [-10.5, 12.2], [-20.2, 0.7], [-18.5, 7.3]]];   /* the last pair is a point they walk round by, clear of the mat of bunches */
@@ -93,12 +93,12 @@ const PLACES = {
   crash(P, people, extras) {   /* the long night (a sad scene): helpers with lamps fetch and carry, others watch over the wreck, survivors rest by the fire */
     const lloyd = extras.find((e) => e.base === 'boy'); if (lloyd) lloyd.anim = 'ComfortTake';   /* Gran's hand on his shoulder (ComfortChild and ComfortTake are a pair) */
     for (const e of extras) {
-      if (e.life || e === lloyd || e.tended) continue;
+      if (e.life || e === lloyd || e.tended || e.party) continue;   /* party: the lamp scene's helpers, walked by main.js lampParty */
       if (e.fire) { at(e, e.seat !== undefined ? 'sit' : 'watch', e.seat !== undefined ? { sadClips: ['SitIdle', 'SitDisbelief'], clips: ['SitIdle'], stay: true } : { at: [-3, 6], idles: ['Sad1', 'Sad2'], sadIdles: e.hurt ? ['HurtIdle', 'Sad1'] : ['Sad1', 'Sad2', 'Cry'], stay: true, every: [6, 10] }); continue; }
       if (e.call) { at(e, 'chat', { group: e.call, talks: talksOf(e), idles: idlesOf(e), stay: true }); continue; }
       if (e.gully) { at(e, 'watch', { at: [-20, -12], idles: ['TorchIdle', 'Idle'], sadIdles: ['TorchIdle', 'Sad1'], stay: true }); continue; }
     }
-    const vil = extras.filter((e) => !e.life && e !== lloyd && !e.tended);
+    const vil = extras.filter((e) => !e.life && e !== lloyd && !e.tended && !e.party);
     vil.forEach((e, i) => {
       if (e.lamp && i % 3 === 0) at(e, 'errand', { from: [e.x, e.z], to: [clampTo(e.x - 6 + (i % 5) * 3, -12, 20), 20.5], walk: 'Walk', back: 'Walk', idle: 'TorchIdle', wait: [4, 9], speed: 0.8, stay: true });
       else if (!e.lamp && i % 4 === 1 && e.base !== 'girl_small') at(e, 'watch', { at: [e.x - 2, e.z - 6], idles: ['Kneel', 'Kneel', 'Sad1'], sadIdles: ['Kneel', 'Kneel', 'Sad1'], every: [8, 14], stay: true });   /* kneeling at the edge of the gully, looking for people (not the smallest girl: her skirt took her fingers when she knelt, cloth audit, 6 December 2026) */

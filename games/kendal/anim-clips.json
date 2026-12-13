@@ -66,6 +66,9 @@
   "LookOverShoulder",
   "NervousLook",
   "Speech",
-  "AngryGesture"
+  "AngryGesture",
+  "SitComfortGive",
+  "Carry",
+  "HurtWalk"
  ]
 }

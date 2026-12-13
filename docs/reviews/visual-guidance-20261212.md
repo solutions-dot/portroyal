@@ -330,6 +330,26 @@ Still visible: "The soldiers and the volunteers come from many places" shows no 
 
 **Automated checks** (again after the second pass). Place audit 0 (9 places), layout 0, held items 0. `npm test`: 449 pass. Content lint: nothing new. `?test=all` passes every check (the autoplayer plays all seven chapters with no errors). Not done: a phone held upright for the changed shots; the sound has not been listened to.
 
+## Kendal 1957
+
+**Visual review.** All seven chapters were played in real time through `tools/review/story-shots.mjs` at 640x360 (about 400 frames), then chapters 2, 4, 5 to 7 again after the fixes, with close probes of the 1845 ride and the lamp scene. Kendal now hands out the shared review adapter (`wireChecks`), so it is off the "not yet" list in `tests/review-adapter.mjs`.
+
+Confirmed and fixed:
+
+- **The 1845 ride's first lines were shown over open country.** "The Governor takes his seat" and "The crowd cheers!" now start at a Kingston terminus: a plank platform with the same arcade as the station place, townspeople of 1845 cheering, waving and clapping, and the Governor seated in the carriage behind, where the view starts. The platform slides away as the train pulls out, its people with it, and is gone before "Out across wet, marshy land".
+- **"Gran squeezes your hand" (the excursion film) and "Gran takes your hand" (after the crash)** showed the aisle with no Gran. Both now cut to Gran in her seat reaching across (`SitComfortGive`).
+- **Talks to Gran in the coach were seen from behind, past a hat.** A new shared helper, `frontOf` in `engine/placement.js`, stands the player in the aisle in front of a seated speaker as the talk opens; Kendal's ride places use it.
+- **"Helpers carry people up the path, safe in your light" showed no helpers.** When you hold the lamp high, a man comes up from the wreck carrying a small girl in his arms, and a woman helps a hurt passenger along; you turn towards the path and the lamp is held out to the side so they show.
+- **The dawn shot held still for a long time.** The view now lifts slowly to the sky before the wreck is shown, and the lamp is put down, no longer floating in the reveal.
+- **The memorial look's lines sat over the wrong panels.** The words about the souls and the unknown are over the upper panel, the survivors' line at its foot, and the last line on the name walls.
+- **The sandcastle was plain colours.** It now has the beach's own sand grain, tinted wet, damp and dug. (The first try broke the beach scene: a name clash in the builder, found by the chapter 4 run and fixed.)
+
+Seen and fine: the chapter 1 talks, Mr Abel walking over to talk, the brake looks, the night window looks, the chapter 7 talks.
+
+Still visible: in "Gran squeezes your hand" the seat back fills the right of the frame and your own hand is not shown.
+
+**Automated checks.** Place audit 0 in all nine places (it first found two platform people pushed into the carriage by the spread step, and the hidden carried girl judged as seated; both fixed), layout 0, held items 0. The autoplayer (`?auto=1`) plays all seven chapters with no errors. `npm test`: 449 pass. Content lint: nothing new. One `?test=all` run stalled its autoplay step at stage 20 (the 1845 station) while the standalone autoplayer and the story-shots runs pass it; a second `?test=all` run was started to see whether it repeats. Its other counts are the existing ones: five faces at the crash site just under the brightness line (72 to 74, needs 75) and the draw-call budget in five places. Not done: a phone held upright for the changed shots; the sound.
+
 ## Remaining review
 
-Wax and Bass, Selassie, Independence, Sangster, Eventide, Garvey, Star Ariel, The Golden Table and Hurricane Melissa are reviewed above. Still to review: Hutchinson, Kemp's Hill, Kendal, Morant Bay and Tacky. These games have not yet received this complete review. Their existing build/smoke results must not be reported as full visual approval.
+Wax and Bass, Selassie, Independence, Sangster, Eventide, Garvey, Star Ariel, The Golden Table, Hurricane Melissa and Kendal are reviewed above. Still to review: Hutchinson, Kemp's Hill, Morant Bay and Tacky. These games have not yet received this complete review. Their existing build/smoke results must not be reported as full visual approval.
