@@ -57,6 +57,15 @@ const retry = new Map(), _box = new Box3();
 // objective returns after being gone a while: a chapter started again in the same page
 // (owner, 12 December 2026: it needed the button after a restart).
 const seen = new Map(), REARM = 2000;
+/* While Automatic Look is on, the Look button keeps out of sight: the goal already says what to look at, and the look starts by itself (owner,
+   13 December 2026: "if look is automatic now, do we really need to show the look prompt again? seems like one less onscreen text"; the goal line and
+   the button said nearly the same words). It fades in as the manual way only when the look has not started after WAIT_MS within reach (facing away,
+   or something in the way), and always when Automatic Look is off. It stays clickable underneath (opacity only), so a key or a tap still works. */
+const WAIT_MS = 2000, near = new Map(), blockedAt = new Map();
+function waitStyle() {
+  if (typeof document === 'undefined' || typeof document.getElementById !== 'function' || !document.head || document.getElementById('autoLookCss')) return;
+  const st = document.createElement('style'); st.id = 'autoLookCss'; st.textContent = '.auto-wait{opacity:0!important;pointer-events:none!important;transition:opacity .4s}'; document.head.appendChild(st);
+}
 export function autoLook(player, camera, scene, button, item, id, at, view) {
   const now = performance.now();
   if (item && id) {
@@ -64,8 +73,19 @@ export function autoLook(player, camera, scene, button, item, id, at, view) {
     if (last !== undefined && now - last > REARM) dwell.forget(id);
     seen.set(id, now);
   }
-  if (!enabled || !item || !at || item.game || item.manual || button.hidden || button.disabled ||
-      !/^(Look|Read|Watch|Examine|Observe|Listen)\b/i.test(button.textContent.trim()) ||
+  const lookish = !!(enabled && item && at && !item.game && !item.manual && button && !button.hidden && !button.disabled &&
+      /^(Look|Read|Watch|Examine|Observe|Listen)\b/i.test(button.textContent.trim()));
+  if (button) {
+    if (!lookish) { button.classList?.remove('auto-wait'); if (id) near.delete(id); }
+    else {
+      waitStyle();
+      const reach = Math.hypot(at[0] - player.x, at[1] - player.z) <= 2.5;   /* at: where the player stands, [x, z], as below */
+      if (!reach) near.delete(id); else if (!near.has(id)) near.set(id, now);
+      const since = near.get(id), blocked = blockedAt.has(id) && now - blockedAt.get(id) < 1500;
+      button.classList?.toggle('auto-wait', !blocked && (since === undefined || now - since < WAIT_MS));
+    }
+  }
+  if (!lookish ||
       document.hidden || Array.from(document.querySelectorAll('[role="dialog"]:not([hidden])')).some(el => el.getClientRects().length) ||
       document.body.matches('.cine,.ls-cine,.talking')) return dwell(null, player, now, false);
   // Authored shots use [x, y, z]; queued requests can supply [x, z] and focusY.
@@ -95,9 +115,11 @@ export function autoLook(player, camera, scene, button, item, id, at, view) {
     if (!blocked || !_box.setFromObject(blocked.object).expandByScalar(.3).containsPoint(subject)) break;
     const skip = blocked.object; candidates = candidates.filter(o => o !== skip); blocked = null;
   }
+  if (blocked) blockedAt.set(id, now); else blockedAt.delete(id);
   if (!blocked && button.getClientRects().length) {
     dwell(id, player, now, true);
     retry.delete(id);
+    button.classList?.remove('auto-wait');
     button.click();
   }
 }
