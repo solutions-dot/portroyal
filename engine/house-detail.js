@@ -201,6 +201,34 @@ export function daubTex(repeat = [2, 1], { clay = [176, 150, 112], seed = 3 } = 
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.repeat.set(repeat[0], repeat[1]); cache.set(key, t); return t;
 }
 
+/* thatch: dry grass or palm laid in courses, each course hanging over the one below it with a shaggy, uneven fringe and a shadow under it, a few
+   grey weathered patches. v runs down the slope. It replaces the four games' own copies (Hutchinson, Kemp's Hill, Morant Bay, Tacky: straight
+   strokes and a hard dark line every course, which read as boards from a few metres off; review, 13 December 2026). */
+export function thatchTex(repeat = [3, 2], { straw = [160, 138, 88], seed = 7 } = {}) {
+  const key = 'thatch|' + repeat + '|' + straw + '|' + seed; if (cache.has(key)) return cache.get(key);
+  const S = 256, COURSE = 64, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), r = rand(seed * 131 + 9);
+  x.fillStyle = rgb(straw, -34); x.fillRect(0, 0, S, S);
+  const strand = (px, py, len, k, a, w) => { x.strokeStyle = `rgba(${rgb(straw, k).slice(4, -1)},${a})`; x.lineWidth = w; x.beginPath(); x.moveTo(px, py); const bend = (r() - 0.5) * 6; x.quadraticCurveTo(px + bend, py + len * 0.5, px + bend * 1.6 + (r() - 0.5) * 3, py + len); x.stroke(); };
+  for (let y0 = 0; y0 < S; y0 += COURSE) {
+    /* the shadow the course above throws on this one, darkest just under its fringe */
+    const g = x.createLinearGradient(0, y0, 0, y0 + 22); g.addColorStop(0, 'rgba(28,20,10,0.55)'); g.addColorStop(1, 'rgba(28,20,10,0)'); x.fillStyle = g; x.fillRect(0, y0, S, 22);
+    for (let i = 0; i < 520; i++) {   /* the body of the course: long strands, lighter toward its lower edge where the sun catches the ends */
+      const px = r() * S, py = y0 - 6 + r() * COURSE * 0.7, len = 18 + r() * 34, k = -20 + r() * 52 + (py - y0) * 0.25;
+      for (const dx of px > S - 8 ? [0, -S] : px < 8 ? [0, S] : [0]) strand(px + dx, py, len, k, 0.55 + r() * 0.35, 0.8 + r() * 1.1);
+    }
+  }
+  for (let y0 = 0; y0 < S; y0 += COURSE) for (let i = 0; i < 260; i++) {   /* the fringe: ends hanging a little past the course line, uneven, drawn last so they lie over the next course's shadow */
+    const px = r() * S, len = 6 + r() * 16, py = y0 + COURSE - 14 - r() * 6, k = 4 + r() * 40;
+    for (const yy of py + len > S ? [py, py - S] : [py]) strand(px, yy, len, k, 0.7, 0.9 + r() * 0.9);
+  }
+  for (let i = 0; i < 9; i++) {   /* weathered grey patches and darker damp ones */
+    const px = r() * S, py = r() * S, rad = 18 + r() * 40, grey = r() < 0.5, g = x.createRadialGradient(px, py, 0, px, py, rad);
+    g.addColorStop(0, grey ? 'rgba(150,146,132,0.22)' : 'rgba(40,30,16,0.2)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g;
+    for (const dx of [-S, 0, S]) for (const dy of [-S, 0, S]) x.fillRect(px - rad + dx, py - rad + dy, rad * 2, rad * 2);
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.repeat.set(repeat[0], repeat[1]); cache.set(key, t); return t;
+}
+
 /* a sash window in its surround, facing +z (see the list at the top). Everything of one material is merged, so a window is about five meshes. */
 export function sashWindow(w = 0.9, h = 1.5, { paint = 0xe8e2d2, shutter = 0x4a5e44, mode = 'open', lift = 0, panes = [3, 2], lining = null, depth = 0.12, louvre = true, iron = 0x1c1c1e, room = true } = {}) {
   const g = new THREE.Group(), P = [], SH = [], IR = [], LN = [];

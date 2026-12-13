@@ -12,11 +12,10 @@ How to review a game (tools already built):
 5. Write the game's section in the review doc, keeping what was seen by eye apart from the automatic checks. Commit, push, tell the owner briefly.
 
 Still to do, in order:
-- [ ] **Morant Bay, full review.** Only the burning film's collapse is done (the chapel, Mr Bogle's house and Hannah's home now fall through `filmCollapse`, checked in film frames). Read `docs/games/morant-bay.md` and its README first: Bogle and Gordon have no invented words, and the game has its own violence line.
-- [ ] **Tacky's War, full review.** Read `docs/games/tacky.md` first (its own Mature line). No building falls in a film there.
+- [ ] **Tacky's War, full review.** Read `docs/games/tacky.md` first (its own Mature line). No building falls in a film there. Its thatch is now the shared `thatchTex` (`engine/house-detail.js`): look at it in play.
 - [ ] **Model-quality pass over the games reviewed earlier** (owner: "please review the other games models in case there was room for improvements"). Look for props built from plain shapes (the Garvey gramophone, Kendal barrow, Melissa radio and Star Ariel windscreen were all fixed this way) and remodel them from sources.
-- [ ] **Still open in reviewed games** (details in each review section): Melissa (no soldiers for "the soldiers and the volunteers", Pastor Gayle blocks a line, two people walk during the sleeping line, the baby has no cry); Kendal (your hand does not show when Gran reaches for it); Selassie (conductor's wide step); Hutchinson (no stair under the court).
-- [ ] **By a person only:** listen to every new or changed sound (Independence band and far singing, Sangster guns, Wax and Bass dances' scenes), and play the changed scenes on a real phone held upright.
+- [ ] **Still open in reviewed games** (details in each review section): Morant Bay (the drought does not show in A dry year; no dust or Miss Ada's pull in the shells look; the pen writes with no hand; the dawn push-in on the gallows, kept at the owner's word but worth a second look); Melissa (no soldiers for "the soldiers and the volunteers", Pastor Gayle blocks a line, two people walk during the sleeping line, the baby has no cry); Kendal (your hand does not show when Gran reaches for it); Selassie (conductor's wide step); Hutchinson (no stair under the court).
+- [ ] **By a person only:** listen to every new or changed sound (Independence band and far singing, Sangster guns, Wax and Bass dances' scenes, Morant Bay's new door line "Papa bows his head. He says nothing."), and play the changed scenes on a real phone held upright.
 - [ ] **Shared review hook:** games that do not yet hand out `wireChecks` hooks are listed in `tests/review-adapter.mjs`; add each when you review it, so the list only shrinks.
 
 ## CHECK EVERY GAME AGAINST THE NEW SKIN AND TALK CAMERA, AND SAY IF THE GAME IS AFFECTED (owner, 7 December 2026)
