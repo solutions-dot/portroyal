@@ -16,7 +16,15 @@
    5. If opts.char is true (the default), the wood darkens to char as it falls, with a faint glow of embers.
    Everything lower than opts.keepBelow (1.6 m) above the floor stays where it is: foundations, steps, low beds of plants.
    All of it is worked out in the building group's own space, so the group may be placed and turned anywhere.
-   Nothing here shows a person: it is only the building (owner rule 4). */
+   Nothing here shows a person: it is only the building (owner rule 4).
+
+   In a film, whose clock can jump (skip, replay, a test frame), drive it by the film's own time instead (13 December 2026, owner: "ensure the
+   collapse of the fire building is like in eventide ... not just drop as a flat plane"):
+     const fc = filmCollapse(house, { seg: 1.6 });
+     fc.at(t, 12);                  // every frame of the film: before 12 s it stands; from 12 s it falls, caught up to t if the clock jumped
+     fc.reset();                    // the film has ended or is put back
+   A house built as one group wrapped in another (a holder) is opened down to the group that holds its walls and roof, so the walls fall one by one
+   rather than the whole house tipping as one card. */
 import * as THREE from 'three';
 import { sfx } from './sfx.js';
 const _w = new THREE.Vector3();
@@ -176,5 +184,22 @@ export function collapse(group, opts = {}) {
       for (const m of mats.values()) m.dispose(); for (const m of made) { if (m.geometry) m.geometry.dispose(); if (m.isInstancedMesh) m.material.dispose(); }
       saved.length = made.length = pieces.length = deb.length = 0; mats.clear(); fx = null; built = false;
     },
+  };
+}
+
+/* the film-time driver (see the header) */
+export function filmCollapse(group, opts = {}) {
+  let g = group; while (g.children.length === 1 && !g.children[0].isMesh && g.children[0].children.length) g = g.children[0];
+  const fall = collapse(g, opts); let on = false, last = 0, t0 = 0;
+  const run = (d) => { d = Math.min(d, 25); while (d > 1e-4) { const s = Math.min(0.05, d); fall.tick(s); d -= s; } };
+  return {
+    fall,
+    at(t, at) {
+      if (t < at) { if (on) { fall.reset(); on = false; } return false; }
+      if (on && (at !== t0 || t < last)) { fall.reset(); on = false; }   /* put back: the film was replayed or scrubbed back */
+      if (!on) { fall.start(); on = true; last = t0 = at; }
+      run(t - last); last = t; return true;
+    },
+    reset() { if (on) fall.reset(); on = false; },
   };
 }

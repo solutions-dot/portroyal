@@ -460,9 +460,10 @@ export function createAmbient(opts = {}) {
   /* ---------- detail by distance (phones) ---------- */
   function levels() {
     const list = people.map((n) => [Math.hypot(W.px - n.x, W.pz - n.z), n]).sort((p, q) => p[0] - q[0]); let full = 0;
-    for (const [d, n] of list) { const a = n.amb; if (a.pin) { a.level = 0; a.dist = d; if (n.lo) n.lo.visible = false; continue; }   /* pinned: the game choreographs this person (a title or film walker): always full detail, every frame, never swapped for the light copy, and the game alone says when they show */
+    for (const [d, n] of list) { const a = n.amb; if (a.pin) { a.level = 0; a.dist = d; if (n.lo) n.lo.visible = false; const w = n.m && n.m.userData && n.m.userData.musket; if (w && w.mesh) w.mesh.visible = !!n.m.visible; continue; }   /* pinned: the game choreographs this person (a title or film walker): always full detail, every frame, never swapped for the light copy, and the game alone says when they show */
       let lv = d < O.full && full < O.maxFull ? 0 : d < O.mid ? 1 : d < O.cull ? 2 : 3; if (lv === 0) full++; a.level = lv; a.dist = d;
-      const lo = n.lo && lv >= 2 && d >= O.far; if (n.lo) { n.lo.visible = lo && lv < 3 && !a.gone; } if (n.m && (a.ownVis || lv === 3 || a.gone || n.lo)) { a.ownVis = true; n.m.visible = lv < 3 && !lo && !a.gone; } }
+      const lo = n.lo && lv >= 2 && d >= O.far; if (n.lo) { n.lo.visible = lo && lv < 3 && !a.gone; } if (n.m && (a.ownVis || lv === 3 || a.gone || n.lo)) { a.ownVis = true; n.m.visible = lv < 3 && !lo && !a.gone; }
+        for (const b of [n.m, n.lo]) { const w = b && b.userData && b.userData.musket; if (w && w.mesh) w.mesh.visible = !!b.visible; } }   /* a musket is its own object in the scene, not a child of the body: it goes and comes with the body that holds it (Kemp's Hill, 13 December 2026: far French columns showed as muskets standing on the road with no men) */
   }
   /* in a sad scene, some lively people go away, only while nobody can see them go */
   function seen(n) { const v = W.view; if (!v) return Math.hypot(W.px - n.x, W.pz - n.z) < 30; const dx = n.x - v.x, dz = n.z - v.z, L = Math.hypot(dx, dz) || 1; return L < 40 && (dx * -Math.sin(v.yaw) + dz * -Math.cos(v.yaw)) / L > 0.2; }

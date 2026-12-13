@@ -13,6 +13,7 @@ import * as P from "./props.js";
 import * as W from "./world.js";
 import * as S from "./scenery.js";
 import { TASKS } from "./steps.js";
+import { filmCollapse } from "../../../engine/collapse.js";
 import { flock as roostFlock, fireflies } from "../../../engine/life.js";   /* birds going to roost, fireflies over the grass at dusk */
 import { blaze } from "../../../engine/blaze.js";
 import { blowHorn } from "../../../engine/instruments.js";
@@ -481,6 +482,9 @@ function gut() {
   const BURN_AT = { chapel: 10.5, bogle: 21, home: 25 };
   const falls = [[ch, chB, fires[0], BURN_AT.chapel], [home, homeBurnt, fires[1], BURN_AT.home], [bh, bhB, fires[2], BURN_AT.bogle]];
   for (const [w] of falls) w.userData.baseY = w.position.y;
+  /* each roof caves in and the walls tip over panel by panel, with timbers, smoke and char, as the Myers Ward does in Eventide (owner,
+     13 December 2026: "needs to look realistic.. not just drop as a flat plane"); the burnt shell takes over once the film is done */
+  const fallsFC = falls.map(([w], i) => filmCollapse(w, { seg: 1.4, keepBelow: 0.45, spread: 1.8, roofTime: 1.1, debris: 70, seed: 50 + i }));
   const NIGHT_AT = 30.5;
   /* each torch soldier's walk: [start time, end time, [points]] legs, then he stands facing the building he lit */
   const TORCH_LEGS = [
@@ -517,14 +521,13 @@ function gut() {
       walkTo(n, x, z, ry, moving, speed);
       n.m.visible = t >= legs[0][0] - 0.3;
     }
-    for (const [w, b, f, a] of falls) {
-      if (!on) { w.scale.y = 1; w.rotation.z = 0; continue; }
+    falls.forEach(([w, b, f, a], i) => {
+      if (!on) { fallsFC[i].reset(); return; }
       const lit = Math.max(0, Math.min(1, (t - a) / 3)), u = Math.max(0, Math.min(1, (t - a - 5.5) / 2)), fell = t >= a + 7.5;
       f.userData.setLevel(fell ? 0.42 : u > 0 ? 1 - 0.3 * u : lit);
-      w.visible = !fell; b.visible = fell;
-      w.scale.y = 1 - 0.5 * u * u;   /* the roof and walls sink as the roof gives way */
-      w.rotation.z = 0.08 * u * u;
-    }
+      w.visible = true; b.visible = false;   /* the falling house itself stays, lying in its own wreck, until the film ends */
+      fallsFC[i].at(t, a + 5.5);
+    });
     /* night comes; lanterns on the track; soldiers lead men away south, toward the Bay */
     const want = on && t >= NIGHT_AT ? NIGHT : SMOKE;   /* night falls at the cut to the path */
     if (Q.light !== want) {

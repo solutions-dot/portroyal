@@ -373,6 +373,25 @@ Still open: no stair is modelled under the court (the 1774 plate shows none); th
 
 **Automated checks.** Place audit, layout and held items 0. `?test=all` ALL 0 after the fixes (it had found the four washed-out faces and Dr Hutton missing from the real people); the autoplayer plays to the end with no errors. Two flicker hits in the first run (the road in chapter 2, the castle in the chapter 4 film) did not come back in re-runs after the pond moved. `npm test`: 454 pass; lint 0 new.
 
+## Kemp's Hill, 1694
+
+**Visual review.** All six chapters were played through `tools/review/story-shots.mjs` with the flicker probe on every frame (three runs; no errors, flicker 0). The burns film was also played live with no input and screenshotted every 2.5 s. Fixed, each checked in screenshots afterwards:
+
+- **The shutters:** "A man swings the shutters shut" showed shutters moving on their own. A house man now walks to the window and swings them (ReachOut).
+- **Looks:** the spyglass camera no longer flies through the glass tube; the French column in the loophole look is gone before the camera pulls back; the list cloth comes off in the first second, so "A page of names" is said over the page.
+- **Cotton tree:** "The roots spread like walls" now shows thin root walls. This is the shared `engine/flora.js` trunk, so six other games got it too (place audit 0 in all seven).
+- **Burns film:** muskets floated with no bodies (walkers stood at y 0 under the rising road, and the distance cull hid bodies but not muskets); the film's fire light blew the town to white; the camera went under the ground and through the column; a sun disc showed at night. Fixed: film walkers follow the ground (`Q.groundAt`) and are pinned, `engine/ambient.js` hides a held musket with its body, the glow stands behind the town, the shots cut cleanly, and a look can turn the sun disc off (`noDisc`, `engine/look.js`).
+- **Burning houses fall like the Eventide ward** (owner, 13 December 2026): three Carlisle houses now cave in roof first and tip over wall by wall with timbers and smoke, through the new `filmCollapse` in `engine/collapse.js`, which drives the collapse from a film's own clock (skip, replay and test frames catch up).
+- **Faces and records:** dark faces in the yard now use the engine's `lightSkin`; Mr Hubbard, Colonel Sutton and Major Lloyd are listed as real people; the credit link reads clearly.
+
+Not faults: Colonel Sutton side-on was a frame caught mid-turn; resuming at step 8 replays the Elliott film (expected). Still open: Ama's head sits close to the HUD in landscape talks; the count film says "50 sugar works destroyed" over the intact yard (a mood shot, left as it is).
+
+**Automated checks.** Place audit, layout and held items 0 in Kemp's Hill and Morant Bay after the collapse. `?test=all` reports only the known step 8 resume item (resuming there moves on to the Elliott film, as designed); before the fixes it also found the dark faces, the missing real people and the credit contrast. `npm test`: 454 pass; lint 0 new.
+
+## Morant Bay, 1865 (collapse only, full review still to do)
+
+The burning film's chapel, Mr Bogle's house and Hannah's home used to squash flat. They now fall through `filmCollapse` like the Eventide ward: the roof caves in, the walls tip over panel by panel, timbers fall, and the burnt shells take over once the film ends. Checked in film frames from 15 s to 34 s (the chapel falling and lying in its wreck, Hannah's home in the night shot). Tacky and Nanny Town have no building that falls in a film.
+
 ## Remaining review
 
-Wax and Bass, Selassie, Independence, Sangster, Eventide, Garvey, Star Ariel, The Golden Table, Hurricane Melissa, Kendal and Hutchinson are reviewed above. Still to review: Kemp's Hill, Morant Bay and Tacky. These games have not yet received this complete review. Their existing build/smoke results must not be reported as full visual approval.
+Wax and Bass, Selassie, Independence, Sangster, Eventide, Garvey, Star Ariel, The Golden Table, Hurricane Melissa, Kendal, Hutchinson and Kemp's Hill are reviewed above. Still to review: Morant Bay (only its collapse is done) and Tacky, then the model-quality pass over the games reviewed earlier. These games have not yet received this complete review. Their existing build/smoke results must not be reported as full visual approval.

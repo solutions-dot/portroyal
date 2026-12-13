@@ -400,6 +400,7 @@ function light(Q) {
   sun.color.set(L.sun[0]);
   sun.intensity = L.sun[1] * (SH.on && !Q.indoor ? 1.15 : 1);   /* with real shadows (desktop) the sun leads a little more and the sky less, so the shadows read */
   sun.position.set(L.sun[2], L.sun[3], L.sun[4]);
+  sun.userData.noDisc = !!L.noDisc;   /* a light that is firelight, not the sun: no sun disc in the sky (engine/look.js) */
   SH.relight();
   SH.enable(!Q.indoor);   /* indoors the lamps light the room: no sun shadows */
   hemi.color.set(L.hemi[0]);
