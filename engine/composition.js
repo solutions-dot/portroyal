@@ -28,11 +28,32 @@ export function panelTop() {
   return rect.height ? Math.max(.25, Math.min(1, rect.top / innerHeight)) : 1;
 }
 
-export function composition(distance, top, aspect, base) {
-  const eyes = Math.min(.33, top * .39);
+/* the bottom of the top button row (restart, sound, Journal, Exit), as a share of the screen's height, when it reaches over the middle of the screen where
+   the speaker's head is framed; 0 when it does not (a wide screen, where the row sits off to the right). On a narrow landscape screen (640 by 360) the
+   row runs to the middle and the head sat right under it (Kemp's Hill review, 13 December 2026: Ama's head close to the buttons). Any visible button in
+   the HUD's top third counts, so every game's own row (#topr, Bog Walk's #topright) is found without naming it. */
+let _hud = { at: -1e9, lo: 0 };
+export function hudTop() {
+  if (typeof document === 'undefined' || typeof innerHeight === 'undefined') return 0;
+  const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  if (now - _hud.at < 250) return _hud.lo;   /* read a few times a second, not on every frame's three framings */
+  const W = innerWidth, H = innerHeight; let lo = 0;
+  for (const b of document.querySelectorAll('#hud button')) {
+    if (b.closest('#dialogue')) continue;
+    const r = b.getBoundingClientRect();
+    if (!r.width || !r.height || r.top > H * .3 || r.left > W * .6 || r.right < W * .4) continue;
+    lo = Math.max(lo, r.bottom / H);
+  }
+  _hud = { at: now, lo: Math.min(.3, lo) };
+  return _hud.lo;
+}
+
+export function composition(distance, top, aspect, base, lo = hudTop()) {
+  let eyes = Math.min(.33, top * .39);
+  if (lo) eyes = Math.min(top * .46, Math.max(eyes, lo + .13));   /* the eyes come down far enough that the hair clears the buttons, never so far that the hands meet the panel */
   const target = aspect < .85 ? Math.max(60, base - 6) : 52;
   // Leave room below the eyes for gestures and above them for hair.
-  const half = Math.max(.62 / Math.max(.1, top - eyes - .05), .22 / Math.max(.08, eyes - .07)) / 2;
+  const half = Math.max(.62 / Math.max(.1, top - eyes - .05), .22 / Math.max(.08, eyes - .07), lo ? .16 / Math.max(.07, eyes - lo - .03) : 0) / 2;
   const fov = Math.min(88, Math.max(target, 2 * Math.atan2(half, distance) * 180 / Math.PI));
   return { eyes, fov, distance: Math.max(1.7, Math.min(2.3, half / Math.tan(target * Math.PI / 360))) };
 }

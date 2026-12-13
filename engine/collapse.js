@@ -203,3 +203,27 @@ export function filmCollapse(group, opts = {}) {
     reset() { if (on) fall.reset(); on = false; },
   };
 }
+
+/* Burnt ground round a building that has burnt: a dark patch of ash and char that lies on the land, following its rise and fall, and fades out at its
+   edge in blotches of char and pale ash. groundAt(x, z) is the place's ground height in world space; the patch is centred on (x, z), rx by rz metres across its two half-widths.
+     Q.group.add(scorch(Q.groundAt, 46, -9, 8, 6));
+   First used for the burnt sugar works in Kemp's Hill's count film (13 December 2026). */
+let _scorchTex = null;
+export function scorch(groundAt, x, z, rx, rz, opts = {}) {
+  if (!_scorchTex) {
+    const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), r = rand(11);
+    for (let k = 0; k < 900; k++) {   /* blotches of char, soot and pale ash, thicker toward the middle */
+      const a = r() * Math.PI * 2, d = Math.pow(r(), 0.8) * 118, s = 5 + r() * 16, v = r(), edge = 1 - d / 128;
+      const [cr, cg, cb] = v < 0.55 ? [30, 26, 23] : v < 0.85 ? [58, 52, 47] : [128, 122, 114];
+      g.fillStyle = `rgba(${cr},${cg},${cb},${(0.22 + 0.4 * r()) * Math.min(1, edge * 1.8)})`; g.beginPath(); g.arc(128 + Math.cos(a) * d, 128 + Math.sin(a) * d, s, 0, Math.PI * 2); g.fill();
+    }
+    _scorchTex = new THREE.CanvasTexture(c); _scorchTex.colorSpace = THREE.SRGBColorSpace;
+  }
+  const n = opts.cells || 16, geo = new THREE.PlaneGeometry(rx * 2, rz * 2, n, n); geo.rotateX(-Math.PI / 2);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) pos.setY(i, groundAt(x + pos.getX(i), z + pos.getZ(i)) + (opts.lift ?? 0.04));
+  geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: opts.color ?? 0xffffff, roughness: 1, map: _scorchTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+  m.position.set(x, 0, z); m.renderOrder = 1; m.userData.noAudit = true;
+  return m;
+}

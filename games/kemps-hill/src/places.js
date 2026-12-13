@@ -1,5 +1,5 @@
 /* Kemp's Hill, 1694: the three places. Built from the engine and the shared scenery; people are the stand-in bodies of the shell (docs/games/kemps-hill/looks.md lists every stand-in). Rule 4: no blood, no wound, no close body. */
-import { filmCollapse } from "../../../engine/collapse.js";
+import { filmCollapse, scorch } from "../../../engine/collapse.js";
 import * as THREE from "three";
 import { windHang } from "../../../engine/rope-wind.js";
 import { flutter } from "../../../engine/cloth-wind.js";
@@ -394,11 +394,11 @@ function yard() {
   }
   ribbon(Q.group, HY, [[ROAD_X, -200], [ROAD_X + 1.5, -90], [ROAD_X, -24], [ROAD_X, 30], [ROAD_X - 1, 100], [ROAD_X - 3, 200]], 3.4, std(T.dirt([1, 1], DUST)), { lift: 0.02, uvLen: 5 });   /* the road to Carlisle Bay (south) and the Alley (north) */
   {
-    const off = (x, z) => Math.max(Math.abs(x) - 34, z - 28, -(z + 26)) > 0 && Math.abs(x - ROAD_X) > 4;
+    const off = (x, z) => Math.max(Math.abs(x) - 34, z - 28, -(z + 26)) > 0 && Math.abs(x - ROAD_X) > 4 && Math.hypot(x - 46, z + 9) > 9;   /* and not on the burnt works of the count film (RX, RZ below) */
     const dry = 0xc4cf8c;
     plantTrees(Q.group, { kind: "broad", h: 7.5, seed: 3, tint: dry, spots: spotsOn(190, [-230, -200, 230, 200], 31, (x, z) => off(x, z) && fbm(x * 0.02 + 40, z * 0.02, 3, 31) > 0.46, { h: HY }) });
     plantTrees(Q.group, { kind: "broad", h: 5.2, seed: 8, tint: 0xd2d896, spots: spotsOn(120, [-160, -120, 160, 120], 32, off, { h: HY }) });
-    plantTrees(Q.group, { kind: "bush", h: 1.6, seed: 5, tint: 0xc8c880, spots: spotsOn(240, [-100, -70, 100, 70], 33, (x, z) => (off(x, z) || (Math.abs(x) > 27 && Math.abs(x) < 36)) && !(Math.abs(x - 12) < 9 && z > 8 && z < 110), { h: HY }) });   /* the road's sight line to the south stays clear (the film "burns", the loophole look, the attack) */
+    plantTrees(Q.group, { kind: "bush", h: 1.6, seed: 5, tint: 0xc8c880, spots: spotsOn(240, [-100, -70, 100, 70], 33, (x, z) => (off(x, z) || (Math.abs(x) > 27 && Math.abs(x) < 36 && Math.hypot(x - 46, z + 9) > 9)) && !(Math.abs(x - 12) < 9 && z > 8 && z < 110), { h: HY }) });   /* the road's sight line to the south stays clear (the film "burns", the loophole look, the attack) */
     plantTrees(Q.group, { kind: "cotton", h: 17, seed: 4, spots: spotsOn(6, [-130, -110, 130, 80], 34, off, { h: HY }), far: 90, cell: 120 });
     /* logwood hedges along the east and west edges of the yard: a living fence of thorny bush */
     plantTrees(Q.group, { kind: "bush", h: 1.9, seed: 9, tint: 0xa8b870, spots: spotsOn(34, [23.5, -20, 25.5, 16], 35, () => true, { h: HY, tries: 4 }).concat(spotsOn(30, [-26.5, -20, -24.5, 16], 36, () => true, { h: HY, tries: 4 })) });
@@ -615,7 +615,28 @@ function yard() {
     for (const f of townFalls) t < 0 ? f.fc.reset() : f.fc.at(t, f.at);
     burnGlow.intensity = t >= 0 ? 4200 * (0.7 + 0.3 * Math.sin(t * 7) * Math.sin(t * 3.1)) * clamp(t / 3) : 0;
   });
-  film(Q, "count");
+  /* camera scene "count": "50 sugar works destroyed" is said over a burnt works on the low ground east of the yard, not over Mr Hubbard's own works,
+     which stood (owner, 13 December 2026). Its roof and frame lie fallen and charred (engine/collapse.js, settled before the shot), smoke still
+     rises, and the brick chimney stands, as the chimneys of burnt works did. The far smoke of the east is behind it. */
+  const RX = 46, RZ = -9, ruin = grp(), rh = C.boilingHouse(9.6, 5.2), chim = rh.children.find((c) => c.userData.chimney);
+  ruin.add(rh);
+  if (chim) { rh.remove(chim); ruin.add(chim); }   /* out of the falling group, so it stays up */
+  ruin.position.set(RX, Math.min(HY(RX - 5, RZ - 3), HY(RX + 5, RZ - 3), HY(RX - 5, RZ + 3), HY(RX + 5, RZ + 3)), RZ);
+  ruin.rotation.y = -Math.PI / 2;   /* the open side to the west, toward the camera */
+  let top = null; for (const c of rh.children) { const b = new THREE.Box3().setFromObject(c); if (!top || b.max.y > top.y) top = { c, y: b.max.y }; }
+  if (top) top.c.visible = false;   /* the shingle roof burnt away: what falls is the timber frame, onto the brick furnace and back wall, which stand */
+  const soot = new Map();   /* the standing brick and copper, blackened by the fire (the falling wood chars by itself) */
+  for (const o of [rh, chim]) o?.traverse((m) => { if (!m.isMesh || !m.material?.color) return; if (!soot.has(m.material)) { const c = m.material.clone(); c.color.multiplyScalar(0.5); soot.set(m.material, c); } m.material = soot.get(m.material); });
+  const ruinFall = filmCollapse(rh, { seg: 1.6, keepBelow: 2.0, spread: 2.2, roofTime: 0.4, debris: 70, seed: 41 });
+  ruin.traverse((o) => { o.userData.noBatch = true; o.userData.noAudit = true; o.userData.far = true; });
+  const ash = scorch(HY, RX, RZ, 7, 5);
+  ruin.visible = ash.visible = false;
+  Q.group.add(ruin, ash);
+  const ruinSmoke = add(Q, dyn(S.smoke(8, { rise: 7, spread: 1.6, size: 2.2, tint: 0x3a332e, opacity: 0.5 })), RX - 1.6, RZ, ruin.position.y + 1.2);
+  ruinSmoke.visible = false;
+  Q.tickers.push((t) => ruinSmoke.userData.tick(t));
+  const setRuin = (on) => { ruin.visible = ruinSmoke.visible = ash.visible = on; if (!on) ruinFall.reset(); };
+  film(Q, "count", (t) => { setRuin(t >= 0); if (t >= 0) ruinFall.at(t + 30, 0); });   /* already fallen when first seen: the fall is run to rest on the film's first frame */
   /* where the story people stand in each step; the light of each hour */
   Q.enter = (stage) => {
     const night = stage >= 57 && stage <= 58, burning = stage >= 61 && stage <= 62;
@@ -623,6 +644,7 @@ function yard() {
     Q.beds = night || burning ? { wind: 0.04, cricket: 0.14, fire: burning ? 0.06 : 0.03 } : { wind: 0.05, bird: 0.1, fire: 0.03 };
     shut(stage >= 15 ? 1 : 0);
     setTown(burning);
+    setRuin(false);
     burnGlow.intensity = burning ? 4000 : 0;
     camp.forEach((f) => (f.visible = night));
     for (const n of Q.extras || []) Q.life?.hide(n, !(!n.when || (stage >= n.when[0] && stage <= n.when[1])));

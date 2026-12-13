@@ -384,7 +384,11 @@ Still open: no stair is modelled under the court (the 1774 plate shows none); th
 - **Burning houses fall like the Eventide ward** (owner, 13 December 2026): three Carlisle houses now cave in roof first and tip over wall by wall with timbers and smoke, through the new `filmCollapse` in `engine/collapse.js`, which drives the collapse from a film's own clock (skip, replay and test frames catch up).
 - **Faces and records:** dark faces in the yard now use the engine's `lightSkin`; Mr Hubbard, Colonel Sutton and Major Lloyd are listed as real people; the credit link reads clearly.
 
-Not faults: Colonel Sutton side-on was a frame caught mid-turn; resuming at step 8 replays the Elliott film (expected). Still open: Ama's head sits close to the HUD in landscape talks; the count film says "50 sugar works destroyed" over the intact yard (a mood shot, left as it is).
+Not faults: Colonel Sutton side-on was a frame caught mid-turn; resuming at step 8 replays the Elliott film (expected).
+
+Fixed afterwards (owner, 13 December 2026: "fix these open from last session"), each checked in screenshots:
+- **Ama's head close to the buttons in landscape talks.** At 640 by 360 the top row (restart, sound, Journal, Exit) reaches the middle of the screen and her hair sat just under it. The shared framing now keeps the head below any top button that crosses the middle (`hudTop()`, `engine/composition.js`), so every game gets it. Seen at 640 by 360 with one-line and two-line boxes (Ama at step 13, about 15 to 20 px clear, hands above the box), and in Xaymaca at 640 by 360, 1280 by 720 (unchanged: the row is off to the right) and 390 by 844.
+- **"50 sugar works destroyed" over the intact yard.** The count film now cuts at 6 s to a burnt works on the low ground east of the yard and back at 11 s: a soot-black brick furnace and kettles, the chimney still standing, the frame fallen and charred, ash round it (`setRuin` in `places.js`, the shared `scorch` and `filmCollapse` in `engine/collapse.js`). Mr Hubbard's own works, which stood, is not shown burnt. Seen at 6.5, 8, 10.7 and 12 s (`?shot=film&key=count`). Its smoke does not tick in a posed frame, so it was not seen moving.
 
 **Automated checks.** Place audit, layout and held items 0 in Kemp's Hill and Morant Bay after the collapse. `?test=all` reports only the known step 8 resume item (resuming there moves on to the Elliott film, as designed); before the fixes it also found the dark faces, the missing real people and the credit contrast. `npm test`: 454 pass; lint 0 new.
 
