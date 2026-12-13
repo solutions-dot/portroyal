@@ -1,6 +1,6 @@
 # Sequential visual and guidance review, 12 December 2026
 
-Review scope: dialogue and captions agree with visible people, objects and actions; conversation camera height and distance; Look framing; goal wording, gold target and direction arrow; progression after the required interaction. Games are reviewed sequentially to keep browser work bounded. Builds and unit tests alone do not count as visual coverage.
+Review scope: dialogue and captions agree with visible people, objects and actions; conversation camera height and distance; Look framing; goal wording, gold target and direction arrow; progression after the required interaction. Since 13 December 2026 (owner) every review also checks for **flicker (z-fighting)**: surfaces that blink at some angles. Run `node tools/review/run-test.mjs <game> all checks=flicker` and `story-shots.mjs <game> --flicker`, and fix every pair they list (`engine/flicker.js`, `engine/depthfight.js`). Games are reviewed sequentially to keep browser work bounded. Builds and unit tests alone do not count as visual coverage.
 
 ## Windrush
 

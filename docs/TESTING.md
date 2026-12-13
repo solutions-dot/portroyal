@@ -176,7 +176,7 @@ How to wire it into a game (Kendal's `main.js` is the model: search for "the pla
 
 Rules of thumb the audit enforces:
 - A sign, lamp, step or beam needs a post, a bracket, a strap or a wall behind it. Leave no gaps.
-- Two flat faces at the same depth flicker when the camera moves (z-fighting): keep a gap of at least 1 cm, or give the front face a `polygonOffset`.
+- Two flat faces at the same depth flicker when the camera moves (z-fighting): keep a gap of at least 1 cm, or give the front face a `polygonOffset`. Faces at any angle are checked (`engine/depthfight.js`), and `?test=all`'s `flicker` check and `story-shots.mjs --flicker` find the rest from real renders (people, films, looks: `engine/flicker.js`, `docs/ENGINE.md`, "Flicker (z-fighting)"). Both must be 0.
 - Do not hang a clock, picture or sign in front of a window. Put it on plain wall.
 - A person who sits needs a seat. Give the person spec `seat: <top of the seat>` and the engine places the hip joint 12 cm above it for any body size (`SIT_HIPS` in Kendal's `main.js`). The sitting clips are chair poses: outdoors, put a bench or stool under them.
 - Crowds and strollers use a relaxation pass and keep-out footprints so nobody overlaps; scenery must not sit on a path.

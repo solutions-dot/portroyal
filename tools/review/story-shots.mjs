@@ -1,4 +1,5 @@
-/* node tools/review/story-shots.mjs <game> [firstChapter] [lastChapter] [--size 640x360] [--out dir] [--stall 240]
+/* node tools/review/story-shots.mjs <game> [firstChapter] [lastChapter] [--size 640x360] [--out dir] [--stall 240] [--flicker]
+   --flicker: after each frame, look for surfaces that flicker (z-fighting) in that view (engine/flicker.js) and log them as FLICKER lines
    Plays a dev build (node tools/build.mjs <game> --dev, served on :8765) through its standard checks adapter (window.__adapter, engine/checks.js
    wireChecks) in real time, and takes a screenshot of every talk line, every card, every quiz question, every look (each second) and every film (each 1.5 s), with a
    log.txt naming who spoke, what each card says and the caption under each frame. It uses only the shared hooks (chapters, openChapter, step, next,
@@ -6,7 +7,7 @@
    wires the adapter. Chapters count from 1. Writes to build/review/<game>-story unless --out says otherwise. The pictures are for a person to look at:
    the tool checks nothing by itself (docs/TESTING.md, section 7). */
 import { createRequire } from 'node:module'; import { mkdirSync, writeFileSync } from 'node:fs';
-const args = process.argv.slice(2), flag = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args.splice(i, 2)[1] : d; };
+const args = process.argv.slice(2), flick = args.includes('--flicker') && args.splice(args.indexOf('--flicker'), 1).length > 0, flag = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args.splice(i, 2)[1] : d; };
 const size = flag('--size', '640x360'), outArg = flag('--out', ''), stallSecs = +flag('--stall', '240'), [game, c0 = '1', c1 = c0 === '1' ? '99' : c0] = args, out = outArg || `build/review/${game}-story`;
 if (!game) { console.log('usage: node tools/review/story-shots.mjs <game> [firstChapter] [lastChapter] [--size WxH] [--out dir]'); process.exit(1); }
 mkdirSync(out, { recursive: true });
@@ -16,7 +17,9 @@ const p = await b.newPage({ viewport: { width: W, height: H } }), errs = []; p.o
 await p.goto(`http://localhost:8765/games/${game}/site/?review=1`);
 await p.waitForFunction(() => window.__adapter && window.__adapter.next, null, { timeout: 400000 });
 const log = [], t0 = Date.now(); let k = 0, lastShot = 0, lastLine = '', lastCard = '';
-const shot = async (tag, cap) => { const f = `${String(k++).padStart(4, '0')}-${tag}.png`; await p.screenshot({ path: `${out}/${f}` }); log.push(f + '  ' + cap); };
+const shot = async (tag, cap) => { const f = `${String(k++).padStart(4, '0')}-${tag}.png`; await p.screenshot({ path: `${out}/${f}` }); log.push(f + '  ' + cap);
+  if (flick) for (const x of await p.evaluate(() => (window.__adapter.flicker ? window.__adapter.flicker() : [])).catch(() => [])) { const l = `FLICKER ${x.a} / ${x.b}: ${x.px} px at ${x.at.join(', ')}`; log.push('   ' + l); flickers.add(x.a + ' / ' + x.b); } };
+const flickers = new Set();
 const nCh = await p.evaluate(() => __adapter.chapters().length);
 for (let ch = +c0 - 1; ch <= Math.min(+c1, nCh) - 1; ch++) {
   log.push(`== chapter ${ch + 1}`); await p.evaluate((ch) => __adapter.openChapter(ch), ch);
@@ -41,5 +44,5 @@ for (let ch = +c0 - 1; ch <= Math.min(+c1, nCh) - 1; ch++) {
     const did = await p.evaluate(() => __adapter.next()); if (did) { log.push('   ' + did); lastCard = ''; await p.waitForTimeout(700); await shot('a' + s.step, 'AFTER ' + did); }   /* what the action opened: a puzzle panel, a close look, a door */
   }
 }
-writeFileSync(`${out}/log.txt`, log.join('\n') + `\nerrors ${errs.length}\n${errs.slice(0, 8).join('\n')}\nseconds ${(Date.now() - t0) / 1000 | 0}\n`);
+writeFileSync(`${out}/log.txt`, log.join('\n') + `\nerrors ${errs.length}\n${errs.slice(0, 8).join('\n')}\nseconds ${(Date.now() - t0) / 1000 | 0}\n` + (flick ? `flicker pairs ${flickers.size}\n${[...flickers].join('\n')}\n` : ''));
 console.log(`${k} shots, ${errs.length} errors, ${out}/log.txt`); await b.close();

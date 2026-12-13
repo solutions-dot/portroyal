@@ -561,3 +561,4 @@ test('Air Jamaica front glass spans both sides of a narrow centre post', async (
     assert.ok(glass.color.r < front(0.01).color.r);
   }
 });
+import './depthfight.mjs';
