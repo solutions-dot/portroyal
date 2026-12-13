@@ -258,6 +258,25 @@ Seen and fine: the printer, the strike talks, the hall speech, the Harlem street
 
 **Automated checks.** `?test=all` passes every check (the autoplayer plays all eight chapters with 173 camera spots and no errors). Place audit 0, layout 0, held items 0; Garvey has no timed films, so it has no film-camera check. `npm test`: 448 pass (new: people in the way and a near second speaker in `tests/framing.mjs`, `storyNext` and `useSpot` in `tests/review-adapter.mjs`). Content lint 0. The 22 Garvey clips that sat more than 0.8 dB from -19 LUFS were brought to it. Not done: a phone held upright for the changed close-ups other than the deck look, and listening to the new line.
 
+## Star Ariel, 1949
+
+**Visual review.** All six chapters were played in real time through `tools/review/story-shots.mjs` at 640x360 (337 frames on the first pass), then chapters 1, 2 and 3 again after the fixes (about 185 more). Every talk, look and film frame was looked at.
+
+Confirmed and fixed:
+
+- **The Tudor** (models, owner, 13 December 2026: "review the other games models"). The airliner had no visible engine cowlings (the propellers stood in front of a bare wing), slits for windows, a lump for a flight deck and sat level on the ground. It is rebuilt as a general Tudor IV: four long Merlin cowlings with chin radiators and exhaust stubs, pointed spinners, a row of round windows, a framed flight deck with side windows, a rounded fin and a nose-high stance on its tailwheel (stand-in noted in `docs/games/star-ariel.md`).
+- **A guard in the scenery merger** (shared engine, `engine/batch.js`). While chasing the missing cowlings, a fault was found: when the pieces of one material differ in their point data, the merge gives back nothing and the whole material is dropped. Pieces are now joined by kind, and a piece that still will not join is kept on its own. A probe of 17 games (every chapter's place, dev builds) found no material that hits this today, so nothing changes on screen; it guards new models. The other 9 games (Bog Walk, Helsinki, Independence, Kendal, Melissa, Mr Brown, Nanny Town, Port Royal, Tivoli) have no shared review hook yet and were not probed.
+- **"Four engines. This one has a big propeller."** The wing and cowlings seemed to be missing: the camera stood at the wing's own height, so the wing was seen edge on and each cream cowling sat on the cream body behind it. The look now stands lower and nearer, so the wing, the cowling and the propeller stand out against the sky.
+- **The radio log** showed scribbles. It is now a pencilled log page: "RADIO LOG 17 JANUARY 1949", the call sign, and Star Ariel's first message as printed.
+- **"Look. The flowers are drooping already."** (chapter 3) The flowers stood fresh, and Mum stood between you and the bench. By afternoon the flowers wilt (heads hanging over the wrap, a little faded), Mum waits at the end of the bench, and the line turns the view to them (`line.at`).
+- **"Everyone looks up at every engine sound."** showed only sky. The look now opens behind the people at the fence, heads tipped up, then rises with their eyes to the gull and the far plane. Watchers looking up together is a shared setting (`W.watchUp`, `engine/ambient.js`); measured on Mum and Dad at about 30 degrees up.
+
+Seen and fine: the morning arrival film (the fence posts no longer cover Mum), Dad and Mr Sinclair at the fence, the radio room talks, the key and receiver looks, both radio-message films, the chart, the wait at the office, the search film, the report, the sea wall today and the end card.
+
+Still visible: from behind, the watchers' raised heads read only a little (the hat brims tip). In the morning film a porter's head is cut by the frame's lower edge for a moment.
+
+**Automated checks.** `?test=all` passes every check (the autoplayer plays all six chapters, 108 camera spots, no errors). Place audit 0, layout 0, held items 0. `npm test`: 448 pass. Content lint 0. Not done: a phone held upright for the changed looks.
+
 ## Remaining review
 
-Wax and Bass, Selassie, Independence, Sangster, Eventide and Garvey are reviewed above. Still to review: Golden Table, Hutchinson, Kemp's Hill, Kendal, Melissa, Morant Bay, Star Ariel and Tacky. These games have not yet received this complete review. Their existing build/smoke results must not be reported as full visual approval.
+Wax and Bass, Selassie, Independence, Sangster, Eventide, Garvey and Star Ariel are reviewed above. Still to review: Golden Table, Hutchinson, Kemp's Hill, Kendal, Melissa, Morant Bay and Tacky. These games have not yet received this complete review. Their existing build/smoke results must not be reported as full visual approval.

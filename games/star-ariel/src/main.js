@@ -336,6 +336,7 @@ function applyPlaced(Q, id) {
   o.rotation.set(0, t.ry || 0, 0);
   o.scale.set(1, 1, 1);
   o.visible = !t.hideAfter;
+  if (t.item === "flowers") P.drooping(o, S.stage >= 30 ? 1 : 0);   /* wilted by ten past two, when Mum says so (content.js TALK[30]) */
 }
 /* everything the story has changed in this place: what was carried lies where it was put, and what was looked at shows its changed state
    (a lid open, a cloth pulled back). Q.reveal[id](seen) is the place's own visible change for each thing to look at. */
@@ -650,7 +651,7 @@ async function lookAt(id) {
   /* a framing from the look itself, or from the place when it depends on how the place was built (a ship out in the harbour) */
   /* the story line, then what it means, one at a time in the lower bar over the close shot, each read aloud and held until it is finished;
      no pop-up card covers the thing (owner, 27 November 2026) */
-  await LS.play({ view: lk.view || Q.lookViews?.[id], first: Q.lookFirst?.[id], scope: lk.scope, act: lk.act, line: lookLineSecs(SV.lookLines(lk)), sound: lk.sound, lines: SV.lookLines(lk), reveal: (k) => Q.reveal[id]?.(k) });
+  await LS.play({ view: lk.view || Q.lookViews?.[id], first: Q.lookFirst?.[id], scope: lk.scope, act: lk.act, push: lk.push ?? lk.view?.push, line: lookLineSecs(SV.lookLines(lk)), sound: lk.sound, lines: SV.lookLines(lk), reveal: (k) => Q.reveal[id]?.(k) });
   if (S.stage !== st) return;
   if (openPanel()) {
     LS.cancel();
@@ -979,7 +980,7 @@ function tick(dt, now = performance.now()) {
   move(dt);
   const frozen = busy || (openPanel() && !talking) || DIR.paused;
   const lifeStill = (openPanel() && !talking) || DIR.paused;   /* background people keep living through a look scene or a change of place (busy holds only the player's input); they stop only for a panel or a pause (docs/CAST_MOTION.md: a look's cast must move) */
-  const W = { px: S.x, pz: S.z, talking, story: Q.people.filter((n) => n.m.visible && story.marked(n.id)), view: { x: camera.position.x, z: camera.position.z, yaw: S.yaw } };
+  const W = { px: S.x, pz: S.z, talking, watchUp: Q.skyward ? 0.6 : 0, story: Q.people.filter((n) => n.m.visible && story.marked(n.id)), view: { x: camera.position.x, z: camera.position.z, yaw: S.yaw } };
   const t = now / 1000;
   if (!lifeStill) for (const f of Q.tickers) f(t, dt);   /* the place's effects run through a look shot too, so what a look reveals (the glint, the bubbles) shows in the close-up (rule 13) */
   Q.life.tick(lifeStill ? 0 : dt, W);

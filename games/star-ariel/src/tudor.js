@@ -45,9 +45,11 @@ function bodyTexture(name, reg) {
       x.fillRect(u * W - 26, 0, 4, H);
       x.fillStyle = "#18222a";
       for (let i = 0; i < 14; i++) {
+        /* round windows: the canvas is far longer round the body (9.5 m in 2048 px) than along it (26 m in 512 px), so a round window is an
+           ellipse here about eleven times wider than tall (review, 13 December 2026: plain circles came out as long slits) */
         const py = (1 - (0.18 + i * 0.045)) * H;
         x.beginPath();
-        x.arc(u * W - 4, py, 8, 0, 7);
+        x.ellipse(u * W - 4 + 40, py, 40, 3.7, 0, 0, 7);
         x.fill();
       }
       x.fillStyle = "#14161a";
@@ -88,23 +90,40 @@ function wing(span, rootChord, tipChord, thick, sweep, dihedral = 0.02) {
   return g;
 }
 function nacelle(len, r) {
-  const rings = [[len / 2, 0, 0, r * 0.35, r * 0.35, 0xc9ccc8], [len / 2 - 0.2, 0, 0, r * 0.82, r * 0.82, 0xc9ccc8], [len / 2 - 0.9, 0, 0, r, r, 0xc9ccc8], [-len / 4, 0, 0, r, r, 0xc9ccc8], [-len / 2, 0, 0, r * 0.45, r * 0.5, 0xc9ccc8]];
-  const m = new THREE.Mesh(loftSkin(rings, 16, [0, 1, 0]), new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.4, metalness: 0.4 }));
+  /* a Merlin power egg as the Tudor carried it: taller than wide, well ahead of the wing, a chin radiator under the front and six exhaust stubs a side
+     (review, 13 December 2026: the old cowling was thin and the same colour as the wing, so the close-up "Each is a Rolls-Royce Merlin" showed a
+     propeller stuck on a bare wing) */
+  const g = grp(), c = 0xc4c8c4;
+  const rings = [[len / 2, 0, 0, r * 0.32, r * 0.36, c], [len / 2 - 0.25, -0.02, 0, r * 0.86, r, c], [len / 2 - 1.0, -0.06, 0, r * 1.08, r * 1.32, c], [0, -0.1, 0, r * 1.06, r * 1.3, c], [-len / 4, -0.06, 0, r * 0.86, r * 1.0, c], [-len / 2, 0.08, 0, r * 0.3, r * 0.3, c]];
+  const m = new THREE.Mesh(loftSkin(rings, 20, [0, 1, 0]), new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.3, metalness: 0.55 }));
   m.userData.noGrain = true;
-  return m;
+  g.add(m);
+  const rad = [[len / 2 - 0.55, -r * 1.05, 0, r * 0.42, r * 0.3, 0xb5b9b5], [len / 2 - 1.6, -r * 1.32, 0, r * 0.5, r * 0.36, 0xb5b9b5], [len / 2 - 2.9, -r * 1.05, 0, r * 0.18, r * 0.12, 0xb5b9b5]];
+  const rm = new THREE.Mesh(loftSkin(rad, 14, [0, 1, 0]), m.material);
+  rm.userData.noGrain = true;
+  g.add(rm);
+  const mouth = mesh(new THREE.CircleGeometry(1, 16), M.dark, len / 2 - 0.56, -r * 1.05, 0, g);
+  mouth.scale.set(r * 0.38, r * 0.26, 1);
+  mouth.rotation.y = Math.PI / 2;   /* the radiator's dark mouth */
+  for (const sd of [1, -1]) for (let k = 0; k < 6; k++) box(0.16, 0.08, 0.1, M.dark, len / 2 - 1.15 - k * 0.24, r * 0.25, sd * r * 1.05, g);   /* exhaust stubs */
+  box(len * 0.55, 0.02, 0.02, M.dark, 0.1, r * 0.6, r * 0.88, g); box(len * 0.55, 0.02, 0.02, M.dark, 0.1, r * 0.6, -r * 0.88, g);   /* cowling panel lines */
+  return g;
 }
 function finShape(w, h, sweep) {
+  /* the Tudor's tall fin: a long curved leading edge running into a rounded tip, the rudder's edge almost upright */
   const s = new THREE.Shape();
   s.moveTo(0, 0);
   s.lineTo(w, 0);
-  s.lineTo(w - sweep, h);
-  s.lineTo(w - sweep - w * 0.45, h);
+  s.quadraticCurveTo(w - sweep * 0.35, h * 0.35, w - sweep * 0.85, h * 0.85);
+  s.quadraticCurveTo(w - sweep - 0.25, h + 0.12, w - sweep - w * 0.38, h * 0.97);
+  s.quadraticCurveTo(w - sweep - w * 0.55, h * 0.9, w - sweep - w * 0.5, h * 0.65);
+  s.lineTo(0.15, 0.25);
   s.closePath();
   return s;
 }
 function propeller(r = 1.7) {
   const g = grp();
-  const hub = cyl(0.0, 0.2, 0.5, M.steel, 0.22, 0, 0, g, 12);
+  const hub = cyl(0.0, 0.3, 0.75, M.steel, 0.34, 0, 0, g, 16);   /* the pointed spinner */
   hub.rotation.z = -Math.PI / 2;
   for (let i = 0; i < 4; i++) {
     const b = grp(g, 0.05, 0, 0);
@@ -139,13 +158,32 @@ export function tudor({ gear = true, name = "STAR ARIEL", reg = "G-AGRE" } = {})
   hull.userData.noGrain = true;
   body.add(hull);
   /* the flight deck's glass, and the two small domes behind it that the photograph of a sister ship shows */
-  for (const sg of [1, -1]) {
-    const gl = box(0.9, 0.34, 0.04, M.glass, 11.2, 0.5, sg * 0.8, body);
-    gl.rotation.y = sg * -0.62;
+  /* the flight deck's windows: a band of glass each side that follows the nose (cut cones round the body's axis), from low on the side to near the roof, with frames */
+  {
+    const x0 = 10.95, x1 = 11.75, r0 = 1.29 + 0.012, r1 = 1.06 + 0.012, bands = [[Math.PI * 2 - 1.0, 0.7], [Math.PI + 0.3, 0.7]];
+    const paneTex = cv(64, 256, (x, W, H) => {   /* dark glass with its metal frames between the panes */
+      x.fillStyle = "#101b22"; x.fillRect(0, 0, W, H);
+      x.fillStyle = "rgba(180,210,230,.18)"; x.fillRect(W * 0.6, 0, W * 0.1, H);   /* a glint */
+      x.fillStyle = "#9aa09e"; for (let k = 0; k <= 4; k++) x.fillRect(0, (k * H) / 4 - 3, W, 6);   /* upright frames: v runs along the body here */
+      x.fillRect(0, 0, 6, H); x.fillRect(W - 6, 0, 6, H);
+    });
+    const paneM = new THREE.MeshStandardMaterial({ map: paneTex, roughness: 0.15, metalness: 0.4, side: THREE.DoubleSide });
+    for (const [th0, th] of bands) {
+      const cg = new THREE.CylinderGeometry(r1, r0, x1 - x0, 16, 1, true, th0, th);
+      cg.rotateZ(-Math.PI / 2);
+      const scr = new THREE.Mesh(cg, paneM);
+      scr.position.set((x0 + x1) / 2, 0, 0);
+      body.add(scr);
+    }
+    /* the two front panes over the nose, between the bands */
+    const fg = new THREE.CylinderGeometry(0.98 + 0.012, 1.1 + 0.012, 0.35, 12, 1, true, Math.PI * 1.5 - 0.5, 1.0);
+    fg.rotateZ(-Math.PI / 2);
+    const front = new THREE.Mesh(fg, paneM);
+    front.position.set(11.85, 0, 0);
+    body.add(front);
   }
-  box(0.4, 0.28, 0.8, M.glass, 11.9, 0.62, 0, body).rotation.z = -0.35;
   for (const dx of [8.6, 7.2]) {
-    const d = mesh(new THREE.SphereGeometry(0.34, 12, 8), M.glass, dx, R - 0.02, 0, body);
+    const d = mesh(new THREE.SphereGeometry(0.2, 12, 8), M.glass, dx, R - 0.03, 0, body);
     d.scale.y = 0.55;
   }
   /* the wings: low, swept a little, their roots in the body's belly side; the tailplane */
@@ -179,18 +217,21 @@ export function tudor({ gear = true, name = "STAR ARIEL", reg = "G-AGRE" } = {})
   T.userData.gear = [];
   for (const s of [1, -1])
     for (const zz of [5.2, 10.4]) {
-      const n = nacelle(5.0, 0.62);
-      n.position.set(3.4 - zz * 0.11, -0.85 + zz * 0.02, s * zz);
+      const n = nacelle(5.6, 0.6);
+      n.position.set(3.7 - zz * 0.11, -0.95 + zz * 0.02, s * zz);
       body.add(n);
       const p = propeller(1.75);
-      p.position.set(3.4 - zz * 0.11 + 2.55, -0.85 + zz * 0.02, s * zz);
+      p.position.set(3.7 - zz * 0.11 + 2.85, -0.95 + zz * 0.02, s * zz);
       body.add(p);
       T.userData.props.push(p);
     }
   if (gear) {
+    /* parked, she sits tail down on her tailwheel, nose high, as the photographs of Tudors on the ground show (it stood level before) */
+    body.position.y = AXIS + 0.25;
+    body.rotation.z = 0.08;
     /* two main legs under the inner engines, a tailwheel under the tail (a tailwheel layout, as the sources say) */
-    const m1 = leg(T, 1.6, 5.2, 0.7, 1.0), m2 = leg(T, 1.6, -5.2, 0.7, 1.0);
-    const tail = leg(T, -10.6, 0, 0.22, 1.6);
+    const m1 = leg(T, 1.2, 5.2, 0.62, 1.0), m2 = leg(T, 1.2, -5.2, 0.62, 1.0);
+    const tail = leg(T, -10.6, 0, 0.22, 1.1);
     T.userData.gear.push(m1, m2, tail);
   }
   T.traverse((n) => {

@@ -17,6 +17,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const BAKE = !(typeof location !== 'undefined' && /[?&]nobake\b/.test(location.search));
 export const BATCH_STATS = { meshes: 0, merged: 0, groups: 0, splits: 0 };
+if (typeof __DEV__ !== 'undefined' && __DEV__ && typeof window !== 'undefined') window.__BATCH_STATS = BATCH_STATS;   /* dev: what the merge did, for tools/review */
 const TEX = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap', 'alphaMap', 'bumpMap', 'displacementMap', 'lightMap', 'envMap', 'specularMap', 'gradientMap', 'matcap', 'clearcoatMap', 'clearcoatNormalMap'];
 const NUM = ['roughness', 'metalness', 'emissiveIntensity', 'opacity', 'alphaTest', 'side', 'blending', 'envMapIntensity', 'shininess', 'reflectivity', 'clearcoat', 'clearcoatRoughness', 'sheen', 'transmission', 'ior', 'polygonOffsetFactor', 'polygonOffsetUnits', 'bumpScale', 'aoMapIntensity', 'lightMapIntensity', 'normalMapType'];
 const BOOL = ['transparent', 'flatShading', 'fog', 'toneMapped', 'depthTest', 'depthWrite', 'colorWrite', 'polygonOffset', 'wireframe', 'visible', 'premultipliedAlpha', 'alphaToCoverage', 'dithering', 'vertexColors'];
@@ -69,7 +70,16 @@ export function batchStatic(root, { bake = BAKE, lines = false } = {}) {   /* li
   for (const o of dead) { o.parent.remove(o); }
   for (const b of lineBuckets.values()) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(b.pts, 3)); const l = new THREE.LineSegments(g, b.mat); l.name = 'lines'; l.userData.batched = true; l.matrixAutoUpdate = false; root.add(l); }
   /* one mesh per material, as before; then materials that differ only in colour share one mesh */
-  const parts = []; for (const b of buckets.values()) { const g = mergeGeometries(b.geos, false); if (g) parts.push({ mat: b.mat, g }); }
+  /* pieces of one material whose point data differ (a uv of another size, normals of another kind) used to make mergeGeometries give back nothing, and the
+     whole material vanished from the place (found 13 December 2026; no game hits it yet, it guards new models). They are joined
+     by kind now, and a piece that still will not join is kept on its own. */
+  const sig = (g) => Object.keys(g.attributes).sort().map((k) => k + g.attributes[k].itemSize + (g.attributes[k].normalized ? 'n' : '')).join();
+  const parts = [];
+  for (const b of buckets.values()) {
+    const kinds = new Map(); for (const g of b.geos) { const k = sig(g); if (!kinds.has(k)) kinds.set(k, []); kinds.get(k).push(g); }
+    if (kinds.size > 1) BATCH_STATS.split = (BATCH_STATS.split || 0) + 1;   /* a material whose pieces were of more than one kind (the merge used to drop it all) */
+    for (const geos of kinds.values()) { const g = mergeGeometries(geos, false); if (g) parts.push({ mat: b.mat, g }); else for (const one of geos) parts.push({ mat: b.mat, g: one }); }
+  }
   const looks = new Map(); for (const p of parts) { const k = bake ? look(p.mat) : null; const key = k === null ? p.mat.uuid + ':' + parts.indexOf(p) : k + (p.g.attributes.color && p.mat.vertexColors ? 'v' : '') ; if (!looks.has(key)) looks.set(key, []); looks.get(key).push(p); }
   let made = 0;
   for (const group of looks.values()) {
