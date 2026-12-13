@@ -1,0 +1,5 @@
+/* Jamaica's coastline for maps drawn in a game (a wall map, a chart, a page): Natural Earth 10 m land (naturalearthdata.com, public domain),
+   simplified to about 2 km, as [longitude, latitude] pairs going round the island. The thin spike on the south coast is the Palisadoes spit.
+   Cut from Star Ariel's chart (games/star-ariel/src/chart-land.js, made by tools/star-ariel-chart-land.mjs) on 13 December 2026, so every game draws
+   the same true island instead of a hand-drawn blob (review, 13 December 2026: The Golden Table's library map). */
+export const JAMAICA = [[-76.26,18.01],[-76.19,17.92],[-76.36,17.86],[-76.6,17.87],[-76.71,17.95],[-76.83,17.94],[-76.72,17.95],[-76.85,17.99],[-76.94,17.83],[-77.04,17.85],[-77.02,17.86],[-77.06,17.9],[-77.14,17.88],[-77.17,17.78],[-77.22,17.77],[-77.14,17.77],[-77.13,17.71],[-77.16,17.7],[-77.42,17.86],[-77.73,17.85],[-77.84,17.95],[-77.85,18.02],[-77.96,18.03],[-77.98,18.08],[-78.08,18.2],[-78.23,18.19],[-78.34,18.22],[-78.37,18.27],[-78.34,18.36],[-78.23,18.44],[-77.97,18.44],[-77.92,18.51],[-77.86,18.53],[-77.27,18.46],[-77.14,18.41],[-76.89,18.41],[-76.78,18.28],[-76.35,18.16],[-76.3,18.08]];
