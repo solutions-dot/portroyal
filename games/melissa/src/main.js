@@ -14,7 +14,8 @@ import { renderFramed, playChapterFade, showCinematicSkip, configureCinematicBed
 import { createDialogueCast } from '../../../engine/gesture.js';
 import { createStoryVoice } from '../../../engine/storyvoice.js';
 import { offerNextChapter } from '../../../engine/chapter-end.js';
-import { slideWalls, routeIssues, walkRoute } from '../../../engine/placement.js';
+import { slideWalls, routeIssues, walkRoute, standSpot, useSpot } from '../../../engine/placement.js';
+import { wireChecks } from '../../../engine/checks.js';
 import { hudTidy, onceWhenClear, afterYou } from '../../../engine/hud.js';
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';
 import { goalWithCount } from '../../../engine/story.js';
@@ -1450,6 +1451,24 @@ function devViews() {
       }
     })();
   }
+}
+if (__DEV__) {   /* the shared checks adapter (engine/checks.js): review tools (tools/review/story-shots.mjs) play the story through next() and busy(), the same moves the ?auto player makes */
+  const face = (x, z) => { state.yaw = Math.atan2(-(x - state.x), -(z - state.z)); state.pitch = 0; };
+  wireChecks({
+    chapters: () => CH_FIRST.map((first) => ({ first })),
+    openChapter: async (ch) => { await waitFor(() => modelsReady); if (!state.started) startGame(true); await beginChapter(ch); },
+    step: () => stage, chapterDone: (ch) => stage >= DONE[ch],
+    busy: () => busy || frozen || DIR.on || fading || ST.on || ['look-on', 'ls-cine', 'cine'].some((c) => document.body.classList.contains(c)),
+    next: () => {
+      if (!$('holdwrap').hidden) { HOLD.on = true; return 'hold'; }
+      const P = P_(); if (!P) return ''; const W = followWorld(), a = nextGoalAction(P);
+      if (a) { [state.x, state.z] = useSpot({ x: a.x, z: a.z, r: a.r || 1.2 }, { x: state.x, z: state.z }, (x, z, r) => W.blocked(x, z, r)); face(a.x, a.z); update(0.016); a.go(); return 'use ' + (a.look || a.id || a.label || 'action'); }
+      const n = P.people.find((p) => wantsTalk(p));
+      if (n) { const sp = standSpot({ x: n.x, z: n.z, ry: n.m ? n.m.rotation.y : 0 }, (x, z) => W.blocked(x, z), W.others.filter((o) => o !== n)) || [n.x + 1.1, n.z + 0.4]; [state.x, state.z] = sp; face(n.x, n.z); update(0.016); startTalk(n); return 'talk ' + n.id; }
+      if (cur === 'after' && stage === 51) { state.x = P.spots.home[0]; state.z = P.spots.home[1]; update(0.016); return 'home'; }
+      return '';
+    },
+  });
 }
 hudTidy();   /* the toast keeps clear of the action button and wraps its words (engine/hud.js) */
 addRecap({ restart: eraseAll, items: [{ icon: '\uD83C\uDF00', label: 'What is a hurricane?', page: 'hurricanes', img: 'recap/hurricanes.jpg' }, { icon: '\uD83C\uDF92', label: 'Getting ready', page: 'ready', img: 'recap/ready.jpg' }, { icon: '\uD83E\uDD1D', label: 'Neighbours', page: 'neighbours', img: 'recap/neighbours.jpg' }], open: (pg) => { hideCard(); openJournal(pg); }, title: 'The End', unlocked: () => unlocked });   /* three tappable journal pages on the last card (engine/recap.js) */
