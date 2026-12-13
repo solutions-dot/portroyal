@@ -315,11 +315,20 @@ Confirmed and fixed:
 - **"Go and switch it on" had no close-up.** It is now a look: the switch, a click, the porch bulb coming on, Mum cheering. The bulb stays on afterwards.
 - **The helicopter film** ended on a pole; it now ends on the water truck.
 
+Second pass (owner, 13 December 2026: the baby's grip and look, the bare room, overlaps, the yard table's "shapes", and the crouch cutting into things):
+
+- **The baby** is a model of its own now (`games/melissa/src/baby.js`): a wrap with a neck roll, a hood round the face, a face with eyes, nose, mouth, cheeks and ears, a little hair and a hand with fingers. Mama holds it along both forearms at her chest, head raised and turned towards her, set from her hand and chest bones every frame.
+- **The 1951 and 1988 room** was bare. It now has a table and two chairs, an iron bedstead with a ticking mattress, sheet, blanket and pillow, a panelled press, a trunk, curtains, a sideboard with an enamel basin and jug, a Bible and flowers, a wash stand, a side table with a plant, hooks with a shirt and a hat, three framed pictures, a calendar (August 1951 and September 1988, both starting on the right weekday) and a mat. Each piece is one group, with every loose item marked as resting on it, so the place audit checks cushions and objects against their own piece too (rule 8).
+- **The yard table and radio** were plain blocks. The radio now has a rounded case, a perforated grille with a chrome ring, a lit dial behind a chrome frame with a needle that moves when it is tuned, ridged knobs, band buttons, a handle and a telescopic aerial. The stand has turned legs, an apron and a lip; an enamel mug and a folded newspaper sit on it.
+- **The crouch cut into the table.** The crouch clip ducks and stands up again every 1.5 s, and its lowest point was measured at 1.0 s: hips 0.51 m, head top 0.74 m, but the back with clothes reaches 0.87 m. The bodies are now held at that lowest point and placed so only their heads, arms and the baby go under the edge of a 0.80 m table in 1951. In 1988 Dad leans the mattress from the wall over Mama and Delroy, so nobody is under a table. The close shots look in under the table edge (1951) and into the open end of the mattress (1988).
+
+Seen in screenshots after the changes: the room in both years, the 1951 cover and close shots (the baby at Mama's chest), the 1988 mattress lean-to and its close shot, the yard radio look. Not looked at: these shots on a phone held upright.
+
 Seen and fine: every talk in all seven chapters, the water-drum and window-board looks, the radio card, the house look, the plan board, the end.
 
 Still visible: "The soldiers and the volunteers come from many places" shows no soldiers. In the hall storm, "Everyone moves to the middle" is hard to read past Pastor Gayle in the foreground. During "Night. The hall is full of sleeping people" two people are still walking about. Andre's third choice is cut off at 640x360 (the box scrolls). The baby's cry is a known missing sound.
 
-**Automated checks.** Place audit 0 (9 places), layout 0, held items 0. `npm test`: 449 pass. Content lint: nothing new. `?test=all` passes every check (the autoplayer plays all seven chapters with no errors). Not done: a phone held upright for the changed shots; the sound has not been listened to.
+**Automated checks** (again after the second pass). Place audit 0 (9 places), layout 0, held items 0. `npm test`: 449 pass. Content lint: nothing new. `?test=all` passes every check (the autoplayer plays all seven chapters with no errors). Not done: a phone held upright for the changed shots; the sound has not been listened to.
 
 ## Remaining review
 

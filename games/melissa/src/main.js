@@ -1,3 +1,4 @@
+import { makeBaby } from './baby.js';
 import { autoLook } from "../../../engine/auto-look.js";
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { sunShadow } from '../../../engine/sunshadow.js';
@@ -337,7 +338,7 @@ if (LOOKDEV) LOOK.pauseAt = +(new URLSearchParams(location.search).get('k') || 0
 const bump = (k) => Math.sin(Math.min(1, Math.max(0, k)) * PI);
 /* what each look moves, from 0 (as found) to 1 (changed): P.reveal[id](k), so ?test=audit checks both states (engine/audit-reveal.js) */
 const REVEALS = {
-  yard25: (P) => { const rd = P.group.userData.radio; if (!rd) return {}; rd.userData.knob.userData.fixed = true; return { radio: (k) => { k = +k; const u = rd.userData; u.aerial.scale.y = 0.35 + 0.65 * Math.min(1, k * 2.5); u.knob.rotation.y = k * 2.6; u.dial.emissiveIntensity = Math.min(1, k * 3) * 0.9; } }; },
+  yard25: (P) => { const rd = P.group.userData.radio; if (!rd) return {}; rd.userData.knob.userData.fixed = true; return { radio: (k) => { k = +k; const u = rd.userData; u.aerial.scale.y = 0.35 + 0.65 * Math.min(1, k * 2.5); u.knob.rotation.y = k * 2.6; u.dial.emissiveIntensity = Math.min(1, k * 3) * 0.9; if (u.needle) u.needle.position.x = 0.06 + 0.07 * Math.min(1, k * 1.4); } }; },
   after: (P) => { const t = P.group.userData.fallen, hang = P.group.userData.hang, R = {}; if (t) { for (const c of t.userData.clods || []) c.userData.fixed = true;   /* clinging to the root plate from the side, then on the ground */
       R.tree = (k) => { k = +k; t.rotation.z = 0.012 * Math.sin(Math.min(1, k * 2) * PI); for (const [i, c] of (t.userData.clods || []).entries()) { const f = Math.max(0, Math.min(1, (k - 0.3 - i * 0.12) * 3)); c.position.y = c.userData.top - (c.userData.top - c.userData.bottom) * f * f; c.position.x = (c.userData.x0 ?? -4.72) - f * 0.25; } }; }
     if (hang) { hang.userData.fixed = true; R.house = (k) => { k = +k; hang.rotation.x = 0.12 + 0.5 * Math.sin(k * 14) * (1 - k); }; }   /* nailed to the eave */
@@ -936,16 +937,16 @@ function stormCast(P, kind) {
   const cast = [host, mum, dad, kid].filter((n) => n && n.m), home = cast.map((n) => [n, n.x, n.z, n.ry0]);
   const ud = P.group.userData, table = ud.table, top = ud.bedTop, t0 = table && [table.position.clone(), table.rotation.y], b0 = top && [top.position.clone(), top.rotation.clone()];
   let baby = null;
-  if (c51 && mum) {   /* baby Winston, wrapped in a cloth, at Mama's chest */
-    baby = new THREE.Group(); const cloth = new THREE.MeshStandardMaterial({ color: 0xece2cc, roughness: 0.95 });
-    const wrap = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.24, 6, 12), cloth); wrap.rotation.z = Math.PI / 2; baby.add(wrap);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.068, 16, 12), new THREE.MeshStandardMaterial({ color: new THREE.Color().setRGB(150 / 255, 104 / 255, 76 / 255).convertSRGBToLinear().multiplyScalar(SKIN_LIGHT), roughness: 0.7 }));
-    head.position.set(-0.2, 0.03, 0.02); baby.add(head);
-    const fold = new THREE.Mesh(new THREE.SphereGeometry(0.088, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), cloth); fold.position.set(-0.19, 0.02, -0.03); fold.rotation.x = -Math.PI / 2.4; baby.add(fold);
-    baby.visible = false; scene.add(baby);
-  }
-  const chest = mum && mum.m.getObjectByName('mixamorigSpine2'), _p = new THREE.Vector3();
-  const babyTick = () => { if (!baby || !baby.visible || !chest) return !baby; chest.getWorldPosition(_p); const ry = mum.m.rotation.y; baby.position.set(_p.x + Math.sin(ry) * 0.17, _p.y - 0.06, _p.z + Math.cos(ry) * 0.17); baby.rotation.set(0, ry, 0.12); return false; };
+  if (c51 && mum) { baby = makeBaby(SKIN_LIGHT); baby.visible = false; scene.add(baby); }   /* baby Winston, swaddled, lying across Mama's arms */
+  const lh = mum && mum.m.getObjectByName('mixamorigLeftHand'), rh = mum && mum.m.getObjectByName('mixamorigRightHand'), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _x = new THREE.Vector3(), _y = new THREE.Vector3(0, 1, 0), _z = new THREE.Vector3(), _m = new THREE.Matrix4();
+  /* each frame the bundle lies between Mama's two hands, its head at her left hand: so it is held in both arms, and when she crouches she bends over it */
+  const sp = mum && mum.m.getObjectByName('mixamorigSpine2'), _c = new THREE.Vector3(), _t = new THREE.Vector3();
+  const babyTick = () => { if (!baby) return true; if (!baby.visible || !lh || !rh) return false; lh.getWorldPosition(_a); rh.getWorldPosition(_b); if (sp) sp.getWorldPosition(_c); else _c.copy(mum.m.position).setY(_a.y + 0.2);
+    const mid = _t.addVectors(_a, _b).multiplyScalar(0.5), toMum = new THREE.Vector3(_c.x - mid.x, 0, _c.z - mid.z); const dist = toMum.length(); toMum.normalize();
+    _x.subVectors(_a, _b); _x.y = 0; _x.normalize(); _x.y = 0.42; _x.normalize();   /* along her arms, his head (at her left hand) raised in the crook of her arm */
+    const up = new THREE.Vector3(0, 1, 0).multiplyScalar(0.8).addScaledVector(toMum, 0.6).normalize();   /* his face turned up towards her */
+    _z.crossVectors(_x, up).normalize(); up.crossVectors(_z, _x).normalize(); _m.makeBasis(_x, up, _z); baby.quaternion.setFromRotationMatrix(_m);
+    baby.position.copy(mid).addScaledVector(toMum, Math.min(0.08, Math.max(0, dist - 0.16))).addScaledVector(up, 0.05); return false; };
   if (baby) TICKS.push(babyTick);
   const walk = (n, x, z, sec, clip) => { if (!n) return Promise.resolve(); n.film = true; const x0 = n.x, z0 = n.z; n.ry0 = Math.atan2(x - x0, z - z0); n.ctl.play('Walk'); return tween(sec, (k) => { n.x = x0 + (x - x0) * k; n.z = z0 + (z - z0) * k; if (k >= 1) n.ctl.play(clip || null); }); };
   /* Duck2 ducks down and straight back up; a person sheltering stays down, so the clip is stopped at its lowest point */
@@ -960,18 +961,25 @@ function stormCast(P, kind) {
     cover: () => {   /* everyone ducks low; the table (1951) comes over beside them, the mattress (1988) comes down over their backs */
       const duck = (n, x, z, face, sec = 1.2) => n && (n.keep = true, walk(n, x, z, sec, 'Idle').then(() => { n.ry0 = face; crouch(n); }));
       if (c51) {
-        /* Mama and Miss Ivy crouch by the front wall; Papa drags the table across until it stands right over them, then crouches under its end */
-        duck(mum, -1.4, 1.5, Math.PI / 2); duck(host, -0.8, 1.15, -Math.PI / 2); walk(dad, 0.05, -0.6, 0.9, 'Walk');
-        if (table) tween(2.4, (k) => { const e = k * k * (3 - 2 * k); table.position.set(t0[0].x + (-1.1 - t0[0].x) * e, 0, t0[0].z + (1.35 - t0[0].z) * e); if (dad && k > 0.35) { dad.x = table.position.x - 0.95; dad.z = table.position.z; dad.ry0 = Math.PI / 2; } if (k >= 1 && dad) crouch(dad); });
+        /* Papa pulls the table towards you (it is 0.80 m high); Mama, Miss Ivy and Papa crouch along its side with their heads and the baby under its
+           edge. A crouched adult is 0.87 m high at the back, so only the head (0.74 m) and the arms go under the top: nobody cuts through it. */
+        duck(mum, 0.58, 0.68, Math.PI); duck(host, 1.05, 0.68, Math.PI); walk(dad, 1.52, 0.25, 1.0, 'Walk');
+        if (table) tween(2.2, (k) => { const e = k * k * (3 - 2 * k); table.position.set(t0[0].x, 0, t0[0].z + 0.45 * e); if (dad && k > 0.4) { dad.x = 1.52; dad.z = table.position.z + 0.83; dad.ry0 = Math.PI; } if (k >= 1 && dad) crouch(dad); });
         if (dad) dad.keep = true;
-        cut([0.9, 1.5, 0.2], [0.5, 0.95, 0.8], [-0.8, 0.7, 1.1], [-1.3, 0.55, 1.35], 3.0);
+        cut([2.6, 1.55, 1.7], [2.3, 1.35, 1.5], [1.2, 0.8, 0.2], [1.0, 0.7, 0.3], 2.4).then(() => { if (CAST) cut([1.05, 0.6, -1.5], [1.05, 0.6, -1.35], [1.0, 0.62, 0.5], [1.0, 0.62, 0.5], 2.0); });
       } else {
-        duck(mum, -2.35, 1.45, Math.PI / 2, 1.3); duck(kid, -1.85, 1.6, Math.PI / 2, 1.1); duck(host, -1.35, 1.8, Math.PI * 0.9, 1.6); walk(dad, -1.45, 0.9, 1.0, 'Walk');
-        if (top) tween(2.6, (k) => { const e = k * k * (3 - 2 * k); top.position.set(b0[0].x + (0.25 - b0[0].x) * e, b0[0].y + 0.62 * e, b0[0].z + (1.95 - b0[0].z) * e); top.rotation.set(0, (Math.PI / 2) * e, 0.12 * e); if (dad && k > 0.4) { dad.x = -1.3; dad.z = 0.75; } if (k >= 1 && dad) { dad.ry0 = Math.PI * 0.8; crouch(dad); } }); if (dad) dad.keep = true;
-        cut([0.9, 1.7, -0.3], [-0.2, 2.0, -0.7], [-1.6, 1.0, 1.2], [-1.9, 0.75, 1.4], 3.0);
+        /* Dad lifts the mattress off the bed and leans it from the left wall (1.3 m up) to the floor 1.4 m out; Mama and Delroy crouch under it,
+           facing the wall, Dad and Mass Clifford crouch at its open side */
+        duck(mum, -2.27, 1.18, -Math.PI / 2, 1.3); duck(kid, -2.4, 1.66, -Math.PI / 2, 1.1); duck(host, -0.75, 1.6, -Math.PI / 2, 1.6); walk(dad, -1.05, 0.3, 1.0, 'Walk');
+        if (top) { const q0 = b0[1] && new THREE.Quaternion().setFromEuler(b0[1]), qy = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -Math.PI / 2), al = Math.atan2(1.3, 1.4), qz = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), -al), q1 = qz.multiply(qy);
+          const W2L = (x, y, z) => new THREE.Vector3(x, y, z).sub(top.parent.position), cW = new THREE.Vector3(-2.82 + 0.7 + Math.sin(al) * 0.09, 0.65 + Math.cos(al) * 0.09, 1.4), off = new THREE.Vector3(0, 0.42, 0).applyQuaternion(q1), p1 = W2L(cW.x - off.x, cW.y - off.y, cW.z - off.z), up = b0[0].clone().add(new THREE.Vector3(0, 0.7, 0));
+          tween(2.8, (k) => { if (k < 0.3) { const e = k / 0.3; top.position.lerpVectors(b0[0], up, e * e * (3 - 2 * e)); } else { const e0 = (k - 0.3) / 0.7, e = e0 * e0 * (3 - 2 * e0); top.position.lerpVectors(up, p1, e); top.quaternion.slerpQuaternions(q0, q1, e); }
+            if (dad && k > 0.3) { dad.x = -1.05; dad.z = 0.95; dad.ry0 = -Math.PI / 2; } if (k >= 1 && dad) crouch(dad); }); }
+        if (dad) dad.keep = true;
+        cut([0.2, 1.7, -0.4], [-0.6, 1.55, -0.1], [-2.0, 0.9, 1.0], [-2.2, 0.8, 1.2], 3.0).then(() => { if (CAST) cut([-2.6, 1.1, 0.0], [-2.66, 1.05, 0.05], [-2.4, 0.5, 1.4], [-2.4, 0.5, 1.4], 2.0); });
       }
     },
-    close: () => { if (!mum) return; cut(c51 ? [0.5, 0.95, 0.8] : [-0.2, 2.0, -0.7], c51 ? [0.2, 0.8, 1.65] : [-0.9, 1.45, 0.2], [mum.x, 0.8, mum.z], [mum.x, 0.7, mum.z], 4.0); },
+    close: () => { if (!mum) return; if (c51) cut([0.75, 0.6, -0.95], [0.7, 0.6, -0.85], [0.5, 0.6, 0.45], [0.5, 0.6, 0.45], 4.0); else cut([-2.66, 1.05, 0.05], [-2.68, 1.02, 0.12], [-2.4, 0.5, 1.4], [-2.42, 0.48, 1.5], 4.0); },
     restore: () => {
       for (const [n, x, z, ry] of home) { n.film = false; n.keep = false; { const a = n.ctl.get && n.ctl.get('Duck2'); if (a) a.paused = false; } n.x = x; n.z = z; n.ry0 = ry; n.m.position.set(x, n.m.userData.ground, z); n.m.rotation.y = ry; n.ctl.play(null); }
       if (table) { table.position.copy(t0[0]); table.rotation.y = t0[1]; } if (top) { top.position.copy(b0[0]); top.rotation.copy(b0[1]); }
@@ -980,7 +988,7 @@ function stormCast(P, kind) {
   };
 }
 let CAST = null;
-const DUCK_LOW = 0.62;   /* seconds into Duck2 where the body is lowest */
+const DUCK_LOW = 1.0;   /* seconds into Duck2 where the body is lowest (measured: the head 0.74 m, the back 0.87 m) */
 async function stormRun(kind) {
   const ep = EP, P = P_(), L = LINES[kind], hall = kind === 'm25', live = () => ep === EP && ST.on, lights = hall ? P.lights : [P.lampLight];
   nextCinematicBed('event'); hideStormSkip = showCinematicSkip(() => {
