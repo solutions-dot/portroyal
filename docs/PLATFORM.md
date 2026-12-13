@@ -168,7 +168,7 @@ So every story can be played or watched. **Watch mode** (`engine/watch.js`, `doc
 
 Two ways to see it:
 
-- `games/<game>/site/?watch`: for a person. A small bar has Pause and "Play it yourself". It ends on a card with "Play it yourself" and "More stories". Good for a classroom screen or a small child.
+- `games/<game>/site/?watch`: for a person. A small bar has Exit, Pause and "Play it yourself". There is nothing else to press and no goal on the screen: the talk is shown as subtitles. It ends on a card with "Play it yourself" and "More stories". Good for a classroom screen or a small child.
 - `games/<game>/site/?watch=film`: the film cut. **The intro** is a title card: the PastPort logo, the story's name and its years, read aloud with the game's own opening narration (the clip its title screen plays), with those words on the card. Then the whole story, with no buttons on the screen. **The ending** is a card: "The End", the name, "Play it now in your browser", for 8 seconds.
 
 ### The Watch button on a card

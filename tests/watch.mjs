@@ -306,3 +306,23 @@ test('the film recorder steps the game clock and the sound together', () => {
   for (const g of games) for (const [f, s] of src(g)) { const m = /\bdt = Math\.min\((0?\.\d+)/.exec(s); if (f === 'main.js' && m) assert.ok(+m[1] >= 0.05, `${g}: a frame may be as long as 0.05 s, or the Watch check (20 frames a second) would run slow`); }
   assert.match(readFileSync('engine/watch.js', 'utf8'), /window\.__watchHold/, 'engine/watch.js honours the hold');
 });
+
+test('Watch mode is a show: subtitles, no buttons to press, no goal, and an Exit in the bar (owner, 13 December 2026)', () => {
+  const eng = readFileSync('engine/watch.js', 'utf8');
+  assert.match(eng, /body\.watching :is\(#goal,#goalline,#goalbanner\)\{opacity:0!important;visibility:hidden!important\}/, 'the goal, its line and its banner are never on the screen in Watch mode');
+  assert.doesNotMatch(eng, /body\.watching\.watchfilm #goal/, 'not only in the film cut');
+  assert.match(eng, /body\.watching #dialogue button,body\.watching #card button:not\(\.watch-show\)\{position:absolute!important;width:1px!important;height:1px!important/, 'Next, the X, the answers and a card\'s buttons are hidden but stay in the page for the watcher to press');
+  assert.doesNotMatch(eng, /body\.watching #dialogue button[^{]*\{display:none/, 'never display:none: the watcher presses only buttons that have a box');
+  assert.match(eng, /body\.watching #dialogue\{background:rgba\(0,0,0,\.62\)!important/, 'the talk box is drawn as subtitles');
+  assert.match(eng, /const ask = i >= 0 && i < btns\.length && texts\.filter\(\(t\) => !WAY_OUT\.test\(t\)\)\.length >= 2;/, 'only a card the game names an answer for, with two real answers, keeps them on the screen');
+  assert.match(eng, /if \(cur\.say\) say\(cur\.say\);/, 'the chosen answer in a talk is shown as your own subtitle before it is pressed');
+  assert.match(eng, /cur\.hold = cur\.say \? Math\.max\(READ\.pick, readTime\(cur\.say\)\) : READ\.pick;/, 'for as long as it takes to read');
+  assert.match(eng, /exitBtn\.textContent = 'Exit'/, 'the bar has an Exit');
+  assert.match(eng, /bar\.append\(exitBtn, pauseBtn, play, tag\)/, 'at the far right (the bar is laid out right to left), as in every game');
+  assert.match(eng, /exitBtn\.onclick = \(\) => \{ wasPaused = W\.paused; setPaused\(true\); ask\.hidden = false;/, 'with an "are you sure", and the story stands still while it is asked');
+  assert.match(eng, /if \(!wasPaused\) setPaused\(false\)/, 'Keep watching carries on only if it was playing');
+  assert.match(eng, /#watchbar\{opacity:0;pointer-events:none;/, 'the bar is out of sight, and takes no taps, until the screen is touched');
+  assert.match(eng, /for \(const t of \['pointerdown', 'pointermove', 'touchstart', 'keydown'\]\) addEventListener\(t, wake/, 'a touch, a mouse move or a key brings it up');
+  assert.match(eng, /barT = wallSet\(sleep, BAR_SHOW\)/, 'for a few seconds, on the page\'s own timer, so it works while the story is paused');
+  assert.match(eng, /const keep = \(\) => W\.paused \|\| !ask\.hidden \|\| bar\.matches\(':hover'\) \|\| !!bar\.querySelector\(':focus-visible'\)/, 'it stays while paused, while Exit asks, and while the pointer or a key is on it');
+});
