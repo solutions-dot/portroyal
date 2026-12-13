@@ -7,7 +7,7 @@ import { draw } from '../../../engine/look.js';   /* light from the sky and soft
 import { addRecap } from '../../../engine/recap.js';   /* three things you learned, on the last card */
 import { offerNextChapter } from '../../../engine/chapter-end.js';
 import '../../../engine/textfit.js';   // first: every sign's words fit their board (engine/textfit.js)
-import { anchorSeat, routeIssues, furnitureRouteIssues, slideWalls } from '../../../engine/placement.js';
+import { anchorSeat, routeIssues, furnitureRouteIssues, slideWalls, standSpot, useSpot } from '../../../engine/placement.js';
 import { hudTidy, onceWhenClear, afterYou } from '../../../engine/hud.js';
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';
 import { showRight, showingRight } from '../../../engine/quiz.js';   /* a wrong pick shows the right one, then carries on */   /* the view turns to the person talking */
@@ -597,8 +597,11 @@ function npcTick(n, dt) {
   const m = n.m; if (!m) return; if (m.userData.amb) return;   /* engine/ambient.js moves this person (life.js) */
   if (POSTER) { m.rotation.y = n.ry; return; }   /* the menu poster: everyone keeps the pose they were given */
   const ac = m.userData.anim, d = Math.hypot(state.x - n.x, state.z - n.z), isNear = (d < 3.2 && !DEV_NOSTOP) || talkWith === n;
-  if (n.delay > 0) { n.delay -= dt; if (n.delay <= 0) { n.hidden = false; m.visible = place === 'hall'; const L = n.legs; if (L && L.length) goTo(n, L[L.length - 1][0], L[L.length - 1][1], { route: L, speed: n.walkSpeed || 1.25, done: arrive }); } return; }
-  if (n.fol) { followTick(n, dt, { px: state.x, pz: state.z, talking: talkWith,
+  /* while you greet one neighbour at the door, the others wait where they are (review, 13 December 2026: the market seller walked through the shot of
+     the older man's talk). They use the follow code's own "being talked to" wait, so they stop and look at you, then walk on when the talk ends */
+  const holdArrival = !!talkWith && talkWith !== n && !!(talkWith.fol || talkWith.delay > 0);
+  if (n.delay > 0) { if (holdArrival) return; n.delay -= dt; if (n.delay <= 0) { n.hidden = false; m.visible = place === 'hall'; const L = n.legs; if (L && L.length) goTo(n, L[L.length - 1][0], L[L.length - 1][1], { route: L, speed: n.walkSpeed || 1.25, done: arrive }); } return; }
+  if (n.fol) { followTick(n, dt, { px: state.x, pz: state.z, talking: holdArrival ? n : talkWith,
     ...(n.fol.approach ? { walls: curWalls, bounds: curBounds, others: PEOPLE,
       blocked: (x, z, r) => curWalls.some(([x0, z0, x1, z1]) => x > x0 - r && x < x1 + r && z > z0 - r && z < z1 + r) } : {}),
     place: (p) => { if (!p.seated) p.m.position.set(p.x, 0, p.z); } }); return; }   /* walking to a seat along a checked route (engine/follow.js goTo); they wait and look at you while you talk to them */
@@ -975,7 +978,7 @@ const HALL_PEOPLE = [
     lines: () => [{ who: NAR, text: 'This is Amy Ashwood. She is one of the first members.', unlock: 'amy' }, { who: 'You', text: 'What is starting here?' }, { who: NAR, text: 'She is helping to start a new association.' }],
     later: () => ({ 10: [{ who: 'Amy Ashwood', imagined: true, text: 'I am writing the names of the new members.' }], 11: [{ who: 'Amy Ashwood', imagined: true, text: 'I am sorting the papers for the meeting.' }], 12: [{ who: 'Amy Ashwood', imagined: true, text: 'Look, the neighbours are coming!' }], 13: [{ who: 'Amy Ashwood', imagined: true, text: 'The meeting will begin soon.' }], 14: [{ who: 'Amy Ashwood', imagined: true, text: 'We have begun. I am so glad.' }] })[stage] || [{ who: 'Amy Ashwood', imagined: true, text: 'There is so much to do for the meeting.' }] },
   { id: 'garvey', model: 'garvey1914', real: true, who: 'Marcus Garvey', label: 'Talk to Marcus Garvey', x: 0, z: -2.32, ry: 0, base: 'Idle', ground: 0.25,
-    lines: () => stage === 13 ? [{ who: NAR, text: 'Marcus Garvey stands up to speak to the room.', act: 'Speech' }, { who: 'Marcus Garvey', imagined: true, text: 'Friends, we will help each other. We will be proud.' }, { who: NAR, text: 'This is the Universal Negro Improvement Association.', unlock: 'unia' }, { who: NAR, text: 'Amy Ashwood welcomes everyone who wants to join.' }]
+    lines: () => stage === 13 ? [{ who: NAR, text: 'Marcus Garvey speaks to the whole room.', act: 'Speech' }, { who: 'Marcus Garvey', imagined: true, text: 'Friends, we will help each other. We will be proud.' }, { who: NAR, text: 'This is the Universal Negro Improvement Association.', unlock: 'unia' }, { who: NAR, text: 'Amy Ashwood welcomes everyone who wants to join.' }]
       : [{ who: NAR, text: 'This is Marcus Garvey. He has just come home from London.', unlock: 'garvey-home' }, { who: 'You', text: 'What will happen here?' }, { who: 'Marcus Garvey', imagined: true, text: 'We will start an association, to help people in need.' }, { who: 'Marcus Garvey', imagined: true, text: 'It will build pride. One day, a trade school too.' },
         { who: NAR, text: 'The first poster needs one big word. Which word?', choices: [word('LEARN'), word('WORK'), word('UNITY')] }],
     later: () => ({ 10: [{ who: 'Marcus Garvey', imagined: true, text: 'Let me read my notes once more.' }], 11: [{ who: 'Marcus Garvey', imagined: true, text: 'Let me read my notes once more.' }], 12: [{ who: 'Marcus Garvey', imagined: true, text: 'Look. People are coming in.' }], 14: [{ who: 'Marcus Garvey', imagined: true, text: 'Welcome, neighbours. Thank you for coming.', act: 'Handshake' }] })[stage] || [{ who: 'Marcus Garvey', imagined: true, text: 'There is much to do before we begin.' }] },
@@ -1269,7 +1272,7 @@ $('inclose').onclick = () => closeInspect(false); $('indone').onclick = () => cl
    your feet with its covered walk. The ship lies as she does at the dock: bow at +x, the dock on the -z side, 2.9 m below this deck. The three things you find (rust under fresh paint, an
    old engine, worn planks and loose rails) are the same fictional inspection as before, told in the journal as fiction. ---------- */
 const deckG = new THREE.Group(); deckG.visible = false; scene.add(deckG);
-const DECK_WALLS = [], DECK_BOUNDS = { x0: -9.2, x1: 17.4, z0: -3.05, z1: 3.05 }, DECK = { wheel: null, bell: null, puff: null, spin: 0, ring: 0, steam: 0 };
+const GRAMOPHONE = { x: 3.54, y: 0.95, z: 0.84 }, DECK_WALLS = [], DECK_BOUNDS = { x0: -9.2, x1: 17.4, z0: -3.05, z1: 3.05 }, LOOSE_RAILS = [], DECK = { wheel: null, bell: null, puff: null, spin: 0, ring: 0, steam: 0 };
 let deckBuilt = false;
 function buildDeck() {
   if (deckBuilt) return; deckBuilt = true; const g = deckG, W = (a, b, c, d, top) => DECK_WALLS.push(top == null ? [a, b, c, d] : [a, b, c, d, top]);
@@ -1309,7 +1312,7 @@ function buildDeck() {
   /* rails round the boat deck: slim iron stanchions with a ball on top and two round rails, painted white (as planked square posts they looked like fence boards: owner, 17 November 2026); one length on the sea side hangs loose */
   for (const sd of [1, -1]) for (let k = 0; k <= 26; k++) { const x = -29 + k * 1.555; if (sd < 0 && Math.abs(x - 5) < 0.9) continue; const post = cyl(0.016, 0.02, 1.0, paint, x, 0.5, sd * 3.38, g, 8); mesh(new THREE.SphereGeometry(0.03, 8, 6), paint, x, 1.0, sd * 3.38, g); cyl(0.045, 0.045, 0.02, paint, x, 0.01, sd * 3.38, g, 8); if (sd > 0 && Math.abs(x - 9.4) < 1.1) post.rotation.x = 0.22; }
   { const rail = (len, x, y, z) => { const r = cyl(0.012, 0.012, len, paint, x, y, z, g, 6); r.rotation.z = Math.PI / 2; return r; };
-    for (const y of [0.55, 0.98]) { rail(37.4, -10.3, y, 3.38); rail(1.9, 11.35 - 0.95 - 0.02, y, 3.38); const loose = rail(2.05, 9.4, y - 0.12, 3.45); loose.rotation.y = 0.2; loose.rotation.z = Math.PI / 2 + 0.1; rail(33.1, -12.45, y, -3.38); rail(5.5, 8.65, y, -3.38); } }
+    for (const y of [0.55, 0.98]) { rail(37.4, -10.3, y, 3.38); rail(1.9, 11.35 - 0.95 - 0.02, y, 3.38); const loose = rail(2.05, 9.4, y - 0.12, 3.45); loose.rotation.y = 0.2; loose.rotation.z = Math.PI / 2 + 0.1; LOOSE_RAILS.push(loose); rail(33.1, -12.45, y, -3.38); rail(5.5, 8.65, y, -3.38); } }
   W(-31, -3.6, 31, -3.22, 1.05); W(-31, 3.22, 31, 3.6, 1.05);   /* the rails are 1 m high: the camera may look over them (audit F-26) */
   /* the wheelhouse on the forecastle deck: a door on each side, the wheel inside */
   { const wx = 15.95, wl = 2.7, wb = 1.45, hh = 2.3; box(wl, 0.12, wb * 2 + 0.5, deckM, wx, hh + 0.06, 0, g); box(0.08, hh, wb * 2, white, wx + wl / 2, hh / 2, 0, g); box(0.08, hh, wb * 2, white, wx - wl / 2, hh / 2, 0, g); win(0.06, 0.75, wb * 1.9, wx + wl / 2 + 0.03, 1.55, 0);
@@ -1364,7 +1367,7 @@ function buildDeck() {
   cyl(0.16, 0.13, 0.28, wood, -5.2, 0.14, 1.75, g, 12); W(-5.4, 1.55, -5.0, 1.95);
   still(g, [DECK.wheel, DECK.bell, DECK.puff]);   /* the still scenery drawn merged (engine/batch.js): the wheel turns, the bell swings, the whistle puffs */
 }
-const DECK_VIEW = { hull: [8.2, 0.2, -8.6, Math.PI, -0.3], engine: [-6.2, 1.15, -0.62, Math.PI, -1.12], deck: [9.0, 0.75, 1.0, Math.PI, -0.5] };   /* where your eyes go for each close look: x, height, z, yaw, pitch */
+const DECK_VIEW = { hull: [8.2, 0.2, -8.6, Math.PI, -0.3], engine: [-6.2, 1.15, -0.62, Math.PI, -1.12], deck: [8.7, 1.2, 1.3, Math.PI - 0.3, -0.3] };   /* the deck look takes in the worn planks and the loose rail beyond them, which the words name (review, 13 December 2026: it showed planks only) */   /* where your eyes go for each close look: x, height, z, yaw, pitch */
 const deckGoal = () => { const n = Object.keys(INSPECT).filter((k) => inspectSeen[k]).length; return n < 3 ? 'Look at the hull, the engine and the deck. (' + n + ' of 3)' : 'You have seen the ship. Go back down to the dock.'; };
 /* close-ups (owner rule 13, engine/lookshot.js): the bars come in, the eye glides to the thing, it does something with a sound, the words show in the
    lower bar one sentence at a time, and the eye glides back. The deck looks were an instant jump and a panel. */
@@ -1381,9 +1384,9 @@ function lookShot() {
 if (__DEV__) window.__gv = { st: () => ({ busy, fading, ls: !!LS, on: !!(LS && LS.on) }), board: () => boardShip(), look: (k, at = 1.6) => { SEE_LOOK = true; lookPart(k); setTimeout(() => { if (LS) LS.paused = true; document.title = 'LOOK ' + k; }, at * 1000); } };   /* dev: board the Yarmouth, play a deck look and hold it */
 const sentences = (t) => t.split(/(?<=[.!?])\s+/);
 async function closeUp(view, { lines = [], sound = 'wood', reveal, act = 2.2 } = {}) { const L = lookShot(); await L.play({ view, lines, sound, reveal, act }); await L.back(); }
-const DECK_LOOK = { hull: { sound: 'water' }, engine: { sound: 'creak', reveal: (k) => { if (k > 0.2 && DECK.steam <= 0.01) { DECK.steam = 1.8; sfx('steam_hiss', { vol: 0.7, pan: -0.2 }); } } }, deck: { sound: 'wood' } };   /* the hull creaks in the swell, steam puffs from the engine room, the old planks */
+const DECK_LOOK = { hull: { sound: 'water' }, engine: { sound: 'creak', reveal: (k) => { if (k > 0.2 && DECK.steam <= 0.01) { DECK.steam = 1.8; sfx('steam_hiss', { vol: 0.7, pan: -0.2 }); } } }, deck: { sound: 'wood', reveal: (k) => { const t = Math.max(0, k - 0.15); for (const r of LOOSE_RAILS) { r.userData.z0 ??= r.rotation.z; r.rotation.z = r.userData.z0 + Math.sin(t * 9) * 0.05 * Math.max(0, 1 - t); } if (k > 0.15 && !DECK.rattled) { DECK.rattled = true; sfx('creak', { vol: 0.6 }); } } } };   /* the loose rail rattles as you look */   /* the hull creaks in the swell, steam puffs from the engine room, the old planks */
 async function lookPart(k) {
-  if (busy) return; uiSound('tap'); const v = DECK_VIEW[k], p = [v[0], v[1], v[2]], D = DECK_LOOK[k];
+  if (busy) return; uiSound('tap'); DECK.rattled = false; const v = DECK_VIEW[k], p = [v[0], v[1], v[2]], D = DECK_LOOK[k];
   await closeUp({ p, look: lookFrom(p, v[3], v[4], 3), fov: 46 }, { lines: sentences(INSPECT[k][1]), sound: D.sound, reveal: D.reveal });
   const first = !inspectSeen[k]; inspectSeen[k] = true; setGoal(); if (first && Object.keys(INSPECT).every((x) => inspectSeen[x])) { uiSound('goal'); toast('You have looked at everything. The ship is old.'); }
 }
@@ -1472,6 +1475,12 @@ function buildLiberty() {
   LIB_WALLS.push([-6.5, -2.7, -1.45, 2.95], [1.45, -2.7, 6.5, 2.95]);
   /* a table for the Declaration, near the door */
   box(1.6, 0.74, 0.8, woodDark, 4.8, 0.37, 4.0, g); box(1.7, 0.06, 0.9, wood, 4.8, 0.77, 4.0, g); box(0.6, 0.02, 0.8, paper, 4.8, 0.81, 4.0, g); LIB_WALLS.push([3.95, 3.55, 5.65, 4.45]);
+  { const c = document.createElement('canvas'); c.width = 384; c.height = 512; const x = c.getContext('2d'); x.fillStyle = '#ece4cc'; x.fillRect(0, 0, 384, 512); x.fillStyle = '#2a2420'; x.textAlign = 'center';
+    x.font = 'bold 30px Georgia, serif'; x.fillText('DECLARATION', 192, 62); x.font = 'bold 20px Georgia, serif'; x.fillText('OF RIGHTS OF THE NEGRO', 192, 94); x.fillText('PEOPLES OF THE WORLD', 192, 120);
+    x.font = 'italic 15px Georgia, serif'; x.fillText('New York, August 1920', 192, 148); x.fillStyle = 'rgba(42,36,32,.55)';
+    for (let y = 182; y < 480; y += 15) x.fillRect(36, y, 312 - ((y * 37) % 90), 3);   /* the printed lines, too small to read here: the words are on the panel that opens */
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    const sheet = mesh(new THREE.PlaneGeometry(0.58, 0.78), new THREE.MeshStandardMaterial({ map: t, roughness: 0.95 }), 4.8, 0.8215, 4.0, g); sheet.rotation.x = -Math.PI / 2; sheet.rotation.z = Math.PI; sheet.userData.rests = true; }   /* the sheet reads from the front of the table, where you stand */
   for (const lx of [-3.5, 0, 3.5]) { cyl(0.008, 0.008, H2 - 4.2, solid(0x222222), lx, (H2 + 4.2) / 2, 0, g, 6);   /* the cord runs from the ceiling to the brass cap */ cyl(0.07, 0.2, 0.14, brass, lx, 4.15, 0, g); cyl(0.13, 0.13, 0.3, new THREE.MeshStandardMaterial({ color: 0xfff1c9, emissive: 0xffc46a, emissiveIntensity: 0.8, transparent: true, opacity: 0.75 }), lx, 3.95, 0, g); }
   still(g, [bannerMesh]);   /* the still scenery drawn merged (engine/batch.js): the banner gets its colours */
 }
@@ -1490,7 +1499,7 @@ function pickColour(b) {
 for (const b of $('dccolors').children) b.onclick = () => pickColour(b);
 function closeDecl(done) { if ($('decl').hidden) return; $('decl').hidden = true; busy = panelsOpen(); if (done && declDone) { const f = declDone; declDone = null; f(); } }
 $('dcx').onclick = () => closeDecl(false); $('dcdone').onclick = () => closeDecl(true);
-const LIB_ACTIONS = [{ id: 'declaration', label: 'Read the Declaration', x: 4.8, z: 3.0, r: 1.3, on: () => stage === 52, go: () => closeUp(frameOf([state.x, state.z], [4.8, 0.95, 3.0], { dist: 1.0, lift: 0.6, fov: 40 }), { lines: ['The Declaration of Rights of the Negro Peoples of the World.', 'It was agreed here in August 1920.'], sound: 'paper' }).then(() => openDecl(() => { story.banner = true; showBanner(); setStage(53); uiSound('goal'); })) }];
+const LIB_ACTIONS = [{ id: 'declaration', label: 'Read the Declaration', x: 4.8, z: 3.0, r: 1.3, on: () => stage === 52, go: () => closeUp({ p: [4.8, 1.55, 3.05], look: [4.8, 0.81, 3.95], fov: 40 }   /* the Declaration on its table, from the front (review, 13 December 2026: the look aimed at the floor a metre short of it) */, { lines: ['The Declaration of Rights of the Negro Peoples of the World.', 'It was agreed here in August 1920.'], sound: 'paper' }).then(() => openDecl(() => { story.banner = true; showBanner(); setStage(53); uiSound('goal'); })) }];
 const help = (id, t, reply) => ({ t, set: { helped: id }, then: [{ who: 'Steward', text: reply }] });
 const thanks = (id, other) => () => stage >= 52 ? [story.helped === id ? 'Thank you for helping me first!' : other] : null;
 const LIB_PEOPLE = [
@@ -1609,12 +1618,12 @@ function openLetter(done) {
 function closeLetter(done) { if ($('letp').hidden) return; $('letp').hidden = true; busy = panelsOpen(); if (done && letDone) { const f = letDone; letDone = null; f(); } }
 $('lex').onclick = () => closeLetter(false); $('ledone').onclick = () => closeLetter(true);
 const OFF_ACTIONS = [{ id: 'sort', label: 'Sort the news cards', x: -0.5, z: -0.5, r: 1.3, on: () => stage === 61, go: () => openSort(() => { setStage(62); uiSound('goal'); }) },
-  { id: 'letter', label: 'Read the letter', x: 3.2, z: 0.0, r: 1.3, on: () => stage === 63, go: () => closeUp(frameOf([state.x, state.z], [3.2, 0.85, 0.0], { dist: 0.9, lift: 0.55, fov: 40 }), { lines: ['A letter from your friend lies open.'], sound: 'paper' }).then(() => openLetter(() => { setStage(64); uiSound('goal'); })) }];
+  { id: 'letter', label: 'Read the letter', x: 3.2, z: 0.0, r: 1.3, on: () => stage === 63, go: () => closeUp(frameOf([state.x, state.z], [3.05, 0.8, 0.75], { dist: 0.9, lift: 0.55, fov: 40 })   /* the letter among the loose papers on the side table (it aimed 0.8 m short) */, { lines: ['A letter from your friend lies open.'], sound: 'paper' }).then(() => openLetter(() => { setStage(64); uiSound('goal'); })) }];
 const fair = (id, t, reply) => ({ t, set: { question: id }, then: [{ who: NAR, text: reply }] });
 const OFF_PEOPLE = [
   { id: 'amyj', model: 'amyj1925', real: true, who: 'Amy Jacques Garvey', label: 'Talk to Amy Jacques Garvey', x: 1.5, z: -1.5, ry: faceToward(1.5, -1.5, 0, 1.5), base: 'Idle',
     lines: () => stage === 62 ? [{ who: NAR, text: 'The cards are sorted. One rumour says the paper is closing.' }, { who: NAR, text: 'A reader has written in about it.' }, { who: NAR, text: 'What should be asked before it is printed?', choices: [fair('who', 'Who said it, and how do they know?', 'Good. Always ask who said it, and how they know.'), fair('check', 'Check it with the office first', 'Good. Checking with the printers first is fair.'), fair('print', 'Print it quickly so readers know', 'If it is wrong, many people would worry for nothing.')] }]
-      : [{ who: NAR, text: 'This is Amy Jacques Garvey.', unlock: 'amyj' }, { who: NAR, text: 'She helps to edit the Negro World.' }, { who: NAR, text: 'Marcus Garvey is in prison in Atlanta. She keeps the work going.', unlock: 'trial' }, { who: NAR, text: 'His old letters still fill the Negro World.' }, { who: 'Marcus Garvey', sourced: true, text: '“I repeat, you men of the world,' }, { who: 'Marcus Garvey', sourced: true, text: 'there can be no turning back.”' }, { who: NAR, text: 'A gramophone plays a record of his voice.', unlock: 'record' }, { who: NAR, text: 'He made it in New York in July 1921.' }, { who: 'Marcus Garvey', sourced: true, record: true, text: '“If anything praiseworthy is to be done,' }, { who: 'Marcus Garvey', sourced: true, record: true, text: 'it must be done through unity ...”' }, { who: 'Marcus Garvey', sourced: true, record: true, text: '“... what other men have done, Negroes can do.”' }, { who: 'You', text: 'How can I help?' }, { who: NAR, text: 'Some are facts. Some are only rumours.' }],
+      : [{ who: NAR, text: 'This is Amy Jacques Garvey.', unlock: 'amyj' }, { who: NAR, text: 'She helps to edit the Negro World.' }, { who: NAR, text: 'Marcus Garvey is in prison in Atlanta. She keeps the work going.', unlock: 'trial' }, { who: NAR, text: 'His old letters still fill the Negro World.' }, { who: 'Marcus Garvey', sourced: true, text: '“I repeat, you men of the world,' }, { who: 'Marcus Garvey', sourced: true, text: 'there can be no turning back.”' }, { who: NAR, text: 'A gramophone plays a record of his voice.', unlock: 'record', at: GRAMOPHONE }, { who: NAR, text: 'He made it in New York in July 1921.', at: GRAMOPHONE }, { who: 'Marcus Garvey', sourced: true, record: true, text: '“If anything praiseworthy is to be done,', at: GRAMOPHONE }, { who: 'Marcus Garvey', sourced: true, record: true, text: 'it must be done through unity ...”', at: GRAMOPHONE }, { who: 'Marcus Garvey', sourced: true, record: true, text: '“... what other men have done, Negroes can do.”', at: GRAMOPHONE }, { who: 'You', text: 'How can I help?' }, { who: NAR, text: 'Some are facts. Some are only rumours.' }],
     later: () => ({ 61: [{ who: 'Amy Jacques Garvey', imagined: true, text: 'I am reading the letters that came today.' }], 63: [{ who: 'Amy Jacques Garvey', imagined: true, text: 'I am writing my page for the paper.' }] })[stage] || [{ who: 'Amy Jacques Garvey', imagined: true, text: 'There is always more work for the paper.' }] },
 ];
 for (const n of OFF_PEOPLE) initPerson(n);
@@ -1694,7 +1703,7 @@ function refreshJourney() {
   if (story.final) L2.push('Asked if the dream has come true, you said: "' + story.final + '"');
   pg.simple = L2.length ? L2 : ['You finished the story.'];
 }
-const PARK_ACTIONS = [{ id: 'timeline', label: 'Read the timeline board', x: -5.0, z: 1.4, r: 1.4, on: () => stage === 71, go: () => closeUp(frameOf([state.x, state.z], [-5.0, 1.5, 1.4], { dist: 1.8, lift: 0.1, fov: 44 }), { lines: ['A board tells the story of his life.'], sound: 'wood' }).then(() => openTime(() => { setStage(72); uiSound('goal'); })) },
+const PARK_ACTIONS = [{ id: 'timeline', label: 'Read the timeline board', x: -5.0, z: 1.4, r: 1.4, on: () => stage === 71, go: () => closeUp({ p: [-5.0, 1.65, 2.1], look: [-5.0, 1.6, 0.0], fov: 44 }   /* the board's face, square on (it aimed at the grass in front of it) */, { lines: ['A board tells the story of his life.'], sound: 'wood' }).then(() => openTime(() => { setStage(72); uiSound('goal'); })) },
   { id: 'answer', label: 'Answer at the shrine', x: 0, z: -0.3, r: 1.7, on: () => stage === 73, go: () => openAnswer(() => { story.final = ansText(); unlock('shrine'); unlock('pardon'); refreshJourney(); unlock('journey'); setStage(74); uiSound('goal'); endCard(); }) }];
 function endCard() { cue('end'); card('The End', ['Marcus Garvey, Amy Ashwood and Amy Jacques Garvey were real people. Their words here are fictional. Check the facts in the Journal against books and archives, and ask your own questions.', 'Thank you for walking through this story. You can read your journey in the Journal.'], [{ t: 'Read my journey', go: () => { hideCard(); openJournal('journey'); } }, { t: 'Keep exploring', go: hideCard }]); }
 const PARK_PEOPLE = [
@@ -1975,9 +1984,13 @@ requestAnimationFrame(frame);
 
 /* ---------- test views and scripted playthroughs: dev builds only (node tools/build.mjs garvey --dev) ---------- */
 /* where a player would stand to talk to n: in front of them if that is free floor, else the nearest free spot round them (dev: autoplayer and checks) */
-function talkSpot(n) { const ry = n.m ? n.m.rotation.y : 0, B = curBounds, free = (x, z) => x > B.x0 && x < B.x1 && z > B.z0 && z < B.z1 && !curWalls.some((w) => x > w[0] - 0.3 && x < w[2] + 0.3 && z > w[1] - 0.3 && z < w[3] + 0.3);
-  for (const d of [1.4, 1.8, 1.1, 2.3]) for (const a of [0, 0.6, -0.6, 1.2, -1.2, 1.9, -1.9, Math.PI]) { const x = n.x + Math.sin(ry + a) * d, z = n.z + Math.cos(ry + a) * d; if (free(x, z)) return [x, z]; }
-  return [Math.max(B.x0, Math.min(B.x1, n.x + Math.sin(ry) * 1.4)), Math.max(B.z0, Math.min(B.z1, n.z + Math.cos(ry) * 1.4))]; }
+/* where review scripts stand you to talk or to use a thing: the shared rules (engine/placement.js standSpot, useSpot), clear of walls and of other people */
+const blockedHere = (x, z, r = 0.3) => { const B = curBounds; return !(x > B.x0 + r && x < B.x1 - r && z > B.z0 + r && z < B.z1 - r) || curWalls.some((w) => x > w[0] - r && x < w[2] + r && z > w[1] - r && z < w[3] + r); };
+function talkSpot(n) {
+  const others = allPeople().filter((o) => o !== n && o.m && o.m.visible).map((o) => ({ x: o.m.position.x, z: o.m.position.z }));
+  return standSpot({ x: n.x, z: n.z, ry: n.m ? n.m.rotation.y : 0 }, blockedHere, others) || [n.x + Math.sin(n.m ? n.m.rotation.y : 0) * 1.4, n.z + Math.cos(n.m ? n.m.rotation.y : 0) * 1.4];
+}
+const actionSpot = (a) => useSpot(a, { x: state.x, z: state.z }, blockedHere);
 let solveOpen = null;   /* solves the open puzzle panel (dev builds), for review tools */
 let runAuto = null;   /* the scripted playthrough of one chapter (dev builds), set up in devViews */
 function devViews() {
@@ -2222,7 +2235,7 @@ function devChecks(q) {
   devRun({ q, PLACES, PLACE_ORDER, ENSURE, RESET, enterPlace, update, state, scene, camera, renderer, hemi, sun, $, story, unlocked, JOURNAL, GOALS, TALK_TARGETS, CHAPTERS, SAVE_KEY,  CL, model, mixers,
     get stage() { return stage; }, set stage(v) { stage = v; }, get best() { return best; }, set best(v) { best = v; }, get place() { return place; }, get talkWith() { return talkWith; }, get busy() { return busy; },
     setStage, setGoal, refreshLife, startTalk, endTalk, leaveTalk, allPeople, byId, wantsTalk, clampPos, startGame, showGoal, showHint, toast, showPlace, openJournal, closeJournal, openChapters, closeChapters, openCredits, closeCredits,
-    card, hideCard, nextCard, fitPace, talkSpot, saveGame, loadGame, applySave, runAuto, solveOpen: () => solveOpen && solveOpen(), get fading() { return fading; }, AU, setSound, nudge: NUDGE, frame: (dt) => { update(dt); camera.position.set(state.x, EYE, state.z); camera.rotation.set(state.pitch, state.yaw, 0, 'YXZ'); renderer.render(scene, camera); }, EYE });
+    card, hideCard, nextCard, fitPace, talkSpot, actionSpot, saveGame, loadGame, applySave, runAuto, solveOpen: () => solveOpen && solveOpen(), get fading() { return fading; }, AU, setSound, nudge: NUDGE, frame: (dt) => { update(dt); camera.position.set(state.x, EYE, state.z); camera.rotation.set(state.pitch, state.yaw, 0, 'YXZ'); renderer.render(scene, camera); }, EYE });
 }
 hudTidy();   /* the toast keeps clear of the action button and wraps its words (engine/hud.js) */
 addRecap({ restart: eraseAll, items: [{ icon: '\uD83D\uDCF0', label: 'The Negro World', page: 'negro-world', img: 'recap/negro-world.jpg' }, { icon: '\uD83D\uDEA2', label: 'The Black Star Line', page: 'bsl', img: 'recap/bsl.jpg' }, { icon: '\uD83D\uDCDC', label: 'The Declaration of Rights', page: 'declaration', img: 'recap/declaration.jpg' }], open: (pg) => { hideCard(); openJournal(pg); }, title: 'The End', unlocked: () => unlocked });   /* three tappable journal pages on the last card (engine/recap.js) */

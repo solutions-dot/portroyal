@@ -318,3 +318,30 @@ test('the triangle grid for big meshes finds the same hits as three.js, much fas
   for (let i = 0; i < 90; i++) firstHit(new Vector3(i * .1 - 4, 1.5, 0), new Vector3(0, 0, 1), 2.5, scene, [ground]);
   assert.ok(performance.now() - t0 < 60, 'ninety short rays in ' + (performance.now() - t0).toFixed(1) + ' ms');
 });
+
+test('the talk camera steps aside from a person standing between you and the speaker, and never into a body', async () => {
+  const { SkinnedMesh, Skeleton, Bone, BufferGeometry, Vector3 } = await import('three');
+  const { sightSpot } = await import('../engine/composition.js');
+  const scene = new Scene(), root = new Bone(), top = new Bone();
+  root.position.set(0, 0, -1.2); top.position.set(0, 1.7, 0); root.add(top);   // a bystander 1.2 m in front of you, on the line to the speaker
+  const body = new SkinnedMesh(new BufferGeometry(), new MeshStandardMaterial()); body.add(root); body.bind(new Skeleton([root, top]));
+  scene.add(body); scene.updateMatrixWorld(true);
+  const eye = new Vector3(0, 1.6, 0), head = { x: 0, y: 1.6, z: -2.6 };
+  const off = sightSpot(scene, eye, head);
+  assert.ok(off.length() > .2, 'the camera steps to see past the bystander');
+  scene.remove(body);
+  assert.equal(sightSpot(scene, eye, head).length(), 0, 'with nobody in the way the camera stays at your eye');
+});
+
+test('a second speaker standing right beside you is not swung to: the view stays on the person you tapped', async () => {
+  const { setTalkFocus, FOCUS_NEAR } = await import('../engine/talk-cam.js');
+  const T = createTalkCam(), state = { yaw: 0, pitch: 0 }, eye = { x: 0, y: 1.6, z: 0 }, tapped = { x: 0, y: 1.6, z: -2 };
+  T.begin(); setTalkFocus({ x: .5, y: 0, z: -.2, rotation: { y: Math.PI } });
+  assert.ok(Math.hypot(.5, .2) < FOCUS_NEAR);
+  for (let i = 0; i < 120; i++) T.step(state, eye, tapped, 1 / 60);
+  assert.ok(Math.abs(state.yaw) < .05, 'the view holds the person you tapped, not the side of the near head');
+  setTalkFocus({ x: 1.5, y: 0, z: -1.5, rotation: { y: 0 } });   // facing you
+  for (let i = 0; i < 120; i++) T.step(state, eye, tapped, 1 / 60);
+  assert.ok(Math.abs(state.yaw) > .2, 'a speaker at talking distance is still turned to');
+  setTalkFocus(null); T.end();
+});

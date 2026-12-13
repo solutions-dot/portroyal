@@ -1,0 +1,30 @@
+/* storyNext(A): the "do the next story step" and "is a scene playing" hooks for review tools, for every game built on the shared step tables
+   (STEPS with needs, engine/story.js), so tools/review/story-shots.mjs can play any of them in real time and photograph each talk, card, look and
+   film (13 December 2026: until now only Garvey and Eventide had them, written by hand). A game's dev.js adds them to its checks adapter:
+     Object.assign(A.checkAdapter, storyNext(A, STEPS));
+   It reads what the game already hands its autoplayer: A.S (stage, x, z, yaw), A.story (needs, done), A.where(id, kind), A.standNear(person),
+   A.talk(person), A.action(id), A.world() (people, walls), A.blocked(Q, x, z, r) and A.DIR (the film director, .on while a film plays).
+   It stands you where a child would: in front of a person to talk (the shared standSpot rule), and back from a thing to use it, facing it (useSpot),
+   so a close-up framed from where you stand has a real direction. One step at a time; the tool clicks Next, cards and quizzes itself. */
+import { needList } from './story.js';
+import { useSpot } from './placement.js';
+export function storyNext(A, STEPS) {
+  const face = (x, z) => { if ('yaw' in A.S) A.S.yaw = Math.atan2(-(x - A.S.x), -(z - A.S.z)); if ('pitch' in A.S) A.S.pitch = 0; };
+  return {
+    busy: () => !!(A.DIR && A.DIR.on) || (typeof document !== 'undefined' && document.body.classList.contains('look-on')),
+    next: () => {
+      const row = STEPS ? STEPS[A.S.stage] : null, n = row && needList(row).find((x) => A.story.needs(x.id));
+      if (!n) return '';
+      const p = A.where(n.id, n.kind); if (!p) return '';
+      if (n.kind === 'talk') {
+        const who = A.world().people.find((x) => x.id === n.id); if (!who) return '';
+        A.S.x = p[0]; A.S.z = p[1]; A.standNear(who); face(who.x, who.z); A.talk(who); return 'talk ' + n.id;
+      }
+      if (n.kind === 'do') {
+        const Q = A.world(); [A.S.x, A.S.z] = useSpot({ x: p[0], z: p[1], r: p[2] || 1.2 }, { x: A.S.x, z: A.S.z }, (x, z, r) => A.blocked(Q, x, z, r));
+        face(p[0], p[1]); A.action(n.id); return 'use ' + n.id;
+      }
+      A.story.done(n.id); return 'done ' + n.id;
+    },
+  };
+}
