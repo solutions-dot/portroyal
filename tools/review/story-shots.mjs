@@ -38,7 +38,7 @@ for (let ch = +c0 - 1; ch <= Math.min(+c1, nCh) - 1; ch++) {
     if (s.card) { if (s.ctitle !== lastCard) { lastCard = s.ctitle; await p.waitForTimeout(1500); await shot('c' + s.step, `CARD ${s.ctitle}`); }
       await p.evaluate(() => { const B = document.getElementById('cbtns'); (B?.querySelector('button[data-ok]') || B?.querySelector('button'))?.click(); }); continue; }
     if (s.busy) { if (Date.now() - lastShot > (s.look ? 1000 : 1500)) { lastShot = Date.now(); await shot((s.look ? 'l' : 'f') + s.step, `${s.look ? 'LOOK' : 'FILM'} ${s.sub}`); } continue; }
-    const did = await p.evaluate(() => __adapter.next()); if (did) { log.push('   ' + did); lastCard = ''; await p.waitForTimeout(500); }
+    const did = await p.evaluate(() => __adapter.next()); if (did) { log.push('   ' + did); lastCard = ''; await p.waitForTimeout(700); await shot('a' + s.step, 'AFTER ' + did); }   /* what the action opened: a puzzle panel, a close look, a door */
   }
 }
 writeFileSync(`${out}/log.txt`, log.join('\n') + `\nerrors ${errs.length}\n${errs.slice(0, 8).join('\n')}\nseconds ${(Date.now() - t0) / 1000 | 0}\n`);
