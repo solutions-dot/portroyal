@@ -10,6 +10,7 @@
                 guide.hide(now)                             nothing to show.
    guide.state() says what is shown (for tests). */
 import * as THREE from 'three';
+import { WATCHING } from './watch.js';
 
 /* The guide's colours, and the rule they keep (owner, 6 December 2026: "the arrow disappears on the sand"): the mark is warm gold with a dark brown edge
    round it, so on ANY ground at least one of the two stands out, pale sand, green grass, a dark road, water or a night yard. tests/guide-contrast.mjs
@@ -112,7 +113,7 @@ export function createGuide({ scene, camera, ground = null, eye = 1.6 } = {}) {
       if (Math.abs(rel) < wide) D = Math.min(D, dist - 1.1);   /* never past the place it points to */
       D = Math.min(D, Math.max(Math.abs(rel) <= wide ? 0 : 1.6, clear(px, pz, at, groundAt(px, pz), now) - 0.55));   /* keep it on open floor in front of any wall or counter (it is hidden behind things like everything else); to turn round it never comes closer than 1.6 m */
       const showArrow = Math.abs(rel) > wide || (D > 1.2 && dist > 4.2);   /* near and in view: the ring is enough; near but out of view: still point the way to turn */
-      root.visible = showArrow && fade > 0.02;
+      root.visible = !WATCHING && showArrow && fade > 0.02;   /* Watch mode is a show: no arrow and no ring (owner, 13 December 2026) */
       if (showArrow) {
         const ax = px + Math.sin(at) * D, az = pz + Math.cos(at) * D, slide = (t * 0.9) % 1;
         const push = Math.sin(slide * Math.PI) * 0.14;   /* a gentle push toward the way to go */
@@ -121,7 +122,7 @@ export function createGuide({ scene, camera, ground = null, eye = 1.6 } = {}) {
         const s = 0.9 + 0.2 * Math.min(1, D / 4); root.scale.setScalar(s);
       }
       const tdist = Math.hypot(tx - px, tz - pz);
-      ring.visible = fade > 0.02 && tdist < 40;
+      ring.visible = !WATCHING && fade > 0.02 && tdist < 40;
       if (ring.visible) { const p = 1 + 0.04 * Math.sin(t * 2); ring.position.set(tx, groundAt(tx, tz) + 0.03, tz); ring.scale.setScalar(p); }
       setFade(fade, t);
       info = { show: true, arrow: showArrow, ring: ring.visible, D: +D.toFixed(2), rel: +rel.toFixed(2), final, x, z, tx, tz };

@@ -6,6 +6,7 @@
    Every game puts its marks the same gap over it: markAt(top, k) for the floating talk mark (its bottom MARK_GAP over the head), and
    NEAR_GAP for the anchor of the near talk button. */
 import * as THREE from 'three';
+import { WATCHING } from './watch.js';
 
 export const MARK_GAP = 0.06, NEAR_GAP = 0.08;
 /* the centre of a talk mark sprite of size k (its scale): its bottom always MARK_GAP over the head, near or far */
@@ -48,5 +49,6 @@ export function remeasure(body) { CACHE.delete(body); }
    indicator"). The game is a storybook: one sign, on one person. The gold mark floats only over a person the story needs now (the same
    people the helper arrow points to) and goes once you are near, where the talk bubble with their name takes over. Nobody else gets a
    sign; tapping them still gives a short remark that fits who they are. Every game asks these two, so the rule is the same everywhere. */
-export const showTalkMark = (needed, isNear) => !!needed && !isNear;
-export const showTalkBubble = (needed) => !!needed;
+/* Watch mode is a show (owner, 13 December 2026: "We don't need the talk to circle and indicator in this watch mode"): no sign at all. */
+export const showTalkMark = (needed, isNear) => !WATCHING && !!needed && !isNear;
+export const showTalkBubble = (needed) => !WATCHING && !!needed;
