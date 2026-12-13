@@ -53,11 +53,12 @@
      ...in the frame loop:  WATCH.tick(dt)
 
    The pure parts (watchQuery, readTime, lineDone, nextStop, defaultButton, planPath, hiddenBy) are tested in tests/watch.mjs. */
-import { AU, audioInit } from './audio.js';
+import { AU, audioInit, holdSound } from './audio.js';
 
 export const READ = {
   base: 1.2, word: 0.34, min: 1.8, max: 10,   /* a line with no voice: seconds on screen = base + word * words, kept between min and max */
   spoken: 0.9,   /* a voice heard for at least this long counts as "the line was spoken" */
+  writeBase: 4, writeWord: 0.9,   /* the longest wait for a card that is still writing its words: seconds = writeBase + writeWord * words (see writeLimit) */
   beat: 0.5,     /* a breath between a line ending and the press that moves on */
   pick: 1.1,     /* how long a chosen answer stays lit before it is pressed */
   settle: 0.5,   /* standing still in front of a person or a thing before using it */
@@ -83,11 +84,68 @@ export function readTime(text) {
   return Math.max(READ.min, Math.min(READ.max, READ.base + READ.word * words));
 }
 
-/* May the watcher move on from this line or card?  shown: seconds it has been up; spoke: seconds a voice was heard over it; voice: speaking now */
-export function lineDone({ shown, spoke, voice, text }) {
+/* Does the viewer's bar cover any of these words? bar and words are lists of boxes ({ left, top, right, bottom }); a touch of less than `slack`
+   pixels each way does not count. Seen in the first viewer's check at a small phone's size (13 December 2026): the bar lay over the heading of the
+   last card, "The End". Returns the place of the first covered box, or -1. */
+export function covered(bar, words, slack = 3) {
+  for (let i = 0; i < words.length; i++) { const w = words[i]; if (!(w.right - w.left > 0 && w.bottom - w.top > 0)) continue;
+    for (const b of bar) if (Math.min(w.right, b.right) - Math.max(w.left, b.left) > slack && Math.min(w.bottom, b.bottom) - Math.max(w.top, b.top) > slack) return i; }
+  return -1;
+}
+
+/* A clock that can stand still, for the viewer's Pause (found by a review of the first Watch mode, 13 December 2026: Pause stopped the watcher only, so
+   a scene that plays by itself, the earthquake, a close look, a spoken line, ran on behind the "Carry on" button). While it is paused no animation frame
+   is handed out, performance.now() does not move and no timer counts down; when it carries on, every clock goes on from the moment it stopped. A game's
+   loop, its scene clocks, the engine's films, close looks and cards all read these, so the whole story stops and no game changes a line.
+   g is the window. Our own frame and timer numbers start high, clear of the page's, so a number handed out before the clock was put in still reaches
+   the page's own cancel. Returns { paused, set(on), now() }. */
+export function pauseClock(g) {
+  const perf = g.performance, nNow = perf.now.bind(perf), nRAF = g.requestAnimationFrame.bind(g), nCAF = g.cancelAnimationFrame.bind(g);
+  const nST = g.setTimeout.bind(g), nSI = g.setInterval.bind(g), nCT = g.clearTimeout.bind(g), nCI = g.clearInterval.bind(g);
+  const C = { paused: false, off: 0, at: 0 };
+  let id = 1e9; const frames = new Map(), timers = new Map();
+  C.now = () => (C.paused ? C.at : nNow()) - C.off;
+  C.wall = nST;   /* a timer on the wall's own clock, which never stands still */
+  try { perf.now = C.now; } catch (e) { /* a browser that keeps its own: the clocks a game keeps from its frames and timers still stand still */ }
+  /* a frame asked for while paused, or one that comes round while paused, is kept and asked for again on carrying on */
+  const ask = (fid, cb) => { const f = { cb, n: null }; frames.set(fid, f); f.n = nRAF((ts) => { if (frames.get(fid) !== f) return; if (C.paused) { f.n = null; return; } frames.delete(fid); cb(ts - C.off); }); };
+  g.requestAnimationFrame = (cb) => { const fid = ++id; if (C.paused) frames.set(fid, { cb, n: null }); else ask(fid, cb); return fid; };
+  g.cancelAnimationFrame = (fid) => { const f = frames.get(fid); if (!f) return nCAF(fid); if (f.n !== null) nCAF(f.n); frames.delete(fid); };
+  /* a timer keeps the time it still has to run: pausing takes it off the page's clock, carrying on puts it back with what was left */
+  const arm = (t) => { t.due = nNow() + t.left; t.n = nST(() => { t.n = null; if (timers.get(t.id) !== t) return; if (t.every === null) timers.delete(t.id); else { t.left = t.every; arm(t); } t.fn(...t.args); }, t.left); };
+  const timer = (every, native) => (fn, ms = 0, ...args) => { if (typeof fn !== 'function') return native(fn, ms, ...args); const wait = Math.max(every ? 1 : 0, +ms || 0), t = { id: ++id, fn, args, left: wait, every: every ? wait : null, n: null, due: 0 }; timers.set(t.id, t); if (!C.paused) arm(t); return t.id; };
+  const clear = (native) => (tid) => { const t = timers.get(tid); if (!t) return native(tid); if (t.n !== null) nCT(t.n); timers.delete(tid); };
+  g.setTimeout = timer(false, nST); g.setInterval = timer(true, nSI); g.clearTimeout = clear(nCT); g.clearInterval = clear(nCI);
+  C.set = (on) => {
+    on = !!on; if (on === C.paused) return;
+    if (on) { C.at = nNow(); C.paused = true; for (const t of timers.values()) if (t.n !== null) { nCT(t.n); t.n = null; t.left = Math.max(0, t.due - C.at); } return; }
+    C.off += nNow() - C.at; C.paused = false;
+    for (const t of [...timers.values()]) if (t.n === null) arm(t);
+    for (const [fid, f] of [...frames]) if (f.n === null) ask(fid, f.cb);
+  };
+  return C;
+}
+
+/* May the watcher move on from this line or card?  shown: seconds it has been up; spoke: seconds a voice was heard over it; voice: speaking now;
+   writing: its words are still being written on the screen (a read card, see cardWriting below) */
+export function lineDone({ shown, spoke, voice, text, writing = false }) {
   if (voice) return false;
+  if (writing && shown < writeLimit(text)) return false;   /* no button is pressed under words that have not come up yet */
   if (spoke >= READ.spoken) return true;   /* it was spoken, and the voice (with its breath) has ended */
   return shown >= readTime(text);
+}
+/* the longest the watcher waits for a card to finish writing its words: longer than the slowest writing (engine/readcard.js waits 1.5 s for a voice,
+   then writes a word every 0.3 s with a pause of up to 0.45 s after it), so the wait always ends by itself and a card whose writing broke never traps the film */
+export function writeLimit(text) {
+  const words = String(text || '').trim().split(/\s+/).filter(Boolean).length;
+  return READ.writeBase + READ.writeWord * words;
+}
+/* Is this card still writing its words? engine/readcard.js wraps each word of a read card in a span (class "rw"), hides them while the card has the
+   class "rc-hide", and gives a word the class "on" when it is written: when its sound starts, or at a reading pace when the card has no voice (sound off,
+   or no clip). Found by a review of the first Watch mode (13 December 2026): with no voice, the watcher counted its own reading time, at most 10 seconds,
+   and pressed the button of a long card while its last sentences had still to appear. */
+export function cardWriting(card) {
+  return !!(card && card.classList && card.classList.contains('rc-hide') && card.querySelector && card.querySelector('.rw:not(.on)'));
 }
 
 /* Where next: an extra not yet seen, else the story's own target. With a target to end at, the extra farthest from it comes first, so the walk
@@ -162,7 +220,8 @@ body.watching :is(#topr,#fbexit,#jrow,#exitbtn,#sound){display:none!important}
 body.watching.watchfilm #goal{opacity:0!important}
 #watchshield{position:fixed;inset:0;z-index:2147483000;background:transparent;touch-action:none}
 #watchbar{position:fixed;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));z-index:2147483200;display:flex;flex-direction:row-reverse;gap:8px;align-items:center;font:600 15px/1 system-ui,sans-serif}
-@media (max-width:560px){#watchbar .wb-tag{display:none}}
+@media (max-width:700px){#watchbar .wb-tag{display:none}}
+@media (max-width:900px),(max-height:480px){body.watchwords #watchbar a,body.watchwords #watchbar .wb-tag{display:none}}
 #watchbar button,#watchbar a{appearance:none;border:1px solid rgba(255,226,140,.55);background:rgba(20,14,8,.72);color:#ffe9b0;border-radius:999px;min-height:44px;padding:0 16px;font:inherit;text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}
 #watchbar button:focus-visible,#watchbar a:focus-visible{outline:3px solid #ffe28c;outline-offset:2px}
 #watchbar .wb-tag{color:#fff;opacity:.85;padding:0 6px;text-shadow:0 1px 3px #000}
@@ -192,6 +251,7 @@ export function createWatch(hooks, opts = {}) {
   const note = (what) => { W.log.push(W.t.toFixed(1) + 's ' + what); if (W.log.length > 4000) W.log.shift(); };
   const fault = (what) => { W.faults.push(W.t.toFixed(1) + 's ' + what); note('FAULT ' + what); };
   if (typeof window !== 'undefined') window.__WATCH = W;
+  W.step = hooks.step || null; W.pos = hooks.pos || null;   /* the game's own collision and where the player stands, for the recorder's map of a place (tools/film/watch.mjs map=) */
 
   /* ----- what a viewer sees of Watch mode itself: a shield over the game, a small bar, and the film's two cards. The game's own buttons
      (Journal, Exit, sound) are hidden: nobody can press them through the shield, and the bar takes their place at the top right, clear of
@@ -214,7 +274,21 @@ export function createWatch(hooks, opts = {}) {
     const tag = document.createElement('span'); tag.className = 'wb-tag'; tag.textContent = 'Watching';
     bar.append(pauseBtn, play, tag); document.body.appendChild(bar);
   }
-  function setPaused(on) { W.paused = !!on; if (pauseBtn) { pauseBtn.textContent = on ? 'Carry on' : 'Pause'; pauseBtn.setAttribute('aria-pressed', String(!!on)); } if (on) hooks.walk?.(null); note(on ? 'paused' : 'carry on'); }
+  /* Pause stops the story, not only the watcher: the picture, every scene clock and timer (pauseClock above) and every sound (holdSound,
+     engine/audio.js) stop on the same moment and carry on from it. The film cut has no Pause, so it keeps the page's own clock. */
+  const clock = !W.film && typeof window !== 'undefined' && window.performance && window.requestAnimationFrame ? pauseClock(window) : null;
+  let turn = 0;
+  function setPaused(on) {
+    on = !!on; if (on === W.paused) return; W.paused = on; const mine = ++turn;
+    if (pauseBtn) { pauseBtn.textContent = on ? 'Carry on' : 'Pause'; pauseBtn.setAttribute('aria-pressed', String(on)); }
+    if (on) hooks.walk?.(null); note(on ? 'paused' : 'carry on');
+    if (on) { if (clock) clock.set(true); holdSound(true); return; }
+    /* carrying on: the sound wakes first (it takes a moment), and the clocks start when it is awake, so the story never runs a frame ahead of its
+       voice (a read card that found its voice "not playing" for one frame wrote all its last words at once). If the sound does not answer, the story
+       carries on without waiting for it. */
+    const go = () => { if (mine === turn && clock) clock.set(false); };
+    const woke = holdSound(false); if (woke && clock) { woke.then(go); clock.wall(go, 600); } else go();
+  }
   /* the keys belong to the watcher: Space pauses and carries on, and nothing reaches the game (a stray Escape would end a talk) */
   addEventListener('keydown', (e) => { if (W.done && W.phase !== 'outro') return; if (e.target && e.target.closest && e.target.closest('#watchbar,#watchcard')) return; e.stopImmediatePropagation(); if ((e.key === ' ' || e.key === 'k') && !e.repeat && !W.film) { e.preventDefault(); setPaused(!W.paused); } }, true);
   addEventListener('keyup', (e) => { if (W.done) return; e.stopImmediatePropagation(); }, true);
@@ -236,6 +310,14 @@ export function createWatch(hooks, opts = {}) {
   const visible = (el) => !!el && !el.hidden && el.getClientRects().length > 0;
   const buttonsOf = (box) => (box ? [...box.querySelectorAll('button')].filter((b) => !b.disabled && visible(b)) : []);
   const textOf = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : '');
+  /* While a card or a talk has words on the screen the bar keeps to its Pause button on a small screen (the class "watchwords"), and the check looks
+     once at each card and each line: do the bar's buttons lie over any of its words? (the boxes of the words themselves, line by line, not of their block) */
+  let wordsUp = false;
+  const setWords = (on) => { if (on !== wordsUp) { wordsUp = on; document.body.classList.toggle('watchwords', on); } };
+  const boxesOf = (els) => { const out = [];   /* each run of letters, never the frame of a button or a block: a frame's empty corner under the bar hides nothing */
+    for (const el of els) { if (!visible(el)) continue; try { const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), r = document.createRange(); for (let n = tw.nextNode(); n; n = tw.nextNode()) { if (!n.nodeValue.trim()) continue; r.selectNodeContents(n); out.push(...r.getClientRects()); } } catch (e) { /* no words to measure */ } }
+    return out; };
+  const barCovers = (els, what) => { if (!bar) return; const i = covered([...bar.children].filter(visible).map((c) => c.getBoundingClientRect()), boxesOf(els)); if (i >= 0) fault('the Watch bar covers words on the screen: ' + what); };
   /* The film's title card is read aloud: the game's own opening narration (the clip its title screen plays, shared/intro-audio.js), with its
      words on the card. The clip is fetched and decoded before the film begins and is played through the game's own sound, so "sound off" is
      silent. With no clip, or one that will not load, the card stays READ.intro seconds and the film goes on. */
@@ -313,9 +395,11 @@ export function createWatch(hooks, opts = {}) {
       hooks.walk?.(null); stop = null; idle = 0;
       const title = textOf($('ctitle')), body = textOf($('cbody')), btns = buttonsOf($('cbtns')), key = 'card|' + title + '|' + body;
       if (!cur || cur.key !== key) { cur = { key, text: title + '. ' + body, shown: 0, spoke: 0, picked: null, pickT: 0 }; note('card: ' + title); }
+      setWords(true);
       if (cur.picked) { press(cur.picked, dt, cur.what); return; }
       cur.shown += dt; const v = voice(); if (v) cur.spoke += dt;
-      if (!lineDone({ shown: cur.shown, spoke: cur.spoke, voice: v, text: cur.text })) { cur.after = 0; return; }
+      if (!cur.barred && cur.shown >= 1.2) { cur.barred = true; barCovers([$('ctitle'), $('cbody')], 'card: ' + title); }
+      if (!lineDone({ shown: cur.shown, spoke: cur.spoke, voice: v, text: cur.text, writing: cardWriting(card) })) { cur.after = 0; return; }
       cur.after = (cur.after || 0) + dt;
       if (hooks.ended?.()) { if (cur.after >= READ.end) finish(); return; }
       if (cur.after < READ.beat || !btns.length) return;
@@ -328,8 +412,10 @@ export function createWatch(hooks, opts = {}) {
       hooks.walk?.(null); stop = null; idle = 0;
       const who = textOf($('who')), line = textOf($('line')), ch = buttonsOf($('choices')), key = 'line|' + who + '|' + line + '|' + ch.length;
       if (!cur || cur.key !== key) { cur = { key, text: line, shown: 0, spoke: 0, picked: null, pickT: 0 }; note('line: ' + who + ': ' + line.slice(0, 70)); }
+      setWords(true);
       if (cur.picked) { if (!cur.picked.isConnected) { cur = null; return; } press(cur.picked, dt, cur.what); return; }
       cur.shown += dt; const v = voice(); if (v) cur.spoke += dt;
+      if (!cur.barred && cur.shown >= 1.2) { cur.barred = true; barCovers([$('who'), $('line'), $('choices')], who + ': ' + line.slice(0, 60)); }
       /* once the view has turned to the speaker: can they be seen? (somebody else standing in front of them is a fault, found by the check) */
       if (hooks.speaker && !cur.looked && cur.shown >= 1.2) { cur.looked = true; let sp = null; try { sp = hooks.speaker(); } catch (e) { sp = null; } if (sp && sp.eye && sp.head && hiddenBy(sp.eye, sp.head, sp.others) >= 0) fault('the speaker is hidden behind someone: ' + who + ': ' + line.slice(0, 60)); }
       if (!lineDone({ shown: cur.shown, spoke: cur.spoke, voice: v, text: line })) { cur.after = 0; return; }
@@ -338,7 +424,7 @@ export function createWatch(hooks, opts = {}) {
       const next = $('next'); if (visible(next)) { note('next'); cur = null; later(() => next.click(), 'next'); }
       return;
     }
-    cur = null;
+    cur = null; setWords(false);
     hooks.tidy?.();
     /* 3. a scene that plays by itself */
     if (hooks.holding?.()) { hooks.walk?.(null); stop = null; idle = 0; arrived = 0; return; }
@@ -382,9 +468,19 @@ export function createWatch(hooks, opts = {}) {
     if (moved > 0.3) { W.walked += moved; probe = { t: 0, x: pos[0], z: pos[1] }; hard = 0; }
     else { probe.t += dt; hard += dt; }
     if (way) {
-      while (way.i < way.pts.length - 1 && near(pos, way.pts[way.i]) < 0.45) way.i++;
-      if (near(pos, way.pts[way.i]) < 0.45 || probe.t >= 0.8) way = null;   /* walked it, or met something new on the way: look again */
-      else step = way.i < way.pts.length - 1 ? past(pos, way.pts[way.i]) : way.pts[way.i];
+      const hit = way.mended ? 0.2 : 0.45;   /* a mended way is walked point by point: its corners are not cut */
+      while (way.i < way.pts.length - 1 && near(pos, way.pts[way.i]) < hit) way.i++;
+      if (way.i >= way.pts.length - 1 && near(pos, way.pts[way.i]) < 0.45) way = null;   /* walked it */
+      else if (probe.t >= 0.8) {
+        /* Met something on the way. First mend the way: a finer look (0.15 m) from here to the point it was making for. A gap a body only just
+           fits (Port Royal's corner into the market street, between the brick wall and the net frame: 0.2 m to spare) is missed by a walk 10 cm
+           off its line, and a new plan from the stuck spot turned back the way it came, so the watcher went to and fro until it was moved
+           (one whole-story run in about ten, 13 December 2026). Only if there is no finer way does it look again from nothing. */
+        const fix = !way.mended && hooks.step ? planPath(pos, way.pts[way.i], hooks.step, { cell: 0.15, reach: 0.3, gain: 6 }) : null;
+        if (fix && fix.length) { way = { pts: [...fix, ...way.pts.slice(way.i + 1)], i: 0, mended: true }; probe.t = 0; rounds++; note('mended the way at ' + xz(pos) + ': ' + fix.map(xz).join(' ')); }
+        else way = null;
+      }
+      if (way) step = way.i < way.pts.length - 1 ? past(pos, way.pts[way.i]) : way.pts[way.i];
     }
     if (!way) {
       if (dodge.t > 0) { dodge.t -= dt; step = dodge.at; }

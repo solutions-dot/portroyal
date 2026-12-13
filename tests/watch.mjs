@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import { READ, watchQuery, readTime, lineDone, nextStop, defaultButton, planPath, hiddenBy, createWatch, WATCHING } from '../engine/watch.js';
+import { READ, watchQuery, readTime, lineDone, writeLimit, cardWriting, pauseClock, covered, nextStop, defaultButton, planPath, hiddenBy, createWatch, WATCHING } from '../engine/watch.js';
 
 const games = readdirSync('games').filter((d) => !d.startsWith('_') && existsSync(`games/${d}/src`));
 const src = (g) => readdirSync(`games/${g}/src`).filter((f) => f.endsWith('.js')).map((f) => [f, readFileSync(`games/${g}/src/${f}`, 'utf8')]);
@@ -41,6 +41,121 @@ test('a spoken line is never cut off, and a silent one is not skipped', () => {
   assert.equal(lineDone({ shown: 2.5, spoke: 2.4, voice: false, text }), true, 'spoken, and the voice has ended');
   assert.equal(lineDone({ shown: readTime(text) - 0.1, spoke: 0, voice: false, text }), false, 'with no voice it waits the reading time');
   assert.equal(lineDone({ shown: readTime(text), spoke: 0, voice: false, text }), true);
+});
+
+test('a card that is still writing its words is never pressed (found by a review, 13 December 2026)', () => {
+  /* Port Royal's "What happened next" card: with sound off its 47 words take about 17 seconds to write, and the watcher pressed its button at about 11.6 */
+  const long = Array(47).fill('word').join(' ');
+  assert.equal(readTime(long), READ.max, 'the reading time of a long card is capped');
+  assert.equal(lineDone({ shown: READ.max + 1, spoke: 0, voice: false, text: long, writing: true }), false, 'it waits while words are still to come');
+  assert.equal(lineDone({ shown: 17, spoke: 0, voice: false, text: long, writing: false }), true, 'and moves on when the last word is written');
+  assert.equal(lineDone({ shown: 6, spoke: 5, voice: false, text: long, writing: true }), false, 'a voice that ended early does not hide the rest');
+  /* the wait always ends by itself: it is longer than the slowest writing in engine/readcard.js, and it is not for ever */
+  const rc = readFileSync('engine/readcard.js', 'utf8'), pace = +/const PACE = ([\d.]+)/.exec(rc)[1], wait = +/const WAIT = ([\d.]+)/.exec(rc)[1];
+  for (const n of [1, 12, 47, 120]) { const slowest = wait + n * pace * 2.5; assert.ok(writeLimit(Array(n).fill('End.').join(' ')) > slowest, `${n} words: the limit is past the slowest writing (${slowest.toFixed(1)} s)`); }
+  assert.equal(lineDone({ shown: writeLimit(long), spoke: 0, voice: false, text: long, writing: true }), true, 'a card whose writing broke never traps the film');
+  /* what "still writing" means on the page: the card hides its words (rc-hide) and one of them is not written yet (a span "rw" without "on") */
+  const card = (cls, left) => ({ classList: { contains: (c) => cls.includes(c) }, querySelector: (q) => (q === '.rw:not(.on)' && left ? {} : null) });
+  assert.equal(cardWriting(card(['rc', 'rc-hide'], true)), true);
+  assert.equal(cardWriting(card(['rc', 'rc-hide', 'rc-done'], false)), false, 'every word is written');
+  assert.equal(cardWriting(card([], true)), false, 'a card that hides no words is read at once');
+  assert.equal(cardWriting(null), false);
+  assert.match(rc, /s\.className = 'rw'/, 'engine/readcard.js still wraps each word in a span "rw"');
+  assert.match(rc, /\.rc-hide \.rw:not\(\.on\)\{opacity:0/, 'and hides a word until it has the class "on"');
+  assert.match(readFileSync('engine/watch.js', 'utf8'), /lineDone\(\{[^}]*writing: cardWriting\(card\)/, 'the watcher asks the card itself');
+});
+
+/* a page's clock for the tests: time moves only when step() says so; a step runs the timers that fall due, in order, then one animation frame */
+function fakePage() {
+  let t = 0, n = 0; const rafs = new Map(), tos = new Map(), cleared = [];
+  const g = {
+    performance: { now: () => t },
+    requestAnimationFrame: (cb) => { rafs.set(++n, cb); return n; }, cancelAnimationFrame: (i) => { rafs.delete(i); },
+    setTimeout: (fn, ms = 0, ...a) => { tos.set(++n, { at: t + ms, fn, a }); return n; }, clearTimeout: (i) => { cleared.push(i); tos.delete(i); },
+    setInterval: (fn, ms = 0, ...a) => { const i = ++n; const go = () => { tos.set(i, { at: t + ms, fn: () => { go(); fn(...a); }, a: [] }); }; go(); return i; }, clearInterval: (i) => { cleared.push(i); tos.delete(i); },
+  };
+  const step = (ms) => {
+    const end = t + ms;
+    for (;;) { let best = null; for (const [i, x] of tos) if (x.at <= end && (!best || x.at < best[1].at)) best = [i, x]; if (!best) break; t = Math.max(t, best[1].at); tos.delete(best[0]); best[1].fn(...best[1].a); }
+    t = end; const fr = [...rafs.values()]; rafs.clear(); for (const cb of fr) cb(t);
+  };
+  return { g, step, cleared };
+}
+
+test('Pause stops the whole story, and it carries on from the same moment (found by a review, 13 December 2026)', () => {
+  const { g, step, cleared } = fakePage(), C = pauseClock(g);
+  /* a game's loop: every frame asks for the next, and keeps its own clock from the time it is handed */
+  const seen = []; const loop = (ts) => { seen.push(ts); g.requestAnimationFrame(loop); }; g.requestAnimationFrame(loop);
+  let rang = 0, ticks = 0, late = 0; g.setTimeout(() => { rang = g.performance.now(); }, 1000); const iv = g.setInterval(() => { ticks++; }, 100);
+  for (let i = 0; i < 25; i++) step(16);   /* 400 ms of the story */
+  assert.equal(seen.length, 25); assert.equal(ticks, 4); assert.equal(rang, 0);
+  C.set(true); const at = g.performance.now();
+  g.setTimeout(() => { late++; }, 50);   /* a timer asked for while paused waits too */
+  const held = g.requestAnimationFrame(() => { late += 100; }); g.cancelAnimationFrame(held);   /* and a frame asked for while paused can still be taken back */
+  for (let i = 0; i < 300; i++) step(16);   /* nearly five seconds go by on the wall */
+  assert.equal(seen.length, 25, 'no frame is handed out while paused: the picture, and every clock a game keeps from its frames, stands still');
+  assert.equal(g.performance.now(), at, 'performance.now() does not move');
+  assert.equal(ticks, 4, 'no timer counts down'); assert.equal(rang, 0); assert.equal(late, 0);
+  C.set(false);
+  step(16);
+  assert.equal(seen.length, 26, 'the loop goes on');
+  assert.ok(Math.abs((seen[25] - seen[24]) - 16) < 1e-6, `the next frame is one step after the last, not five seconds: ${seen[25] - seen[24]}`);
+  for (let i = 0; i < 40; i++) step(16);
+  assert.equal(late, 1, 'the timer set while paused ran after carrying on, and the frame that was taken back never did');
+  assert.ok(Math.abs(rang - 1000) <= 16, `the one second timer rang at one second of the story, not earlier or later: ${rang}`);
+  assert.ok(ticks >= 9 && ticks <= 11, `the interval carried on at its own beat: ${ticks}`);
+  g.clearInterval(iv); const was = ticks; for (let i = 0; i < 20; i++) step(16); assert.equal(ticks, was, 'an interval can be stopped');
+  /* pausing twice, or carrying on twice, changes nothing; and a number from before the clock still reaches the page's own cancel */
+  C.set(false); C.set(true); C.set(true); const a2 = g.performance.now(); step(500); C.set(false); C.set(false); assert.ok(Math.abs(g.performance.now() - a2) < 1e-6);
+  g.clearTimeout(7); assert.ok(cleared.includes(7), "a timer the clock does not know goes to the page's own clearTimeout");
+});
+
+test('Pause holds the sound, and a tap does not wake it (found by a review, 13 December 2026)', () => {
+  const au = readFileSync('engine/audio.js', 'utf8'), eng = readFileSync('engine/watch.js', 'utf8');
+  assert.match(au, /export function holdSound\(on\) \{ AU\.hold = !!on;[^\n]*AU\.ctx\.suspend\(\) : AU\.ctx\.resume\(\)/, 'engine/audio.js: holdSound puts the sound to sleep and wakes it');
+  assert.match(au, /AU\.wake = \(\) => \{ if \(AU\.ctx && !AU\.hold && /, 'the wake on a tap or a key leaves a held sound alone');
+  assert.match(au, /if \(AU\.hold\) AU\.ctx\.suspend\(\); else AU\.ctx\.resume\(\);/, 'and so does a sound made ready while it is held');
+  const sp = eng.slice(eng.indexOf('function setPaused(on)'), eng.indexOf('/* the keys belong to the watcher'));
+  assert.match(sp, /if \(on\) \{ if \(clock\) clock\.set\(true\); holdSound\(true\); return; \}/, 'Pause stops the clock and the sound');
+  assert.match(sp, /const woke = holdSound\(false\); if \(woke && clock\) \{ woke\.then\(go\); clock\.wall\(go, \d+\); \} else go\(\);/, 'carrying on wakes the sound first and starts the clocks when it is awake, or after a short wait if it does not answer');
+  assert.match(sp, /const go = \(\) => \{ if \(mine === turn && clock\) clock\.set\(false\); \};/, 'a Pause pressed again in that moment is not undone');
+  assert.match(au, /return p && p\.then \? p\.then\(/, 'holdSound says when the sound has really started');
+  assert.match(eng, /const clock = !W\.film && [^\n]*pauseClock\(window\)/, 'only the viewer has a Pause: the film cut keeps the clock the recorder steps');
+});
+
+test('a gap a body only just fits is found by a finer look, so the watcher mends its way and does not turn back (13 December 2026)', () => {
+  /* Port Royal's corner into the market street, as the game's own collision gives it (tools/film/watch.mjs map=): a brick building to the south-west
+     (x up to 18.2, from z 4.73), a net frame to the north-east (x from 18.37, z up to 4.57), and the street going south between the building and a
+     pen (x 18.2 to 19.9). The middle of a body must pass between the two corners: 0.2 m to spare. */
+  const blocked = (x, z) => (x <= 18.2 && z >= 4.73) || (x >= 18.37 && x <= 20.4 && z >= 3.2 && z <= 4.57) || (x >= 19.95 && z >= 4.75) || x >= 21.6;
+  const step = (a, b) => (blocked(b[0], b[1]) ? a : b);
+  const stuck = [18.1, 4.7], on = [18.3, 8.2];   /* where the walk stuck, pressed against the building, and the point its way was making for */
+  assert.equal(blocked(...stuck), false); assert.equal(blocked(...on), false);
+  const fine = planPath(stuck, on, step, { cell: 0.15, reach: 0.3, gain: 6 });
+  assert.ok(fine && fine.length, 'the finer look finds the way through');
+  let p = stuck; for (const q of fine) { const n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 0.05); for (let i = 1; i <= n; i++) assert.equal(blocked(p[0] + (q[0] - p[0]) * i / n, p[1] + (q[1] - p[1]) * i / n), false, `the mended way never crosses a wall: ${p} to ${q}`); p = q; }
+  assert.ok(fine.every((q) => q[1] >= 4.5), 'and it goes on south through the gap; it does not turn back north: ' + JSON.stringify(fine));
+  assert.ok(Math.hypot(p[0] - on[0], p[1] - on[1]) <= 0.31, 'it ends at the point the way was making for');
+  const eng = readFileSync('engine/watch.js', 'utf8');
+  assert.match(eng, /const fix = !way\.mended && hooks\.step \? planPath\(pos, way\.pts\[way\.i\], hooks\.step, \{ cell: 0\.15, reach: 0\.3, gain: 6 \}\) : null;/, 'the watcher mends a way once before it looks again from nothing');
+  assert.match(eng, /way = \{ pts: \[\.\.\.fix, \.\.\.way\.pts\.slice\(way\.i \+ 1\)\], i: 0, mended: true \}/, 'and keeps the rest of the way it had');
+});
+
+test("the viewer's bar never lies over a card's or a talk's words (seen at a small phone's size, 13 December 2026)", () => {
+  const box = (left, top, w, h) => ({ left, top, right: left + w, bottom: top + h });
+  /* a phone on its side, 568 by 320: the bar at the top right, and the last card's heading, "The End", in the middle of the top */
+  const pause = box(514, 10, 44, 44), play = box(330, 10, 176, 44), heading = box(222, 26, 128, 40), body = box(60, 80, 448, 18);
+  assert.equal(covered([pause, play], [body, heading]), 1, 'the whole bar lay over the heading: the second box');
+  assert.equal(covered([pause], [body, heading]), -1, 'with the bar down to its Pause button the heading is clear');
+  assert.equal(covered([pause], [box(100, 20, 416, 30)]), -1, 'a touch of two pixels is not a cover');
+  assert.equal(covered([pause], [box(100, 20, 440, 30)]), 0, 'a long heading that runs under the button is');
+  assert.equal(covered([pause], [box(520, 20, 0, 0)]), -1, 'an empty box covers nothing');
+  const eng = readFileSync('engine/watch.js', 'utf8');
+  assert.match(eng, /@media \(max-width:900px\),\(max-height:480px\)\{body\.watchwords #watchbar a,body\.watchwords #watchbar \.wb-tag\{display:none\}\}/, 'while words fill a small screen the bar keeps to its Pause button');
+  assert.match(eng, /barCovers\(\[\$\('ctitle'\), \$\('cbody'\)\]/, 'every card is looked at once');
+  assert.match(eng, /barCovers\(\[\$\('who'\), \$\('line'\), \$\('choices'\)\]/, 'and every line of a talk, with its answers');
+  assert.match(eng, /fault\('the Watch bar covers words on the screen: '/, 'a covered word is a fault of the check');
+  assert.match(eng, /cur = null; setWords\(false\);/, 'the whole bar comes back when the words have gone');
 });
 
 test('the watcher sees each extra once, closes in on the story, and waits when there is nothing to go to', () => {

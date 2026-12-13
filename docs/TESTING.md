@@ -101,14 +101,20 @@ python3 -m http.server 8765
 node tools/film/watch.mjs port-royal check              # the whole story: about 2 and a half minutes for an 18 minute film
 node tools/film/watch.mjs port-royal check from=3       # from chapter 3
 node tools/film/watch.mjs port-royal check at=700 secs=30 sheet=1   # look closely at half a minute, a picture a second
-node tools/film/watch.mjs port-royal check plain=1 size=390x844 secs=60 sheet=4   # the viewer's own mode (?watch) on a phone, with its bar
+node tools/film/watch.mjs port-royal check plain=1 size=390x844   # the viewer's own mode (?watch) on a tall phone, with its bar: the whole story
+node tools/film/watch.mjs port-royal check plain=1 size=568x320   # and on a small phone on its side, where the bar and a card's heading are closest
+node tools/film/watch.mjs port-royal check sound=off sheet=1 max=900   # watched with the sound off: every card must still write all its words before its button is pressed
 ```
 
 - It prints each thing the watcher did, with the second of the film: `go`, `use`, `line`, `card`, `press`, `chapter`, and `way round` when it had to walk round something.
-- It must end with `REACHED THE END` and `FAULTS 0`. A fault says what went wrong and where: it stood still for 25 s, it could not reach a place, it used a thing three times and the story did not move, it had to be moved, or a speaker was hidden behind somebody else. The exit code is 1 for a fault, a page error, or a run that did not reach the end.
+- It must end with `REACHED THE END` and `FAULTS 0`. A fault says what went wrong and where: it stood still for 25 s, it could not reach a place, it used a thing three times and the story did not move, it had to be moved, a speaker was hidden behind somebody else, or (in the viewer's mode, `plain=1`) the bar lay over the words of a card or a talk. The exit code is 1 for a fault, a page error, or a run that did not reach the end.
 - It keeps a small picture every 8 seconds of film (`sheet=N` to change it) and joins them into `build/film/<game>/sheet-NN.jpg`. **Look at every sheet**: the check cannot see a missing person or a wrong picture.
 - The check draws only the pictures it keeps, so it is fast with no graphics card. `full=1` draws every frame.
 - `plain=1` checks the viewer's mode (`?watch`, with the Pause bar) and not the film cut; `size=WxH` sets the screen, so look at it at a phone's size after any change to the bar, the shield or a card. `stacks=1` prints where each console error came from.
+- `map=x0,z0,x1,z1` prints a map of where a body can stand in that part of the place when the run stops (`.` free, `#` not, `P` the player, 0.15 m a letter), from the game's own collision. Use it with `at=` and `secs=` when the log says `went round and round` or `stuck at`: it shows the gap the watcher could not get through.
+- **A fault that comes one run in ten is still a fault.** The whole-story check is not the same from run to run (a voice clip takes real time to load, so the watcher sets off from slightly different spots). After any change to how the watcher walks, run the whole story several times, at more than one size, before calling it clean.
+- `sound=off` watches as a viewer who has turned the sound off does. Every line then stays for its reading time and a read card writes its words at a reading pace, so look at the picture just before each `press:` of a card: all its words must be up. (A long card was once pressed with its last sentence still hidden.)
+- **Pause cannot be pressed on the stepped clock**, so after any change to it check it in a real browser on the real clock: open `?watch=<chapter>`, press Pause in a walk, in a scene that plays by itself and on a card half read, and each time see that `window.__WATCH.t`, `performance.now()`, the sound's `currentTime` and two screenshots a few seconds apart are all unchanged, that a tap on the picture wakes nothing, and that "Carry on" goes on from the same word. `tests/watch.mjs` holds the rules of the clock itself (`pauseClock`) on a made-up page.
 - The clock steps at 30 frames a second. `fps=` may change it but never below 20: every game caps one frame at 0.05 s, so a slower clock would play the story in slow motion, and the tool refuses.
 - A game needs a Watch adapter for this check (`docs/ENGINE.md`). Port Royal and the template have one.
 

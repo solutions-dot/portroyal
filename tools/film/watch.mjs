@@ -14,7 +14,10 @@
           secs=N stops after N seconds: together they cut a sample from anywhere in the film. gpu=1 draws with the machine's graphics card.
    both   at=N and secs=N also work in a check: at=700 secs=30 sheet=1 looks closely at half a minute of the story.
           plain=1 opens the viewer's Watch mode (?watch, with its Pause bar) in place of the film cut: with size=390x844 it shows what a
-          person watching on a phone sees.
+          person watching on a phone sees. sound=off watches with the sound turned off, as a viewer may: every line then stays for its
+          reading time, and a read card must still write all its words before its button is pressed.
+          map=x0,z0,x1,z1 prints where a body can stand in that part of the place when the run stops, from the game's own collision:
+          with at= and secs= it shows the gap the watcher could not get through.
 
    How the clock works (it grew from tools/trailer/record.mjs): the page's clock, timers and animation frames are moved on by hand, one frame
    at a time, so every frame is drawn at an exact 1/fps step however slow the drawing is. The sound is made the same way: the page's
@@ -58,6 +61,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function settle() { if (!inflight.size) return; const until = Date.now() + 20000; while (inflight.size && Date.now() < until) await sleep(15); await sleep(60); }
 page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) console.log('console', m.text().slice(0, A.stacks ? 1500 : 200)); });
 if (A.stacks) await page.addInitScript(() => { const ce = console.error.bind(console); console.error = (...a) => ce(...a, '\n' + new Error('from').stack.split('\n').slice(2, 10).join('\n')); });   /* stacks=1: say where each console error came from */
+
+if (A.sound === 'off') await page.addInitScript(() => { const get = Storage.prototype.getItem; Storage.prototype.getItem = function (k) { return /-sound$/.test(String(k)) ? 'off' : get.call(this, k); }; });   /* sound=off: watch as a viewer who has turned the sound off does (every game keeps that choice under "<game>-sound"): each line then stays for its reading time, and a read card writes its words at a reading pace */
 
 await page.addInitScript(([SR, MAXS, CH, FAST]) => {
   /* a check keeps one picture in many. On the frames it does not keep, the game does all its work but the engine is asked not to draw
@@ -170,6 +175,15 @@ const W_ = await page.evaluate(() => ({ faults: window.__WATCH.faults, done: win
 const filmSecs = n / fps;
 console.log(`\n${W_.done ? 'REACHED THE END' : 'STOPPED EARLY'}: film ${Math.floor(filmSecs / 60)} min ${Math.round(filmSecs % 60)} s (${n} frames${AT ? ', kept from ' + (AT / fps) + ' s' : ''}), made in ${((Date.now() - t0) / 60000).toFixed(1)} min`);
 if (A.time) { const T = await page.evaluate(() => window.__T); console.log(`time: ${(n / ((Date.now() - t0) / 1000)).toFixed(1)} frames a second; ms in the game ${T.step}, sound and waiting ${T.audio}, drawing ${T.sync}`); }
+/* map=x0,z0,x1,z1: a map of where a body can stand in that part of the place, from the game's own collision, as it is when the run stops
+   (use at= and secs= to stop where the watcher went wrong). "." is free, "#" is not, "P" is the player; each letter is 0.15 m. */
+if (A.map) {
+  const [x0, z0, x1, z1] = A.map.split(',').map(Number);
+  const rows = await page.evaluate(([x0, z0, x1, z1]) => { const W = window.__WATCH; if (!W.step) return ['the game gives no collision (hooks.step)']; const pos = W.pos ? W.pos() : [1e9, 1e9], out = [];
+    for (let z = z0; z <= z1 + 1e-6; z += 0.15) { let row = ''; for (let x = x0; x <= x1 + 1e-6; x += 0.15) { const p = W.step([x, z], [x, z]); row += Math.hypot(pos[0] - x, pos[1] - z) < 0.11 ? 'P' : p && Math.hypot(p[0] - x, p[1] - z) < 0.02 ? '.' : '#'; } out.push(z.toFixed(2).padStart(7) + ' ' + row); }
+    return out; }, [x0, z0, x1, z1]);
+  console.log(`map x ${x0} to ${x1} (left to right), z ${z0} to ${z1} (down the page):\n` + rows.join('\n'));
+}
 console.log(`FAULTS ${W_.faults.length}${W_.faults.length ? ':\n  ' + W_.faults.join('\n  ') : ''}`);
 for (const e of await page.evaluate(() => window.__frameErrors || [])) errors.push(e);
 if (stopped) console.log('STOPPED: ' + stopped);

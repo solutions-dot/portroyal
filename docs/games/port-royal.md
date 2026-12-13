@@ -380,4 +380,13 @@ Faults in the live game that the first Watch runs found, all fixed:
 - **After two talks close together the view stayed looking down.** In the camp the minister and Kofi are a step apart, and the walk after them looked at the sand. That was the shared talk camera (`engine/talk-cam.js`, `docs/ENGINE.md`, "Watch mode"), fixed there for every game.
 - **A three.js warning ("Computed radius is NaN") at the first talk**, 21 times, in ordinary play too: two engine files asked the town's one-draw batch of houses for bounds it no longer keeps (`engine/lens-check.js`, `engine/sunshadow.js`). Nothing looked wrong on screen; both now leave the batch alone.
 
+Two more that a review of the pull request found the same day, both in the shared engine and fixed there for every game (`docs/ENGINE.md`, "Watch mode"):
+
+- **With the sound off, "What happened next" (the card that ends Ned's story) was pressed with its last sentence still hidden.** The card writes its 47 words at a reading pace, about 17 s, and the watcher waited only 11.6 s. It now waits for the card's last word. Checked with `sound=off`: the card stays 18.1 s and all three paragraphs are up before "Back to the tavern" is pressed; the letter, "You said no", "Swallowed" and "Saved" were looked at the same way.
+- **Pause did not stop the earthquake, a close look or a voice.** It stopped only the watcher. Pause now stops the whole story, picture and sound, and "Carry on" goes on from the same moment. Checked in a real browser on the earthquake chapter: in the walk before it, in the shaking, and on "Swallowed" half read.
+
+And one seen by eye in the checks that followed: **on a small phone on its side the viewer's bar covered the heading of the last card, "The End".** The bar now keeps only its Pause button while a card or a talk has words up on a small screen, and the Watch check reports a bar that covers words (it found this one: 1 fault before, 0 after).
+
+And one that came in only one whole-story run in about ten: **at the corner from the quay into the market street the watcher went to and fro and had to be moved.** The way in is between the brick building's corner and the net frame by the water, and the game's collision leaves the middle of a body only 0.2 m to spare there (`map=15,0,22.5,9.6` on the recorder draws it). A player slides round the corner; the watcher's planned line could miss the gap by a few centimetres, and its new plan turned it back. The watcher now mends its way with a finer look (`docs/ENGINE.md`, "Watch mode", point 6). The net frame was not moved: the corner is as it is in the live game.
+
 Checked with `node tools/film/watch.mjs port-royal check`: the whole story, 0 faults, and every contact sheet looked at.
