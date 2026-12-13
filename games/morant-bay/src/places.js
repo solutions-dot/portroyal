@@ -773,7 +773,7 @@ function gut() {
      (owner, 7 December 2026: the look said "a drum, then a shell, men marching" and showed men standing about). */
   const MARCHERS = ["mb_man", "mb_man2", "mb_oldman", "mb_oldman", "mb_townman", "mb_man"],
     DR = { x0: 10.6, front: -4.8, len: 3.7, gap: 1.5, speed: 1.3, halt: 1.2 };
-  for (let i = 0; i < 6; i++) crowd(Q, MARCHERS[i], DR.x0 + (i % 3) * 1.2, DR.front - Math.floor(i / 3) * DR.gap, 0, { kind: "watch", at: [14, -9], idles: ["IdleM"], react: ["Nod"], every: [6, 10], when: [35, 39], rise: i });
+  for (let i = 0; i < 6; i++) crowd(Q, MARCHERS[i], DR.x0 + (i % 3) * 1.2, DR.front - Math.floor(i / 3) * DR.gap, 0, { kind: "watch", at: [14, -9], idles: ["IdleM"], react: ["Nod"], every: [6, 10], when: [35, 39], rise: i, held: "stick" });   /* a stick shouldered as a musket, the hand round its butt (engine/firing.js "stick"; it hung on the shoulder with the hand free: owner, 13 December 2026, "not holding the things properly") */
   crowd(Q, "mb_man2", 13.9, -2.9, -Math.PI / 2, { kind: "watch", at: [10, -3], idles: ["IdleM"], react: [], every: [8, 12], when: [35, 39], band: "drum" });
   crowd(Q, "mb_man", 13.9, -1.6, -Math.PI / 2, { kind: "watch", at: [10, -3], idles: ["IdleM"], react: [], every: [8, 12], when: [35, 39], band: "shell" });   /* in shirtsleeves, not the townsman in a suit (owner, 7 December 2026) */
   /* the drill as a pure function of time: two ranks of three march up the yard, halt, about turn, and march back; the rank that led now follows */
@@ -788,13 +788,6 @@ function gut() {
   let drillOn = false, drillBeat = 0;
   const drillStep = (T) => {
     for (const n of (Q.extras || []).filter((n) => n.rise !== undefined && n.m.visible)) {
-      if (!n.stick) {
-        n.stick = grp();
-        cyl(0.016, 0.022, 1.25, W.WM.wood, 0, 0.625, 0, n.stick, 6).userData.rests = true;
-        n.stick.position.set(0.2, 0.95, 0.04);   /* the butt at the hip, the stick lying back over the right shoulder */
-        n.stick.rotation.x = -0.45;
-        n.m.add(n.stick);
-      }
       const [x, z, ry, on] = drillPose(n.rise, T);
       walkTo(n, x, z, ry, on, DR.speed);
     }
@@ -1086,7 +1079,7 @@ function bay() {
       n.m.position.set(n.x, 0.45, n.z);
       n.m.rotation.y = 0;
       n.m.visible = t > 6 && t < 37;
-      const clip = t > 33 ? "Walk" : t > 20 && t < 27 ? "Yell" : "IdleM";
+      const clip = t > 33 ? "Walk" : t > 27 && t < 31 && n.m.userData.musket ? "FireStand" : t > 20 && t < 27 ? "Yell" : "IdleM";   /* the Volunteers with guns fire as the smoke comes: butt to the shoulder, cheek to the stock (engine/firing.js) */
       if (n.clipNow !== clip) {
         n.clipNow = clip;
         n.ctl.play(clip);
@@ -1131,7 +1124,8 @@ function bay() {
   for (let i = 0; i < 9; i++) add(Q, palm(7 + (i % 3), 70 + i), 42 + i * 7.5, 11.6 + (i % 2) * 0.8);
   for (let i = 0; i < 7; i++) add(Q, palm(6 + (i % 3), 90 + i), 46 + i * 8, 3.0 - (i % 2) * 0.7);
   const PROC = [["mb_man", "drum"], ["mb_man2", "shell"], ["mb_woman2", 0], ["mb_oldman", 1], ["mb_man2", 2], ["mb_woman", 3], ["mb_man", 4], ["mb_townman", 5], ["mb_woman2", 6], ["mb_oldman", 7], ["mb_man2", 8], ["mb_man", 9], ["mb_woman", 10], ["mb_man2", 11]];
-  PROC.forEach(([look, role], i) => crowd(Q, look, 46 + Math.floor(i / 2) * 2.1, 6.4 + (i % 2) * 1.9, -Math.PI / 2, { kind: "watch", at: [0, 0], idles: ["IdleM"], react: [], every: [8, 12], when: [44, 44], proc: i, ...(typeof role === "string" ? { band: role } : {}) }));
+  /* sticks shouldered as muskets (engine/firing.js "stick"): Underhill (1895) says the crowd that came to the Vestry Hall had "cutlasses and sticks"; sticks only here, the plainer reading */
+  PROC.forEach(([look, role], i) => crowd(Q, look, 46 + Math.floor(i / 2) * 2.1, 6.4 + (i % 2) * 1.9, -Math.PI / 2, { kind: "watch", at: [0, 0], idles: ["IdleM"], react: [], every: [8, 12], when: [44, 44], proc: i, ...(typeof role === "string" ? { band: role } : i % 3 !== 1 ? { held: "stick" } : {}) }));
   const dust = add(Q, S.smoke(14, { rise: 1.2, spread: 7, size: 5.5, tint: 0xa88a62, opacity: 0.7 }), 62, 6.4, 1.2);
   dust.visible = false;
   dust.traverse((o) => (o.userData.noAudit = true));
@@ -1149,14 +1143,6 @@ function bay() {
           n.prop.position.set(0, 0.92, 0.3);
           n.m.add(n.prop);
         } else n.prop = blowHorn(n.m, P.conch());
-      }
-      if (!n.band && !n.stick && n.proc % 3 !== 1) {
-        /* sticks on their shoulders: Underhill (1895) says the crowd that came to the Vestry Hall had "cutlasses and sticks"; sticks only here, the plainer reading */
-        n.stick = grp();
-        cyl(0.016, 0.022, 1.25, W.WM.wood, 0, 0.625, 0, n.stick, 6).userData.rests = true;
-        n.stick.position.set(0.2, 0.95, 0.04);
-        n.stick.rotation.x = -0.45;
-        n.m.add(n.stick);
       }
       if (n.band) {
         /* the musicians walk too, with the drum on the front or the conch at the mouth */
