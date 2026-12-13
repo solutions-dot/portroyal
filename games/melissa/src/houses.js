@@ -173,10 +173,34 @@ export function fallenTree({ len = 7.5, seed = 1 } = {}) {   /* a big tree on it
   const r = rng(seed), g = grp(), bark = barkMat();
   /* the engine's tree laid on its side: a real trunk and limbs, its crown torn thin (it was a plain log with sticks and green balls) */
   const t = makeTree({ kind: 'broad', h: len * 1.25, seed: seed + 11, bare: true, spread: 0.75 }); t.rotation.z = -PI / 2; t.position.set(-len / 2, 0.55, 0); g.add(t);
-  const root = cyl(1.5, 1.4, 0.45, solid(0x5e4630, 1), -len / 2 - 0.2, 1.5, 0, g, 14); root.rotation.z = PI / 2; mesh(new THREE.SphereGeometry(1.2, 10, 8), solid(0x533a26, 1), -len / 2 - 0.5, 1.4, 0, g).scale.set(0.35, 1, 1);
-  for (let i = 0; i < 11; i++) { const a = r() * PI * 2, rr = cyl(0.05, 0.12, 1.2 + r() * 0.5, bark, -len / 2 - 0.5, 1.5 + Math.cos(a) * 1.0, Math.sin(a) * 1.0, g, 6); rr.rotation.set(Math.sin(a) * 1.2, 0, PI / 2 + Math.cos(a) * 0.6); }
-  /* clods of wet earth still clinging to the root plate: the tree look shakes them loose and they drop to the ground (userData.clods; each has its .top and .bottom height) */
-  const soil = solid(0x4a3422, 1); g.userData.clods = [[-0.35, 0.5], [0.2, -0.6], [-0.1, 0.9], [0.4, 0.2]].map(([dy, dz]) => { const c = mesh(new THREE.IcosahedronGeometry(0.11, 0), soil, -len / 2 - 0.47, 1.45 + dy, dz, g); c.userData.top = c.position.y; c.userData.bottom = 0.08; return c; });
+  /* the root plate (review, 13 December 2026: it was a flat brown disc with a few sticks): a torn, lumpy mass of wet earth standing on edge, thicker at
+     the bottom, with roots of every size coming out of its face and rim, and the dark pit it was pulled from beside it */
+  const RX = -len / 2 - 0.35, RY = 1.42;
+  const pg = new THREE.IcosahedronGeometry(1.45, 4), pp = pg.attributes.position, v = new THREE.Vector3(), cols = [], cA = new THREE.Color(0x3e2b1c), cB = new THREE.Color(0x6a4a30), cC = new THREE.Color(0x7d5232);
+  for (let i = 0; i < pp.count; i++) {
+    v.fromBufferAttribute(pp, i); const u = v.clone().normalize();
+    const n = 0.86 + 0.1 * Math.sin(u.y * 5.3 + seed) * Math.cos(u.z * 4.1) + 0.06 * Math.sin(u.z * 11.7 + u.y * 7.3) + 0.04 * Math.cos(u.y * 17.1 - u.z * 13.3);
+    v.copy(u).multiplyScalar(1.45 * n); v.x *= 0.3 + 0.12 * Math.max(0, -u.y); if (v.y < -1.38) v.y = -1.38;   /* a plate, thicker low down, flat where it meets the lane */
+    pp.setXYZ(i, v.x, v.y, v.z);
+    const m = 0.5 + 0.5 * Math.sin(u.y * 9.1 + u.z * 6.7); cols.push(...cA.clone().lerp(m > 0.8 ? cC : cB, m * 0.8).toArray());
+  }
+  pg.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3)); pg.computeVertexNormals();
+  const plate = new THREE.Mesh(pg, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true })); plate.position.set(RX, RY, 0); g.add(plate); plate.castShadow = true;
+  const rootMat = new THREE.MeshStandardMaterial({ color: 0x5a4330, roughness: 0.95 });
+  const rootOut = (len0, r0, from, dir) => { const L = len0, c = new THREE.Mesh(new THREE.CylinderGeometry(r0 * 0.25, r0, L, 6, 3), rootMat); const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize()); c.quaternion.copy(q); c.position.copy(from).addScaledVector(dir.clone().normalize(), L / 2); g.add(c); };
+  for (let i = 0; i < 22; i++) {   /* roots from the rim, spreading out in the plate's plane and bending back */
+    const a = (i / 22) * PI * 2 + r() * 0.2; if (Math.sin(a) < -0.75) continue;   /* none into the ground */
+    const rr = 1.15 + r() * 0.15, from = new THREE.Vector3(RX - 0.05, RY + Math.sin(a) * rr, Math.cos(a) * rr);
+    rootOut(0.5 + r() * 0.9, 0.035 + r() * 0.06, from, new THREE.Vector3(-0.35 - r() * 0.4, Math.sin(a), Math.cos(a)));
+  }
+  for (let i = 0; i < 14; i++) {   /* broken roots sticking out of the face */
+    const a = r() * PI * 2, rr = r() * 1.0, from = new THREE.Vector3(RX - 0.3, RY + Math.sin(a) * rr * 0.9, Math.cos(a) * rr);
+    rootOut(0.25 + r() * 0.5, 0.03 + r() * 0.05, from, new THREE.Vector3(-1, Math.sin(a) * 0.5 + (r() - 0.5) * 0.4, Math.cos(a) * 0.5));
+  }
+  for (let i = 0; i < 6; i++) { const st = new THREE.Mesh(new THREE.DodecahedronGeometry(0.06 + r() * 0.07, 0), solid(0x8a8478, 0.9)); st.position.set(RX - 0.32 - r() * 0.1, RY - 0.4 + r() * 1.2, (r() - 0.5) * 1.8); g.add(st); }   /* stones in the earth */
+  const pit = new THREE.Mesh(new THREE.CircleGeometry(1.0, 20), solid(0x2e2016, 1)); pit.rotation.x = -PI / 2; pit.scale.set(0.75, 1.35, 1); pit.position.set(RX - 0.95, 0.025, 0); g.add(pit);   /* the hole it came out of */
+  /* clods of wet earth still clinging to the root face: the tree look shakes them loose and they drop to the ground (userData.clods; each has its .top and .bottom height) */
+  const soil = solid(0x4a3422, 1); g.userData.clods = [[-0.35, 0.5], [0.2, -0.6], [-0.1, 0.9], [0.4, 0.2]].map(([dy, dz]) => { const c = mesh(new THREE.IcosahedronGeometry(0.12, 0), soil, RX - 0.36, RY + dy, dz, g); c.userData.top = c.position.y; c.userData.x0 = c.position.x; c.userData.bottom = 0.08; return c; });
   return g;
 }
 export function cutLogs({ seed = 1 } = {}) { const r = rng(seed), g = grp(), M = solid(0x6a4c33, 1), E = solid(0xc8a070, 1); for (let i = 0; i < 6; i++) { const L = 0.7 + r() * 0.5, c = cyl(0.5 - i * 0.03, 0.52 - i * 0.03, L, M, (r() - 0.5) * 2, 0.45, i * 0.8 - 2, g, 10); c.rotation.z = PI / 2; c.rotation.y = r() * 0.6; mesh(new THREE.CircleGeometry(0.48, 10), E, c.position.x + L / 2 + 0.01, 0.45, c.position.z, g).rotation.y = PI / 2; } return g; }
