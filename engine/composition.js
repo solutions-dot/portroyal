@@ -117,6 +117,7 @@ export function drawConversation(camera, scene, render) {
   pending.delete(camera);
   const { head, T, dt } = shot;
   const returning = !T.on || T.held;
+  if (!returning && !head) return render();   /* a step-back shot was queued (no head) and a new talk began before it was drawn, in the same frame: the new talk frames itself next frame. It threw on head.x and stopped the game (found by Watch mode, 13 December 2026) */
   if (returning && !T.direction && !(T.aside?.lengthSq() > 1e-5)) return render();
   const eye = camera.position.clone(), fov = camera.fov, q0 = camera.quaternion.clone();
   /* the step to a clear view, asked again when you move or once a second, eased like the rest */

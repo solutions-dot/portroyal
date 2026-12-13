@@ -45,7 +45,7 @@ export function sunShadow(renderer, sun, { phone = false, size = 46, map = 2048,
   let offset = sun.position.clone();   /* the sun's direction, from the origin, as the game set it */
   /* a piece smaller than a hand across (a button, a sign's letter, a bottle, a nail head) throws no shadow: at 2 cm a texel its shadow is a speck nobody sees, and
      every caster is drawn once more into the shadow map. Garvey's street drew 170 of its 290 calls for the shadows alone (6 December 2026, audit F-25). */
-  const _s = new THREE.Vector3(), small = (o) => { if (o.isInstancedMesh || o.userData.castShadow) return false; const g = o.geometry; if (!g) return true; if (!g.boundingSphere) g.computeBoundingSphere(); o.getWorldScale(_s); return g.boundingSphere.radius * Math.max(_s.x, _s.y, _s.z) < SMALL; };
+  const _s = new THREE.Vector3(), small = (o) => { if (o.isInstancedMesh || o.isBatchedMesh || o.userData.castShadow) return false;   /* a one-draw batch (engine/copies.js) is a town's worth of houses, never small, and its points are freed once drawn: asking for its bounds made three.js write "Computed radius is NaN" (found by Watch mode, 13 December 2026) */ const g = o.geometry; if (!g) return true; if (!g.boundingSphere) g.computeBoundingSphere(); o.getWorldScale(_s); return g.boundingSphere.radius * Math.max(_s.x, _s.y, _s.z) < SMALL; };
   S.prepare = (group) => {
     group.traverse((o) => {
       if (!o.isMesh && !o.isInstancedMesh) return;
@@ -87,6 +87,7 @@ export function sunShadow(renderer, sun, { phone = false, size = 46, map = 2048,
           if (!o.isMesh || !o.castShadow || o.isSkinnedMesh) return;
           const m = Array.isArray(o.material) ? o.material[0] : o.material;
           if (m && (m.isShaderMaterial || m.side === THREE.BackSide)) { o.castShadow = false; return; }
+          if (o.isBatchedMesh) return;   /* houses, not a sky: and its freed points have no bounds to ask for (see small, above) */
           if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
           _sky.copy(o.geometry.boundingSphere).applyMatrix4(o.matrixWorld);
           if (_sky.radius > 120) o.castShadow = false;

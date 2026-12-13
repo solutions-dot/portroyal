@@ -158,6 +158,60 @@ The films are served from our own site, not streamed from YouTube (owner asked, 
 
 Next (owner, 29 November 2026): a tall cut for phones, "only after we get this version working". The platform trailer already has a tall cut (`edit-portrait.json`).
 
+## Watch mode and the YouTube films
+
+Owner, 13 December 2026: "I see it like Netflix of stories you can play", and "I am looking to create YouTube content from the games as play through videos that persons can just watch .. with an intro and an ending .. featuring the entire story".
+
+So every story can be played or watched. **Watch mode** (`engine/watch.js`, `docs/ENGINE.md`, "Watch mode") plays a game's whole story by itself at true speed: the player walks to each person, every line is spoken in full, every look and cinematic plays, every chapter title shows. The YouTube film of a game is a recording of that run, so the film and the game can never tell two different stories.
+
+**Built so far: the engine, and Port Royal** (about 18 and a half minutes). The other games need a small adapter each (`docs/TODO.md`).
+
+Two ways to see it:
+
+- `games/<game>/site/?watch`: for a person. A small bar has Pause and "Play it yourself". It ends on a card with "Play it yourself" and "More stories". Good for a classroom screen or a small child.
+- `games/<game>/site/?watch=film`: the film cut. **The intro** is a title card: the PastPort logo, the story's name and its years, read aloud with the game's own opening narration (the clip its title screen plays), with those words on the card. Then the whole story, with no buttons on the screen. **The ending** is a card: "The End", the name, "Play it now in your browser", for 8 seconds.
+
+### The Watch button on a card
+
+Owner, 13 December 2026: "put the 'watch' button on port royals card so I don't have to add anything to the url". A card whose story can be watched says `data-watch`, and `menu/watch.js` does the rest, one way for every card:
+
+- **The button** says "Watch" and sits beside "Go there" (above it on a narrow card; after it on a phone). It shares its row and its look with the Trailer button, where a card has one.
+- **A press** goes to the game in Watch mode (the card's own address with `?watch`). Nothing plays on the menu. It leaves through the card's own link, so the library's rules (profile, visit count) still apply and a middle press opens a new tab. A real button for the keyboard and screen readers follows the card ("Watch the story: <name>").
+- **Only Port Royal has it** so far. Add `data-watch` to another card only when that game has a Watch adapter and its whole-story check ends with 0 faults. `tests/menu-watch.mjs` fails a card that says `data-watch` for a game with no adapter, and a card that makes a Watch button of its own.
+
+### Making a film
+
+First check the run. This takes a few minutes and needs no graphics card:
+
+```bash
+node tools/build.mjs port-royal --dev
+python3 -m http.server 8765
+node tools/film/watch.mjs port-royal check        # plays the whole story, prints every step and every fault, draws contact sheets
+```
+
+It must end with `REACHED THE END` and `FAULTS 0`. Then look at every contact sheet (`build/film/<game>/sheet-NN.jpg`, a picture every 8 seconds of film). Fix a fault in the game or the engine, never in the film.
+
+Then record it. There are two ways, and both give the same film:
+
+1. **The recorder** (`node tools/film/watch.mjs port-royal film gpu=1`). It steps the game one frame at a time and takes the game's own sound sample for sample, so the picture never drops a frame and the sound is exactly in time, however slow the machine is. It writes `build/film/<game>/<game>-film.mp4` at 1280 by 720, 30 frames a second (`size=1920x1080` for full HD). `at=N secs=M` cuts a sample of M seconds from N seconds in.
+2. **A screen recorder** on a computer with a graphics card: open `?watch=film` full screen, press record, and stop after the ending card. This is the simple way, and the sound comes with it.
+
+**A whole film cannot be made in a cloud session.** With no graphics card the drawing is done in software, about one frame every one to two seconds at 1280 by 720, so Port Royal's 33,000 frames would take most of a day. A short sample is fine there. `gpu=1` asks the recorder to use the machine's own graphics card; **it has not been tried yet** (the cloud session has none), so try a `secs=20` sample first.
+
+### Putting it on YouTube
+
+These are things to check at upload. YouTube's rules change, so read them on the day.
+
+- **Made for Kids.** The all-ages stories are made for children, and YouTube turns off comments and end screens on videos marked that way. So the call to play is in the picture (the ending card) and in the description. **A Mature 13+ story is not marked as made for kids.**
+- **Recreated voices.** Marcus Garvey's and Donald Sangster's voices in the games are recreated. Tick YouTube's altered or synthetic content label for those films, and say it in the description as the games' journals do.
+- **Credits.** The Air Jamaica DC-8 is the owner's licensed model (manilov.ap, CC BY 4.0): its credit goes in that film's description. Check each game's doc for others.
+- **Chapters.** The recorder prints the second each chapter begins, the first at 0:00, and writes them to `build/film/<game>/film-chapters.txt`. Paste that list into the description and YouTube makes its chapter marks from it. (A screen recording has no such list: run the check and take its marks, which are right to within a few seconds.)
+- **What a film may show** is what its game may show (`CLAUDE.md`, rule 4). Nothing is added for the film.
+
+### Choices a film makes
+
+Where the story asks a question, the film has to answer. The game says how (`choice` and `cardButton` in its adapter), and its doc lists each choice. Port Royal: on the slave-ship captain's letter the film says yes, as the real Lewis Galdy did, and the card then says so (owner, 13 December 2026; `docs/games/port-royal.md`).
+
 ## The intro
 
 Files: `menu/intro.js`, `menu/intro.css`, the `#intro` markup and a few lines in the head of `menu/index.html`.

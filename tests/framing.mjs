@@ -297,3 +297,17 @@ test('the triangle grid for big meshes finds the same hits as three.js, much fas
   for (let i = 0; i < 90; i++) firstHit(new Vector3(i * .1 - 4, 1.5, 0), new Vector3(0, 0, 1), 2.5, scene, [ground]);
   assert.ok(performance.now() - t0 < 60, 'ninety short rays in ' + (performance.now() - t0).toFixed(1) + ' ms');
 });
+
+test('the ray helper leaves a one-draw batch alone: its points are freed once drawn (found by Watch mode, 13 December 2026)', async () => {
+  const { firstHit } = await import('../engine/lens-check.js');
+  const { BatchedMesh, BoxGeometry, MeshStandardMaterial, Scene, Vector3, Matrix4 } = await import('three');
+  const bm = new BatchedMesh(1, 64, 64, new MeshStandardMaterial());
+  bm.setMatrixAt(bm.addInstance(bm.addGeometry(new BoxGeometry(1, 1, 1))), new Matrix4());
+  for (const k in bm.geometry.attributes) { const a = bm.geometry.attributes[k]; a.array = new a.array.constructor(0); }   // as engine/copies.js does after the upload
+  bm.raycast = () => {};
+  const scene = new Scene(); scene.add(bm); scene.updateMatrixWorld(true);
+  const said = [], keep = console.error; console.error = (...a) => said.push(String(a[0]));
+  let hit; try { hit = firstHit(new Vector3(0, 0, -3), new Vector3(0, 0, 1), 6, scene); } finally { console.error = keep; }
+  assert.equal(hit, null, 'nothing can hit the batch');
+  assert.deepEqual(said, [], 'and three.js is not asked for the bounds of points that are gone ("Computed radius is NaN")');
+});

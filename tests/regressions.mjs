@@ -456,6 +456,21 @@ test('sun shadows: the phone stub answers every call the desktop version has (23
   for (const [k, v] of Object.entries(desk)) if (typeof v === 'function') assert.equal(typeof phone[k], 'function', 'phone stub lacks ' + k + '()');
 });
 
+test('sun shadows leave a one-draw batch alone: its points are freed once drawn (found by Watch mode, 13 December 2026)', async () => {
+  const { sunShadow } = await import('../engine/sunshadow.js');
+  const { DirectionalLight, BatchedMesh, BoxGeometry, MeshStandardMaterial, Scene, Matrix4, PerspectiveCamera } = await import('three');
+  const bm = new BatchedMesh(1, 64, 64, new MeshStandardMaterial());
+  bm.setMatrixAt(bm.addInstance(bm.addGeometry(new BoxGeometry(4, 4, 4))), new Matrix4());
+  for (const k in bm.geometry.attributes) { const a = bm.geometry.attributes[k]; a.array = new a.array.constructor(0); }   // as engine/copies.js does after the upload
+  const scene = new Scene(); scene.add(bm); scene.updateMatrixWorld(true);
+  const sun = new DirectionalLight(0xffffff, 2); sun.position.set(10, 20, 5);
+  const S = sunShadow({ shadowMap: {} }, sun, { phone: false });
+  const said = [], keep = console.error; console.error = (...a) => said.push(String(a[0]));
+  try { S.tick(scene, new PerspectiveCamera()); } finally { console.error = keep; }
+  assert.deepEqual(said, [], 'three.js is not asked for the bounds of points that are gone ("Computed radius is NaN")');
+  assert.equal(bm.castShadow, true, 'and the houses still throw their shadows');
+});
+
 test('shot paths: a cut jumps, a run glides (engine/shotpath.js)', async () => {
   const { shotPath } = await import('../engine/shotpath.js');
   const P = shotPath([{ t: 0, p: [0, 0, 0], look: [0, 0, -1] }, { t: 4, p: [4, 0, 0], look: [4, 0, -1] }, { t: 4.5, cut: true, p: [100, 0, 0], look: [100, 0, -1] }, { t: 8, p: [104, 0, 0], look: [104, 0, -1] }]);
@@ -519,6 +534,8 @@ import './framing.mjs';
 import './talk-cam.mjs';
 import './follow-lead.mjs';
 import './return-talk.mjs';
+import './watch.mjs';
+import './menu-watch.mjs';
 
 test('Shark Papers: the tail flexes more than the nose and settles without drift', async () => {
   const { shark } = await import('../games/shark-papers/src/ships.js');

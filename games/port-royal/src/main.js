@@ -58,6 +58,7 @@ import { setQuiet } from '../../../engine/preload.js';
 import { pickPerson } from '../../../engine/tap.js';   /* tap a person to talk to them */   /* tells the engine when the player is reading, not moving */
 import { touchFirst, liveHint } from '../../../engine/device.js';
 import { addExit } from '../../../engine/exit.js';
+import { createWatch, WATCHING } from '../../../engine/watch.js';   /* Watch mode: the story plays itself (?watch, ?watch=film) */
 const SV = createStoryVoice();   /* every spoken line, card and look line goes through one engine module (engine/storyvoice.js, owner rule 17) */
 
 const NARR = SV.narrator;   /* title cards and captions */
@@ -796,7 +797,8 @@ const ACTIONS = [
   { label: 'Talk to Abba', r: 3.0, where: () => state.place === 'ware' && W.coins && !W.walk && !W.talked && [ABBA.x, ABBA.z], go: () => startConvo(WARE1, () => { W.talked = true; const ac = abba.userData.anim; if (ac && CL.WaveSlow) ac.play('WaveSlow', true); setTimeout(() => { if (state.place === 'ware') { abba.visible = false; ABBA.x = 9999; toast('Abba goes out to the wharf.'); } }, 2600); wareGoal(); }) },
   { label: 'Read the letter', focus: [-258.5, 0.94, 3.15], r: 2.4, where: () => state.place === 'ware' && W.talked && [-258.6, 2.9], go: () => closeLook('letter', [-258.5, 0.94, 3.15], { lines: ['A letter lies open on the desk.'], sound: 'paper', view: { p: [-258.5, 1.47, 3.45], look: [-258.5, 0.94, 3.15], fov: 36 } }).then(readLetter) },
   { label: 'Talk to Abba', r: 3.2, where: () => state.place === 'after' && [ABBA.x, ABBA.z], go: () => { if (afterDone() && Q.aTalk) startConvo(AFTER2, stayOrGo); else startConvo(AFTER1, () => { Q.aTalk = true; afterGoal(); }); } },
-  { label: 'Look at the big tent', focus: [-13.6, 1, 0.8], r: 3.6, where: () => state.place === 'after' && !state.unlocked.includes('tentp') && [-12.5, 0.8], go: () => closeLook('tentp', null, { lines: ['The great church fell down in the earthquake.', 'So the minister held church in a tent.'], sound: 'cloth', view: { p: [-6.9, 2.1, 0.8], look: [-12.5, 1.45, 0.8], fov: 68 } }).then(() => { unlock('tentp'); afterGoal(); }) },
+  { label: 'Look at the big tent', focus: [-13.6, 1, 0.8], r: 3.6, view: [-9.2, 0.7],   /* view: where a Watch run stands, before the tent's open end: coming from Kofi it stopped a step short and bumped along the tent's side (13 December 2026) */
+    where: () => state.place === 'after' && !state.unlocked.includes('tentp') && [-12.5, 0.8], go: () => closeLook('tentp', null, { lines: ['The great church fell down in the earthquake.', 'So the minister held church in a tent.'], sound: 'cloth', view: { p: [-6.9, 2.1, 0.8], look: [-12.5, 1.45, 0.8], fov: 68 } }).then(() => { unlock('tentp'); afterGoal(); }) },
   { label: 'Look across the water', focus: [5, 1.5, 1.2], r: 2.6, where: () => state.place === 'after' && !state.unlocked.includes('kingston') && [0.2, 0], go: () => closeLook('kingston', null, { sound: 'water', view: { p: [0.2, 3.2, 0], look: [60, 1.5, 15], fov: 24 } }).then(() => { unlock('kingston'); afterGoal(); }) },   /* face the harbour even when approaching from the side */
   { label: 'Read the tombstone', focus: [YX + 6, 0.96, YZ - 2.15], r: 3.2, where: () => state.place === 'yard' && [YX + 6, YZ - 2], go: () => closeLook('stone', null, { lines: ['An old stone, its letters worn by the sea air.', ...STONE_WORDS], sound: 'stone', view: { p: [YX + 6, 1.75, YZ - 2 + 1.7], look: [YX + 6, 0.96, YZ - 2 - 0.15], fov: 42 } }).then(readStone) },   /* the lens looks down the slab from its foot, so the carved words show (it looked at the side before: owner, 6 December 2026) */
   ...NPCS.map((n) => ({ label: n.label, r: 2.6, where: () => townReady && !Q.on && state.place === 'out' && people[n.id] && [n.x, n.z], go: () => npcTalk(n) })),
@@ -835,7 +837,8 @@ $('start').onclick = () => { startGame(); cue('begin'); };
 const RESTORE = { pos: null };   /* a saved spot waits until its streets exist, or the walking rules would push you out of a street that has not loaded yet */
 TICKS.push(() => { const p = RESTORE.pos; if (!p || !state.started || !townReady) return; const inNew = p[1] > S + 0.5; if (inNew && !NS.ready && !NS.err) return; RESTORE.pos = null; if (inNew && !NS.ready) return; state.x = p[0]; state.z = p[1]; state.yaw = p[2]; MV.vx = MV.vz = 0; });
 /* ---------- saving: kept in this browser only ---------- */
-const SAVE_KEY = 'portroyal-save-v1'; let hasSave = false, lastSave = 0;
+const SAVE_KEY = WATCHING ? 'portroyal-watch-v1' : 'portroyal-save-v1'; let hasSave = false, lastSave = 0;   /* a Watch run (engine/watch.js) keeps its own record and starts clean each time: watching never changes what the player has saved */
+if (WATCHING) { try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ } }
 function saveGame() { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ unlocked: state.unlocked, talked: state.talked, ate: state.ate, done: state.done, ch: state.ch,
   pos: RESTORE.pos || (state.place === 'out' && !Q.on ? [state.x, state.z, state.yaw] : null) })); }   /* while a saved spot is still waiting to be restored, keep it rather than the temporary start position */ catch (e) { /* storage may be blocked; the game still plays */ } }
 function loadGame() { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { return null; } }
@@ -1321,7 +1324,7 @@ function buildWare() { if (wareG) return; wareG = new THREE.Group(); wareG.visib
   for (const k in WGOODS) wareMark[k] = new THREE.Object3D();   /* no ring of our own: the shared guide's glowing ring marks the place (owner, 6 December 2026: two rings, and every other game has only the glowing one) */
   cur = scene; }
 function wareIntro() { cue('begin'); if (!townReady || !tavernReady) { toast('The town is still loading.'); return; } closeJournal(); $('dialogue').hidden = true; $('goal').hidden = false;
-  if (!startCard()) { titleFadeN($('fade'), '1691', 'One year later. Lewis has his own warehouse by the wharf.', beginWare); return; }   /* came straight on: the title fades, no click */
+  if (!startCard()) { beginWareNow(); titleFadeN($('fade'), '1691', 'One year later. Lewis has his own warehouse by the wharf.', () => {}); return; }   /* came straight on: the warehouse is put in place behind the black, then the one title is read. It was two titles one after the other, and the place you had just left showed for a second between them (found by Watch mode, 13 December 2026) */
   card('1691', ['One year later. Lewis has his own warehouse by the wharf.', 'Ships bring goods. He sells them. That is how merchants get rich.'], [{ t: 'Begin', go: beginWare }, { t: 'Not now', go: hideCard }]); }
 function beginWare() { sfx('door_open', { vol: 0.9 }); sfx('door_close', { vol: 0.8, delay: 0.7 }); hideCard(); if (Q.on) { resetWorld(); Q.on = false; } buildWare(); W.coins = W.talked = false; setPlace('ware'); state.x = -252.4; state.z = 0.5; state.yaw = Math.PI / 2 - 0.05; state.pitch = 0; wareGoal(); }
 function readLetter() { card('The letter', ['“Mr Galdy, let us sell enslaved people to Spanish buyers. We will both get rich.”', 'It is from the captain of a slave ship.'],
@@ -1502,7 +1505,7 @@ async function loadAll() {
   if (q.get('shot') === 'grace') { setTimeout(() => { state.x = 9.6; state.z = +(q.get('z') || 13.4); state.yaw = Math.atan2(-(9.6 - state.x), -(16.1 - state.z)); state.pitch = -0.05; }, 9000); }   /* Grace at her stall (dev only) */
   if (q.get('shot') === 'thumb') { setTimeout(() => { state.x = 30; state.z = 0.2; state.yaw = Math.PI / 2; state.pitch = 0.03; const st = document.createElement('style'); st.textContent = 'body > *:not(canvas){display:none!important}'; document.head.appendChild(st); }, 6500); } if (q.get('shot') === 'cratewalk' || q.get('shot') === 'pierwalk') { setTimeout(() => { window.requestAnimationFrame = () => 0; renderer.render = () => {}; let t = last; const pier = q.get('shot') === 'pierwalk', mid = q.get('mid'); state.x = pier ? (mid ? SHORE + 18 : SHORE + 6) : 19.4; state.z = pier ? (mid ? 0 : 1.3) : 4.6; state.yaw = pier ? Math.PI / 2 : 0; keys.add('w'); for (let i = 0; i < (q.get('mid') ? 300 : 60); i++) { t += 33; frame(t); } keys.delete('w'); const hit = (propC || []).filter((c) => c[0] < 20.3 && c[2] > 18.5 && c[1] < 3.8 && c[3] > 2.4).length; document.title = 'CRATE x=' + state.x.toFixed(2) + ' z=' + state.z.toFixed(2) + ' boxes=' + hit + ' total=' + (propC ? propC.length : -1); }, 7000); } if (q.get('shot') === 'jhome') { setTimeout(() => openJournal(), 7000); } if (q.get('shot') === 'third') { setTimeout(() => { toggleView(); setTimeout(() => { const b = new THREE.Box3().setFromObject(galdy); document.title = 'THIRD vis=' + galdy.visible + ' third=' + third + ' pos=' + galdy.position.toArray().map((v) => v.toFixed(2)) + ' box=' + b.min.toArray().map((v) => v.toFixed(2)) + '/' + b.max.toArray().map((v) => v.toFixed(2)) + ' scale=' + galdy.scale.x.toFixed(2); }, 1500); }, 7000); } if (q.get('shot') === 'chap') { setTimeout(() => openChapters(), 7000); } if (q.get('shot') === 'nsthird') { setTimeout(() => { state.x = 6; state.z = 18.4; state.yaw = Math.PI / 2; toggleView(); }, 7000); } if (q.get('shot') === 'crawlpush') { setTimeout(() => { window.requestAnimationFrame = () => 0; renderer.render = () => {}; let t = last; state.x = 21.2; state.z = 11.4; state.yaw = -Math.PI / 2 + 0.3; keys.add('w'); for (let i = 0; i < 150; i++) { t += 33; frame(t); } keys.delete('w'); document.title = 'CRAWL x=' + state.x.toFixed(2) + ' z=' + state.z.toFixed(2); }, 7000); } if (q.get('shot') === 'savewait') { setTimeout(() => { RESTORE.pos = [8, 18.6, 0]; const t0 = townReady; townReady = false; saveGame(); const d = loadGame(); townReady = t0; document.title = 'SAVEWAIT pos=' + JSON.stringify(d && d.pos); }, 7000); } if (q.get('shot') === 'meline') { setTimeout(() => startConvo([{ who: 'You', text: 'Do you work for someone?' }, { who: 'Peter', text: 'No. I am a free man.' }]), 6000); } if (q.get('shot') === 'credits') { $('credits').hidden = false; } if (q.get('shot') === 'resetc') { setTimeout(() => $('reset').click(), 4000); } if (q.get('shot') === 'camp3') { beginAfter(); state.x = -4.2; state.z = 3.4; state.yaw = Math.PI / 2 - 0.2; } if (q.get('shot') === 'npc4') { beginAfter(); state.x = -7.4; state.z = 3.2; state.yaw = Math.atan2(-(-9.65 + 7.4), -(1.75 - 3.2)); } if (q.get('shot') === 'street') { state.x = 17; state.z = 0.4; } if (q.get('shot') === 'free') { const v = (k, d) => (q.get(k) || d).split(',').map(Number); window.__free = { pos: v('c', '30,3,10'), look: v('t', '40,0,5') }; } if (q.get('shot') === 'ships') { state.x = SHORE + 1; state.z = 0.9; state.yaw = -Math.PI / 2 + 0.25; state.pitch = 0.22; } if (q.get('shot') === 'beach') { state.x = SHORE - 6; state.z = 1; state.yaw = -Math.PI / 2 - 0.9; state.pitch = -0.05; } if (q.get('shot') === 'beach2') { state.x = SHORE - 7; state.z = -2; state.yaw = -Math.PI / 2 + 0.8; state.pitch = 0.05; } if (q.get('shot') === 'in' || q.get('shot') === 'stew') { state.talked = true; state.unlocked.push('harbour'); setPlace('in'); state.x = -199.6; state.z = 2.6; state.yaw = 0.25; state.pitch = -0.12; setGoal(); if (q.get('shot') === 'stew') { state.x = -200.6; state.z = -0.6; state.yaw = 0.1; setTimeout(() => { $('talk').click(); state.step = 1; advance(); }, 400); } } } }, 300);
 }
-function start(saved) { try { if (sessionStorage.getItem('pr-fresh')) { sessionStorage.removeItem('pr-fresh'); saved = {}; } } catch (e) { /* ignore */ } if (!(saved && saved.started)) applySave(loadGame()); loadAll().catch(() => {}); if (saved && saved.started) { Object.assign(state, saved); if (state.place !== 'out' || state.x > SHORE + 24 || state.x < X0 - 1 || Math.abs(state.z) > 9.5) { state.place = 'out'; state.x = 17; state.z = 0.4; state.yaw = Math.PI / 2; state.pitch = 0; } $('start').addEventListener('click', () => { if (state.unlocked.length) { $('jcount').textContent = state.unlocked.length; $('jcount').hidden = false; } }, { once: true }); } requestAnimationFrame(frame); }
+function start(saved) { if (WATCHING) saved = {}; try { if (sessionStorage.getItem('pr-fresh')) { sessionStorage.removeItem('pr-fresh'); saved = {}; } } catch (e) { /* ignore */ } if (!(saved && saved.started)) applySave(loadGame()); loadAll().catch(() => {}); if (saved && saved.started) { Object.assign(state, saved); if (state.place !== 'out' || state.x > SHORE + 24 || state.x < X0 - 1 || Math.abs(state.z) > 9.5) { state.place = 'out'; state.x = 17; state.z = 0.4; state.yaw = Math.PI / 2; state.pitch = 0; } $('start').addEventListener('click', () => { if (state.unlocked.length) { $('jcount').textContent = state.unlocked.length; $('jcount').hidden = false; } }, { once: true }); } requestAnimationFrame(frame); }
 /* ---------- the second street: market, turtle crawl, Jews Street, the law ---------- */
 JOURNAL.push(
   { id: 'markets', title: 'The markets',
@@ -1781,6 +1784,73 @@ TICKS.push((dt) => { if (!NS.g) return; const show = !Q.on && !FB.on && (state.p
     u.fl[0].rotation.set(0, 0.35 + k * 0.25, -0.15 - k * 0.55); u.fl[1].rotation.set(0, -0.35 - k * 0.25, 0.15 + k * 0.55); u.fl[2].rotation.y = 0.5 + Math.sin(st + 1) * 0.2; u.fl[3].rotation.y = -0.5 - Math.sin(st + 1) * 0.2; u.head.rotation.y = Math.sin(t * 0.5 + u.ph) * 0.25; }
   NS.bell.rotation.z = Math.sin(t * 0.8) * 0.03; });
 
+/* ---------- Watch mode (?watch, ?watch=film): the story plays itself, for a viewer or a film (engine/watch.js, docs/ENGINE.md "Watch mode").
+   The engine does the watching. This game only says what the story needs next (the same thing the gold arrow points at), who is worth
+   meeting on the way, and how a film answers the story's questions. ---------- */
+const actionsFor = (re) => { const out = []; for (const a of ACTIONS) { if (!!FB.on !== !!a.fb || !re.test(a.label)) continue; const w = a.where(); if (w) out.push({ key: a.label + '|' + state.place + (FB.on ? '|1670' : ''), at: [w[0], w[1]], r: a.r, go: a.go, stand: a.view }); } return out; };
+function watchTarget() {
+  if (!state.started) return null; const g = goalText;
+  if (Q.on && Q.phase === 'main') return { key: 'run to the harbour', at: [SHORE - 1.2, 0.3], r: 1.2 };   /* "Run away from the houses!": toward the boats, as Abba shouts */
+  if (Q.on && (Q.phase === 'tremor' || Q.phase === 'swallow' || Q.phase === 'end')) return null;          /* the first shake stops you; the sand holds you; the card comes */
+  if (/Go back to Abba/.test(g)) return null;                                                             /* she calls you over herself (engine/return-talk.js) */
+  if (/Fort Charles/.test(g)) { const gun = actionsFor(/^Talk to the gunner/)[0]; if (gun) return { ...gun, key: gun.key + '|' + g }; }   /* the arrow's spot is the fort gate; the story moves on with the gunner inside */
+  const hit = NUDGE_MAP.find(([re]) => re.test(g)); if (!hit) return null; const want = hit[1];
+  if (Array.isArray(want)) return { key: 'walk|' + g, at: want, r: 2.2 };
+  let best = null, bd = 1e9; for (const a of actionsFor(want)) { const d = Math.hypot(state.x - a.at[0], state.z - a.at[1]); if (d < bd) { bd = d; best = a; } }
+  return best ? { ...best, key: best.key + '|' + g } : null;
+}
+/* people who do not move the story on, each met once, where a visitor would meet them: the street's people on the way up to Abba, the tavern's
+   two old sailors, the surgeon in Ned's story, the market street on the way to the fort, and the others in the camp */
+function watchExtras() {
+  if (!state.started) return []; const g = goalText;
+  if (FB.on) return FB.step >= 1 && FB.step < 3 ? actionsFor(/^Talk to the surgeon/) : [];
+  if (state.place === 'in') return /Find 4 things|Ned/.test(g) ? actionsFor(/^Talk to the sailors/) : [];
+  if (state.place === 'after') return Q.aTalk && !/Go back to Abba/.test(g) ? actionsFor(/^Talk to (Sam|Kofi|Symon Benning|the minister)/) : [];
+  if (state.place !== 'out' || Q.on) return [];
+  if (/Walk down the pier/.test(g)) return actionsFor(/^Talk to the sailor$/);   /* Sam stands on the pier itself: he is met on the way in, not by walking back out to him from the town */
+  if (/woman in the white/.test(g)) return actionsFor(/^Talk to the (dockworker|sailor|pewterer)$/);
+  if (/Fort Charles/.test(g)) return actionsFor(/^Talk to the (market seller|turtler|merchant|constable)$/);
+  return [];
+}
+/* the way to the fort: out of the street's mouth, along the quay, and down the sand spit (the soldier's own path) */
+const FORT_WAY = [[19.4, -1.5], [19.2, -7.4], [20.6, -10.4], [26, -14], [30, -22]];
+function watchRoute(to) {
+  if (state.place === 'out' && !Q.on && !FB.on && to[1] < -12) {   /* the fort and the spit */
+    if (state.z > -9.6 && (state.x < X1 + 0.3 || state.z > 2.5)) return nudgeStep([X1 + 1.4, 0]);   /* first out to the harbour end of the street you are in */
+    let i = 0; while (i < FORT_WAY.length && (state.z < FORT_WAY[i][1] + 1.2 || Math.hypot(state.x - FORT_WAY[i][0], state.z - FORT_WAY[i][1]) < 1.6)) i++;
+    if (i < FORT_WAY.length && Math.hypot(state.x - to[0], state.z - to[1]) > 9) return FORT_WAY[i];
+    return to;
+  }
+  return nudgeStep(to);
+}
+const WATCH = createWatch({
+  title: 'Port Royal Earthquake', years: 'Jamaica, 1690 to 1692',   /* the name on the menu card, the title screen and the trailer */
+  ready: () => tavernReady && townReady && (NS.ready || !!NS.err) && FORT.ready,
+  begin: (i) => { if (i > 0) { state.ch.all = true; if (!state.started) startGame(); playChapter(CHAPTERS[Math.min(i, CHAPTERS.length - 1)]); } else $('start').click(); },
+  pos: () => [state.x, state.z],
+  walk: (to) => { MV.tap = to && !busy ? [to[0], to[1]] : null; },   /* the game's own walk-to-a-spot: it turns, eases in and out, slides along walls and makes footsteps */
+  route: watchRoute, target: watchTarget, extras: watchExtras,
+  step: (from, to) => { const sx = state.x, sz = state.z; state.x = from[0]; state.z = from[1]; try { return clampPos(to[0], to[1]); } finally { state.x = sx; state.z = sz; } },   /* the game's own walls, crates and people, asked from any spot: the watcher finds its way round them */
+  holding: () => fading || busy || LS.on || RESCUE.on || !$('fade').hidden || !!FB.waiting,
+  tidy: () => { if (!$('journal').hidden) closeJournal(); if (!$('chapters').hidden) closeChapters(); },
+  /* a talk's question: the right answer (a wrong one only shows the right one and goes on); Morgan's questions one after another, then goodbye */
+  choice: (texts) => { const s = convo[state.step], c = s && s.choices; if (!c) return 0; const ok = c.findIndex((o) => typeof o === 'string' || (o.ok && !o.go)); if (ok >= 0) return ok; const ask = c.findIndex((o) => o.go && !o.end); return ask >= 0 ? ask : Math.max(0, c.findIndex((o) => o.end)); },
+  /* the letter: the film says yes, as the real Lewis Galdy did, and the card then says so (owner, 13 December 2026; it said no before, the gentler telling) */
+  cardButton: (title, texts) => (title === 'The letter' ? texts.indexOf('Say yes') : -1),
+  ended: () => !$('card').hidden && $('ctitle').textContent === 'The End',
+  /* who is speaking, and every other body in sight: the check that nobody stands in front of a speaker (engine/watch.js, hiddenBy) */
+  speaker: () => { if (!speaker || !TC.on) return null; const h = speakerHead(speaker); if (!h) return null; const others = [], home = speaker.parent;
+    for (const mx of mixers) { const m = mx.getRoot(); if (m === speaker || m === galdy) continue; let v = m.visible, o = m.parent, top = m; while (v && o) { v = o.visible; top = o; o = o.parent; } if (!v || top !== scene) continue;
+      m.getWorldPosition(_spk); if (home && home !== scene) home.worldToLocal(_spk); others.push([_spk.x, _spk.z, _spk.y + (m.userData.sits ? 1.3 : 1.7) * (m.scale.y || 1)]); }
+    return { eye: [camera.position.x, camera.position.y, camera.position.z], head: [h.x, h.y, h.z], others }; },
+  /* the chapter now playing, as its own title card names it (after Ned's story the card says "1690, Back in The Turtle") */
+  chapter: () => { if (!state.started) return ''; const i = chapterNow(), c = CHAPTERS[i]; return i === 0 && state.unlocked.includes('morgan') ? '1690: Back in The Turtle' : c.year + ': ' + c.name; },
+  jump: (to, r) => { const dx = state.x - to[0], dz = state.z - to[1], d = Math.hypot(dx, dz) || 1, k = Math.max(0.9, r * 0.7); state.x = to[0] + dx / d * k; state.z = to[1] + dz / d * k; MV.vx = MV.vz = 0; },
+  where: () => 'goal "' + goalText + '" place ' + state.place + (Q.on ? ' quake ' + Q.phase : '') + (FB.on ? ' 1670 step ' + FB.step : ''),
+  voiceBusy: () => SV.busy(),
+});
+if (WATCH.on) TICKS.push((dt) => WATCH.tick(dt));
+
 /* ---------- test-only autoplayer (?auto=<chapter>): follows what the game offers, logs it, and flags stalls ---------- */
 function autoRun(START, ONE, opts = {}) { return new Promise((resolve) => {   /* also used by ?test=all (checks.js): resolves with { ok, why, stalls, log } when the run ends */
   const AQ = { has: (k) => k === 'one' ? ONE : false }, used = {}, LOG = [], stallList = []; let pre = document.getElementById('autolog'); if (!pre && !opts.quiet) { pre = document.createElement('pre'); pre.id = 'autolog'; pre.hidden = true; document.body.appendChild(pre); }
@@ -1815,7 +1885,7 @@ window.claude?.hot?.snapshot?.(() => (state.place === 'out' && !Q.on ? { ...stat
 if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data ?? {});
 
 /* every chapter change goes through a short fade with the date */
-goArrive = chapterFade('goArrive', goArrive); leaveWare = chapterFade('leaveWare', leaveWare); beginWare = chapterFade('beginWare', beginWare); beginQuake = chapterFade('beginQuake', beginQuake); beginAfter = chapterFade('beginAfter', beginAfter); toYard = chapterFade('toYard', toYard); leaveQuake = chapterFade('leaveQuake', leaveQuake);
+goArrive = chapterFade('goArrive', goArrive); leaveWare = chapterFade('leaveWare', leaveWare); const beginWareNow = beginWare; beginWare = chapterFade('beginWare', beginWare); beginQuake = chapterFade('beginQuake', beginQuake); beginAfter = chapterFade('beginAfter', beginAfter); toYard = chapterFade('toYard', toYard); leaveQuake = chapterFade('leaveQuake', leaveQuake);
 
 /* credits */
 $('crclose').onclick = () => { $('credits').hidden = true; }; $('chcred').onclick = () => { $('credits').hidden = false; };
@@ -1888,11 +1958,13 @@ const NED_AGAIN = [
   { who: 'Ned', text: 'He died two years ago.' }, { who: 'Ned', text: 'The ships fired 22 guns for him. I was there.', unlock: 'funeral' },
   { who: 'Ned', text: 'Go and see Fort Charles, past the last houses.' }, { who: 'Ned', text: 'Its guns keep us safe.' }];
 ACTIONS.push(
-  { label: 'Talk to the sailors', r: 2.2, where: () => state.place === 'in' && people.buc1 && people.buc1.parent && [-198.5, -0.7], go: () => startConvo(BUCS) },
+  { label: 'Talk to the sailors', r: 2.2, where: () => state.place === 'in' && people.buc1 && people.buc1.parent && [-198.5, -0.7], go: () => startConvo(BUCS),
+    view: [-198.5, -1.5] },   /* Watch mode stands here, by the counter, to see both men: they face each other along the room, and from either end one hides the other */
   { label: 'Talk to old Ned', r: 2.4, where: () => state.place === 'in' && people.ned && people.ned.parent && [TAV.ned[0], TAV.ned[1]], go: () => {
       if (state.unlocked.includes('morgan')) { startConvo(NED_AGAIN, setGoal); return; }
       let chose = 'yes'; const c = NED.map((st) => st.choices ? { ...st, choices: [{ t: 'Tell me the story', ok: true }, { t: 'Maybe another time', ok: true }] } : st);
-      startConvo(c.slice(0, 4), () => card('Ned’s story', ['In his story, you are young Ned.'], [{ t: 'Hear the story', go: () => { hideCard(); fbStart(); } }, { t: 'Another time', go: () => { hideCard(); state.nedLater = true; setGoal(); } }])); } });
+      fbWant().catch(() => {});   /* his story's people are fetched while he talks, so they are there when it begins */
+      startConvo(c.slice(0, 4), () => card('Ned’s story', ['In his story, you are young Ned.'], [{ t: 'Hear the story', go: () => { hideCard(); fbHear(); } }, { t: 'Another time', go: () => { hideCard(); state.nedLater = true; setGoal(); } }])); } });
 speakerModel = ((orig) => (who) => who === 'Ned' ? people.ned : who === 'Will' ? people.buc1 : who === 'Jack' ? people.buc2 : who === 'Henry Morgan' ? people.morgan : who === 'The gunner' ? people.gunner : orig(who))(speakerModel);
 
 /* ---------- Fort Charles ---------- */
@@ -1953,6 +2025,11 @@ const FBG = { group: null, cast: [] };
 JOURNAL.push({ id: 'panama', title: 'The raid on Panama',
   simple: ['In 1670 Morgan gathered many ships and over a thousand men.', 'In 1671 they walked across the land to Panama and took the city. It burned.'],
   deeper: ['Morgan’s men were paid with a share of what they captured. Most got far less than they hoped.', 'The young Ned in this story is fictional. The raid was real.', 'Tom and Dick, the two men at the sword drill, are fictional too.'] });
+/* Ned's story needs Morgan, the quartermaster, two sailors and the surgeon, who wears Galdy's body. Nothing else asks for that body, so the surgeon
+   was missing whenever the story was begun from Ned's table, which is how most players reach it (found by Watch mode, 13 December 2026). Now the
+   table asks for the same people the chapter list does (fbIntro), and the story waits a moment for them if it must. */
+const fbWant = () => Promise.all([queued('morgan', 0), queued('gunner', 0), queued('buc1', 0), queued('buc2', 0), wantGaldy(0), wantAnimsLater(0)]);
+function fbHear() { if (people.morgan && galdy) { fbStart(); return; } if (FB.waiting) return; FB.waiting = true; toast('Getting Ned’s story ready.'); const go = () => setTimeout(() => { FB.waiting = false; fbStart(); }, 50); fbWant().then(go, go); }
 function fbIntro() { if (townReady && tavernReady && (!people.morgan || !galdy) && !FB.waiting) { FB.waiting = true; toast('Getting Ned’s story ready.'); Promise.all([queued('morgan', 0), queued('gunner', 0), queued('buc1', 0), queued('buc2', 0), wantGaldy(0), wantAnimsLater(0)]).then(() => setTimeout(() => { FB.waiting = false; fbIntro(); }, 50), () => { FB.waiting = false; toast('The town is still loading.'); }); return; }   /* Morgan is unpacked only when his story is wanted (engine/loader.js queued) */
   if (!townReady || !tavernReady || !people.morgan || !galdy) { toast('The town is still loading.'); return; } closeJournal(); if (!startCard()) { titleFadeN($('fade'), '1670', 'Old Ned’s story, from 20 years ago. In it, you are young Ned, a ship’s boy.', fbStart); return; }   /* came straight on from the last chapter: the title fades in and out, no click (engine/chapter-end.js) */
   card('1670', ['This is old Ned’s story, from 20 years ago.', 'In it, you are young Ned, a ship’s boy.'], [{ t: 'Begin', go: () => { hideCard(); fbStart(); } }, { t: 'Not now', go: hideCard }]); }
