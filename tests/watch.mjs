@@ -327,3 +327,19 @@ test('Watch mode is a show: subtitles, no buttons to press, no goal, and an Exit
   assert.match(eng, /barT = wallSet\(sleep, BAR_SHOW\)/, 'for a few seconds, on the page\'s own timer, so it works while the story is paused');
   assert.match(eng, /const keep = \(\) => W\.paused \|\| !ask\.hidden \|\| bar\.matches\(':hover'\) \|\| !!bar\.querySelector\(':focus-visible'\)/, 'it stays while paused, while Exit asks, and while the pointer or a key is on it');
 });
+
+test('Watch mode shows no guide arrow, no ring and no talk signs, in every game (owner, 13 December 2026)', async () => {
+  const marks = readFileSync('engine/marks.js', 'utf8'), guide = readFileSync('engine/guide.js', 'utf8');
+  assert.match(marks, /export const showTalkMark = \(needed, isNear\) => !WATCHING && /, 'no gold talk mark while watching');
+  assert.match(marks, /export const showTalkBubble = \(needed\) => !WATCHING && /, 'no talk bubble while watching');
+  assert.match(guide, /root\.visible = !WATCHING && /, 'no guide arrow while watching');
+  assert.match(guide, /ring\.visible = !WATCHING && /, 'no guide ring while watching');
+  const { showTalkMark, showTalkBubble } = await import('../engine/marks.js');
+  assert.equal(showTalkMark(true, false), !WATCHING, 'out of Watch mode the mark still shows over the person the story needs');
+  assert.equal(showTalkBubble(true), !WATCHING);
+  for (const g of games) {
+    const all = src(g).map(([, s]) => s).join('\n');
+    assert.match(all, /showTalkMark/, `${g}: its talk marks are asked of the engine, so Watch mode hides them`);
+    assert.match(all, /createGuide/, `${g}: its arrow and ring come from the engine guide`);
+  }
+});
