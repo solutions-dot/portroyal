@@ -171,7 +171,13 @@ Two ways to see it:
 - `games/<game>/site/?watch`: for a person. A small bar has Pause and "Play it yourself". It ends on a card with "Play it yourself" and "More stories". Good for a classroom screen or a small child.
 - `games/<game>/site/?watch=film`: the film cut. **The intro** is a title card: the PastPort logo, the story's name and its years, read aloud with the game's own opening narration (the clip its title screen plays), with those words on the card. Then the whole story, with no buttons on the screen. **The ending** is a card: "The End", the name, "Play it now in your browser", for 8 seconds.
 
-**There is no Watch button on the menu yet.** It is the natural next step (a Watch button beside "Go there"), but the menu is live and only one game can be watched, so it waits for the owner's word and for more games.
+### The Watch button on a card
+
+Owner, 13 December 2026: "put the 'watch' button on port royals card so I don't have to add anything to the url". A card whose story can be watched says `data-watch`, and `menu/watch.js` does the rest, one way for every card:
+
+- **The button** says "Watch" and sits beside "Go there" (above it on a narrow card; after it on a phone). It shares its row and its look with the Trailer button, where a card has one.
+- **A press** goes to the game in Watch mode (the card's own address with `?watch`). Nothing plays on the menu. It leaves through the card's own link, so the library's rules (profile, visit count) still apply and a middle press opens a new tab. A real button for the keyboard and screen readers follows the card ("Watch the story: <name>").
+- **Only Port Royal has it** so far. Add `data-watch` to another card only when that game has a Watch adapter and its whole-story check ends with 0 faults. `tests/menu-watch.mjs` fails a card that says `data-watch` for a game with no adapter, and a card that makes a Watch button of its own.
 
 ### Making a film
 
@@ -204,7 +210,7 @@ These are things to check at upload. YouTube's rules change, so read them on the
 
 ### Choices a film makes
 
-Where the story asks a question, the film has to answer. The game says how (`choice` and `cardButton` in its adapter), and its doc lists each choice. Port Royal: on the slave-ship captain's letter the film says no, and the card then tells the truth, that the real Lewis Galdy said yes (`docs/games/port-royal.md`).
+Where the story asks a question, the film has to answer. The game says how (`choice` and `cardButton` in its adapter), and its doc lists each choice. Port Royal: on the slave-ship captain's letter the film says yes, as the real Lewis Galdy did, and the card then says so (owner, 13 December 2026; `docs/games/port-royal.md`).
 
 ## The intro
 

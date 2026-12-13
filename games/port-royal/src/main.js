@@ -1835,8 +1835,8 @@ const WATCH = createWatch({
   tidy: () => { if (!$('journal').hidden) closeJournal(); if (!$('chapters').hidden) closeChapters(); },
   /* a talk's question: the right answer (a wrong one only shows the right one and goes on); Morgan's questions one after another, then goodbye */
   choice: (texts) => { const s = convo[state.step], c = s && s.choices; if (!c) return 0; const ok = c.findIndex((o) => typeof o === 'string' || (o.ok && !o.go)); if (ok >= 0) return ok; const ask = c.findIndex((o) => o.go && !o.end); return ask >= 0 ? ask : Math.max(0, c.findIndex((o) => o.end)); },
-  /* the letter: the film says no, and the card then tells what the real Lewis Galdy did (both answers end with the truth; this one is the gentler telling) */
-  cardButton: (title, texts) => (title === 'The letter' ? texts.indexOf('Say no') : -1),
+  /* the letter: the film says yes, as the real Lewis Galdy did, and the card then says so (owner, 13 December 2026; it said no before, the gentler telling) */
+  cardButton: (title, texts) => (title === 'The letter' ? texts.indexOf('Say yes') : -1),
   ended: () => !$('card').hidden && $('ctitle').textContent === 'The End',
   /* who is speaking, and every other body in sight: the check that nobody stands in front of a speaker (engine/watch.js, hiddenBy) */
   speaker: () => { if (!speaker || !TC.on) return null; const h = speakerHead(speaker); if (!h) return null; const others = [], home = speaker.parent;

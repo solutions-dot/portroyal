@@ -75,9 +75,10 @@
       const go = c.querySelector('.play'); if (!go || c.querySelector('.trailer-pill')) continue;
       const h = c.querySelector('h2'), name = (h ? h.textContent : c.dataset.game).trim();
       /* the pill you see, beside Go there */
-      const acts = document.createElement('span'); acts.className = 'acts';
+      let acts = go.parentNode.classList.contains('acts') ? go.parentNode : null;   /* the row may be there already: the Watch pill shares it (menu/watch.js) */
+      if (!acts) { acts = document.createElement('span'); acts.className = 'acts'; go.parentNode.insertBefore(acts, go); acts.appendChild(go); }
       const pill = document.createElement('span'); pill.className = 'trailer-pill'; pill.setAttribute('aria-hidden', 'true'); pill.textContent = 'Trailer';
-      go.parentNode.insertBefore(acts, go); acts.appendChild(pill); acts.appendChild(go);
+      acts.insertBefore(pill, acts.firstChild);
       /* the real button, for the keyboard and for screen readers */
       const key = document.createElement('button'); key.type = 'button'; key.className = 'lib-sr trailer-key'; key.textContent = 'Watch the trailer: ' + name;
       c.after(key);

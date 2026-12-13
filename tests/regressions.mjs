@@ -535,6 +535,7 @@ import './talk-cam.mjs';
 import './follow-lead.mjs';
 import './return-talk.mjs';
 import './watch.mjs';
+import './menu-watch.mjs';
 
 test('Shark Papers: the tail flexes more than the nose and settles without drift', async () => {
   const { shark } = await import('../games/shark-papers/src/ships.js');
