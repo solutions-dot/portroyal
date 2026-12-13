@@ -397,7 +397,10 @@ export function createAmbient(opts = {}) {
   function lookWant(n) {
     const a = n.amb, m = n.m; if (!m) return [0, 0]; const ry = m.rotation.y, rel = (x, z) => wrap(Math.atan2(x - n.x, z - n.z) - ry);
     if (a.spec.carrying && /^CarryHead/.test(a.spec.idle || '')) return [0, 0];
-    if (W.watchTarget && a.kind === 'watch' && a.spec.at) return [rel(...a.spec.at), 0];
+    if (W.watchTarget && a.kind === 'watch' && a.spec.at) return [rel(...a.spec.at), -(W.watchUp || 0)];
+    /* W.watchUp (radians, up): everyone watching looks up into the sky together, for a sound overhead (13 December 2026, Star Ariel's empty sky:
+       "Everyone looks up at every engine sound" showed nobody looking up). A turn of the head about its side axis; negative is up. */
+    if (W.watchUp && a.kind === 'watch') return [a.spec.at ? rel(...a.spec.at) : 0, -W.watchUp];
     const dp = Math.hypot(W.px - n.x, W.pz - n.z);
     if (W.talking === n) return [rel(W.px, W.pz), -0.05];
     if (dp < O.look && Math.abs(rel(W.px, W.pz)) < 1.9 && ((a.pT + a.pOff) % 9 < 3.5 || !a.g)) return [rel(W.px, W.pz), -0.05];   /* the player who comes near; in a group, a look now and then, then back to the talk */
@@ -421,7 +424,7 @@ export function createAmbient(opts = {}) {
   function headTick(n, dt, tracking) {
     const a = n.amb, b = bonesOf(n.m); if (!b.neck && !b.head) return; a.pT = tracking && Math.hypot(W.px - n.x, W.pz - n.z) < O.look ? a.pT + dt : 0; let [yaw, pitch] = tracking ? lookWant(n) : [0, 0];
     if (!Number.isFinite(yaw)) yaw = 0; if (!Number.isFinite(pitch)) pitch = 0; if (!Number.isFinite(a.look)) a.look = 0; if (!Number.isFinite(a.lookP)) a.lookP = 0;   /* a look at a point that is not there (the player before the game sets them, a lone sitter with no mate) once gave NaN and the head vanished (Windrush) */
-    if (Math.abs(yaw) > 1.9) yaw = 0; yaw = Math.max(-O.lookYaw, Math.min(O.lookYaw, yaw)); pitch = Math.max(-O.lookPitch, Math.min(O.lookPitch, pitch));
+    if (Math.abs(yaw) > 1.9) yaw = 0; yaw = Math.max(-O.lookYaw, Math.min(O.lookYaw, yaw)); pitch = Math.max(-Math.max(O.lookPitch, Math.min(0.6, W.watchUp || 0)), Math.min(O.lookPitch, pitch));
     const k = Math.min(1, dt * 3), lim = dt * 3.5; a.look += Math.max(-lim, Math.min(lim, (yaw - a.look) * k)); a.lookP += (pitch - a.lookP) * k;   /* at most 200 degrees a second: a look that swaps sides (the player passing behind) turned the head faster than a person does */
     let nod = 0; if (a.nod > 0) { a.nod = Math.max(0, a.nod - dt); nod = Math.sin((0.7 - a.nod) / 0.7 * Math.PI * 2) * 0.12 * (a.nod > 0 ? 1 : 0); }
     const ry = n.m.rotation.y; _ax.set(Math.cos(ry), 0, -Math.sin(ry));   /* the body's side axis: a turn about it nods */

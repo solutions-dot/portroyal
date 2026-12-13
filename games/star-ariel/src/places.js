@@ -132,6 +132,22 @@ function liveCanvas(w, h, draw) {
    south west of Bermuda). */
 const BERMUDA = [-64.77, 32.3],
   KINGSTON = [-76.79, 17.97];
+/* the radio log's open page: ruled lines, a heading, and message one copied in pencil capitals, word for word as printed (SIGNALS[0]), which is what
+   the look says ("One message from the airliner so far, copied in pencil"). The page had scribbles before (review, 13 December 2026). */
+function logTex() {
+  return cv(768, 546, (x, W, H) => {
+    x.fillStyle = "#eee4c8"; x.fillRect(0, 0, W, H);
+    x.strokeStyle = "rgba(70,90,140,.35)"; x.lineWidth = 1.5; for (let y = 96; y < H - 20; y += 34) { x.beginPath(); x.moveTo(24, y); x.lineTo(W - 24, y); x.stroke(); }
+    x.strokeStyle = "rgba(160,40,40,.45)"; x.beginPath(); x.moveTo(110, 60); x.lineTo(110, H - 20); x.stroke();
+    x.fillStyle = "#2b2b30"; x.font = "bold 30px Georgia, serif"; x.textAlign = "center"; x.fillText("RADIO LOG   17 JANUARY 1949", W / 2, 46);
+    x.textAlign = "left"; x.fillStyle = "rgba(60,60,66,.92)"; x.font = "26px 'Courier New', monospace";
+    x.fillText("G-AGRE", 18, 126);
+    const words = SIGNALS[0].split(" "), lines = []; let ln = "";
+    for (const w of words) { if (x.measureText(ln + " " + w).width > W - 150) { lines.push(ln); ln = w; } else ln = ln ? ln + " " + w : w; }
+    lines.push(ln);
+    lines.forEach((t, k) => x.fillText(t, 122, 126 + k * 34));
+  });
+}
 export function chartTexture(initial = "route") {
   let mode = initial;
   const L = liveCanvas(1024, 768, (x, W, H) => {
@@ -497,6 +513,7 @@ function apron() {
     Q.reveal.sky = (k) => {
       const on = k > 0.02 && k < 0.98;
       gull.visible = far.visible = on;
+      Q.skyward = on;   /* the watchers at the fence look up while it plays (engine/ambient.js W.watchUp) */
       if (!on) {
         for (const n of [gull, far]) n.position.set(300, 0, -300);
         return;
@@ -527,6 +544,16 @@ function apron() {
     } else {
       Q.light = { ...Q.light, sun: [0xffe4b0, 2.3, 30, 34, 26], hor: 0xf0dcb0 };
       boardDraw(["STAR ARIEL", "from Bermuda", "due 2.10 pm"], "OVERDUE");
+    }
+    /* by afternoon Mum waits at the end of the bench with the flowers, not in front of it: from where you stand to talk, her body hid the bunch she
+       points out ("Look. The flowers are drooping already.", review 13 December 2026) */
+    const mum = Q.people?.find((n) => n.id === "mum");
+    if (mum) {
+      const [x, z] = ch === 0 ? [5.2, FENCE_Z + 1.0] : [9.6, FENCE_Z + 1.0];
+      mum.home.x = mum.x = x;
+      mum.home.z = mum.z = z;
+      mum.m.position.x = x;
+      mum.m.position.z = z;
     }
     Q.relight?.();
   };
@@ -619,7 +646,7 @@ function office() {
   for (const dx of [-0.1, 0.1]) cyl(0.04, 0.04, 0.03, solid(0x1b1b1b, 0.5), 0.7 + dx, 0.81, -0.3, desk, 10).userData.rests = true;
   const log = grp(desk, -0.05, 0.79, 0.28);
   box(0.42, 0.02, 0.3, solid(0x2c3a50, 0.8), 0, 0.01, 0, log);
-  const logPage = plane(0.38, 0.27, new THREE.MeshStandardMaterial({ map: P.pageTex("SIGNALS", "#eee4c8"), roughness: 0.9 }), 0, 0.022, 0, log);
+  const logPage = plane(0.38, 0.27, new THREE.MeshStandardMaterial({ map: logTex(), roughness: 0.9 }), 0, 0.022, 0, log);
   logPage.rotation.x = -Math.PI / 2;
   log.traverse((n) => (n.userData.rests = true));
   const lamp = grp(desk, 1.05, 0.79, -0.25);
