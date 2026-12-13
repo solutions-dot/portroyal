@@ -1399,3 +1399,7 @@ All 26 games use `engine/auto-look.js`. Ordinary objectives call `autoLook` with
 Windrush queues its letter observation before the associated talk. Tivoli queues its neighbourhood and mural observations after dialogue and waits for them before calling the next speaker. Test autoplayer modes can still bypass cinematic playback. A blocked automatic attempt retries after 300 ms, and is committed only when the button can activate.
 
 Conversation camera clearance sweeps nine rays across the lens footprint and checks current animated skeleton bounds. It excludes camera-attached bodies and objects marked `noAudit`. The clearance probe refreshes every 100 ms while moving backwards. This guards camera movement around nearby scenery and people. It does not guarantee that the entire shot or distant subject is unobstructed.
+
+## engine/jamaica-outline.js: the true island for maps
+
+`JAMAICA` is Jamaica's coastline as `[longitude, latitude]` pairs (Natural Earth 10 m, public domain, simplified to about 2 km; the thin spike on the south coast is the Palisadoes spit). Any map a game draws of the island (a wall map, a chart, a page) uses it instead of a hand-drawn outline. The Golden Table's library map is the first (13 December 2026).

@@ -277,6 +277,27 @@ Still visible: from behind, the watchers' raised heads read only a little (the h
 
 **Automated checks.** `?test=all` passes every check (the autoplayer plays all six chapters, 108 camera spots, no errors). Place audit 0, layout 0, held items 0. `npm test`: 448 pass. Content lint 0. Not done: a phone held upright for the changed looks.
 
+## The Golden Table
+
+**Visual review.** All six chapters were played in real time through `tools/review/story-shots.mjs` at 640x360 (590 frames), then chapters 1, 3, 5 and 6 again after the fixes (about 510 more). Every talk, look and film frame was looked at.
+
+Confirmed and fixed:
+
+- **The table showed as fact in the present-day pool** (chapter 1, and the end). Its rise forgot its own height, so it came up 0.7 m out of the water, and it stayed there for the pool look, whose words say "Under them, something deep gives back a glint. It could be a stone, a bottle, or the sun." In the noon films its round top now just breaks the surface, a gold disc among the glints; in the pool look it lies deeper and only the glow shows. The tale-light chapters (the Rio Cobre tale, the Lucea tale) still show the whole table, as told.
+- **The river maid was never seen** in "Look at the flat rock". She came and went during the first line, out of the shot. The look now takes in the rock and the shallows behind it; she fades in on "Some people say the Fair Maids comb their hair at midday" and fades away on "vanish when seen" (the look's own lines, `onLine`).
+- **"Miss Pearl tells the Lucea tale."** opened on the pool with Miss Pearl out of shot. It now opens on her by the fire, Shanice beside her.
+- **"A man was left to guard it. His ghost keeps watch still."** showed the empty hole; the ghost came on the next line. The camera now turns to the guard as the line starts: he is seen alive, is gone a moment, and returns as the pale ghost (his death is never shown).
+- **"A planter wants the golden table. Twelve yoke of oxen wait."** The camera stood inside an ox: the frame was brown. It now shows the planter in front of the two columns of oxen, with the ox-man.
+- **"The table rises. Twelve seconds"**: the second shot was a close-up of a boulder. It now looks down on the risen table with the chain's hooks reaching for it.
+- **Kemoy said "Four. Mass Rupert said one more is told in St Thomas."** Mass Rupert never says so, and one more than two is three. The line is now "More. My journal says Flat Bridge and St Thomas too." (the journal page "A tale told in many places", given in chapter 1). Kemoy is silent, so no clip changed.
+- **The library map** (models) was a hand-drawn blob. It now draws Jamaica's true coastline (Natural Earth, shared as `engine/jamaica-outline.js`, so any game's map can use it).
+
+Seen and fine: Mass Clarence's and Shanice's talks, the yoke and chain looks, Mass Rupert, Miss Pearl and the blue-hole look, the ox-man and the count, the Rio Cobre tale film and its after look, Miss Hyacinth, the book, the cutting and the end card.
+
+Still visible: Mass Clarence says "Sit with me" and stands. A tripod pole crosses the guard's shot. The washerwoman walks at the edge of the flat-rock look.
+
+**Automated checks.** `?test=all` passes every check (the autoplayer plays all six chapters, 114 camera spots, no errors). Place audit 0, layout 0, held items 0. `npm test`: 448 pass. Content lint 0. Not done: a phone held upright for the changed shots.
+
 ## Remaining review
 
-Wax and Bass, Selassie, Independence, Sangster, Eventide, Garvey and Star Ariel are reviewed above. Still to review: Golden Table, Hutchinson, Kemp's Hill, Kendal, Melissa, Morant Bay and Tacky. These games have not yet received this complete review. Their existing build/smoke results must not be reported as full visual approval.
+Wax and Bass, Selassie, Independence, Sangster, Eventide, Garvey, Star Ariel and The Golden Table are reviewed above. Still to review: Hutchinson, Kemp's Hill, Kendal, Melissa, Morant Bay and Tacky. These games have not yet received this complete review. Their existing build/smoke results must not be reported as full visual approval.
