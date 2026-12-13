@@ -687,7 +687,7 @@ async function secureRoof(P) {
   let hit = false;
   await LOOK.look({
     id: 'roof',
-    view: { p: [at.x + 0.05, at.y + 0.66, at.z + 0.42], look: [at.x, at.y + 0.06, at.z], fov: 50 },   /* close over the sheet, as from the ladder: the two arms (yours with the nail, Mr Raymond's with the hammer) come in from the edges of the frame, so no sleeve ends in mid-air (review, 13 December 2026) */
+    view: { p: [at.x + 0.3, at.y + 0.8, at.z + 0.85], look: [at.x - 0.05, at.y + 0.02, at.z - 0.05], fov: 40 },   /* over the sheet's edge, as from the ladder, near enough to see the nail and the hammer and far enough to see the roof (13 December 2026: closer, it was all zinc); the arms come in from below the frame, so no sleeve ends in mid-air */
     act: 2.45,
     reveal(k) {
       poseRoofRepair(repair, k);

@@ -299,6 +299,28 @@ Still visible: Mass Clarence says "Sit with me" and stands. A tripod pole crosse
 
 **Automated checks.** `?test=all` passes every check (the autoplayer plays all six chapters, 114 camera spots, no errors). Place audit 0, layout 0, held items 0. `npm test`: 448 pass. Content lint 0. Not done: a phone held upright for the changed shots.
 
+## Hurricane Melissa
+
+**Visual review.** All seven chapters were played in real time through `tools/review/story-shots.mjs` at 640x360 (492 frames), then chapters 1 and 2 again after the storm-film fixes (about 260 frames over several runs), chapters 3 to 7 (325 frames), and chapters 3 and 5 for the last fixes. Every talk, look and film frame was looked at.
+
+Confirmed and fixed:
+
+- **The 1951 and 1988 storm films did not show what the captions say.** Miss Ivy (1951) and Mass Clifford (1988) now come in at the door on "a knock"; Mama holds baby Winston (a wrapped bundle at her chest, new) or Delroy; on "Papa pulls a table over you all" Papa drags the table across and the family crouches under it, and in 1988 Dad brings the mattress down over Mama and Delroy. The crouch clip (`Duck2`) ducks and stands up again every 1.5 s, so it is stopped at its lowest point; a person who has a part in the scene is kept out of the general panic poses. The table and mattress are kept out of the scenery merger (`noBatch`) so they can move.
+- **The "Hold on!" button covered the scene.** It now sits at the bottom right.
+- **The hall night film stayed on the supply table.** It now shows the hall at evening and then the sleepers on their mattresses, with the lights low.
+- **Radio look:** a palm trunk filled the frame; the radio now fills it.
+- **Roof look:** first the sleeves floated in mid-air, then (closer) the frame was all zinc. It now shows the nail going in and the hammer strike over the sheet's edge.
+- **The fallen mango tree's root plate** was a flat disc, then a spiky ball. It is now a torn, lumpy plate of earth, thicker at the bottom, with short broken roots in its face, thin roots curling back from the rim and thick ones trailing into the pit; the look is three-quarter and the clods fall. (Two clods floated before the look; the place audit found them.)
+- **Mum walked into the house look.** She waits by the lane during it.
+- **"Go and switch it on" had no close-up.** It is now a look: the switch, a click, the porch bulb coming on, Mum cheering. The bulb stays on afterwards.
+- **The helicopter film** ended on a pole; it now ends on the water truck.
+
+Seen and fine: every talk in all seven chapters, the water-drum and window-board looks, the radio card, the house look, the plan board, the end.
+
+Still visible: "The soldiers and the volunteers come from many places" shows no soldiers. In the hall storm, "Everyone moves to the middle" is hard to read past Pastor Gayle in the foreground. During "Night. The hall is full of sleeping people" two people are still walking about. Andre's third choice is cut off at 640x360 (the box scrolls). The baby's cry is a known missing sound.
+
+**Automated checks.** Place audit 0 (9 places), layout 0, held items 0. `npm test`: 449 pass. Content lint: nothing new. `?test=all` passes every check (the autoplayer plays all seven chapters with no errors). Not done: a phone held upright for the changed shots; the sound has not been listened to.
+
 ## Remaining review
 
-Wax and Bass, Selassie, Independence, Sangster, Eventide, Garvey, Star Ariel and The Golden Table are reviewed above. Still to review: Hutchinson, Kemp's Hill, Kendal, Melissa, Morant Bay and Tacky. These games have not yet received this complete review. Their existing build/smoke results must not be reported as full visual approval.
+Wax and Bass, Selassie, Independence, Sangster, Eventide, Garvey, Star Ariel, The Golden Table and Hurricane Melissa are reviewed above. Still to review: Hutchinson, Kemp's Hill, Kendal, Morant Bay and Tacky. These games have not yet received this complete review. Their existing build/smoke results must not be reported as full visual approval.

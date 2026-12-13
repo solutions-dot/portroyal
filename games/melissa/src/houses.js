@@ -188,14 +188,21 @@ export function fallenTree({ len = 7.5, seed = 1 } = {}) {   /* a big tree on it
   const plate = new THREE.Mesh(pg, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true })); plate.position.set(RX, RY, 0); g.add(plate); plate.castShadow = true;
   const rootMat = new THREE.MeshStandardMaterial({ color: 0x5a4330, roughness: 0.95 });
   const rootOut = (len0, r0, from, dir) => { const L = len0, c = new THREE.Mesh(new THREE.CylinderGeometry(r0 * 0.25, r0, L, 6, 3), rootMat); const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize()); c.quaternion.copy(q); c.position.copy(from).addScaledVector(dir.clone().normalize(), L / 2); g.add(c); };
-  for (let i = 0; i < 22; i++) {   /* roots from the rim, spreading out in the plate's plane and bending back */
-    const a = (i / 22) * PI * 2 + r() * 0.2; if (Math.sin(a) < -0.75) continue;   /* none into the ground */
-    const rr = 1.15 + r() * 0.15, from = new THREE.Vector3(RX - 0.05, RY + Math.sin(a) * rr, Math.cos(a) * rr);
-    rootOut(0.5 + r() * 0.9, 0.035 + r() * 0.06, from, new THREE.Vector3(-0.35 - r() * 0.4, Math.sin(a), Math.cos(a)));
+  /* roots (13 December 2026: long straight spikes all round made it a sea urchin): most of a root plate's roots are torn off short at its face and
+     rim; a few thick ones trail from the bottom edge back into the pit, and thin ones hang down from the rim */
+  const bent = (pts, r0) => { const c = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 10, r0, 6, false), rootMat); g.add(c); return c; };
+  for (let i = 0; i < 16; i++) {   /* thin roots from the rim, curling back towards the trunk and drooping */
+    const a = (i / 16) * PI * 2 + r() * 0.3; if (Math.sin(a) < -0.6) continue;
+    const rr = 1.1 + r() * 0.1, y0 = RY + Math.sin(a) * rr, z0 = Math.cos(a) * rr, L = 0.25 + r() * 0.35;
+    bent([new THREE.Vector3(RX + 0.05, y0, z0), new THREE.Vector3(RX + 0.1 + L * 0.3, y0 + Math.sin(a) * L * 0.35 - L * 0.2, z0 + Math.cos(a) * L * 0.35), new THREE.Vector3(RX + 0.15 + L * 0.6, y0 + Math.sin(a) * L * 0.4 - L * 0.55, z0 + Math.cos(a) * L * 0.45)], 0.012 + r() * 0.012);
   }
-  for (let i = 0; i < 14; i++) {   /* broken roots sticking out of the face */
-    const a = r() * PI * 2, rr = r() * 1.0, from = new THREE.Vector3(RX - 0.3, RY + Math.sin(a) * rr * 0.9, Math.cos(a) * rr);
-    rootOut(0.25 + r() * 0.5, 0.03 + r() * 0.05, from, new THREE.Vector3(-1, Math.sin(a) * 0.5 + (r() - 0.5) * 0.4, Math.cos(a) * 0.5));
+  for (let i = 0; i < 4; i++) {   /* thick main roots torn from the bottom edge, running down into the pit */
+    const z0 = (i - 1.5) * 0.45 + (r() - 0.5) * 0.15, y0 = RY - 1.05 - r() * 0.15;
+    bent([new THREE.Vector3(RX - 0.15, y0 + 0.1, z0), new THREE.Vector3(RX - 0.5, y0 - 0.15, z0 * 1.1), new THREE.Vector3(RX - 0.85 - r() * 0.3, 0.06, z0 * 1.2)], 0.05 + r() * 0.03);
+  }
+  for (let i = 0; i < 18; i++) {   /* broken root ends in the face, short and pointing a little down */
+    const a = r() * PI * 2, rr = Math.sqrt(r()) * 1.0, from = new THREE.Vector3(RX - 0.3, RY + Math.sin(a) * rr * 0.9, Math.cos(a) * rr);
+    rootOut(0.06 + r() * 0.16, 0.015 + r() * 0.03, from, new THREE.Vector3(-1, -0.25 + (r() - 0.5) * 0.4, (r() - 0.5) * 0.4));
   }
   for (let i = 0; i < 6; i++) { const st = new THREE.Mesh(new THREE.DodecahedronGeometry(0.06 + r() * 0.07, 0), solid(0x8a8478, 0.9)); st.position.set(RX - 0.32 - r() * 0.1, RY - 0.4 + r() * 1.2, (r() - 0.5) * 1.8); g.add(st); }   /* stones in the earth */
   const pit = new THREE.Mesh(new THREE.CircleGeometry(1.0, 20), solid(0x2e2016, 1)); pit.rotation.x = -PI / 2; pit.scale.set(0.75, 1.35, 1); pit.position.set(RX - 0.95, 0.025, 0); g.add(pit);   /* the hole it came out of */
