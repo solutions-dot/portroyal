@@ -173,3 +173,16 @@ export function standSpot(n, blocked, others = [], radii = [1.3, 1.6, 1.0, 2.0])
   }
   return null;
 }
+
+/* useSpot(a, from, blocked): where a player stands to use a thing at (a.x, a.z) that answers within a.r metres (a table, a hatch, a notice): back from it
+   toward where they came from, about two thirds of the way to the edge of its reach, sweeping round when that is inside a wall. Review scripts and the
+   checks adapter stand the player here before they press the action, as a child walks up, so a close-up framed from the player (frameOf) has a real
+   direction to come from (13 December 2026, Garvey: a review hook stood the player on the Declaration's own spot, and its close-up showed bare wood). */
+export function useSpot(a, from, blocked = () => false) {
+  const r = Math.max(0.7, (a.r || 1.2) * 0.65), a0 = from ? Math.atan2(from.x - a.x, from.z - a.z) : (a.ry ?? 0);
+  for (const d of [r, r * 0.8, r * 1.15]) for (let k = 0; k < 12; k++) {
+    const t = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (Math.PI / 6), x = a.x + Math.sin(t) * d, z = a.z + Math.cos(t) * d;
+    if (!blocked(x, z, 0.3)) return [x, z];
+  }
+  return [a.x, a.z];
+}

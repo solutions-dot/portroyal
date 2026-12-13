@@ -6,6 +6,7 @@ import { auditCourse } from "../../../engine/audit-course.js";
 import { auditPassage, passageSpots } from "../../../engine/audit-passage.js";
 import { createStory, checkFlow, needList } from "../../../engine/story.js";
 import { checkAll, reachIssues, CHECKS } from "../../../engine/checks.js";
+import { storyNext } from "../../../engine/story-next.js";
 import ANIM_CLIPS from "../anim-clips.json";
 import { clipNames } from "../../../engine/laterclips.js";
 import {
@@ -37,6 +38,7 @@ export async function dev(A) {
   window.__gripTick = gripTick;
   A.checkAdapter = makeAdapter(A);
   A.checkTables = CHECK_TABLES;
+  Object.assign(A.checkAdapter, storyNext(A, STEPS));   /* next() and busy() for review tools (engine/story-next.js) */
   window.__adapter = A.checkAdapter;
   window.__tables = CHECK_TABLES;
   const emit = (lines) => {

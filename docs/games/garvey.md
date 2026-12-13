@@ -66,6 +66,7 @@ All eight chapters are built, so what remains is quality work, roughly in this o
 6. **Third-person view** (V key) and a teen body for the hero.
 7. **Window views.** Most rooms show the same leafy yard through the windows.
 8. **Menu and phone checks** after any change: `?test=all`, the autoplayers and one phone screenshot per chapter.
+9. **Visual review, 13 December 2026** (`docs/reviews/visual-guidance-20261212.md`, "Marcus Garvey"): fixed the standing-up line (now "Marcus Garvey speaks to the whole room.", re-recorded), neighbours walking through a doorway talk, the press-room talks seen through the pressman, the deck look's loose rail, the gramophone out of shot, and three look close-ups that missed their subject; the Declaration sheet now has its printed heading. Still open: two passengers stand to the engineer's left in his dock talk (his face and hands are clear), and the deck's wheel, bell and whistle are small action buttons with a toast, not close-ups.
 
 ## Checks (16 November 2026)
 

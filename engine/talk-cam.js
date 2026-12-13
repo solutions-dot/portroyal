@@ -80,8 +80,12 @@ const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a
    continuously"). The two are now blended: the midpoint only while their back is to us (smooth over the turn), and only while both heads fit the
    frame together. Two people far apart (the midpoint is empty wall between them) are never averaged: the view goes to the one who speaks. */
 const MID_SEP = [0.55, 0.9];   /* radians between the two heads, seen from the eye: fully the midpoint below the first, not at all above the second */
+export const FOCUS_NEAR = 1.0;   /* a line's speaker nearer your eye than this is not swung to either: the lens would fill with the side of their head
+   (13 December 2026, Garvey's press room: you stood by the pressman to talk to Marcus Garvey, and the pressman's line was a frame of his neck). The view
+   stays on the person you tapped; the speaker's voice and gesture still play. */
 function focusHead(body, eye, tapped) {
   const h = speakerHead(body); if (h && tapped && Math.hypot(h.x - tapped.x, h.z - tapped.z) > FOCUS_FAR) return tapped;
+  if (h && tapped && eye && Math.hypot(h.x - eye.x, h.z - eye.z) < FOCUS_NEAR) return tapped;
   if (!h || !eye || !tapped || !body.rotation) return h;
   const fx = Math.sin(body.rotation.y), fz = Math.cos(body.rotation.y), tx = eye.x - h.x, tz = eye.z - h.z, d = Math.hypot(tx, tz) || 1;
   const away = 1 - smooth(-0.45, -0.15, (fx * tx + fz * tz) / d);   /* 1 with their back to us, 0 facing us, eased between */
