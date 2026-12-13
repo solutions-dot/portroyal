@@ -166,6 +166,27 @@ test('Rose Hall window uses world Z for facing and world Y for obstruction', t =
   assert.equal(clicks, 1);
 });
 
+test('while Automatic Look is on, the Look button keeps out of sight until the look has had time to start by itself', t => {
+  let now = 0;
+  t.mock.method(performance, 'now', () => now);
+  const old = globalThis.document;
+  t.after(() => { if (old === undefined) delete globalThis.document; else globalThis.document = old; });
+  globalThis.document = { querySelectorAll: () => [], body: { matches: () => false } };
+  const camera = new PerspectiveCamera(), scene = new Scene();
+  camera.position.set(6.8, 1.58, -5.2);
+  const cls = new Set(), classList = { toggle: (c, on) => { if (on) cls.add(c); else cls.delete(c); }, remove: (c) => cls.delete(c) };
+  const zemi = { at: [6.8, -5.2], view: { p: [7.3, 1.05, -5.6], look: [10.3, 0.42, -4.2] } };
+  const player = { x: 6.8, z: -5.2, yaw: Math.PI / 2, pitch: 0 };   // facing away, so it cannot start by itself
+  const button = { textContent: 'Look inside', getClientRects: () => [1], click: () => {}, classList };
+  for (; now <= 1500; now += 100) autoLook(player, camera, scene, button, zemi, 'zemi-wait', zemi.at);
+  assert.ok(cls.has('auto-wait'), 'hidden at first: the goal says what to look at');
+  for (; now <= 2600; now += 100) autoLook(player, camera, scene, button, zemi, 'zemi-wait', zemi.at);
+  assert.ok(!cls.has('auto-wait'), 'it comes back as the manual way when the look has not started');
+  button.textContent = 'Pick up the hat';
+  autoLook(player, camera, scene, button, zemi, 'hat', zemi.at);
+  assert.ok(!cls.has('auto-wait'), 'a button that is not a Look always shows');
+});
+
 test('a Look with only a stand spot aims at its close-up, so facing away does not fire it', t => {
   let now = 0, clicks = 0;
   t.mock.method(performance, 'now', () => now);
