@@ -16,7 +16,7 @@ const _l = new THREE.Vector3(), _r = new THREE.Vector3(), _g = new THREE.Vector3
   _y = new THREE.Vector3(), _z = new THREE.Vector3(), _p = new THREE.Vector3(), _m = new THREE.Matrix4(), _inv = new THREE.Matrix4(), UP = new THREE.Vector3(0, 1, 0);
 const palm = (model, side) => model.getObjectByName('mixamorig' + side + 'HandMiddle1') || model.getObjectByName('mixamorig' + side + 'Hand');
 
-export function pushLoad(model, obj, { grip = [-0.70, 0.27, 0], wheel = [0.63, 0, 0] } = {}) {
+export function pushLoad(model, obj, { grip = [-0.70, 0.27, 0], wheel = [0.63, 0, 0], maxTip = 0.95 } = {}) {   /* maxTip: the steepest the grips-to-wheel line goes (radians); hands raised higher lift the barrow with them, the wheel off the ground, never standing it on end (owner, 13 December 2026) */
   const G = new THREE.Vector3(...grip), C = new THREE.Vector3(...wheel), span = G.distanceTo(C), tilt = Math.atan2(G.y - C.y, C.x - G.x);   /* the barrow's own slope from grips down to the wheel's foot */
   const L = palm(model, 'Left'), R = palm(model, 'Right'); if (!L || !R || !obj) return null;
   obj.matrixAutoUpdate = false; model.add(obj);
@@ -26,8 +26,8 @@ export function pushLoad(model, obj, { grip = [-0.70, 0.27, 0], wheel = [0.63, 0
     L.getWorldPosition(_l); R.getWorldPosition(_r); _g.copy(_l).add(_r).multiplyScalar(0.5);   /* the grips: midway between the palms */
     const ground = model.getWorldPosition(_p).y, h = Math.max(0, _g.y - ground);
     _f.set(0, 0, 1).transformDirection(model.matrixWorld); _f.y = 0; _f.normalize();   /* the way the body faces, flat */
-    const d = Math.sqrt(Math.max(0.0225, span * span - h * h));   /* how far ahead of the hands the wheel meets the ground */
-    _c.copy(_g).addScaledVector(_f, d); _c.y = ground;
+    const hT = Math.min(h, span * Math.sin(maxTip)), d = Math.sqrt(Math.max(0.0225, span * span - hT * hT));   /* how far ahead of the hands the wheel meets the ground (above maxTip it is lifted, h - hT) */
+    _c.copy(_g).addScaledVector(_f, d); _c.y = ground + (h - hT);
     _x.copy(_c).sub(_g).normalize();                                /* grips to wheel, in the world */
     _z.crossVectors(_x, UP).normalize(); _x.applyAxisAngle(_z, tilt); /* lift by the barrow's own slope: this is its long axis (+x) */
     _z.crossVectors(_x, UP).normalize(); _y.crossVectors(_z, _x).normalize();

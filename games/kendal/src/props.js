@@ -138,10 +138,16 @@ export function crate(s = 0.6, c = 0x8a6a42) {   /* a slatted crate: boards with
 export function sack(c = 0xb09a6a) { return makeSack({ material: solid(c, 1), seed: (c >> 4) & 7 }); }   /* the engine's cloth sack (engine/sack.js): it was a cylinder with a cap */
 /* a picnic hamper: a woven basket wider than it is deep, a flat woven lid with a strap, and a bail handle over the top. Its handle is 0.52 above the ground. */
 /* a load of red earth heaped in a wheelbarrow's tray (the same red as the railway bank), in the barrow's own frame (engine/propmodels.js 'barrow': long side along +x) */
-export function earthHeap() {
-  const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: 0x9a5a38, roughness: 1, flatShading: true }), geo = new THREE.IcosahedronGeometry(1, 1), p = geo.attributes.position;
-  for (let i = 0; i < p.count; i++) { const y = p.getY(i); p.setY(i, y < 0 ? y * 0.15 : y * (0.9 + 0.2 * Math.sin(i * 2.3))); }   /* flat below, lumpy on top */
-  geo.computeVertexNormals(); const h = new THREE.Mesh(geo, m); h.scale.set(0.3, 0.13, 0.13); h.position.set(-0.02, 0.4, 0); h.castShadow = true; g.add(h); g.userData.noBatch = true; return g;
+export function earthHeap() {   /* a heaped load in engine/barrow.js navvyBarrow's tray (owner, 13 December 2026: the barrow looked "sketchy"): a lumpy mound to the brim, clods and a few stones on top */
+  const g = new THREE.Group(), r = rng(31), mound = new THREE.IcosahedronGeometry(1, 2), p = mound.attributes.position;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 0.86 + 0.28 * Math.abs(Math.sin(x * 7.1 + z * 5.3) * Math.cos(y * 4.7 + x * 2.9)); p.setXYZ(i, x * k, y < 0 ? y * 0.1 : y * k, z * k); }
+  mound.computeVertexNormals(); const earth = new THREE.MeshStandardMaterial({ color: 0x9a5a38, roughness: 1, flatShading: true }), wetter = new THREE.MeshStandardMaterial({ color: 0x7e4a2e, roughness: 1, flatShading: true });
+  const h = new THREE.Mesh(mound, earth); h.scale.set(0.4, 0.17, 0.25); h.position.set(-0.04, 0.34, 0); h.castShadow = true; g.add(h);
+  for (let i = 0; i < 9; i++) { const c = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 0), i % 3 ? earth : wetter), sc = 0.035 + r() * 0.04; c.scale.set(sc, sc * 0.7, sc); c.rotation.set(r() * 3, r() * 3, 0);
+    const a = r() * Math.PI * 2, d = r() * 0.7; c.position.set(-0.04 + Math.cos(a) * 0.3 * d, 0.34 + 0.15 * (1 - d * d) + sc * 0.3, Math.sin(a) * 0.18 * d); c.castShadow = true; g.add(c); }
+  const stone = new THREE.MeshStandardMaterial({ color: 0x8a8478, roughness: 0.9, flatShading: true });
+  for (let i = 0; i < 4; i++) { const s = new THREE.Mesh(new THREE.DodecahedronGeometry(0.022 + r() * 0.015, 0), stone); s.position.set(-0.2 + r() * 0.34, 0.4 + r() * 0.08, -0.12 + r() * 0.24); g.add(s); }
+  g.userData.noBatch = true; return g;
 }
 export function hamper(c = 0xa8803c) {
   const g = grp(), wv = std(T.weave([3, 1]), 0.95, { color: new THREE.Color(c).multiplyScalar(1.5) }), rim = solid(new THREE.Color(c).multiplyScalar(0.7).getHex(), 1), b = cyl(0.3, 0.26, 0.3, wv, 0, 0.15, 0, g, 14); b.scale.z = 0.72;

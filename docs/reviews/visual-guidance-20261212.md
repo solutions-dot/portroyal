@@ -346,9 +346,16 @@ Confirmed and fixed:
 
 Seen and fine: the chapter 1 talks, Mr Abel walking over to talk, the brake looks, the night window looks, the chapter 7 talks.
 
-Still visible: in "Gran squeezes your hand" the seat back fills the right of the frame and your own hand is not shown.
+Second pass (owner, 13 December 2026), each checked in screenshots afterwards:
+- **Barrow on the road:** the bought model looked rough and the navvy spun round on the spot with it. It is now a wooden barrow built in code (`engine/barrow.js`), he turns in a half circle at each end (`spec.arc`, `engine/ambient.js`), and tipping out no longer stands the barrow on end (`maxTip`). Seen in a camera that follows him through the turn and the tip.
+- **Ride scenery:** the rides showed flat grass and a few trees. Marsh pools with reeds and egrets, roadside towns, churches and banana groves, wooded hills with rock cuttings and bamboo, and a beach, sea and canoes now pass the windows; the 1845 water stop stands on a girder bridge over the Rio Cobre (a stand-in, listed in the game's doc). The first rock cutting read as a pale blank wall and was remade twice before it read as stone.
+- **"Gran squeezes your hand":** seen face-on from the facing seat; no seat back in the frame, landscape and portrait.
+- **Portrait:** chapters 2, 4, 6 and 7 played again at 360x640: the 1845 platform, Gran, the lamp scene's helpers, dawn and the memorial all stay in frame.
+- **Sound:** no voiced line was changed, and every Narrator clip has its word times (`tests/read-card.mjs`). Nobody has listened.
 
-**Automated checks.** Place audit 0 in all nine places (it first found two platform people pushed into the carriage by the spread step, and the hidden carried girl judged as seated; both fixed), layout 0, held items 0. The autoplayer (`?auto=1`) plays all seven chapters with no errors. `npm test`: 449 pass. Content lint: nothing new. One `?test=all` run stalled its autoplay step at stage 20 (the 1845 station) while the standalone autoplayer and the story-shots runs pass it; a second `?test=all` run was started to see whether it repeats. Its other counts are the existing ones: five faces at the crash site just under the brightness line (72 to 74, needs 75) and the draw-call budget in five places. Not done: a phone held upright for the changed shots; the sound.
+Still visible: your own hand is not shown when Gran reaches for it.
+
+**Automated checks.** Place audit 0 in all nine places (it first found two platform people pushed into the carriage by the spread step, and the hidden carried girl judged as seated; both fixed), layout 0, held items 0. The autoplayer (`?auto=1`) plays all seven chapters with no errors. `npm test`: 449 pass. Content lint: nothing new. One `?test=all` run stalled its autoplay step at stage 20 (the 1845 station) while the standalone autoplayer and the story-shots runs pass it; a second `?test=all` run was started to see whether it repeats. Its other counts are the existing ones: five faces at the crash site just under the brightness line (72 to 74, needs 75) and the draw-call budget in five places. After the second pass: audit, layout and held 0 again, `npm test` 449 pass, lint nothing new. The second `?test=all` run did not stall (autoplay 0). Not done: listening to the sound.
 
 ## Remaining review
 

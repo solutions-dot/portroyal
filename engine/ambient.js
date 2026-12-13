@@ -21,6 +21,8 @@
      watch    stand and look toward spec.at with small shifts of weight and stance, and an odd reaction (spec.react: ['Clap', 'Point']).
      errand   walk from spec.from to spec.to carrying something (spec.walk, e.g. 'CarryBagWalk'), wait, and walk back. With spec.drop they put it
               down at spec.to and fetch another at spec.from; spec.put(n) lets the game leave what they put down on the ground.
+              spec.arc (metres): they turn round by walking a half circle of that radius, to the free side (spec.arcToward [x, z]: a point on the side
+              to try first), not on the spot (a pushed barrow).
               spec.hand ({ start, step, land, end }, from engine/carryload.js) moves the load with the bend itself: it goes down between the hands and stays on the
               ground, or is lifted from the ground between the hands, so a load is never switched on or off in mid-air (owner, 28 November 2026).
      play     a child running, stopping for joy and chasing (spec.chase: another child) in spec.area, slower near the player.
@@ -238,8 +240,20 @@ export function createAmbient(opts = {}) {
     const a = n.amb; a.goal = g; a.route = route || routeTo(n, g); if (!a.route) { a.goal = null; return false; }
     { let L = 0, px = n.x, pz = n.z; for (const [x, z] of a.route) { L += Math.hypot(x - px, z - pz); px = x; pz = z; } if (L < 0.4) { a.route = null; a.goal = null; return false; } }   /* a trip of a step or less is not a walk: no walking clip for it (a girl in New Nanny Town walked in place, sent to where she stood, 30 November 2026) */
     a.running = run; a.st = 'walk'; a.blockedT = 0; a.waitT = 0;
-    const want = Math.atan2(a.route[0][0] - n.x, a.route[0][1] - n.z); if (n.m && Math.abs(wrap(want - n.m.rotation.y)) > 2.0 && !onKeepOff(keepOff(), n.x, n.z, a.r)) { const r0 = a.route, g0 = a.goal; stand(n); a.route = r0; a.goal = g0; a.st = 'turn'; a.turnTo = want; a.turnT = 0; a.glance = { yaw: want, t: 1.4 };   /* stand() clears the route, so it is kept across it (the walk after the turn had nowhere to go); the head leads the turn */ return true; }   /* turn round on the spot first: no backwards walk */
+    const want = Math.atan2(a.route[0][0] - n.x, a.route[0][1] - n.z);
+    if (n.m && a.spec.arc && Math.abs(wrap(want - n.m.rotation.y)) > 2.0) { const arc = arcRound(n, a.spec.arc, a.route[a.route.length - 1], a.spec.arcToward); if (arc) { a.route = arc; a.turnTo = undefined; a.walking = true; play(n, walkClip(n)); return true; } }   /* spec.arc (metres): someone pushing a thing (a barrow) walks round in a half circle, never turning it on the spot (owner, 13 December 2026: "the turn he does to turn around with it is awkward") */
+    if (n.m && Math.abs(wrap(want - n.m.rotation.y)) > 2.0 && !onKeepOff(keepOff(), n.x, n.z, a.r)) { const r0 = a.route, g0 = a.goal; stand(n); a.route = r0; a.goal = g0; a.st = 'turn'; a.turnTo = want; a.turnT = 0; a.glance = { yaw: want, t: 1.4 };   /* stand() clears the route, so it is kept across it (the walk after the turn had nowhere to go); the head leads the turn */ return true; }   /* turn round on the spot first: no backwards walk */
     a.turnTo = undefined; a.walking = true; play(n, walkClip(n)); return true;
+  }
+  /* a half circle of radius R from where n stands, turning to whichever side is free, then straight on to g: [[x, z], ...], or null (no room) */
+  function arcRound(n, R, g, toward) {   /* toward [x, z]: a point on the side to turn to first (ground the walls do not cover, such as a bank's step) */
+    const ry = n.m.rotation.y, fx = Math.sin(ry), fz = Math.cos(ry), first = toward && ((toward[0] - n.x) * fz - (toward[1] - n.z) * fx) < 0 ? -1 : 1;
+    for (const RR of [R, R * 0.7]) for (const sd of [first, -first]) { const R = RR, sx = fz * sd, sz = -fx * sd, cx = n.x + sx * R, cz = n.z + sz * R, pts = [];   /* the wide half circle, else a tighter one */
+      for (let k = 1; k <= 6; k++) { const t = (k / 6) * Math.PI; pts.push([cx - sx * R * Math.cos(t) + fx * R * Math.sin(t), cz - sz * R * Math.cos(t) + fz * R * Math.sin(t)]); }
+      const all = [[n.x, n.z], ...pts]; let ok = pts.every(([x, z]) => solidFree(x, z, n.amb.r * 0.8));
+      for (let i = 1; ok && i < all.length; i++) ok = lineFree(all[i - 1], all[i], n.amb.r * 0.8 - 0.04);
+      if (ok && lineFree(pts[pts.length - 1], g, n.amb.r * 0.8 - 0.04)) return [...pts, g.slice()]; }
+    return null;
   }
   /* one frame of walking along the route: slow on sharp turns, yield to the right, wait, then find another way */
   function walkStep(n, dt) {

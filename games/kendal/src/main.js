@@ -42,11 +42,12 @@ import { playInstrument, handInside, armLegGap } from '../../../engine/instrumen
 import { placeMusic } from '../../../engine/placemusic.js';
 /* the beach's mento band: an original tune made for the game (tools/audio/make-mento.py, docs/games/kendal.md) */
 const BAND = placeMusic('music/mento-band.mp3', { gain: 0.38 });
-import { pushLoad } from '../../../engine/pushload.js';   /* a wheelbarrow pushed by a navvy: handles in the hands, wheel on the ground */
+import { pushLoad } from '../../../engine/pushload.js';
+import { navvyBarrow } from '../../../engine/barrow.js';   /* a wheelbarrow pushed by a navvy: handles in the hands, wheel on the ground */
 import { loadProps, propModel } from '../../../engine/propmodels.js';
 import { carryLoad } from '../../../engine/carryload.js';   /* a carried load goes down on the ground and is taken up with the bend (docs/ENGINE.md, "Carried loads") */
 import { G, T, makeSky, ease, clamp01, lerp, rng, batchStatic } from './gfx.js';
-import { ENV, mixEnv, makeRig, TRACK_Y } from './common.js';
+import { ENV, mixEnv, makeRig, TRACK_Y, riverBridge } from './common.js';
 import { makeSmoke, spin } from './trains.js';
 import { lantern, hamper, earthHeap, bucket, bananaBunch, flowers, attach, hold, suitcase, guitar, banjo, PM } from './props.js';
 import { flowerBunch } from '../../../engine/plants.js';   /* the flower you take from Miss Joy's basket and lay at the monument */
@@ -193,7 +194,7 @@ function makeBody(s) {
   if (!seated && !s.noSpread) spreadArms(m, /^(woman|girl|guide)/.test(s.base) ? 0.15 : s.base === 'man_suit' ? 0.11 : 0.05);   /* arms hang clear of skirts and jackets (engine/grip.js) */
   if (s.life && s.life.push) {   /* a pushed barrow (engine/pushload.js): its handles in the hands, its wheel on the ground, in every clip; earth in it on the way to the tip */
     s.life.show = (n, on) => { m.userData.loadOn = on; if (m.userData.heap) m.userData.heap.visible = on; };   /* set now: engine/ambient.js copies the spec when the person is added */
-    loadProps([s.life.push]).then(() => { const b = propModel(s.life.push); if (!b) return; const heap = earthHeap(); b.add(heap); heap.visible = !!m.userData.loadOn; m.userData.heap = heap; pushLoad(m, b); }); }
+    { const b = navvyBarrow({ seed: 11 }); const heap = earthHeap(); b.add(heap); heap.visible = !!m.userData.loadOn; m.userData.heap = heap; pushLoad(m, b); } }   /* the wooden navvy barrow built in code (engine/barrow.js, 13 December 2026), in place of the downloaded model */
   const load = s.life && s.life.load; if (load) {   /* a load carried by a background worker: engine/carryload.js moves it with the bend, so it is put down on the ground and taken up from it (owner, 28 November 2026) */
     const sheet = { obj: null, make: null, lift: 0, held: 0.15 }, bunch = () => { const w = new THREE.Group(), o = bananaBunch(0.9); o.rotation.z = PI / 2; w.add(o); w.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(o), c = bb.getCenter(new THREE.Vector3()); o.position.set(-c.x, -c.y, -c.z); w.userData.half = bb.getSize(new THREE.Vector3()).y / 2; return w; };   /* the bunch lies centred on the head, not hung out to one side from its stalk end (owner, 21 Nov 2026) */
     if (load === 'basket') { const o = hamper(0x9a7a48); o.userData.noBatch = true; hold(m, 'Head', o, GRIP.basket); steadyLoad(m, o); Object.assign(sheet, { obj: o, make: () => hamper(0x9a7a48) }); }
@@ -456,7 +457,7 @@ const LOOK = makeLooks({ scene, level: (face) => { state.pitch = 0; if (face && 
   eye: () => ({ x: state.x, y: EYE - (sitting ? 0.35 : 0), z: state.z, yaw: state.yaw, pitch: state.pitch }) });
 if (LOOKDEV) LOOK.pauseAt = +(new URLSearchParams(location.search).get('k') || 0.5);
 if (__DEV__) window.__K = { PL, get cur() { return cur; }, state, LOOK, band: () => P_().npcs.filter((n) => n.m.userData.instrument).map((n) => { const m = n.m, it = m.userData.instrument, w = (b) => { const o = m.getObjectByName('mixamorig' + b); return o ? o.getWorldPosition(new THREE.Vector3()).toArray() : null; }; return { kind: it.userData.instrument, L: (() => { const list = []; const r = handInside(m, 'Left', it, { step: 1, list }); r.list = list.slice(0, 6); return r; })(), R: handInside(m, 'Right', it), gap: (() => { const i = {}; const g = armLegGap(m, undefined, undefined, i); return [g, i]; })(), box: it.userData.instrument === 'rumba' ? [handInside(m, 'Left', it, { arm: true }).n, handInside(m, 'Right', it, { arm: true }).n, it.userData.reachOut, it.userData.knees] : null, lh: w('LeftHand'), rh: w('RightHand'), head: w('Head'), pos: [m.position.x, m.position.y, m.position.z], ry: m.rotation.y }; }), cam: (p, l, fov) => { DEVCAM = p ? { p, l, fov } : null; }, heldCheck: (n) => auditHeldClip(n.id || n.base, n.m, n.m.userData.held || [], { after: gripTick }), byId: (id) => byId(id), get P() { return P_(); }, get lampShown() { return lampMesh.visible; },
-  talk: (id) => startTalk(byId(id)), hamper: () => theHamper, hamperDown: () => setHamperDown(true), begin: (i, st) => { startGame(true); return beginChapter(i, st); }, get stage() { return stage; }, get RIDE() { return RIDE; }, env: (name) => setEnv(ENV[name]), lamp: () => { story.lamp = true; updateLamp(); }, get bars() { return document.body.classList.contains('cine') || !!document.querySelector('.bars.on'); } };   /* dev: start a chapter at a step, and read the ride, for the review scripts */
+  talk: (id) => startTalk(byId(id)), granReach: (s) => granReach(s), rideTheme: (t) => setRigTheme(P_(), t), bridge: () => P_().rig.landmark(riverBridge(), -RIDE.v / RIDE.accel), hamper: () => theHamper, hamperDown: () => setHamperDown(true), begin: (i, st) => { startGame(true); return beginChapter(i, st); }, get stage() { return stage; }, get RIDE() { return RIDE; }, env: (name) => setEnv(ENV[name]), lamp: () => { story.lamp = true; updateLamp(); }, get bars() { return document.body.classList.contains('cine') || !!document.querySelector('.bars.on'); } };   /* dev: start a chapter at a step, and read the ride, for the review scripts */
 
 /* ---------- goal, hint, sound ---------- */
 let stage = 0, best = 0, goalText = '', goalTimer = 0, hintTimer = 0;
@@ -815,7 +816,7 @@ ON[23] = async () => {
   const finish = storyScene(() => {
     RIDE.v = RIDE.target = 0; RIDE45.busy = false; setStage(23.5); resumeFirstTrain();
   }, ['The Governor takes his seat. The whistle blows!', 'The train jerks forward. The crowd cheers!', 'Out across wet, marshy land, on a raised bank.', 'At the new bridge over the Rio Cobre, the engine stops for water.']);
-  if (await run([[200, () => { say('The Governor takes his seat. The whistle blows!', 3200); SFX.whistleSteam(1.0); SFX.hiss(1.4); }], [3200, () => { RIDE.target = 4; say('The train jerks forward. The crowd cheers!', 3400); SFX.cheer(); turnView(-PI * 0.72, 1.4); }], [3600, () => { RIDE.target = 8; turnView(PI / 2, 2.2); }], [400, () => { RIDE.target = 10; say('Out across wet, marshy land, on a raised bank.', 3600); }], [5500, () => { RIDE.target = 0; say('At the new bridge over the Rio Cobre, the engine stops for water.', 4200); SFX.steamStop(); }], [900, () => { const k0 = [state.x, 1.32, state.z]; cut(k0, [-1.0, 1.28, 0.2], [-2.4, 1.1, 0], [-2.72, 0.85, 0], 2.8); }], [3000, () => {}]]))   /* the camera goes to the water boy and his bucket, so you see what the stop is for before the task begins */ finish();
+  if (await run([[200, () => { say('The Governor takes his seat. The whistle blows!', 3200); SFX.whistleSteam(1.0); SFX.hiss(1.4); }], [3200, () => { RIDE.target = 4; say('The train jerks forward. The crowd cheers!', 3400); SFX.cheer(); turnView(-PI * 0.72, 1.4); }], [3600, () => { RIDE.target = 8; turnView(PI / 2, 2.2); }], [400, () => { RIDE.target = 10; say('Out across wet, marshy land, on a raised bank.', 3600); }], [5500, () => { RIDE.target = 0; { const P = P_(); if (P.rig && P.rig.landmark) P.rig.landmark(riverBridge(), -RIDE.v / RIDE.accel); }   /* the bridge slides in and stops under the train (common.js riverBridge) */ say('At the new bridge over the Rio Cobre, the engine stops for water.', 4200); SFX.steamStop(); }], [900, () => { const k0 = [state.x, 1.32, state.z]; cut(k0, [-1.0, 1.28, 0.2], [-2.4, 1.1, 0], [-2.72, 0.85, 0], 2.8); }], [3000, () => {}]]))   /* the camera goes to the water boy and his bucket, so you see what the stop is for before the task begins */ finish();
 };
 async function resumeFirstTrain() {
   if (!(await waitFor(() => stage === 23.6))) return;
@@ -884,7 +885,7 @@ for (const ev of ['pointerdown', 'pointerup', 'pointerleave', 'pointercancel']) 
 addEventListener('keydown', (e) => { if ($('holdwrap').hidden) return; if (e.key === ' ' || e.key === 'Enter') HOLD.on = true; }); addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') HOLD.on = false; });
 function granReach(sec) {   /* Gran, from the seat beside her: she reaches over to you (the coach films' "Gran squeezes your hand" and "Gran takes your hand") */
   const g = byId('gran5'); if (g && g.ctl && g.ctl.get('SitComfortGive')) g.ctl.play('SitComfortGive', true);
-  cut([1.02, 1.12, -0.12], [1.06, 1.1, -0.16], [1.42, 0.95, -0.8], [1.42, 0.93, -0.82], sec).then(() => { if (DIR.on) endCut(); });
+  cut([0.5, 1.07, -0.52], [0.56, 1.05, -0.56], [1.45, 1.0, -0.82], [1.45, 0.97, -0.83], sec).then(() => { if (DIR.on) endCut(); });
 }
 function brace(P) {   /* the coach goes quiet and tense: nobody chats now; Lloyd and some passengers hold on to their seats (SitScared, a gentle seated clip) */
   if (P.life) P.life.mood('sad'); let k = 0; for (const n of P.npcs) { if (!isSeated(n.anim)) continue; const scared = n.id === 'lloyd5' || (n.extra && (k++ % 3 === 0)); if (n.amb) P.life.hold(n, true); if (scared && CL.SitScared) n.ctl.play('SitScared'); else if (n.ctl.cur !== n.ctl.base) n.ctl.play(null); } }
