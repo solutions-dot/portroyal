@@ -826,7 +826,8 @@ function startTalk(n) {
 }
 function showLine() {
   const s = lines[step], me = s.who === 'You' || !!s.choices; if (s.unlock) unlock(s.unlock); if (s.unlock === 'unia') sfx('applause', { vol: 0.45 });   /* the hall claps when his short speech ends */
-  $('who').textContent = s.who; $('who').hidden = !s.who; $('line').textContent = s.text; if (s.sourced) { NARR.speak(s.text); if (s.record) { NARR.bed('record'); sfx('needle_drop', { vol: 0.8 }); } else NARR.endBed(); } else { SV.line(s.who, s.text, s.who === 'You'); NARR.endBed(); }   /* a story-told line is the Narrator's, a person's line is theirs (engine/storyvoice.js); his real, sourced words play in a recreated voice (owner, 26 November 2026), and so do his imagined everyday words (owner, 29 November 2026) */ $('dialogue').classList.toggle('me', me); $('dialogue').classList.toggle('narr', !s.who);   /* a line told by the story has no name and is set in italics */
+  $('who').textContent = s.who; $('who').hidden = !s.who; $('line').textContent = s.text; if (s.sourced) { NARR.speak(s.text); if (s.record) { NARR.bed('record'); sfx('needle_drop', { vol: 0.8 }); } else NARR.endBed(); }
+  GRAMO_SPIN.on = !!s.record && !!talkWith; if (GRAMO_SPIN.on && !GRAMO_SPIN.rec) GRAMO_SPIN.rec = offG.getObjectByName('Record'); else { SV.line(s.who, s.text, s.who === 'You'); NARR.endBed(); }   /* a story-told line is the Narrator's, a person's line is theirs (engine/storyvoice.js); his real, sourced words play in a recreated voice (owner, 26 November 2026), and so do his imagined everyday words (owner, 29 November 2026) */ $('dialogue').classList.toggle('me', me); $('dialogue').classList.toggle('narr', !s.who);   /* a line told by the story has no name and is set in italics */
   const box = $('choices'); box.replaceChildren(); $('next').hidden = !!s.choices;
   if (s.choices) { s.choices.forEach((c) => { const b = document.createElement('button'); b.className = 'btn ghost'; b.textContent = c.t; b.onclick = () => choose(s, c); box.appendChild(b); }); box.firstChild.focus(); } else $('next').focus();
   if (talkWith) DC.line(s, { body: talkWith.m, isMe: me, walls: curWalls, speakers: (who) => (who === talkWith.who ? talkWith.m : PEOPLE.find((p) => p.who === who && p.m && p.m.visible)?.m ?? null), seated: !!talkWith.seated });   /* the one dialogue model (engine/gesture.js): fits the line's mood, lasts as long as its voice; they react to yours */
@@ -836,7 +837,7 @@ function choose(s, c) {   /* a choice: remember it, add the lines that answer it
   step++; if (step >= lines.length) endTalk(true); else showLine();
 }
 function nextLine() { uiSound('tap'); step++; if (step >= lines.length) { endTalk(true); return; } showLine(); }
-function endTalk(finished) {
+function endTalk(finished) { GRAMO_SPIN.on = false;
   DC.end();
   const n = talkWith; talkWith = null; NARR.stop(); NARR.endBed(); TC.end(); $('dialogue').hidden = true; document.body.classList.remove('talking'); busy = panelsOpen(); if (n && n.m) n.m.userData.anim.play(n.seated ? sitClip(false) : null); if (n && n.amb && n.m && n.m.userData.amb) lifeFor(PLACES[place], LIFE_OPTS).hold(n, false);
   if (finished && n && talkFull) { n.talked = true; saveGame(); onTalked(); }
@@ -1272,7 +1273,52 @@ $('inclose').onclick = () => closeInspect(false); $('indone').onclick = () => cl
    your feet with its covered walk. The ship lies as she does at the dock: bow at +x, the dock on the -z side, 2.9 m below this deck. The three things you find (rust under fresh paint, an
    old engine, worn planks and loose rails) are the same fictional inspection as before, told in the journal as fiction. ---------- */
 const deckG = new THREE.Group(); deckG.visible = false; scene.add(deckG);
-const GRAMOPHONE = { x: 3.54, y: 0.95, z: 0.84 }, DECK_WALLS = [], DECK_BOUNDS = { x0: -9.2, x1: 17.4, z0: -3.05, z1: 3.05 }, LOOSE_RAILS = [], DECK = { wheel: null, bell: null, puff: null, spin: 0, ring: 0, steam: 0 };
+/* a horn gramophone of the 1910s and 1920s (review, 13 December 2026, owner: "that gramophone needs to look more realistic"; it was a box, a disc and a
+   cone). Built from the common table-top pattern of the time (Victor and HMV horn machines): a moulded oak case on a plinth with a winding crank on the
+   right, a turntable with green felt and a 10-inch shellac record with its paper label, a brass soundbox on a swan-neck tone arm, and a flared brass horn
+   carried on a bent elbow from the back. A general machine of the type, not a copy of one model. Every part is in one group (audit rule 8). */
+function buildGramophone() {
+  const k = new THREE.Group(); k.name = 'Gramophone';
+  const oak = std(plankTex([118, 76, 42], 2, [1, 1]), 0.55), oakDark = solid(0x4a2e18, 0.5), felt = solid(0x2f4a30, 0.95), shellac = solid(0x0d0d0e, 0.28, 0.1),
+    gilt = new THREE.MeshStandardMaterial({ color: 0xc8a050, roughness: 0.32, metalness: 0.85 }), nickel = new THREE.MeshStandardMaterial({ color: 0xc9c9c4, roughness: 0.25, metalness: 0.9 }),
+    hornM = new THREE.MeshStandardMaterial({ color: 0xc39a4a, roughness: 0.3, metalness: 0.8, side: THREE.DoubleSide });
+  box(0.34, 0.025, 0.34, oakDark, 0, 0.0125, 0, k);   /* the plinth */
+  box(0.31, 0.11, 0.31, oak, 0, 0.08, 0, k);   /* the case */
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) cyl(0.012, 0.012, 0.11, oakDark, sx * 0.152, 0.08, sz * 0.152, k, 8);   /* rounded corner posts */
+  box(0.33, 0.016, 0.33, oakDark, 0, 0.143, 0, k);   /* the top moulding */
+  box(0.2, 0.06, 0.004, oakDark, 0, 0.08, 0.157, k);   /* a sunk panel on the front */
+  { const lab = new THREE.CanvasTexture((() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#0d0d0e'; x.fillRect(0, 0, 128, 128);
+      x.fillStyle = '#8a1c1c'; x.beginPath(); x.arc(64, 64, 26, 0, 7); x.fill(); x.fillStyle = '#e8d9a8'; x.font = 'bold 7px Georgia'; x.textAlign = 'center'; x.fillText('U.N.I.A.', 64, 56); x.fillText('1921', 64, 76);
+      x.strokeStyle = 'rgba(255,255,255,.06)'; for (let r = 30; r < 63; r += 1.6) { x.beginPath(); x.arc(64, 64, r, 0, 7); x.stroke(); } x.fillStyle = '#ccc'; x.beginPath(); x.arc(64, 64, 1.5, 0, 7); x.fill(); return c; })());
+    lab.colorSpace = THREE.SRGBColorSpace;
+    cyl(0.122, 0.122, 0.012, oakDark, 0, 0.157, 0, k, 32);   /* the turntable */
+    cyl(0.12, 0.12, 0.003, felt, 0, 0.1645, 0, k, 32);
+    const rec = mesh(new THREE.CircleGeometry(0.127, 48), new THREE.MeshStandardMaterial({ map: lab, roughness: 0.3, metalness: 0.1 }), 0, 0.1675, 0, k); rec.rotation.x = -Math.PI / 2; rec.userData.rests = true; rec.name = 'Record';
+    cyl(0.003, 0.003, 0.02, nickel, 0, 0.175, 0, k, 8); }   /* the spindle */
+  { const crank = new THREE.Group(); crank.position.set(0.17, 0.085, 0.03); k.add(crank);   /* the winding crank */
+    const sh = cyl(0.006, 0.006, 0.05, nickel, 0.025, 0, 0, crank, 8); sh.rotation.z = Math.PI / 2;
+    const arm = box(0.01, 0.07, 0.012, nickel, 0.05, -0.03, 0, crank); arm.rotation.z = 0.15; const knob = cyl(0.009, 0.009, 0.03, oakDark, 0.065, -0.065, 0, crank, 10); knob.rotation.z = Math.PI / 2; }
+  /* the tone arm: a pillar at the back right, a tapered swan neck over the record, the soundbox resting at the record's edge */
+  cyl(0.016, 0.02, 0.03, gilt, 0.11, 0.165, -0.11, k, 14);
+  { const path = new THREE.CatmullRomCurve3([new THREE.Vector3(0.11, 0.185, -0.11), new THREE.Vector3(0.1, 0.205, -0.05), new THREE.Vector3(0.07, 0.205, 0.01), new THREE.Vector3(0.045, 0.19, 0.05)]);
+    mesh(new THREE.TubeGeometry(path, 16, 0.008, 10, false), gilt, 0, 0, 0, k);
+    const sb = cyl(0.026, 0.026, 0.012, nickel, 0.04, 0.188, 0.06, k, 24); sb.rotation.x = Math.PI / 2; sb.rotation.z = 0.5;   /* the soundbox face */
+    cyl(0.018, 0.018, 0.013, solid(0xe8e2cf, 0.6), 0.04, 0.188, 0.06, k, 20).rotation.set(Math.PI / 2, 0, 0.5);   /* its mica diaphragm */
+    cyl(0.0015, 0.0008, 0.02, nickel, 0.04, 0.174, 0.064, k, 6); }   /* the needle */
+  /* the horn: a bent brass elbow up from the back, then a long flare opening forward and up */
+  { const elbow = new THREE.CatmullRomCurve3([new THREE.Vector3(0.11, 0.2, -0.11), new THREE.Vector3(0.11, 0.26, -0.15), new THREE.Vector3(0.07, 0.32, -0.15), new THREE.Vector3(0.02, 0.35, -0.11)]);
+    mesh(new THREE.TubeGeometry(elbow, 16, 0.014, 12, false), gilt, 0, 0, 0, k);
+    cyl(0.012, 0.016, 0.16, gilt, 0.12, 0.08 + 0.16 / 2 - 0.01, -0.16, k, 10);   /* the horn bracket up the back of the case */
+    const L = 0.42, pts = []; for (let t = 0; t <= 1.0001; t += 1 / 24) pts.push(new THREE.Vector2(0.015 + 0.19 * Math.pow(t, 3.2) + 0.012 * t, t * L));
+    pts.push(new THREE.Vector2(0.222, L + 0.006));   /* the rolled rim */
+    const horn = mesh(new THREE.LatheGeometry(pts, 40), hornM, 0.02, 0.35, -0.11, k);
+    horn.rotation.x = 1.05;   /* opens forward and up, as the horn machines stood */
+    const rim = mesh(new THREE.TorusGeometry(0.218, 0.005, 6, 40), gilt, 0, L, 0, horn); rim.rotation.x = Math.PI / 2;
+    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; const seam = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.filter((_, n) => n % 4 === 0).map((v) => new THREE.Vector3(Math.cos(a) * (v.x + 0.0012), v.y, Math.sin(a) * (v.x + 0.0012)))), 12, 0.0016, 4, false), gilt, 0, 0, 0, horn); }   /* the petal seams */
+  }
+  return k;
+}
+const GRAMO_SPIN = { on: false, rec: null }, GRAMOPHONE = { x: 3.48, y: 1.0, z: 0.82 }, DECK_WALLS = [], DECK_BOUNDS = { x0: -9.2, x1: 17.4, z0: -3.05, z1: 3.05 }, LOOSE_RAILS = [], DECK = { wheel: null, bell: null, puff: null, spin: 0, ring: 0, steam: 0 };
 let deckBuilt = false;
 function buildDeck() {
   if (deckBuilt) return; deckBuilt = true; const g = deckG, W = (a, b, c, d, top) => DECK_WALLS.push(top == null ? [a, b, c, d] : [a, b, c, d, top]);
@@ -1589,7 +1635,14 @@ function buildOffice() {
   }
   box(0.5, 0.5, 0.5, woodDark, -0.5, 0.25, -2.3, g); OFF_WALLS.push([-1.7, -2.1, 0.7, -0.85]);
   /* a side table with the letters, and a notice board */
-  box(1.1, 0.745, 0.7, woodDark, 3.2, 0.3725, 0.8, g); box(1.2, 0.05, 0.8, wood, 3.2, 0.77, 0.8, g); for (const [dx, dz] of [[-0.38, -0.21], [-0.31, 0.2], [-0.08, -0.03]]) box(0.26, 0.015, 0.18, paper, 3.2 + dx, 0.8025, 0.8 + dz, g).name = 'Loose paper'; OFF_WALLS.push([2.55, 0.4, 3.85, 1.2]);
+  box(1.1, 0.745, 0.7, woodDark, 3.2, 0.3725, 0.8, g); box(1.2, 0.05, 0.8, wood, 3.2, 0.77, 0.8, g); for (const [i, [dx, dz]] of [[-0.4, -0.18], [-0.4, 0.2], [-0.16, -0.3]].entries()) {   /* clear of the gramophone's horn; each sheet is written on, the first is the letter */
+    const pg = new THREE.Group(); pg.position.set(3.2 + dx, 0.8025, 0.8 + dz); pg.rotation.y = [0.12, -0.2, 0.3][i]; g.add(pg); pg.name = 'Loose paper';
+    box(0.26, 0.015, 0.18, paper, 0, 0, 0, pg);
+    const c = document.createElement('canvas'); c.width = 256; c.height = 178; const x = c.getContext('2d'); x.fillStyle = '#efe8d4'; x.fillRect(0, 0, 256, 178); x.strokeStyle = 'rgba(30,34,70,.75)'; x.lineWidth = 1.6;
+    if (i === 0) { x.fillStyle = 'rgba(30,34,70,.85)'; x.font = 'italic 16px Georgia, serif'; x.fillText('Dear friend,', 16, 26); }
+    for (let y = i === 0 ? 46 : 22; y < 165; y += 14) { x.beginPath(); x.moveTo(16, y); for (let px = 16; px < 236 - ((y * 13) % 60); px += 6) x.lineTo(px, y + Math.sin(px * 0.7 + y) * 1.6); x.stroke(); }   /* a hand, too small to read: the words open on the panel */
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    const ink = mesh(new THREE.PlaneGeometry(0.25, 0.17), new THREE.MeshStandardMaterial({ map: t, roughness: 0.95 }), 0, 0.0081, 0, pg); ink.rotation.x = -Math.PI / 2; ink.rotation.z = Math.PI; ink.userData.rests = true;   /* reads the right way up from the front of the table */ } OFF_WALLS.push([2.55, 0.4, 3.85, 1.2]);
   box(0.06, 1.2, 1.6, woodDark, OFF.x1 - 0.05, 1.7, -1.4, g); for (const [dz, dy] of [[-0.45, 0.3], [0, 0.3], [0.45, 0.3], [-0.3, -0.25], [0.25, -0.25]]) mesh(new THREE.PlaneGeometry(0.34, 0.26), new THREE.MeshStandardMaterial({ map: sheetTex('NEWS'), roughness: 1 }), OFF.x1 - 0.09, 1.7 + dy, -1.4 + dz, g).rotation.y = -Math.PI / 2;
   cyl(0.008, 0.008, 0.7, solid(0x222222), 0, H2 - 0.5, 0, g, 6); cyl(0.05, 0.14, 0.12, brass, 0, 2.95, 0, g); cyl(0.1, 0.1, 0.24, new THREE.MeshStandardMaterial({ color: 0xfff1c9, emissive: 0xffc46a, emissiveIntensity: 0.8, transparent: true, opacity: 0.75 }), 0, 2.78, 0, g);
   still(g);   /* the still scenery drawn merged (engine/batch.js) */
@@ -1618,7 +1671,7 @@ function openLetter(done) {
 function closeLetter(done) { if ($('letp').hidden) return; $('letp').hidden = true; busy = panelsOpen(); if (done && letDone) { const f = letDone; letDone = null; f(); } }
 $('lex').onclick = () => closeLetter(false); $('ledone').onclick = () => closeLetter(true);
 const OFF_ACTIONS = [{ id: 'sort', label: 'Sort the news cards', x: -0.5, z: -0.5, r: 1.3, on: () => stage === 61, go: () => openSort(() => { setStage(62); uiSound('goal'); }) },
-  { id: 'letter', label: 'Read the letter', x: 3.2, z: 0.0, r: 1.3, on: () => stage === 63, go: () => closeUp(frameOf([state.x, state.z], [3.05, 0.8, 0.75], { dist: 0.9, lift: 0.55, fov: 40 })   /* the letter among the loose papers on the side table (it aimed 0.8 m short) */, { lines: ['A letter from your friend lies open.'], sound: 'paper' }).then(() => openLetter(() => { setStage(64); uiSound('goal'); })) }];
+  { id: 'letter', label: 'Read the letter', x: 3.2, z: 0.0, r: 1.3, on: () => stage === 63, go: () => closeUp(frameOf([state.x, state.z], [2.92, 0.8, 0.72], { dist: 0.9, lift: 0.55, fov: 40 })   /* the letter among the loose papers on the side table (it aimed 0.8 m short) */, { lines: ['A letter from your friend lies open.'], sound: 'paper' }).then(() => openLetter(() => { setStage(64); uiSound('goal'); })) }];
 const fair = (id, t, reply) => ({ t, set: { question: id }, then: [{ who: NAR, text: reply }] });
 const OFF_PEOPLE = [
   { id: 'amyj', model: 'amyj1925', real: true, who: 'Amy Jacques Garvey', label: 'Talk to Amy Jacques Garvey', x: 1.5, z: -1.5, ry: faceToward(1.5, -1.5, 0, 1.5), base: 'Idle',
@@ -1831,8 +1884,7 @@ function dShip(g, x, z, len, ry = 0, kind = 'steamer') { const k = new THREE.Gro
     { const h = new THREE.Group(); h.position.set(-3.0, 0, 2.8); g.add(h); cyl(0.03, 0.03, 1.7, woodDark, 0, 0.85, 0, h, 8); cyl(0.2, 0.22, 0.05, woodDark, 0, 0.03, 0, h, 12); for (let i = 0; i < 4; i++) { const a = box(0.22, 0.03, 0.03, woodDark, Math.cos(i * 1.57) * 0.1, 1.68, Math.sin(i * 1.57) * 0.1, h); a.rotation.y = -i * 1.57; } h.children[0].userData.peg = true; { const b1 = cyl(0.11, 0.11, 0.012, solid(0x2c2a2a, 0.9), 0, 1.706, 0, h, 14), c1 = cyl(0.07, 0.08, 0.08, solid(0x2c2a2a, 0.9), 0, 1.752, 0, h, 12); b1.userData.hung = 'hat'; }   /* the hat sits on the top of the pole (it floated 4 cm above it) */ OFF_WALLS.push([-3.3, 2.5, -2.7, 3.1]); }   /* a hat stand */
     dClock(g, 0, 2.7, OFF.z0 + 0.03, 0); dPlant(g, -3.2, -2.9, 1.2); OFF_WALLS.push([-3.5, -3.2, -2.9, -2.6]);
     cyl(0.14, 0.11, 0.3, TIN, -1.7, 0.15, -2.3, g, 12); dWallLamp(g, OFF.x0 + 0.02, 2.4, 2.3, Math.PI / 2);
-    { const k = new THREE.Group(); k.name = 'Gramophone'; k.position.set(3.54, 0.795, 0.84); k.rotation.y = -0.6; g.add(k); box(0.32, 0.13, 0.32, woodDark, 0, 0.065, 0, k); cyl(0.13, 0.13, 0.012, solid(0x1a1a1a, 0.4), 0, 0.136, 0, k, 20); cyl(0.012, 0.012, 0.22, brass, 0.12, 0.25, -0.12, k, 6);
-      const horn = mesh(new THREE.ConeGeometry(0.16, 0.3, 16, 1, true), brass, 0.12, 0.42, -0.06, k); horn.rotation.x = -Math.PI / 2 + 0.5; }   /* the gramophone that plays his 1921 record (chapter 7) */
+    { const k = buildGramophone(); k.position.set(3.5, 0.795, 0.86); k.rotation.y = -1.35; g.add(k); }   /* the horn opens toward the room */   /* the gramophone that plays his 1921 record (chapter 7) */
   }; }
 { const b = buildPark; buildPark = () => { const first = !parkBuilt; b(); if (!first) return; const g = parkG;
     for (const [x, z, h, r] of [[-10.5, -5.5, 4.6, 1.9], [10.5, -6, 5.0, 2.1], [-12.5, 1.5, 4.2, 1.7], [12.5, 3, 4.4, 1.8], [-14.5, -8, 5.2, 2.2], [15, -9, 4.8, 2.0], [-7, -9, 5.4, 2.1], [7, -10, 5.0, 2.0]]) dTree(g, x, z, h, r);
@@ -1948,6 +2000,7 @@ function update(dt, now) {
   for (const mx of mixers) { const r = mx.getRoot(); if (r.visible && !r.userData.amb) mx.update(dt); } for (const n of PEOPLE) if (n.m && n.m.userData.anim && !n.m.userData.amb) { n.m.userData.anim.tick(dt); if (n.m.userData.grips) gripTick(n.m); }
   for (const m of grounded) if (m.visible && !m.userData.amb) groundFeet(m);
   if (place === 'deck') deckTick(dt);
+  if (GRAMO_SPIN.on && GRAMO_SPIN.rec) GRAMO_SPIN.rec.rotation.z -= dt * (78 / 60) * Math.PI * 2;   /* the record turns at 78 while his voice plays */
   const PL = PLACES[place]; if (PL && PL.life) PL.life.tick(dt, { px: state.x, pz: state.z, talking: talkWith, view: { x: state.x, z: state.z, yaw: state.yaw } });   /* everyone else: engine/ambient.js (life.js) */
   if (now !== undefined) { audioTick(now / 1000); bubbleTick(now / 1000); stickUI(); nudgeTick(now); }
 }
