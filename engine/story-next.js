@@ -8,10 +8,12 @@
    so a close-up framed from where you stand has a real direction. One step at a time; the tool clicks Next, cards and quizzes itself. */
 import { needList } from './story.js';
 import { useSpot } from './placement.js';
+import { flickerProbe } from './flicker.js';
 export function storyNext(A, STEPS) {
   let filmed = -1;
   const face = (x, z) => { if ('yaw' in A.S) A.S.yaw = Math.atan2(-(x - A.S.x), -(z - A.S.z)); if ('pitch' in A.S) A.S.pitch = 0; };
   return {
+    flicker: (o) => flickerProbe(undefined, o),   /* surfaces that flicker in the view now (engine/flicker.js), for story-shots.mjs --flicker */
     busy: () => !!(A.DIR && A.DIR.on) || !!(A.LS && (typeof A.LS === 'function' ? A.LS() : A.LS)?.on) ||   /* a film, or a look close-up (engine/lookshot.js: .on while it plays) */
       (typeof document !== 'undefined' && ['look-on', 'ls-cine', 'cine'].some((c) => document.body.classList.contains(c))),
     next: () => {
