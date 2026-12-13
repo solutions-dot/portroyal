@@ -82,7 +82,15 @@ export function autoLook(player, camera, scene, button, item, id, at, view) {
       const reach = Math.hypot(at[0] - player.x, at[1] - player.z) <= 2.5;   /* at: where the player stands, [x, z], as below */
       if (!reach) near.delete(id); else if (!near.has(id)) near.set(id, now);
       const since = near.get(id), blocked = blockedAt.has(id) && now - blockedAt.get(id) < 1500;
-      button.classList?.toggle('auto-wait', !blocked && (since === undefined || now - since < WAIT_MS));
+      const hide = !blocked && (since === undefined || now - since < WAIT_MS);
+      button.classList?.toggle('auto-wait', hide);
+      /* the class belongs to this Look's words: when a game reuses the button for anything else (an exit, an optional action) without calling
+         autoLook again, the class goes the moment the words change, so the new button is never left invisible (PR 292 review) */
+      button._awText = button.textContent.trim();
+      if (hide && !button._awObs && typeof MutationObserver !== 'undefined') {
+        button._awObs = new MutationObserver(() => { if (button.textContent.trim() !== button._awText || button.hidden) button.classList.remove('auto-wait'); });
+        button._awObs.observe(button, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+      }
     }
   }
   if (!lookish ||

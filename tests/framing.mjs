@@ -187,6 +187,23 @@ test('while Automatic Look is on, the Look button keeps out of sight until the l
   assert.ok(!cls.has('auto-wait'), 'a button that is not a Look always shows');
 });
 
+test('a Look button reused for something else without another autoLook call loses its hidden class when its words change', t => {
+  let now = 0;
+  t.mock.method(performance, 'now', () => now);
+  const old = globalThis.document, oldMO = globalThis.MutationObserver;
+  t.after(() => { if (old === undefined) delete globalThis.document; else globalThis.document = old; globalThis.MutationObserver = oldMO; });
+  globalThis.document = { querySelectorAll: () => [], body: { matches: () => false } };
+  let fire = null; globalThis.MutationObserver = class { constructor(cb) { fire = cb; } observe() {} };
+  const camera = new PerspectiveCamera(), scene = new Scene(); camera.position.set(6.8, 1.58, -5.2);
+  const cls = new Set(), classList = { toggle: (c, on) => { if (on) cls.add(c); else cls.delete(c); }, remove: (c) => cls.delete(c) };
+  const zemi = { at: [6.8, -5.2], view: { p: [7.3, 1.05, -5.6], look: [10.3, 0.42, -4.2] } };
+  const button = { textContent: 'Look inside', getClientRects: () => [1], click: () => {}, classList };
+  autoLook({ x: 6.8, z: -5.2, yaw: Math.PI / 2, pitch: 0 }, camera, scene, button, zemi, 'zemi-reuse', zemi.at);
+  assert.ok(cls.has('auto-wait'));
+  button.textContent = 'Go back to the street'; fire();   /* the game repurposes the button and never calls autoLook for it */
+  assert.ok(!cls.has('auto-wait'), 'an exit never inherits the hidden Look class');
+});
+
 test('a Look with only a stand spot aims at its close-up, so facing away does not fire it', t => {
   let now = 0, clicks = 0;
   t.mock.method(performance, 'now', () => now);
