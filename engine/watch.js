@@ -55,6 +55,9 @@
    The pure parts (watchQuery, readTime, lineDone, nextStop, defaultButton, planPath, hiddenBy) are tested in tests/watch.mjs. */
 import { AU, audioInit, holdSound } from './audio.js';
 
+export const BAR_SHOW = 3500;   /* ms the viewer's bar stays after a touch, a mouse move or a key */
+/* the page's own timers, kept before pauseClock wraps them, so the bar comes and goes while the story is paused too */
+const wallSet = typeof setTimeout === 'function' ? setTimeout.bind(globalThis) : null, wallClear = typeof clearTimeout === 'function' ? clearTimeout.bind(globalThis) : null;
 export const READ = {
   base: 1.2, word: 0.34, min: 1.8, max: 10,   /* a line with no voice: seconds on screen = base + word * words, kept between min and max */
   spoken: 0.9,   /* a voice heard for at least this long counts as "the line was spoken" */
@@ -217,11 +220,32 @@ export function planPath(from, to, step, { cell = 0.3, reach = 0.6, gain = 5, ma
 const CSS = `
 body.watching #stick,body.watching #hint,body.watching #talk,body.watching .tbub,body.watching #act,body.watching #nudge,body.watching .cine-skip{display:none!important}
 body.watching :is(#topr,#fbexit,#jrow,#exitbtn,#sound){display:none!important}
-body.watching.watchfilm #goal{opacity:0!important}
+body.watching :is(#goal,#goalline,#goalbanner){opacity:0!important;visibility:hidden!important}
+body.watching #dialogue button,body.watching #card button:not(.watch-show){position:absolute!important;width:1px!important;height:1px!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;overflow:hidden!important;clip-path:inset(50%)!important;opacity:0!important;white-space:nowrap!important}
+body.watching #dialogue{background:rgba(0,0,0,.62)!important;border:0!important;box-shadow:none!important;border-radius:8px!important;padding:.5rem 1.1rem .6rem!important;gap:.15rem!important;text-align:center!important;align-items:center!important;width:auto!important;max-width:min(46rem,calc(100% - 32px))!important}
+body.watching #dialogue #who{font:700 clamp(13px,1.6vw,17px)/1.2 system-ui,sans-serif!important;letter-spacing:.04em!important;color:#ffe08a!important;padding:0!important;margin:0!important;text-transform:none!important;text-shadow:0 1px 3px #000!important}
+body.watching #dialogue #line{color:#fff!important;font-size:clamp(16px,2vw,22px)!important;line-height:1.35!important;max-width:none!important;margin:0!important;text-shadow:0 1px 3px #000!important}
+body.watching #dialogue.watch-you :is(#who,#line){display:none!important}
+#watchsay{display:none}
+body.watching #dialogue.watch-you #watchsay{display:flex;flex-direction:column;align-items:center;gap:.15rem}
+#watchsay p{margin:0;text-shadow:0 1px 3px #000}
+#watchsay .ws-who{font:700 clamp(13px,1.6vw,17px)/1.2 system-ui,sans-serif;letter-spacing:.04em;color:#ffe08a}
+#watchsay .ws-line{color:#fff;font-size:clamp(16px,2vw,22px);line-height:1.35}
+#watchask{position:fixed;inset:0;z-index:2147483300;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:16px}
+#watchask[hidden]{display:none}
+#watchask .wa{background:#1a130b;color:#f6ecd4;border:1px solid rgba(255,226,140,.45);border-radius:12px;padding:20px 22px;max-width:22rem;width:100%;text-align:center;font:400 16px/1.4 system-ui,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#watchask h2{margin:0 0 .35em;font:400 1.6rem/1.1 "IM Fell English",Georgia,serif}
+#watchask p{margin:0 0 1em}
+#watchask .wab{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#watchask button{appearance:none;min-height:44px;min-width:7.5rem;padding:0 1em;border-radius:999px;font:700 15px/1 system-ui,sans-serif;cursor:pointer;border:1px solid rgba(255,226,140,.55);background:transparent;color:#ffe9b0}
+#watchask button.go{background:#e2b657;color:#241505;border-color:#e2b657}
+#watchask button:focus-visible{outline:3px solid #ffe28c;outline-offset:2px}
 #watchshield{position:fixed;inset:0;z-index:2147483000;background:transparent;touch-action:none}
 #watchbar{position:fixed;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));z-index:2147483200;display:flex;flex-direction:row-reverse;gap:8px;align-items:center;font:600 15px/1 system-ui,sans-serif}
 @media (max-width:700px){#watchbar .wb-tag{display:none}}
 @media (max-width:900px),(max-height:480px){body.watchwords #watchbar a,body.watchwords #watchbar .wb-tag{display:none}}
+#watchbar{opacity:0;pointer-events:none;transition:opacity .45s ease}
+#watchbar.show{opacity:1;pointer-events:auto;transition:opacity .2s ease}
 #watchbar button,#watchbar a{appearance:none;border:1px solid rgba(255,226,140,.55);background:rgba(20,14,8,.72);color:#ffe9b0;border-radius:999px;min-height:44px;padding:0 16px;font:inherit;text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}
 #watchbar button:focus-visible,#watchbar a:focus-visible{outline:3px solid #ffe28c;outline-offset:2px}
 #watchbar .wb-tag{color:#fff;opacity:.85;padding:0 6px;text-shadow:0 1px 3px #000}
@@ -272,7 +296,30 @@ export function createWatch(hooks, opts = {}) {
     pauseBtn = document.createElement('button'); pauseBtn.type = 'button'; pauseBtn.textContent = 'Pause'; pauseBtn.onclick = () => setPaused(!W.paused);
     const play = document.createElement('a'); play.href = playUrl(); play.textContent = 'Play it yourself';
     const tag = document.createElement('span'); tag.className = 'wb-tag'; tag.textContent = 'Watching';
-    bar.append(pauseBtn, play, tag); document.body.appendChild(bar);
+    /* Exit, at the far right as in every game (rule 11), with its "are you sure": the story stands still while the question is up (owner,
+       13 December 2026: "the top menu should have an exit in playback") */
+    const exitBtn = document.createElement('button'); exitBtn.type = 'button'; exitBtn.id = 'watchexit'; exitBtn.textContent = 'Exit'; exitBtn.setAttribute('aria-label', 'Stop watching and go back to the stories');
+    const ask = document.createElement('div'); ask.id = 'watchask'; ask.hidden = true; ask.setAttribute('role', 'dialog'); ask.setAttribute('aria-modal', 'true'); ask.setAttribute('aria-labelledby', 'watchaskq');
+    ask.innerHTML = '<div class="wa"><h2 id="watchaskq">Stop watching?</h2><p>You can watch it again, or play it yourself, any time.</p><div class="wab"><button class="stay" type="button">Keep watching</button><button class="go" type="button">Exit</button></div></div>';
+    document.body.appendChild(ask);
+    let wasPaused = false;
+    const closeAsk = () => { ask.hidden = true; if (!wasPaused) setPaused(false); exitBtn.focus(); };
+    exitBtn.onclick = () => { wasPaused = W.paused; setPaused(true); ask.hidden = false; ask.querySelector('.stay').focus(); };
+    ask.querySelector('.stay').onclick = closeAsk;
+    ask.querySelector('.go').onclick = () => { location.href = opts.menu || '../../../menu/'; };
+    ask.addEventListener('click', (e) => { if (e.target === ask) closeAsk(); });
+    ask.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); closeAsk(); } });   /* the game's own keys stay quiet while the question is up: an Escape that reached Port Royal ended the talk on screen (Codex review) */
+    ask.addEventListener('keyup', (e) => e.stopPropagation());
+    bar.append(exitBtn, pauseBtn, play, tag); document.body.appendChild(bar);
+    /* The bar is out of sight until the screen is touched or the mouse moves, as on a video player, then stays a few seconds and fades (owner,
+       13 December 2026: "can the controls disappear until you touch the screen, and then stay on screen for a few seconds then go again"). It
+       stays while the story is paused, while the Exit question is up, and while the pointer or the keyboard is on it. A hidden bar takes no
+       taps: the first touch only brings it up. */
+    let barT = 0;
+    const keep = () => W.paused || !ask.hidden || bar.matches(':hover') || !!bar.querySelector(':focus-visible');   /* a key on the bar, not a button pressed with a finger or the mouse */
+    const wake = () => { bar.classList.add('show'); wallClear(barT); const sleep = () => { if (keep()) barT = wallSet(sleep, 800); else bar.classList.remove('show'); }; barT = wallSet(sleep, BAR_SHOW); };
+    for (const t of ['pointerdown', 'pointermove', 'touchstart', 'keydown']) addEventListener(t, wake, { capture: true, passive: true });
+    W.wakeBar = wake;
   }
   /* Pause stops the story, not only the watcher: the picture, every scene clock and timer (pauseClock above) and every sound (holdSound,
      engine/audio.js) stop on the same moment and carry on from it. The film cut has no Pause, so it keeps the page's own clock. */
@@ -290,7 +337,7 @@ export function createWatch(hooks, opts = {}) {
     const woke = holdSound(false); if (woke && clock) { woke.then(go); clock.wall(go, 600); } else go();
   }
   /* the keys belong to the watcher: Space pauses and carries on, and nothing reaches the game (a stray Escape would end a talk) */
-  addEventListener('keydown', (e) => { if (W.done && W.phase !== 'outro') return; if (e.target && e.target.closest && e.target.closest('#watchbar,#watchcard')) return; e.stopImmediatePropagation(); if ((e.key === ' ' || e.key === 'k') && !e.repeat && !W.film) { e.preventDefault(); setPaused(!W.paused); } }, true);
+  addEventListener('keydown', (e) => { if (W.done && W.phase !== 'outro') return; if (e.target && e.target.closest && e.target.closest('#watchbar,#watchcard,#watchask')) return; e.stopImmediatePropagation(); if ((e.key === ' ' || e.key === 'k') && !e.repeat && !W.film) { e.preventDefault(); setPaused(!W.paused); } }, true);
   addEventListener('keyup', (e) => { if (W.done) return; e.stopImmediatePropagation(); }, true);
 
   /* the game's own title screen is never part of a Watch run: the film opens on black, and a viewer sees the story's name while it loads */
@@ -310,6 +357,15 @@ export function createWatch(hooks, opts = {}) {
   const visible = (el) => !!el && !el.hidden && el.getClientRects().length > 0;
   const buttonsOf = (box) => (box ? [...box.querySelectorAll('button')].filter((b) => !b.disabled && visible(b)) : []);
   const textOf = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : '');
+  /* A show has nothing to press (owner, 13 December 2026: "we shouldnt see the begin and next buttons and X .. must feel more like a show", and the
+     talk box is "essentially subtitles for hearing impaired"): the talk's buttons and a card's buttons are hidden (CSS above), but stay in the page
+     for the watcher to press. Only a card that asks the story's own question keeps its answers on the screen, so the viewer sees what was chosen:
+     the game names the answer (hooks.cardButton) and there are at least two that are not a way out. */
+  const showQuestion = (card, title, btns) => {
+    const texts = btns.map(textOf); let i = -1; try { i = hooks.cardButton ? hooks.cardButton(title, texts) : -1; } catch (e) { i = -1; }
+    const ask = i >= 0 && i < btns.length && texts.filter((t) => !WAY_OUT.test(t)).length >= 2;
+    for (const b of card.querySelectorAll('button')) b.classList.toggle('watch-show', ask && btns.includes(b) && !WAY_OUT.test(textOf(b)));
+  };
   /* While a card or a talk has words on the screen the bar keeps to its Pause button on a small screen (the class "watchwords"), and the check looks
      once at each card and each line: do the bar's buttons lie over any of its words? (the boxes of the words themselves, line by line, not of their block) */
   let wordsUp = false;
@@ -339,11 +395,21 @@ export function createWatch(hooks, opts = {}) {
   const later = (fn, what) => { pressing = true; queueMicrotask(() => { pressing = false; try { fn(); } catch (e) { fault((what || 'a press') + ' threw: ' + e.message); } }); };
   /* press a button the way a film should: light it, hold, press. The game's own focus ring moves to it too: left on the first answer, it lit two
      answers at once (seen in the first film sample, 13 December 2026). */
+  /* The answers in a talk are hidden like every button, and most games go straight on to the reply, so what you asked was never on the screen
+     (Henry Morgan answered "What happened at Portobelo?" with no question seen). The chosen answer is shown first as your own subtitle, "You"
+     and its words, for as long as it takes to read, then pressed. */
+  const say = (text) => {
+    const dlg = $('dialogue'); if (!dlg) return;
+    let el = document.getElementById('watchsay');
+    if (!text) { if (el) el.remove(); dlg.classList.remove('watch-you'); return; }
+    if (!el) { el = document.createElement('div'); el.id = 'watchsay'; el.setAttribute('aria-live', 'polite'); dlg.appendChild(el); }
+    el.innerHTML = '<p class="ws-who">You</p><p class="ws-line"></p>'; el.querySelector('.ws-line').textContent = text; dlg.classList.add('watch-you');
+  };
   function press(btn, dt, what) {
     if (!btn) return;
-    if (cur.picked !== btn) { cur.picked = btn; cur.pickT = 0; btn.classList.add('watch-pick'); try { btn.focus({ preventScroll: true }); } catch (e) { /* not focusable: the light alone shows it */ } return; }
-    cur.pickT += dt; if (cur.pickT < READ.pick) return;
-    btn.classList.remove('watch-pick'); note('press: ' + what); cur = null; later(() => btn.click(), 'press');
+    if (cur.picked !== btn) { cur.picked = btn; cur.pickT = 0; cur.hold = cur.say ? Math.max(READ.pick, readTime(cur.say)) : READ.pick; if (cur.say) say(cur.say); btn.classList.add('watch-pick'); try { btn.focus({ preventScroll: true }); } catch (e) { /* not focusable: the light alone shows it */ } return; }
+    cur.pickT += dt; if (cur.pickT < (cur.hold || READ.pick)) return;
+    btn.classList.remove('watch-pick'); note('press: ' + what); const spoke = !!cur.say; cur = null; later(() => { btn.click(); if (spoke) say(null); }, 'press');
   }
 
   function begin() {
@@ -394,6 +460,7 @@ export function createWatch(hooks, opts = {}) {
     if (visible(card)) {
       hooks.walk?.(null); stop = null; idle = 0;
       const title = textOf($('ctitle')), body = textOf($('cbody')), btns = buttonsOf($('cbtns')), key = 'card|' + title + '|' + body;
+      showQuestion(card, title, btns);
       if (!cur || cur.key !== key) { cur = { key, text: title + '. ' + body, shown: 0, spoke: 0, picked: null, pickT: 0 }; note('card: ' + title); }
       setWords(true);
       if (cur.picked) { press(cur.picked, dt, cur.what); return; }
@@ -411,7 +478,7 @@ export function createWatch(hooks, opts = {}) {
     if (visible(dlg)) {
       hooks.walk?.(null); stop = null; idle = 0;
       const who = textOf($('who')), line = textOf($('line')), ch = buttonsOf($('choices')), key = 'line|' + who + '|' + line + '|' + ch.length;
-      if (!cur || cur.key !== key) { cur = { key, text: line, shown: 0, spoke: 0, picked: null, pickT: 0 }; note('line: ' + who + ': ' + line.slice(0, 70)); }
+      if (!cur || cur.key !== key) { cur = { key, text: line, shown: 0, spoke: 0, picked: null, pickT: 0 }; say(null); note('line: ' + who + ': ' + line.slice(0, 70)); }
       setWords(true);
       if (cur.picked) { if (!cur.picked.isConnected) { cur = null; return; } press(cur.picked, dt, cur.what); return; }
       cur.shown += dt; const v = voice(); if (v) cur.spoke += dt;
@@ -420,10 +487,11 @@ export function createWatch(hooks, opts = {}) {
       if (hooks.speaker && !cur.looked && cur.shown >= 1.2) { cur.looked = true; let sp = null; try { sp = hooks.speaker(); } catch (e) { sp = null; } if (sp && sp.eye && sp.head && hiddenBy(sp.eye, sp.head, sp.others) >= 0) fault('the speaker is hidden behind someone: ' + who + ': ' + line.slice(0, 60)); }
       if (!lineDone({ shown: cur.shown, spoke: cur.spoke, voice: v, text: line })) { cur.after = 0; return; }
       cur.after = (cur.after || 0) + dt; if (cur.after < READ.beat) return;
-      if (ch.length) { const texts = ch.map(textOf); let i = hooks.choice ? hooks.choice(texts) : 0; if (!(i >= 0 && i < ch.length)) i = 0; cur.what = line.slice(0, 40) + ' -> ' + texts[i]; press(ch[i], dt, cur.what); return; }
+      if (ch.length) { const texts = ch.map(textOf); let i = hooks.choice ? hooks.choice(texts) : 0; if (!(i >= 0 && i < ch.length)) i = 0; cur.what = line.slice(0, 40) + ' -> ' + texts[i]; cur.say = texts[i]; press(ch[i], dt, cur.what); return; }
       const next = $('next'); if (visible(next)) { note('next'); cur = null; later(() => next.click(), 'next'); }
       return;
     }
+    if (cur) say(null);
     cur = null; setWords(false);
     hooks.tidy?.();
     /* 3. a scene that plays by itself */
