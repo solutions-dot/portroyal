@@ -416,7 +416,10 @@ function yard() {
   if (look) look.userData.noAudit = true;   /* the loophole look hides this window while it runs (it is cut through the wall: Q.reveal.loophole), so the lens check does not count it between the camera and the road */
   const shut = (k) => look?.userData.swing(0.92 * (1 - k));
   shut(0);
-  Q.reveal.wall = (seen) => { shut(span(K(seen), 0.1, 0.85)); };
+  /* "A man swings the shutters shut": one of the house men walks to the window and pushes the shutters to while you watch (the look's own clock, act 3.6 s) */
+  cast(Q, "shutters", [14, 14], [{ look: "tk_man", keys: [[0, 5.9, -2.6, "IdleM", null, Math.PI * 0.8], [0.4, 5.9, -2.6, "Walk"], [1.3, 4.78, -3.3, "ReachOut", null, Math.PI * 1.05], [3.2, 4.78, -3.3, "IdleM", null, Math.PI * 1.05]] }]);
+  film(Q, "shutters");
+  Q.reveal.wall = (seen) => { const k = K(seen); shut(span(k, 0.42, 0.88)); Q.films.shutters(k * 3.6); };
   /* the look through the loophole: a dark board close in front of the lens with a slit cut in it */
   const maskTex = cv(512, 512, (x, W, H) => {
     x.fillStyle = "#1a120c";
@@ -442,10 +445,10 @@ function yard() {
   Q.tickers.push(() => { if (!loopOn) for (const n of Q.extras || []) if (n.film === "loophole" && n.m) n.m.visible = false; });
   Q.reveal.loophole = (seen, running) => {
     const k = K(seen);
-    const inside = k > 0.02 && (k < 0.98 || running === true);   /* the camera stays inside the wall for all the narration, not just the march */
+    const inside = k > 0.02 && (k < 0.98 || running === true || running === "back");   /* the camera stays inside the wall for all the narration, not just the march */
     mask.visible = inside;
-    loopOn = inside;
-    if (look) look.visible = !loopOn;   /* seen from inside the slit is cut through the wall: the shutters and the glass are not between the lens and the road */
+    loopOn = inside && running !== "back";   /* "back": the camera is leaving the slit, so the marching French (only there for the shot) are gone before the yard comes into view */
+    if (look) look.visible = !inside;   /* seen from inside the slit is cut through the wall: the shutters and the glass are not between the lens and the road */
     Q.films.loophole(loopOn ? k * LOOP_ACT : LOOP_ACT + 5);
   };
   /* the estate's list (the "list" look, chapter 6): a writing desk with a page of ruled lines, short numbers, some lines struck through and some only gaps, under a cloth that
@@ -489,7 +492,7 @@ function yard() {
     const quill = cyl(0.004, 0.003, 0.3, solid(0xe8e0cc, 0.8), 0.36, 0.936, 0.1, dk, 5); quill.rotation.z = Math.PI / 2; quill.rotation.y = 0.5; quill.userData.rests = true;   /* a quill laid on the desk, its tip resting on the wood */
     const holder = new THREE.Mesh(new THREE.DodecahedronGeometry(0.035, 0), solid(0x7a6e5c, 1)); holder.scale.set(1, 0.55, 0.8); holder.position.set(-0.27, 0.967, -0.15); holder.userData.rests = true; dk.add(holder);   /* a stone on the page's corner */
     solid1(Q, dk, -1.0, -3.45, 1.1, 0.7);
-    Q.reveal.list = (seen) => { const k = K(seen), m = span(k, 0.15, 0.85); cover.position.x = -m * 0.9; cover.visible = m < 0.98; };
+    Q.reveal.list = (seen) => { const k = K(seen), m = span(k, 0.02, 0.32);   /* the cloth is off within about a second, so "A page of names" is said over the page, not over the cloth */ cover.position.x = -m * 0.9; cover.visible = m < 0.98; };
   }
   /* the quarters, wattle and daub with thatch, doors to the fire */
   for (const [x, z, sd, ry] of [[-20, 3, 4, Math.PI / 2], [-20, -6, 5, Math.PI / 2], [-14, -14, 6, 0.2]]) solid1(Q, wattleHouse(4.4, 3.4, { seed: sd }), x, z, 4.4, 3.4, ry);
@@ -1127,9 +1130,9 @@ function hill() {
   Q.tickers.push(() => { if (fleet.visible) setFleet(fleetU.v); });
   /* the look through the glass uses the engine's round eyepiece (scope: true in steps.js, engine/lookshot.js), as Pirates of Negril and The Shark Papers do */
   let stageNow = 0;
-  Q.reveal.glass = (seen) => {
+  Q.reveal.glass = (seen, running) => {
     const k = K(seen);
-    spy.visible = !(k > 0 && k < 1);   /* you look through the glass, so the tube is not in front of the lens while you do */
+    spy.visible = !(running === true || running === "back" || (k > 0 && k < 1));   /* you look through the glass, so the tube is not in front of the lens while you do */
     fleet.visible = stageNow <= 25;   /* once the sails film is over the bay is empty again, today too */
     fleetU.v = span(k, 0.1, 1) * 0.45;
     setFleet(fleetU.v);

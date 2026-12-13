@@ -1,3 +1,4 @@
+import { lightSkin } from "../../../engine/skin.js";
 import { autoLook } from "../../../engine/auto-look.js";
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { touchFirst } from '../../../engine/device.js';
@@ -163,7 +164,7 @@ function body(spec) {
     o.frustumCulled = true;
     o.material = o.material.clone();
     o.material.forceSinglePass = true;
-    if (o.material.name === "Skin") spec.skin ? o.material.color.setRGB(...spec.skin) : o.material.color.setScalar(1.55);   /* cast.js skin: a lighter, rosier skin (the French sailor; the vertex colours keep the lips and shading) */   /* owner rule 9: skin reads in every light (Hair stays at 1) */
+    if (o.material.name === "Skin") spec.skin ? o.material.color.setRGB(...spec.skin) : lightSkin(o.material, { owner: o });   /* cast.js skin: a lighter, rosier skin (the French sailor; the vertex colours keep the lips and shading) */   /* owner rule 9: skin reads in every light (Hair stays at 1) */
     if (o.material.name === "Hair") o.material.color.setScalar(1);
     if (spec.tint?.[o.material.name] !== undefined) { o.material.vertexColors = false; o.material.color.setHex(spec.tint[o.material.name]); }   /* a body dressed for another part (cast.js tint), as Selassie does */
   });
@@ -668,6 +669,7 @@ async function lookAt(id) {
      no pop-up card covers the thing (owner, 27 November 2026) */
   /* the second argument tells a place whether the look is still running: a thing whose camera sits inside something (the loophole) stays as the shot needs it for all the
      narration, not only for the action, and is put back when the look has truly ended (Codex review, 10 December 2026) */
+  Q.reveal[id]?.(0, true);   /* the look has begun: a thing that must be out of the way while the camera eases in (the spyglass tube) is put away now */
   await LS.play({ view: lk.view, cuts: lk.cuts, push: lk.push, scope: lk.scope, act: lk.act, line: 1.6, sound: lk.sound, lines: SV.lookLines(lk), reveal: (k) => Q.reveal[id]?.(k, LS.on) });
   if (LS.on) { const t = setInterval(() => { if (!LS.on) { clearInterval(t); Q.reveal[id]?.(1, false); } }, 100); }
   if (S.stage !== st) return;
@@ -675,6 +677,7 @@ async function lookAt(id) {
     LS.cancel();
     return done();
   }
+  Q.reveal[id]?.(1, "back");   /* the narration is over and the camera is leaving: what was only there for the shot (the French seen through the loophole) goes now, not after */
   await LS.back();
   done();
 }

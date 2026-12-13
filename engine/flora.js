@@ -155,7 +155,7 @@ function tube(acc, pts, sides, shade, { vLen = 1.7, uRep = 1, cap = true } = {})
     if (!isFinite(ref.x) || ref.lengthSq() < 0.5) ref.set(0, 0, 1).addScaledVector(_t, -_t.z).normalize();
     _s.crossVectors(_t, ref);
     const c = shade(i, p);
-    for (let k = 0; k <= sides; k++) { const a = k / sides * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a), rr = p.r * (p.lobe ? 1 + p.lobe * Math.max(0, Math.cos(a * p.lobes + (p.turn || 0))) : 1);
+    for (let k = 0; k <= sides; k++) { const a = k / sides * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a), rr = p.r * (p.lobe ? 1 + p.lobe * Math.pow(Math.max(0, Math.cos(a * p.lobes + (p.turn || 0))), p.sharp || 1) : 1);   /* sharp: thin root walls (a silk cotton's buttresses), not round lobes */
       _a.copy(ref).multiplyScalar(ca).addScaledVector(_s, sa); _b.copy(p.p).addScaledVector(_a, rr); acc.v(_b, _a, k / sides * uRep, len / vLen, c); }
   }
   for (let i = 0; i < pts.length - 1; i++) for (let k = 0; k < sides; k++) { const q = first + i * (sides + 1) + k, q2 = q + sides + 1; acc.idx.push(q, q + 1, q2, q + 1, q2 + 1, q2); }   /* faces look outward (they looked in: trunks drew their far inside) */
@@ -218,9 +218,15 @@ export function treeParts({ kind = 'broad', h = 5.5, seed = 1, tone = 0, cards =
   const lean = V().set((r() - 0.5) * 0.12 * th, th, (r() - 0.5) * 0.12 * th), bowT = V().set((r() - 0.5) * 0.1 * th, 0, (r() - 0.5) * 0.1 * th);
   const tp = path(V().set(0, -0.15, 0), lean, 5, r0, r0 * 0.74, bowT);
   tp[0].r = r0 * (K.buttress ? 2.6 : 1.3); tp[1].r = r0 * (K.buttress ? 1.25 : 1.0);
-  if (K.buttress) { tp[0].lobe = 0.9; tp[0].lobes = 5; tp[0].turn = r() * 6; if (!plainStem) { tp[1].lobe = 0.35; tp[1].lobes = 5; tp[1].turn = tp[0].turn; } else tp[0].r = r0 * 2.0; }
+  if (K.buttress && !plainStem) {   /* the silk cotton's buttress roots (owner, 13 December 2026: "the roots spread like walls"): five thin walls running out from the foot and curving up into
+       the trunk, reaching as far as the old round lobes did (4.9 trunk radii) but thin, with the trunk between them */
+    const turn = r() * 6, at = (t) => V().lerpVectors(tp[0].p, tp[1].p, t);
+    Object.assign(tp[0], { r: r0 * 1.3, lobe: 2.8, lobes: 5, sharp: 6, turn });
+    tp.splice(1, 0, { p: at(0.12), r: r0 * 1.2, lobe: 1.9, lobes: 5, sharp: 6, turn }, { p: at(0.38), r: r0 * 1.08, lobe: 1.05, lobes: 5, sharp: 5, turn });
+    Object.assign(tp[3], { r: r0 * 1.0, lobe: 0.4, lobes: 5, sharp: 4, turn });
+  } else if (K.buttress) { tp[0].lobe = 0.9; tp[0].lobes = 5; tp[0].turn = r() * 6; tp[0].r = r0 * 2.0; }
   else { tp[0].lobe = 0.28; tp[0].lobes = 4; tp[0].turn = r() * 6; }   /* low roots */
-  tube(wood, tp, lite ? (K.buttress ? 8 : 5) : K.buttress ? 15 : 9, (i) => bark(0.62 + 0.38 * Math.min(1, i / 2)), { uRep: Math.max(1, Math.round(r0 * 6.3 / 0.9)), cap: false });
+  tube(wood, tp, lite ? (K.buttress ? 20 : 5) : K.buttress ? 45 : 9, (i) => bark(0.62 + 0.38 * Math.min(1, i / 2)), { uRep: Math.max(1, Math.round(r0 * 6.3 / 0.9)), cap: false });
   /* the crown: an ellipsoid the limbs reach into */
   const mid = V().set(lean.x, H * K.lift, lean.z), RW = h * K.wide * spread, RT = h * K.tall;   /* spread: a narrower or wider crown than the kind's own (a clipped street tree) */
   const tips = [];

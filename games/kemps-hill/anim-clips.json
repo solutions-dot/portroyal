@@ -59,6 +59,7 @@
   "NervousLook",
   "RifleIdle",
   "RifleWalk",
-  "StumbleBack"
+  "StumbleBack",
+  "ReachOut"
  ]
 }
