@@ -321,6 +321,7 @@ test('Watch mode is a show: subtitles, no buttons to press, no goal, and an Exit
   assert.match(eng, /bar\.append\(exitBtn, pauseBtn, play, tag\)/, 'at the far right (the bar is laid out right to left), as in every game');
   assert.match(eng, /exitBtn\.onclick = \(\) => \{ wasPaused = W\.paused; setPaused\(true\); ask\.hidden = false;/, 'with an "are you sure", and the story stands still while it is asked');
   assert.match(eng, /if \(!wasPaused\) setPaused\(false\)/, 'Keep watching carries on only if it was playing');
+  assert.match(eng, /ask\.addEventListener\('keydown', \(e\) => \{ e\.stopPropagation\(\); if \(e\.key === 'Escape'\)/, 'a key on the Exit question never reaches the game (an Escape ended the talk on screen)');
   assert.match(eng, /#watchbar\{opacity:0;pointer-events:none;/, 'the bar is out of sight, and takes no taps, until the screen is touched');
   assert.match(eng, /for \(const t of \['pointerdown', 'pointermove', 'touchstart', 'keydown'\]\) addEventListener\(t, wake/, 'a touch, a mouse move or a key brings it up');
   assert.match(eng, /barT = wallSet\(sleep, BAR_SHOW\)/, 'for a few seconds, on the page\'s own timer, so it works while the story is paused');

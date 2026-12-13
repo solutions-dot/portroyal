@@ -308,7 +308,8 @@ export function createWatch(hooks, opts = {}) {
     ask.querySelector('.stay').onclick = closeAsk;
     ask.querySelector('.go').onclick = () => { location.href = opts.menu || '../../../menu/'; };
     ask.addEventListener('click', (e) => { if (e.target === ask) closeAsk(); });
-    ask.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); closeAsk(); } });
+    ask.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); closeAsk(); } });   /* the game's own keys stay quiet while the question is up: an Escape that reached Port Royal ended the talk on screen (Codex review) */
+    ask.addEventListener('keyup', (e) => e.stopPropagation());
     bar.append(exitBtn, pauseBtn, play, tag); document.body.appendChild(bar);
     /* The bar is out of sight until the screen is touched or the mouse moves, as on a video player, then stays a few seconds and fades (owner,
        13 December 2026: "can the controls disappear until you touch the screen, and then stay on screen for a few seconds then go again"). It
