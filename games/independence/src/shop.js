@@ -14,6 +14,23 @@ export function zincTex() {   /* corrugated iron, ribs running down the slope: a
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
 }
 
+/* the inside of the shop, painted for the hatch: a dim back wall, a rack of type cases with brass pulls, reams of paper and a hanging lamp's warm pool.
+   It is a picture on the hatch, not a room (the hatch is seen from the street and in the two close looks at the sill), so it glows a little on its own. */
+function hatchInside() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 248; const x = c.getContext('2d');
+  const bg = x.createRadialGradient(300, 30, 10, 300, 90, 330); bg.addColorStop(0, '#6a5034'); bg.addColorStop(0.5, '#3a2b1d'); bg.addColorStop(1, '#1e1610'); x.fillStyle = bg; x.fillRect(0, 0, 512, 248);
+  x.fillStyle = '#2a1d12'; x.fillRect(0, 196, 512, 52);   /* the far bench */
+  for (let col = 0; col < 3; col++) for (let row = 0; row < 6; row++) {   /* the type case rack: shallow drawers with brass pulls */
+    const X = 26 + col * 70, Y = 40 + row * 25; x.fillStyle = row % 2 ? '#5a3f26' : '#634529'; x.fillRect(X, Y, 64, 21); x.strokeStyle = '#2a1c10'; x.lineWidth = 2; x.strokeRect(X, Y, 64, 21);
+    x.fillStyle = '#c9a24e'; x.fillRect(X + 26, Y + 8, 12, 4);
+  }
+  for (let k = 0; k < 4; k++) { x.fillStyle = ['#e9e2cf', '#ddd4bd', '#efe8d6', '#d6cdb4'][k]; x.fillRect(270 + k * 4, 168 - k * 14, 90, 13); }   /* reams of paper on the bench */
+  x.fillStyle = '#1a140e'; x.fillRect(400, 60, 70, 136); x.fillStyle = '#2c241b'; x.fillRect(408, 70, 54, 40);   /* a tall press in the corner */
+  x.strokeStyle = '#3a2c1e'; x.lineWidth = 3; x.beginPath(); x.moveTo(320, 0); x.lineTo(320, 22); x.stroke();
+  const lamp = x.createRadialGradient(320, 30, 2, 320, 30, 46); lamp.addColorStop(0, 'rgba(255,214,140,0.95)'); lamp.addColorStop(1, 'rgba(255,190,110,0)'); x.fillStyle = lamp; x.fillRect(270, 0, 100, 80);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return new THREE.MeshStandardMaterial({ map: t, roughness: 1, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.35 });
+}
 export function printery(g, face, wall) {
   const box = (w, h, d, x, y, z, m, p = g) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); p.add(o); return o; };
   const sh = new THREE.Group(), SW = 7.4, SD = 7.0, H1 = 2.9, H2 = 2.4, blue = 0x2f5f86;
@@ -25,7 +42,7 @@ export function printery(g, face, wall) {
     const dr = panelDoor(0.95, 2.1, blue); dr.position.set(-2.75, 1.15, 0.04); sh.add(dr);
     const wn2 = louvreWindow(0.9, 1.3, { frame: blue }); wn2.position.set(3.05, 1.7, 0.05); sh.add(wn2);
     /* the hatch: a dark opening in the wall, a deep sill on two timber brackets, and the louvre flap propped up on iron stays */
-    const hx = 0.8, hw = 2.8; box(hw, 1.35, 0.02, hx, 0.95 + 0.675, 0.011, solid(0x1f1b17, 0.95), sh);
+    const hx = 0.8, hw = 2.8; box(hw, 1.35, 0.02, hx, 0.95 + 0.675, 0.011, hatchInside(), sh);   /* the shop seen through the hatch: type cases, paper and a lamp (12 December 2026: a flat black panel read as a hole in every close look) */
     for (const s2 of [-1, 1]) box(0.08, 1.45, 0.05, hx + s2 * (hw / 2 + 0.04), 1.65, 0.03, solid(0xf2ecd8, 0.8), sh);
     box(hw + 0.2, 0.08, 0.05, hx, 2.34, 0.03, solid(0xf2ecd8, 0.8), sh);
     box(hw + 0.3, 0.07, 0.36, hx, 0.93, 0.18, solid(0x8a6c48, 0.85), sh);   /* the sill */

@@ -18,7 +18,7 @@ import { ambientCheck } from "../../../engine/ambient.js";
 import { faceCheck, spotOf } from "../../../engine/faces.js";
 import { gripTick } from "../../../engine/grip.js";
 import { skinProbe } from "../../../engine/skinprobe.js";
-import { walkRoute, routeIssues } from "../../../engine/placement.js";
+import { walkRoute, routeIssues, standSpot } from "../../../engine/placement.js";
 import { CAST, BASES, CROWD } from "./cast.js";
 import { STEPS, TASKS, LOOKS } from "./steps.js";
 import { CHAPTERS, TALK, FILMS, QUIZ } from "./content.js";
@@ -44,21 +44,10 @@ export async function dev(A) {
     window.__RESULT = lines;
   };
   /* a free spot in front of (or else beside) a person, clear of walls, furniture and other people, for the autoplayer and the camera check */
-  A.standNear = (n) => {
+  A.standNear = (n) => {   /* where a child walks up to talk: the shared rule (engine/placement.js standSpot) */
     const Q = world(),
-      ry = n.m.rotation.y,
-      others = [...Q.people, ...Q.extras].filter((o) => o !== n);
-    for (const r of [1.3, 1.6, 1.0, 2.0])
-      for (let k = 0; k < 12; k++) {
-        const a = ry + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (Math.PI / 6),
-          x = n.x + Math.sin(a) * r,
-          z = n.z + Math.cos(a) * r;
-        if (!A.blocked(Q, x, z, 0.4) && !others.some((o) => Math.hypot(o.x - x, o.z - z) < 0.7)) {
-          S.x = x;
-          S.z = z;
-          return;
-        }
-      }
+      at = standSpot({ x: n.x, z: n.z, ry: n.m.rotation.y }, (x, z, r) => A.blocked(Q, x, z, r), [...Q.people, ...Q.extras].filter((o) => o !== n));
+    if (at) [S.x, S.z] = at;
   };
   /* for a play-through by touch from outside (tests/phone runs): what the step needs, where it is, a walking route there round the walls,
      and where a person's head is on the screen, so a script can steer the joystick and tap like a child would. Reads only. */

@@ -85,8 +85,12 @@ function checkPose(n, pieces) {
     const knuckle = joint(side + 'HandMiddle1');
     if (elbow.y <= wrist.y || arm.y - wrist.y < .92 * arm.distanceTo(wrist) || Math.abs(wrist.x-arm.x) > .28 * width) problems.add(side + ' arm lifted from side');
     if (knuckle.y >= Math.min(wrist.y, hips.y)) problems.add(side + ' hand lifted from thigh');
-    const gaps = shoulders[i].map(p => p.wrap - p.torso);
-    if (!gaps.every(Number.isFinite)) problems.add(side + ' shoulder uncovered');
+    // Every probe must find the wrap. A probe that finds no shirt under it is looking
+    // down into the blouse's own neck opening (the body under clothes is hidden), so
+    // it has no height to measure a gap against; the others still measure the gap.
+    if (!shoulders[i].every(p => Number.isFinite(p.wrap))) { problems.add(side + ' shoulder uncovered'); continue; }
+    const gaps = shoulders[i].filter(p => Number.isFinite(p.torso)).map(p => p.wrap - p.torso);
+    if (gaps.length < 2) problems.add(side + ' shoulder has no shirt under it');
     else if (Math.min(...gaps) > .07 * width) problems.add(side + ' shoulder gap ' + Math.round(Math.min(...gaps) * 1000) + ' mm');
   }
   return [...problems];

@@ -2,7 +2,7 @@
 
 Format: `docs/games/_sounds-template.md`. Written 9 December 2026 by reading the code (`games/independence/src/content.js`, `main.js`, `street.js`, `town.js`, `yard.js`, `stadium.js`, `school.js`, `anthem.js`) and the kit lists (`node tools/audio/sfx-list.mjs`, `--cues`). Nobody has listened to any of this. All sounds named below belong to Kingston in 1961, 1962, 1963, 1969 and 2027.
 
-**Coverage (40 rows):** engine 8, kit 9, code-made 4, NOT WIRED 0, stand-in 2, MISSING 7, own file 3 (the owner's anthem recording, which is not in the kit and is played by `anthem.js`).
+**Coverage (40 rows):** engine 8, kit 9, code-made 4, NOT WIRED 0, stand-in 2, MISSING 6, own file 4 (the owner's anthem recording, and since 12 December 2026 the band clip; both played by `anthem.js`, as is the 1938 crowd song).
 
 What the game does today, in short:
 
@@ -23,9 +23,9 @@ What the game does today, in short:
 | Anywhere, now and then | a car horn far off | code-made | none | `hornFar`, two square-wave beeps. The kit's `horn` is a fog horn and `bike_horn` is a bicycle. No good kit fit. |
 | Chapter 1, the lane at dawn | the radios crackling in every yard, the anthem on the radio again and again | MISSING | none | The script says "Radio Jamaica crackles in every yard" (`docs/games/independence/script.md:17`). `engine/audio.js` has a code-made `radioFar` (a few muffled notes, no words) that this game does not call. The kit has no radio sound. |
 | Chapter 1, read the paper to Grandma | newspaper paper unfolded | kit | `paper` x2 | `content.js:317` `sound: 'paper'`. |
-| Chapter 1, Grandma's memory of 1938 | a street of working people, a murmur, and wind | **kit** | `crowd_murmur`, `wind` | Wired: look sound `murmur` (`content.js` memory, `main.js:329`): kit wind and a murmur loop for 7 s. The scene shows dockworkers, a sign and a song. A murmur fits. The game's doc says nothing sounds loud here, so no shouting. |
+| Chapter 1, Grandma's memory of 1938 | a street of working people, a murmur, and wind | **kit** | `crowd_murmur`, `wind` | Wired: look sound `murmur` (`content.js` memory, `main.js:329`): kit wind and a murmur loop for 7 s. Since 12 December 2026 the film shows the 1938 street (`src/filmfolk.js` `MEMORY_1938`): working people walking, a hand-lettered sign, a broom, young Cissie with a cup. A murmur fits. Since 12 December 2026, "A song." has a far crowd singing under it (own file `crowd-song.mp3`, an original hymn-like tune on "ah" with no words heard, made by `tools/audio/make-band.py crowd`, -19 LUFS, played by `anthem.js` `playSong` from line 2 to line 3). Not yet listened to by a person. |
 | Chapter 2, the night of the bells, 19 September 1961 | church and hand bells from Negril Point to Morant Point | **kit** | `bell` | `LOOK_SOUNDS.bell` in the engine now plays the kit bell (engine change, 10 December 2026); the look still names `bell`. The kit's two `bell` clips and two `bell_small` clips are not used. |
-| Chapter 2, the night of the bells | children beating tin cans with sticks | MISSING | none | The look's own lines say it. Kit `clink` (metal hits) is a possible stand-in, `bins` (garbage cans) a louder one. Neither was listened to. |
+| Chapter 2, the night of the bells | children beating tin cans with sticks | MISSING | none | The look's own lines say it, and since 12 December 2026 three children beat tins on screen (`BELLS_1961`). Kit `clink` (metal hits) is a possible stand-in, `bins` (garbage cans) a louder one. Neither was listened to. |
 | Chapter 2, downtown by day | a busy market street, a higgler's voice, shop doors | **kit** | `crowd_market` | Wired: `bedLoop('ind-market', ...)` in `ambientSound` (`main.js:662`), town by day only, gain 0.3. Before, the town got the shared bed (wind, traffic, crowd 0.03) and nothing of a market. `crowd_market` (a recorded marketplace loop) is in the kit. Aunty Pearl sits with her baskets there. |
 | Chapter 2, downtown | cars passing on the road (Morris Oxford, Ford Anglia, Rover P4 stand parked on the road) | MISSING | none | Cars are 1960s models and parked, so only a pass-by is missing, and only if one drives. Nothing drives in `town.js`. Not urgent. |
 | Chapter 2, look at the front page | newspaper handled | kit | `paper` x2 | `content.js:326`. |
@@ -38,7 +38,7 @@ What the game does today, in short:
 | Chapter 4, the boxing night | the radio: a fight commentary and crowd, as noise only | MISSING | none | The yard listens to one radio. No sound comes from it. Real commentary words are not to be invented, so this would be crackle and a far crowd only. The kit's `vinyl_crackle` is a record, not a radio. |
 | Chapter 4, look at the ticket | paper | kit | `paper` x2 | `content.js:345`. |
 | Chapter 4, watch the lights from the rail | a full stadium, wind | engine | `crowd_walla` | `content.js:348` names `wind` (code-made). The stadium bed is crowd 0.22 (`main.js:651`). |
-| Chapter 5, midnight, the Union Jack comes down | the band playing the British anthem | MISSING | none | The film lines say "The band plays the British anthem as it falls". No recording is in the game or the kit. The melody is public domain, a recording is to be found. |
+| Chapter 5, midnight, the Union Jack comes down | the band playing the British anthem | own file | none | Since 12 December 2026: `godsave-band.mp3`, an original brass recording of the first phrase of the public-domain tune (`tools/audio/make-band.py godsave`, 20 s, -19 LUFS), played by `anthem.js` `playBand` on the film's second line as the JCF Band is seen (`jcfBand`). The owner's anthem recording stops as the dark minute begins. Not yet listened to by a person. |
 | Chapter 5, midnight, the dark minute | a whole stadium gone quiet | engine | `crowd_walla` bed | The crowd bed drops to 0.02 in `lightMode 'dark'` (`main.js:651`). The film also plays the code-made `wind` hit (`main.js:435`). |
 | Chapter 5, midnight, the new anthem | the owner's recording of the anthem | own file | none | `main.js:436` `playAnthem(0, 24)`. |
 | Chapter 5, midnight, the crowd erupts | a stadium cheering | kit | `applause` (and code-made `crowdCheer`) | `main.js:436` `lookSound('cheer')`. |
@@ -59,7 +59,7 @@ What the game does today, in short:
 - **A 1960s radio, tuned between stations**: search "radio static tuning", "old radio crackle", CC0, 3 s loop. For the yards of chapters 1 and 4. No speech.
 - **A hand letterpress: lever pulled and sheet lifted**: search "printing press lever", "letterpress", CC0, 1 s.
 - **A firework rocket whistle and burst, a crackle**: search "firework rocket whistle", "firework crackle", CC0, 2 s each. For midnight.
-- **The British anthem played by a brass band, 1962**: search "God Save the Queen brass band", public domain recording (the tune is old; the recording must be free to use), 20 s. Used when the Union Jack comes down. Check it is the band of the day, not a modern one.
+- **The British anthem played by a brass band, 1962**: since 12 December 2026 an original synthesised recording stands in (`make-band.py godsave`). A real public domain recording of a military band would still sound better: search "God Save the Queen brass band", free to use, 20 s.
 - **A small television hum**: search "old CRT television hum", "tv static low", CC0, a quiet loop. For the 1963 yard.
 - **Tropical morning birds (bulbul, doctor bird, ground dove)**: search "tropical birds morning", CC0, a 6 s loop, not seabirds. Today `chirp` is code-made.
 - **A spade in earth**: search "shovel dig soil", "trowel", CC0, 1 s. Shared with Helsinki 1952's start hole.

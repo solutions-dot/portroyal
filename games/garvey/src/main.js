@@ -1978,6 +1978,7 @@ requestAnimationFrame(frame);
 function talkSpot(n) { const ry = n.m ? n.m.rotation.y : 0, B = curBounds, free = (x, z) => x > B.x0 && x < B.x1 && z > B.z0 && z < B.z1 && !curWalls.some((w) => x > w[0] - 0.3 && x < w[2] + 0.3 && z > w[1] - 0.3 && z < w[3] + 0.3);
   for (const d of [1.4, 1.8, 1.1, 2.3]) for (const a of [0, 0.6, -0.6, 1.2, -1.2, 1.9, -1.9, Math.PI]) { const x = n.x + Math.sin(ry + a) * d, z = n.z + Math.cos(ry + a) * d; if (free(x, z)) return [x, z]; }
   return [Math.max(B.x0, Math.min(B.x1, n.x + Math.sin(ry) * 1.4)), Math.max(B.z0, Math.min(B.z1, n.z + Math.cos(ry) * 1.4))]; }
+let solveOpen = null;   /* solves the open puzzle panel (dev builds), for review tools */
 let runAuto = null;   /* the scripted playthrough of one chapter (dev builds), set up in devViews */
 function devViews() {
   const q = new URLSearchParams(location.search); const shot = q.get('shot');
@@ -2103,6 +2104,17 @@ function devViews() {
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const talkTo = async (n) => { { const [x, z] = talkSpot(n); state.x = x; state.z = z; }   /* (1.3 m) stand in front of them, inside the place (not on a platform) */ update(0.016); startTalk(n); let c = 0; while (!$('dialogue').hidden && c < 40) { const ch = $('choices').firstChild; if (ch) ch.click(); else $('next').click(); c++; await sleep(40); } return c; };
     const typeIt = () => { for (const ch of typeWord) { const t = $('tcase').querySelector('[data-l="' + ch + '"]'); if (t) t.click(); } $('tpress').click(); $('tdone').click(); };
+    /* review tools (engine/checks.js next()): whichever puzzle panel is open, solved as the autoplayer below solves it; null when none is */
+    solveOpen = async () => { const on = (id) => !$(id).hidden;
+      if (on('typeset')) { typeIt(); return 'set the type'; }
+      if (on('pagebuild')) { for (const k of ['title', 'head', 'pic', 'price']) { $('pgtray').querySelector('[data-k="' + k + '"]')?.click(); $('pgpage').querySelector('[data-k="' + k + '"]')?.click(); } $('pgpress').click(); $('pgdone').click(); return 'lay out the page'; }
+      if (on('inspect')) { $('indone').click(); return 'close the close look'; }
+      if (on('decl')) { for (const c of RBG_ORDER) $('dccolors').querySelector('[data-c="' + c + '"]')?.click(); $('dcdone').click(); return 'colour the banner'; }
+      if (on('sortp')) { for (let i = 0; i < CARDS.length; i++) { $('sobtns').querySelector('[data-a="' + CARDS[i][1] + '"]')?.click(); if (i < CARDS.length - 1) $('sonext').click(); } $('sodone').click(); return 'sort fact from rumour'; }
+      if (on('letp')) { $('lebtns').children[0]?.click(); $('ledone').click(); return 'answer the letter'; }
+      if (on('timep')) { for (let k = 0; k < 60 && showingRight(); k++) await sleep(100); for (let i = 0; i < EVENTS.length; i++) $('tmtray').querySelector('[data-i="' + i + '"]')?.click(); $('tmdone').click(); return 'put the events in order'; }
+      if (on('ansp')) { $('anopen').children[1]?.click(); $('anwhy').children[0]?.click(); $('andone').click(); return 'answer the student'; }
+      return null; };
     runAuto = async (k) => { log.length = 0;
       if (k === '3') {   /* old saves, and replaying a choice (run with a version 1 save already in localStorage) */
         L('loaded: stage=' + stage + ' best=' + best + ' printerTalked=' + byId('printer').talked + ' printerWantsTalk=' + wantsTalk(byId('printer')) + ' ch2open=' + (CHAPTERS[0].done())); $('start').click();
@@ -2210,7 +2222,7 @@ function devChecks(q) {
   devRun({ q, PLACES, PLACE_ORDER, ENSURE, RESET, enterPlace, update, state, scene, camera, renderer, hemi, sun, $, story, unlocked, JOURNAL, GOALS, TALK_TARGETS, CHAPTERS, SAVE_KEY,  CL, model, mixers,
     get stage() { return stage; }, set stage(v) { stage = v; }, get best() { return best; }, set best(v) { best = v; }, get place() { return place; }, get talkWith() { return talkWith; }, get busy() { return busy; },
     setStage, setGoal, refreshLife, startTalk, endTalk, leaveTalk, allPeople, byId, wantsTalk, clampPos, startGame, showGoal, showHint, toast, showPlace, openJournal, closeJournal, openChapters, closeChapters, openCredits, closeCredits,
-    card, hideCard, nextCard, fitPace, talkSpot, saveGame, loadGame, applySave, runAuto, AU, setSound, nudge: NUDGE, frame: (dt) => { update(dt); camera.position.set(state.x, EYE, state.z); camera.rotation.set(state.pitch, state.yaw, 0, 'YXZ'); renderer.render(scene, camera); }, EYE });
+    card, hideCard, nextCard, fitPace, talkSpot, saveGame, loadGame, applySave, runAuto, solveOpen: () => solveOpen && solveOpen(), get fading() { return fading; }, AU, setSound, nudge: NUDGE, frame: (dt) => { update(dt); camera.position.set(state.x, EYE, state.z); camera.rotation.set(state.pitch, state.yaw, 0, 'YXZ'); renderer.render(scene, camera); }, EYE });
 }
 hudTidy();   /* the toast keeps clear of the action button and wraps its words (engine/hud.js) */
 addRecap({ restart: eraseAll, items: [{ icon: '\uD83D\uDCF0', label: 'The Negro World', page: 'negro-world', img: 'recap/negro-world.jpg' }, { icon: '\uD83D\uDEA2', label: 'The Black Star Line', page: 'bsl', img: 'recap/bsl.jpg' }, { icon: '\uD83D\uDCDC', label: 'The Declaration of Rights', page: 'declaration', img: 'recap/declaration.jpg' }], open: (pg) => { hideCard(); openJournal(pg); }, title: 'The End', unlocked: () => unlocked });   /* three tappable journal pages on the last card (engine/recap.js) */

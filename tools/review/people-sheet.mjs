@@ -14,9 +14,11 @@ const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftsha
 const n = ids.split(',').length, o = Object.fromEntries(opts.map((a) => a.split('='))), nv = (o.views || 'a,b,c,d,e,f').split(',').length;
 const p = await b.newPage({ viewport: { width: +(o.w || 300) * nv, height: +(o.h || 420) * n }, deviceScaleFactor: +(o.dpr || 1) });
 p.on('pageerror', (e) => console.log('ERR', e.message));
+if (process.env.CL_HITS) await p.addInitScript(() => { globalThis.__clHits = []; });   /* CL_HITS=<file>: append every 'shows through' point to that file, for tools/review/cloth-hide.mjs (12 December 2026) */
 const fix = (id) => id.includes('/') ? '../../' + id : id;
 await p.goto(`${process.env.REVIEW_BASE || 'http://localhost:8765'}/build/review/sheet.html?game=${game}&ids=${ids.split(',').map(fix).join(',')}&${opts.join('&')}`);
 await p.waitForFunction(() => /^SHEET (done|error)/.test(document.title), null, { timeout: 300000 });
 console.log(await p.title(), '->', out); { const cl = await p.evaluate(() => document.body.dataset.cloth || ''); if (cl.trim()) console.log(cl.trim()); }
 await p.screenshot({ path: out });
+if (process.env.CL_HITS) { const { existsSync, readFileSync } = await import('node:fs'); const f = process.env.CL_HITS, old = existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : []; writeFileSync(f, JSON.stringify(old.concat(await p.evaluate(() => globalThis.__clHits || [])))); }
 await b.close();

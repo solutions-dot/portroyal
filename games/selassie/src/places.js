@@ -20,7 +20,7 @@ import { airportDetail } from "./airport-detail.js";
 import { enrichYard, enrichMemory } from "./life.js";
 import { downtown, parade, road as palisadoesRoad, lane, dressYard } from "./kingston.js";
 import { ride } from "./bus-ride.js";
-import { louvreHouse } from "./kingston-props.js";
+import { louvreHouse, drums } from "./kingston-props.js";
 import { hillRange } from "../../../engine/hills.js";
 const palette = {
   yard: 0xd9cbae,
@@ -387,6 +387,20 @@ function airport() {
       });
       i++;
     }
+  /* Nyabinghi drums in the waiting crowd, where the crowd look sees them (its line says "Flags, drums and palm fronds fill the apron"; the drums were
+     only heard: 12 December 2026). The Parade's two drums (kingston-props.js) on a low wooden stand, so the skins come to the hands of the two men who
+     play them standing. There is no drumming clip in the library, so they beat a slow clap over the skins; at the look's distance it reads as playing. */
+  {
+    const dx = 5.4, dz = -2.5, wood = solid(0x5a3f28, 0.85), set = grp(Q.group, dx, 0, dz);
+    box(1.05, 0.06, 0.52, wood, 0.25, 0.36, 0.02, set);
+    for (const [x, z] of [[-0.22, -0.2], [0.72, -0.2], [-0.22, 0.24], [0.72, 0.24]]) box(0.05, 0.36, 0.05, wood, x, 0.18, z, set);
+    const kit = drums();
+    kit.position.y = 0.39;
+    set.add(kit);
+    wall(Q, dx + 0.25, dz + 0.02, 1.15, 0.62);
+    for (const [i, ox, base] of [[0, -0.05, "sel_rastatam66"], [1, 0.62, "sel_rastaman66"]])
+      Q.ambient.push({ id: "drummer" + i, x: dx + ox, z: dz - 0.64, look: 401 + i, base, keep: true, behaviour: { kind: "watch", at: [dx + ox, dz + 6], idles: ["Clap"], react: ["Clap"], every: [3, 5] } });   /* behind the drums, facing them (and the crowd look) */
+  }
   airportDetail(Q);
   Q.keepOff = [
     {

@@ -11,7 +11,7 @@
    airport lay at the far end of the spit), the harbour's fishing canoes and a trading schooner, flags of Jamaica and Ethiopia along the road for the
    visit, and a 1960s car and lorry. The families, the stalls and the verge are general pictures. */
 import * as THREE from "three";
-import { hillRange } from "../../../engine/hills.js";
+import { hillRange, farHaze } from "../../../engine/hills.js";
 import { createSea } from "../../../engine/sea.js";
 import { dugOut, schooner } from "../../../engine/boats.js";
 import { T, std, solid, box, cyl, plane, grp, rng } from "./gfx.js";
@@ -161,12 +161,13 @@ export function ride(K) {
   /* the water on the sea side, beyond the beach, must be below the sand: it is, so the far plane covers it */
   const far = grp(Q.group);
   const r = rng(77);
-  for (let i = 0; i < 30; i++) {
-    const b = K6.farBlock(30 + r() * 40, 12 + r() * 26, 24, [0xd8cfb4, 0xcfd8cc, 0xe0d2b6][i % 3]);
-    b.position.set(-460 + i * 34, -1.3, -720 - r() * 60);   /* Kingston, miles across the harbour */
+  for (let i = 0; i < 104; i++) {
+    const b = K6.farBlock(7 + r() * 14, 3 + r() * 7 + (r() < 0.08 ? 6 : 0), 10, [0xd8cfb4, 0xcfd8cc, 0xe0d2b6, 0xc9bfa6][i % 4]);
+    b.position.set(-470 + i * 9.6 + r() * 4, -1.3, -186 - r() * 30);   /* Kingston across the harbour, on the shore in front of the hills' foot (it stood behind them, at 720 m) */
     far.add(b);
   }
   far.add(hillRange({ radius: 360, depth: 190, height: 105, seed: 31, tone: [0.14, 0.2, 0.15], shape: (z) => (-z - 0.55) * 5, y: -8 }));
+  farHaze(far, 0xd6d1b8, 0.45);   /* outside the fog, with a fixed haze (engine/hills.js) */
   /* the scenery strip: three copies, shown as needed */
   const copies = [-1, 0, 1].map((i) => {
     const c = roadside(5 + i + 1);

@@ -45,3 +45,16 @@ test('faces: the check tells look-alikes from twins, and leaves out one person t
   const m = (v) => ({ visible: v, scale: { y: 1 }, traverse() {} });
   assert.equal(placeFaces([{ id: 'x', bodyId: 'boy', hx: 0, hz: 0, x: 50, z: 0, m: m(false) }, { base: 'boy', bodyId: 'boy_lo', hx: 1, hz: 0, x: 1, z: 0, m: m(false), extra: true }]).length, 1);
 });
+
+/* every game runs the look-alike check in its ?test=audit (owner, 12 December 2026: "nobody in the same outfit should be standing next to each other in any game.
+   we already had a rule for this"; docs/PEOPLE.md 5b). Independence, Gold in Helsinki and Mr Brown had never wired it, so their twins went unreported. */
+test('faces: every game wires faceCheck (or placeFaces) into its audit, and the template says so', async () => {
+  const { readdirSync, readFileSync, existsSync } = await import('node:fs');
+  const missing = [];
+  for (const g of readdirSync('games').filter((d) => !d.startsWith('.') && d !== '_template' && existsSync(`games/${d}/src`))) {
+    const src = readdirSync(`games/${g}/src`).filter((f) => f.endsWith('.js')).map((f) => readFileSync(`games/${g}/src/${f}`, 'utf8')).join('\n');
+    if (!/\b(faceCheck|placeFaces)\(/.test(src)) missing.push(g);
+  }
+  assert.deepEqual(missing, [], 'games whose audit never checks for look-alikes: ' + missing.join(', '));
+  assert.match(readFileSync('games/_template/src/main.js', 'utf8'), /faceCheck/);
+});

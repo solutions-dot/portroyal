@@ -222,7 +222,7 @@ export const FILMS = {
     place: "valeroyal", next: 57, journal: "valeroyal", title: "Coming home",
     read: ["That evening Mr Sangster came home to Vale Royal and greeted the staff, who did not yet know.", "He worked with his press secretary, said \"See you tomorrow\", and went upstairs reading his papers of office. Then the staff were told, and they clapped."],
     captions: [[0.5, "That evening, he comes home to Vale Royal.", "home-0_5"], [6, "He greets the staff in the kitchen.", "home-6"], [12, "They do not know yet that he is Prime Minister.", "home-12"], [18, "He works with his press secretary for half an hour.", "home-18"], [24, "\"See you tomorrow,\" he says.", "home-24"], [29, "He goes up the stairs, reading his papers of office.", "home-29"], [35, "Mr Neita tells the staff. They clap and cheer.", "home-35"]],
-    shots: [{ t: 0, p: [3.2, 1.8, 2.6], look: [0, 1.4, 4.4] }, { t: 6, p: [1.6, 1.7, -0.6], look: [3.2, 1.3, 2.4] }, { t: 12, p: [0.6, 1.7, 0.4], look: [3.6, 1.3, 2.8] }, { t: 18, p: [1.6, 1.7, -2.6], look: [0.6, 1.3, -0.6] }, { t: 24, p: [-1.0, 1.7, 3.4], look: [-4.2, 1.5, 1.6] }, { t: 29, p: [-1.0, 1.7, 3.6], look: [-5.0, 2.1, -0.8] }, { t: 35, p: [0.4, 1.8, 0.6], look: [3.4, 1.3, 2.8] }],
+    shots: [{ t: 0, p: [3.2, 1.8, 2.6], look: [0, 1.4, 4.4] }, { t: 6, p: [1.6, 1.7, -0.6], look: [3.2, 1.3, 2.4] }, { t: 12, p: [0.6, 1.7, 0.4], look: [3.6, 1.3, 2.8] }, { t: 18, p: [1.6, 1.7, -2.6], look: [0.6, 1.3, -0.6] }, { t: 24, p: [-1.0, 1.7, 3.4], look: [-4.2, 1.5, 1.6] }, { t: 29, p: [-1.0, 1.7, 3.6], look: [-5.0, 2.1, -0.8] }, { t: 35, p: [-2.3, 1.75, -2.0], look: [2.2, 1.3, 1.8] }],   /* over Mr Neita's shoulder as he tells the staff */
     fov: [[0, 46], [6, 40], [12, 40], [18, 40], [24, 40], [29, 52], [35, 42]],
     acts: [],   /* the place stages him: in at the door, the greeting, the stairs (places.js Q.films.home) */
     sounds: [[0.3, "begin"], [1.5, "door"], [36, "cheer"]],
@@ -234,7 +234,7 @@ export const FILMS = {
     place: "ward", next: 70, journal: "neuro", title: "Montreal",
     read: ["On the night of Monday 20 March a plane carried Mr Sangster to Montreal, in Canada.", "At the Montreal Neurological Institute, doctors and nurses cared for him. It was winter, and the snow lay deep."],
     captions: [[0.5, "Monday 20 March. A plane leaves Kingston at night.", "neuro-0_5"], [6, "In Montreal it is winter. The snow lies deep.", "neuro-6"], [12, "He is cared for at the Montreal Neurological Institute.", "neuro-12"], [18, "The doctors say there is bleeding in his brain.", "neuro-18"], [24, "A nurse keeps watch. The room is very quiet.", "neuro-24"]],
-    shots: [{ t: 0, p: [0, 1.65, 3.7], look: [0, 1.1, -3] }, { t: 6, p: [0.4, 1.6, 0.4], look: [1.9, 1.6, -4.0] }, { t: 12, p: [0.4, 1.65, 3.6], look: [-0.2, 0.9, -2.6] }, { t: 18, p: [-1.6, 1.55, 2.8], look: [0.2, 0.9, -2.6] }, { t: 24, p: [0, 1.65, 3.8], look: [0, 1.0, -2.4] }],
+    shots: [{ t: 0, p: [0, 1.65, 3.7], look: [0, 1.1, -3] }, { t: 6, p: [0.2, 1.75, -0.4], look: [2.1, 1.05, -5.0] }, { t: 12, p: [0.4, 1.65, 3.6], look: [-0.2, 0.9, -2.6] }, { t: 18, p: [-1.6, 1.55, 2.8], look: [0.2, 0.9, -2.6] }, { t: 24, p: [0, 1.65, 3.8], look: [0, 1.0, -2.4] }],
     fov: [[0, 46], [6, 40], [12, 38], [18, 38], [24, 46]],
     acts: [],
     sounds: [[0.3, "begin"], [5, "wind"]],
@@ -259,10 +259,12 @@ export const FILMS = {
     captions: [[0.5, "Monday 17 April 1967. The state funeral.", "funeral-0_5"], [6, "The procession will pass Gordon House, where he read his Budgets.", "funeral-6"], [12, "At the park, guns fire a salute.", "funeral-12"], [18, "A bugle plays the Last Post.", "funeral-18"], [24, "He is buried beneath the green willows.", "funeral-24"]],
     shots: [{ t: 0, p: [12, 2.6, 3.2], look: [-6, 5, -14] }, { t: 6, p: [10, 1.8, 3.6], look: [-2, 1.2, 0] }, { t: 11.9, p: [7, 1.7, 3.4], look: [-4, 1.2, 0] },
       /* the park, George VI Memorial Park: a cut from the church street (engine/shotpath.js) */
-      { t: 12, p: [10, 4.2, -128.5], look: [-1, 0.8, -140], cut: true }, { t: 17.9, p: [8, 3.6, -130], look: [-1, 0.8, -140] },
-      { t: 18, p: [6.4, 1.6, -138.6], look: [2.6, 1.4, -142.6], cut: true }, { t: 23.9, p: [6.0, 1.65, -138.9], look: [2.4, 1.35, -142.6] },
+      { t: 12, p: [10, 4.2, -128.5], look: [-1, 0.8, -140], cut: true }, { t: 13.9, p: [9.4, 4.0, -129], look: [-1, 0.8, -140] },
+      /* the saluting guns beyond the crowd, close enough to see the smoke of each shot */
+      { t: 14, p: [-19.0, 1.7, -144.2], look: [-12.0, 1.0, -150.6], cut: true }, { t: 17.9, p: [-18.8, 1.75, -144.5], look: [-12.0, 1.1, -150.6] },
+      { t: 18, p: [4.1, 1.6, -139.3], look: [3.2, 1.45, -142.6], cut: true }, { t: 23.9, p: [3.9, 1.62, -139.5], look: [3.1, 1.42, -142.6] },   /* from the bugler's right front, so the bugle at his lips shows */
       { t: 24, p: [0, 9, -124], look: [-2, 0.5, -140], cut: true }, { t: 30, p: [0, 11, -121], look: [-3, 1.5, -142] }],
-    fov: [[0, 46], [6, 40], [12, 42], [18, 36], [24, 44]],
+    fov: [[0, 46], [6, 40], [12, 42], [14, 46], [18, 36], [24, 44]],
     acts: [],   /* the place moves the gun carriage and the soldiers (places.js Q.films.funeral) */
     sounds: [[0.3, "begin"], [2, "drum"], [12, "gun"], [14, "gun"], [16, "gun"], [18, "bugle"]],
     duration: 30,

@@ -180,7 +180,7 @@ export function createAmbient(opts = {}) {
   life.cue = (n, clip, { speed = 1 } = {}) => { const a = n.amb; if (!a || a.gone || a.held || !has(n, clip)) return false; stand(n); if (!play(n, clip, { once: true, speed })) return false;
     a.st = 'pause'; a.t = ctlOf(n).get(clip).getClip().duration / speed; a.turnTo = undefined; return true; };
   life.pin = (n, on = true) => { if (n.amb) n.amb.pin = on; };   /* see levels(): a pinned person is always drawn in full and animated every frame, and the game keeps control of whether they show */
-  life.hold = (n, on = true) => { if (n.amb) n.amb.held = on; if (on && n.amb) stand(n); };   /* the game takes this person for a while (a talk, a cut scene): they stop, and their clips are the game's */
+  life.hold = (n, on = true) => { if (n.amb) n.amb.held = on; if (n.m && !n.m.userData.seatAnchor) { n.x = n.m.position.x; n.z = n.m.position.z; } if (on && n.amb) stand(n); };   /* let go where the game left the body (a film puts them back first) */   /* the game takes this person for a while (a talk, a cut scene): they stop, and their clips are the game's */
   life.mood = (m) => { if (m === undefined) return mood; if (!MOODS[m] || m === mood) return mood; mood = m; for (const n of people) n.amb.t = Math.min(n.amb.t, 0.5 + n.amb.rnd() * 1.5); for (const g of groups.values()) g.t = Math.min(g.t, 0.5); return mood; };   /* everyone changes within a second or two, not all in the same frame */
 
   /* lay a chat group out in a small ring round spec.at (or round where they stand), each facing the middle */
@@ -483,6 +483,7 @@ export function createAmbient(opts = {}) {
       else { a.afterTalk = 0; const f = B[a.kind] || B.watch; if (a.st === 'stuck') { a.st = 'start'; a.t = 0; } f(n, dt);
         if (!a.walking && a.turnTo !== undefined && a.st !== 'turn') turnStep(n, dt, 1.2); }   /* turning back to the task after a talk, or to what they watch: slowly */
       if (n.m) { const seated = n.m.userData.seatAnchor && a.kind === 'sit', sx = n.m.position.x, sz = n.m.position.z;
+        if (a.held && !seated && !n.m.userData.seatAnchor) { n.x = n.m.position.x; n.z = n.m.position.z; }   /* held, the body is the game's: a film that walks someone keeps them where it put them (12 December 2026: the tick put them back on their old spot, hidden only while the film re-placed them after it every frame) */
         if (O.place) O.place(n); else { n.m.position.x = n.x; n.m.position.z = n.z; }
         if (seated) { n.m.position.x = sx; n.m.position.z = sz; }   /* a sitter is put on the seat by the body step (anchorSeat), which beyond the nearest tier only runs every few frames: putting them back on their standing spot in between made a bench pair shake from a distance (owner, 1 December 2026) */
         if (n.lo) { n.lo.position.copy(n.m.position); n.lo.rotation.y = n.m.rotation.y; } }

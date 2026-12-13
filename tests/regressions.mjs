@@ -364,6 +364,7 @@ import './stage-hooks.mjs';
 import './face.mjs';
 import './lipsync.mjs';
 import './story-faces.mjs';
+import './review-adapter.mjs';
 import './joinbody-face.mjs';
 import './nozoom.mjs';
 import './voice-coverage.mjs';

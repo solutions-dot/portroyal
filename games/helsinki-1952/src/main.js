@@ -32,6 +32,7 @@ import { sunShadow } from '../../../engine/sunshadow.js';
 import { touchFirst } from '../../../engine/device.js';
 import { hillRange } from '../../../engine/hills.js';
 import { snapMeshes, auditPlace, auditCloth, auditWalk, auditHeldClip } from '../../../engine/audit.js';
+import { faceCheck } from '../../../engine/faces.js';
 import { skinProbe } from '../../../engine/skinprobe.js';
 import { flowTest } from '../../../engine/story.js';
 import { sharedVoice } from '../../../engine/filmvoice.js';
@@ -629,7 +630,9 @@ async function devTests() {
       setCast(key); const PL = here(), people = Object.values(P).filter((p) => p.m.visible).map(pp);
       const acts = Object.entries(ACTS).filter(([, a]) => a.pl.includes(place)).map(([k, a]) => ({ label: k + ' look', x: a.at[0], z: a.at[1], r: a.r }));
       const r = auditPlace({ passage: false, props: false, id: place + '/' + key, snap: snapMeshes(PL.group, { shown: true }), npcs: people, people, walls: PL.WALLS, groundAt: () => 0, bounds: PL.bounds, start: { x: PL.spots.start[0], z: PL.spots.start[1] }, actions: [...acts, ...people.map((p) => ({ label: 'talk ' + p.id, x: p.x, z: p.z, r: 2.6 }))] });
-      const errs = [...r.floating, ...r.inside, ...r.stuck]; n += errs.length; out.push('AUDIT ' + place + ' ' + key + ' ' + errs.length, ...errs);
+      /* no two people with one face or one outfit side by side (docs/PEOPLE.md 5b) */
+      const faces = faceCheck(Object.values(P).filter((p) => p.m.visible).map((p) => ({ id: p.id, face: CAST[p.id].base, x: p.m.position.x, z: p.m.position.z, m: p.m, story: true, who: CAST[p.id].who })));
+      const errs = [...r.floating, ...r.inside, ...r.stuck, ...faces]; n += errs.length; out.push('AUDIT ' + place + ' ' + key + ' ' + errs.length, ...errs);
     }
     setCast(1);
   }

@@ -197,5 +197,7 @@
  "InjuredRun": "Injured_Run.fbx",
  "InjuredJog": "Injured_Jog.fbx",
  "InjuredLimp": "Injured_Walk.fbx",
- "SitType": "Typing.fbx"
+ "SitType": "Typing.fbx",
+ "Dance": "Silly_Dancing.fbx",
+ "HokeyPokey": "Hokey_Pokey.fbx"
 }

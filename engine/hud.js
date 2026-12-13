@@ -5,7 +5,9 @@
    - The toast wraps its words. On one line with the end cut off, a long sentence could not be read on a narrow phone.
    - On short screens, the place caption steps aside while a toast is visible.
    - The "This way" arrow (#nudge) is a brighter gold with a glow. */
-const HUD_CSS = '#nudge svg path{fill:#ffd65c;stroke:#fff6dc;stroke-width:2.5}#nudge svg{filter:drop-shadow(0 0 7px rgba(255,214,92,.95)) drop-shadow(0 0 2px rgba(255,255,255,.8))}#nudge span{color:#fff;background:rgba(16,34,43,.92)}@media(max-height:460px){#hud:has(#toast:not([hidden])) #place{visibility:hidden}}';   /* the "This way" arrow: brighter, with a glow (owner, 17 November 2026), the same in every game */
+/* a place's name card (#place) never sits over a talk: it fades while the talk box is open (review 13 December 2026: "Kingston, about 1908" covered the
+   printer's face when you spoke to him at once) */
+const HUD_CSS = 'body:has(#dialogue:not([hidden])) #place{opacity:0!important;transition:opacity .25s}#nudge svg path{fill:#ffd65c;stroke:#fff6dc;stroke-width:2.5}#nudge svg{filter:drop-shadow(0 0 7px rgba(255,214,92,.95)) drop-shadow(0 0 2px rgba(255,255,255,.8))}#nudge span{color:#fff;background:rgba(16,34,43,.92)}@media(max-height:460px){#hud:has(#toast:not([hidden])) #place{visibility:hidden}}';   /* the "This way" arrow: brighter, with a glow (owner, 17 November 2026), the same in every game */
 /* The Journal button (owner, 22 November 2026: "the Journal button can shrink in size and the number placed at the top and to the right of the
    word"). A smaller button, still at least 44 px tall to tap on a phone; the count of new pages sits as a badge on its top right corner.
    Put in at import, before engine/exit.js copies the Journal button's size for the Exit button, so the two still match. */
@@ -75,9 +77,12 @@ const BANNER_CSS = '#goalbanner{position:fixed;left:50%;top:66%;transform:transl
   + '@keyframes goalpulse{0%,100%{box-shadow:0 0 0 0 rgba(255,214,92,0),0 2px 8px rgba(0,0,0,.35)}50%{box-shadow:0 0 0 8px rgba(255,214,92,.6),0 2px 8px rgba(0,0,0,.35)}}';
 /* is anything in front of the game? a card, a talk, the journal, the title, or the chapter fade (#fade) still dark */
 const shown = (e) => !!e && !e.hidden && getComputedStyle(e).display !== 'none' && getComputedStyle(e).visibility !== 'hidden';
+/* any open dialog panel a game has of its own (Garvey's type stand, page, banner and letter puzzles, review 13 December 2026: the goal banner sat over
+   the type stand's letter slots). Only one really on screen: a box inside a hidden parent has no layout box (as engine/auto-look.js asks) */
+const dialogOpen = () => [...document.querySelectorAll('[role="dialog"]')].some((e) => !e.hidden && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden');
 export function screenBusy() {
   const fade = document.getElementById('fade');
-  return BUSY_IDS.some((id) => shown(document.getElementById(id))) || document.body.classList.contains('talking') || document.body.classList.contains('talk') || (shown(fade) && parseFloat(getComputedStyle(fade).opacity) > 0.05);
+  return BUSY_IDS.some((id) => shown(document.getElementById(id))) || dialogOpen() || document.body.classList.contains('talking') || document.body.classList.contains('talk') || (shown(fade) && parseFloat(getComputedStyle(fade).opacity) > 0.05);
 }
 /* once per device, when the screen is clear: the "Who you are" card at the start of each game (owner, 21 November 2026). Not in test views. */
 /* the "Who you are" card is centred (owner, 22 November 2026: "these must be centred"): title, words and button, in every game's own card */

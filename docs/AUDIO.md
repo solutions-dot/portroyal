@@ -131,6 +131,8 @@ Every film in Air Jamaica, The Mad Master, Morant Bay, Rose Hall, The Emperor's 
 
 Level: peak about -13 dB, like Xaymaca's scores. The engine plays them at 0.40 and ducks to 0.17 under a voice. **These were made and measured but not yet listened to.** A listening pass on phone speakers and headphones decides whether any palette needs changing (a film can override `mood` in `make-score.py`).
 
+**Music heard inside a scene: `tools/audio/make-band.py` (12 December 2026).** A score sits under a film. Music that people in the scene play or sing is different: a band on the field, a crowd singing down the street. `make-band.py <tune> <out.mp3>` synthesises it from notes, with no samples, and sets it to -19 LUFS (rule 18). There are two tunes so far. `godsave` is the first phrase of the public-domain British anthem on fanfare trumpets and brass bass (Independence, midnight). `crowd` is an original hymn-like tune sung on "ah" by a far crowd with no words heard (Independence, the 1938 memory). Use an original tune wherever the sources do not say what was played, so no real song is claimed. Neither clip has been listened to yet.
+
 **Xaymaca on the shared player (26 November 2026).** `games/xaymaca/src/narration.js` keeps its exports but calls `engine/filmvoice.js`, so the director, dialogue and ending are unchanged and there is one player for all eight voiced games. Tested in a browser: the score plays at 0.40, ducks to 0.17 under a voice and returns to 0.40 when it ends; a character line replaces a caption's voice (never two voices); `stop()` silences all. The clip files and `src/line-voices.js` are untouched.
 
 ## Eight games with no film captions (26 November 2026)

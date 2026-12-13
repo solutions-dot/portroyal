@@ -55,7 +55,7 @@ export function airportDetail(Q) {
     puddle.rotation.x = -Math.PI / 2;
     puddle.rotation.z = r() * 3;
   }
-  const sea = createSea(g, { kind: "caribbean", y: -0.14, at: [0, 0], size: 300, far: 3000, farDrop: 0.15, swell: 0.5 }).near;   /* the engine's sea (engine/sea.js), with a low swell: the land lies only 10 cm above it */
+  const sea = createSea(g, { kind: "caribbean", y: -0.3, at: [0, 0], size: 300, far: 3000, farDrop: 0.15, swell: 0.5 }).near;   /* the engine's sea (engine/sea.js), with a low swell. It lay 10 cm under the land, and far off the depth test could not tell them apart, so wave crests came through the apron and grass as a blue dashed line on the horizon (12 December 2026); 30 cm keeps every crest well under */
   const land = plane(
     600,
     110,
@@ -149,7 +149,9 @@ export function airportDetail(Q) {
     Q.walls.push([x - 1.15, z - 0.65, x + 1.15, z + 0.65]);
   }
   // Runway behind the apron. White piano-key markings, centre dashes and edge lights.
-  box(500, 0.035, 42, solid(0x737a74), 0, -0.005, -83, g);
+  /* a flat sheet, not a 3.5 cm box: the box's long thin side faces, seen edge on from the apron, drew as a blue and black line along the
+     runway's edge in the arrival film (12 December 2026) */
+  plane(500, 42, solid(0x737a74), 0, 0.0125, -83, g).rotation.x = -Math.PI / 2;
   for (let x = -230; x < 230; x += 22)
     box(8, 0.008, 0.25, CREAM, x, 0.018, -83, g);
   for (const x of [-175, 175])

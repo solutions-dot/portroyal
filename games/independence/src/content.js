@@ -318,9 +318,11 @@ export const LOOKS = {
     say: ['Trevor unfolds the Gleaner for Grandma. The ink is still fresh.', 'The anthem is chosen. They will sing it at midnight, in three weeks.'],
     lines: ['This newspaper page is made up for the game. The real story of the anthem is in the journal.'], page: 'anthem' },
   memory: { bed: 'story', sound: 'murmur', view: { p: [6.2, 1.65, -1.4], look: [8.6, 1.35, -3.8], fov: 46 }, act: 7, line: 3.4, turn: [{ who: 'cissie', face: 'camera' }],
+    cuts: [{ line: 1, p: [11.5, 1.7, 2.2], look: [1, 1.3, -0.3], fov: 46 }, { line: 2, p: [10.6, 1.55, -2.3], look: [5.5, 1.55, -0.8], fov: 44 }, { line: 2, after: 1.8, p: [12.2, 1.3, -6.85], look: [9.35, 1.0, -7.15], fov: 40 }, { line: 3, p: [6.2, 1.65, -1.4], look: [8.6, 1.35, -3.8], fov: 46, push: 0.06 }],   /* the 1938 street (src/memory.js), then today's again */
     say: ['Grandma looks out at the street. For a moment she is seeing another street.', 'May 1938. A street full of working people, dockworkers and street cleaners, and their children.', 'A handwritten sign. A song. Young Cissie hands water down from the veranda.', 'Then it is only the street again.'],
     lines: ['In May 1938 workers in Kingston went on strike for better pay. Cissie\'s memory is imagined.'], page: 'strike' },
   bells: { bed: 'dusk', sound: 'bell', view: { p: [-20, 9, 7], look: [4, 2, -1], fov: 56 }, act: 8, line: 3,
+    cuts: [{ line: 1, p: [-6.3, 1.5, 2.1], look: [-8.2, 1.45, 3.9], fov: 44 }, { line: 2, p: [6.4, 1.35, 3.0], look: [3.6, 0.9, 1.0], fov: 42 }, { line: 3, p: [6.8, 2.1, 0.2], look: [-8, 1.2, 1.5], fov: 52 }],   /* the bell, the tins, the street awake (src/filmfolk.js) */
     say: ['19 September 1961. Night. The vote is counted: Jamaica will leave the Federation.', 'Bells begin to ring, from Negril Point to Morant Point.', 'Children beat tin cans with sticks. The whole island is making noise.', 'And downtown, the people who voted yes and the people who voted no are all awake.'],
     lines: ['Mr Dacres rang a bell that night. Miss Ivy did not.'], page: 'bells' },
   frontpage: { label: 'Look at the front page', sound: 'paper', view: { p: [0.9, 1.45, -2.3], look: [0.9, 1.1, -4.8], fov: 50 }, act: 3.0, line: 3.2, prop: 'gleaner', turn: [{ who: 'roy', yaw: Math.PI - 0.6 }],
@@ -331,11 +333,12 @@ export const LOOKS = {
     lines: [], page: 'press' },
   flagstory: { bed: 'story', sound: 'wind', view: { p: [0.5, 1.55, -1.6], look: [0.5, 1.4, -4.4], fov: 44 }, act: 9, line: 3.2, turn: [{ who: 'roy', face: 'camera' }],
     say: ['Uncle Roy tells it. 20 June 1962, the House of Representatives, midnight.', 'Twenty-three colours. They had to choose three.', '"Give me any flag, but put a little Union Jack in it," said Bustamante. "Our flag must represent all our races," said Manley.', 'The first design looked like another country\'s flag. They threw it out.', 'A diagonal cross went round the House. At midnight, they all shouted "aye".'],
-    lines: ['Roy tells this as the lawyer Theodore Sealy told it in his memoir. Bustamante\'s and Manley\'s words are quoted from there.'], page: 'flag' },
+    lines: ['Roy tells this as the lawyer Theodore Sealy told it in his memoir. Bustamante\'s and Manley\'s words are quoted from there.'], page: 'flag', cast: [{ who: 'roy', clip: 'TalkM1', line: 0 }, { who: 'roy', clip: 'TalkM2', line: 2 }, { who: 'roy', clip: 'Talk2', line: 4 }] },
   paintflag: { label: 'Paint the flag', sound: 'cloth', view: { p: [0.9, 1.45, -2.3], look: [0.9, 1.1, -4.8], fov: 50 }, act: 5.0, line: 2.8, prop: 'flagboard', turn: [{ who: 'roy', yaw: Math.PI - 0.6 }],
     say: ['Two strokes of gold, corner to corner.', 'Then the black triangles, and the green. "Steady," says Roy. "The angle is the whole flag."', 'Uncle Roy ties a little flag on a stick for Miss Vera.'],
     lines: [], page: 'colours', cast: [{ who: 'roy', clip: 'Point', line: 1 }] },
   anthem: { bed: 'dusk', sound: 'wind', view: { p: [-12, 1.6, 0.6], look: [-4.5, 1.7, 1.7], fov: 54 }, act: 9, line: 3.4,
+    cuts: [{ line: 1, p: [-1.3, 1.45, 1.75], look: [-3.3, 1.3, 1.45], fov: 44 }, { line: 2, p: [-12, 1.6, 0.6], look: [-4.5, 1.7, 1.7], fov: 54 }], turn: [{ who: 'ivy', yaw: Math.PI * 0.5 }], cast: [{ who: 'ivy', clip: 'ListenMusic', line: 1 }],   /* Cliff's sheet held up in both hands (src/filmfolk.js sheetUp); Miss Ivy sways as she sings */
     say: ['Dusk. The bunting is up and the night lights come on.', 'Cliff holds up the Scouts\' sheet. Trevor and Miss Ivy sing the first lines, out of tune.', 'The anthem was chosen, then thrown out for being written by an Englishman, then chosen again.', 'That was three weeks before the day.'],
     lines: [], page: 'anthem2' },
   /* chapters 4 to 8 (written 9 December 2026). Every real fact here is in docs/games/independence.md, "Facts the game states". */
@@ -354,14 +357,16 @@ export const LOOKS = {
     say: ['The flag is up and the new anthem has been sung, a little out of tune.', 'Miss Campbell hands Trevor a small blue mahoe. The whole school watches.', 'Trevor sets it in the hole and pats the earth round the roots.', 'Then come the biscuits, the drinks and the souvenir mug.'],
     lines: ['Every schoolchild in Jamaica was asked to gather at school on Monday, 6 August, for a flag, the anthem, a tree and a treat. The blue mahoe is the national tree.'], page: 'school', cast: [{ who: 'teacher', clip: 'Clap', line: 2 }] },
   bonfire: { label: 'Watch the bonfire', bed: 'dusk', sound: 'bonfire', view: { p: [5.4, 1.55, 0.0], look: [16.0, 1.9, 0.0], fov: 58 }, act: 11, line: 3.8,
+    cuts: [{ line: 2, p: [10.4, 1.45, 1.4], look: [15.4, 1.1, 0], fov: 50 }],   /* closer, to see them dance */
     say: ['Night, Monday 6 August. The whole lane is out in the road.', 'All over the island, bonfires burn on the mountain peaks.', 'Here, they dance round the fire until late. Even Mr Dacres.'],
-    lines: ['That night some two dozen Maroons danced in the square at Port Maria. Bonfires were lit on mountain peaks.'], page: 'bonfire', cast: [{ who: 'dacres', clip: 'HappyIdle2', line: 2 }, { who: 'mum', clip: 'Clap', line: 2 }] },
+    lines: ['That night some two dozen Maroons danced in the square at Port Maria. Bonfires were lit on mountain peaks.'], page: 'bonfire', cast: [{ who: 'dacres', clip: 'Dance', line: 2 }, { who: 'ivy', clip: 'Dance', line: 2 }, { who: 'cliff', clip: 'HokeyPokey', line: 2 }, { who: 'mum', clip: 'Clap', line: 2 }] },   /* they dance, as the words say (the owner's dance clips, 12 December 2026) */
   years: { bed: 'dusk', sound: 'static', view: { p: [-1.3, 1.45, 1.9], look: [-1.3, 1.1, -2.0], fov: 66 }, act: 14.4, line: 3.6,
     say: ['August 1963. One year has gone by.', 'Miss Vera\'s yard has its first television. The whole yard crowds round it.', 'Even the dog comes to look.', 'Seven years pass like this: new songs, new dances, new schools.'],
     lines: ['Television began in Jamaica in August 1963. The sources differ on the exact day.'], page: 'tv', cast: [{ who: 'vera', clip: 'Clap', line: 1 }, { who: 'winston', clip: 'Cheer', line: 1 }] },
-  dollar: { label: 'Look at the money', sound: 'coins', view: { p: [1.3, 1.5, -3.4], look: [1.3, 0.97, -4.8], fov: 38 }, act: 11, line: 3.8,
+  dollar: { label: 'Look at the money', sound: 'coins', view: { p: [2.3, 1.6, -3.7], look: [0.98, 1.2, -4.55], fov: 50 }, act: 11, line: 3.8,
+    cuts: [{ line: 2, p: [1.3, 1.5, -3.4], look: [1.3, 0.97, -4.8], fov: 38 }],   /* Uncle Roy at the sill, then close on the coins for the symbols */
     say: ['Monday, 8 September 1969. Changeover Day.', 'On the sill, Uncle Roy lays a five-shilling note from 1961 beside a new dollar.', 'The new coins carry the symbols chosen in 1962: ackee, crocodile, lignum vitae, blue mahoe, doctor bird.'],
-    lines: ['The dollar shows Sir Alexander Bustamante. The notes in the game are plain stand-ins.'], page: 'money', cast: [{ who: 'roy', clip: 'Point', line: 1 }] },
+    lines: ['The dollar shows Sir Alexander Bustamante. The notes in the game are plain stand-ins.'], page: 'money' },   /* Roy comes to the sill and lays the note down (main.js folkFor) */
   mahoe: { bed: 'story', sound: 'wind', view: { p: [0.4, 1.5, 6.2], look: [6.8, 2.8, 1.6], fov: 56 }, act: 14.4, line: 3.6,
     say: ['2027. A school yard in Kingston, sixty-five years after independence.', 'A great blue mahoe shades the yard. Someone planted it long ago.', 'An old man stops under it. His grandchild runs ahead.', 'You are Jada, his grandchild.'],
     lines: ['Jada and her grandfather are fictional.'], page: 'mahoe' },
@@ -369,6 +374,7 @@ export const LOOKS = {
     say: ['At the foot of the tree there is a small stone. The letters are worn.', '"Planted by the children of this school, 6 August 1962."'],
     lines: ['The plaque is made up for the game.'], page: 'mahoe', cast: [{ who: 'oldtrev', clip: 'Point', line: 1 }] },
   sings: { label: 'Sing with the school', bed: 'dusk', sound: 'schoolbell', view: { p: [1.5, 1.5, 6.5], look: [6.5, 1.7, 2.0], fov: 62 }, act: 58, line: 9,
+    cuts: [{ line: 1, p: [3.0, 1.3, 5.2], look: [6.0, 1.0, 2.6], fov: 44 }, { line: 2, p: [9.7, 1.55, 3.5], look: [7.2, 1.3, 1.95], fov: 44 }, { line: 3, p: [1.5, 1.5, 6.5], look: [6.5, 2.4, 2.0], fov: 62 }],   /* the school in its row, then Grandpa's hand on the trunk (src/filmfolk.js) */
     say: ['The bell rings. The whole school lines up under the tree.', 'They sing the anthem the way Trevor and Miss Ivy once did, a little out of tune.', 'Old and young, side by side. Grandpa has his hand on the trunk.', 'Sixty-five years. The flag, the song and the tree are all still here.', 'Everyone hoped for something that Monday morning. Some of it came.', 'Jamaica, land we love.'],
     lines: [], page: 'anthem2' },
 };

@@ -117,6 +117,13 @@ export function held(kind) {
     g.userData.worn = true;   /* it is in the Marshal's hand, not resting anywhere (engine/audit-reveal.js) */
     return { obj: dynamic(g), handleY: 0.62, scale: 1, lift: 0.32, straighten: 0.55, label: "mace" };
   }
+  if (kind === "rope") {
+    /* the end of a drag rope, held at the side by a man drawing the gun carriage (the rope itself runs from the carriage: places2.js) */
+    const g = grp();
+    cyl(0.022, 0.022, 0.3, solid(0xd8d0b8, 0.9), 0, 0.15, 0, g, 8);
+    g.userData.worn = true;
+    return { obj: dynamic(g), handleY: 0.22, scale: 1, lift: 0.3, straighten: 0.85, label: "rope" };
+  }
   if (kind === "bugle") {
     /* a brass bugle: one wide loop of tube, the bell opening forward, the mouthpiece back; carried by its loop at the bugler's side (no clip plays one) */
     const g = grp(), brass = solid(0xc8a040, 0.3, 0.85);

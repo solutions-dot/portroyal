@@ -638,8 +638,16 @@ async function lookAt(id) {
      no pop-up card covers the thing (owner, 27 November 2026) */
   /* cuts: more angles, each a hard cut on a story line (engine/lookshot.js). cast: who does the thing in the shot (lk.cast: { who, clip, line }).
      cue: the thing's own sounds, timed by its reveal (a typewriter's line of keys and its bell, an adding machine's crank) */
+  /* stage: people stood where the look's words put them for the length of the look ([{ who, at, face }]), held from their everyday life and sent home
+     after, as filmHold does (12 December 2026: "Mr Dixon counts the desks" showed an empty classroom) */
+  const staged = (lk.stage || []).map((g) => {
+    const n = Q.people.find((p) => p.id === g.who); if (!n) return null;
+    const home = [n.x, n.z, n.m.position.x, n.m.position.z, n.m.rotation.y];
+    Q.storyLife.hold(n, true); n.x = g.at[0]; n.z = g.at[1]; n.m.position.set(g.at[0], 0, g.at[1]); n.m.rotation.set(0, Math.atan2(g.face[0] - g.at[0], g.face[1] - g.at[1]), 0);
+    return () => { n.x = home[0]; n.z = home[1]; n.m.position.set(home[2], 0, home[3]); n.m.rotation.set(0, home[4], 0); Q.storyLife.hold(n, false); n.ctl.rest?.(); };
+  }).filter(Boolean);
   const cast = (lk.cast || []).map((c) => ({ body: Q.people.find((n) => n.id === c.who)?.m, clip: c.clip, line: c.line })).filter((c) => c.body);
-  await LS.play({ view: lk.view || Q.lookViews?.[id], first: Q.lookFirst?.[id], cuts: lk.cuts, cast, scope: lk.scope, act: lk.act, line: 1.6, sound: lk.sound, lines: SV.lookLines(lk), reveal: (k) => Q.reveal[id]?.(k, (name, arg) => SFX[name]?.(arg)) });
+  try { await LS.play({ view: lk.view || Q.lookViews?.[id], first: Q.lookFirst?.[id], cuts: lk.cuts, cast, scope: lk.scope, act: lk.act, line: 1.6, sound: lk.sound, lines: SV.lookLines(lk), reveal: (k) => Q.reveal[id]?.(k, (name, arg) => SFX[name]?.(arg)) }); } finally { staged.forEach((f) => f()); }
   if (S.stage !== st) return;
   if (openPanel()) {
     LS.cancel();

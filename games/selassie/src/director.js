@@ -9,11 +9,11 @@ import { lightBeat } from "../../../engine/look.js";
     40  the boarding steps are rolled to the rear door and the door opens
     48  Mortimo Planno at the foot of the steps, calming the crowd (no words are given to him)
     60  Haile Selassie I at the top of the steps; he salutes (the owner's clip)
-    73  the crowd's faces as he comes down (seen from the foot of the steps, looking out at the welcome)
+    73  he comes down the steps (from among the crowd, over their heads, which hide his feet on the treads)
     80  at the foot of the steps beside Mortimo Planno, he waves (the Gleaner: he waved)
     88  back with Grandma and the family
-   The owner's descending-stairs clip was tried for the walk down and does not fit (docs/games/selassie.md), so his walk down is not
-   shown step by step: the camera turns to the crowd instead of showing feet that slide or sink into the steps.
+   The owner's descending-stairs clip was tried for the walk down and does not fit (docs/games/selassie.md), so his walk down is seen over
+   the crowd's heads, which hide his feet (12 December 2026: the caption "He comes down the steps" played over a shot of the crowd alone).
    Nobody is given invented words. Every camera stays outside the aircraft, the steps and the people (the dev check tests it). */
 import * as THREE from "three";
 import { ARRIVAL_CAPTIONS } from "./content.js";
@@ -96,9 +96,9 @@ export function shots(P) {
     [48, 60, (t) => [mix(0.9, 1.2, (t - 48) / 12), 2.35, -22.6], () => [3.2, 1.5, -26.4]],
     [60, 66, () => [8.0, 2.1, -24.5], () => [4.3, 3.7, -29.4]],
     [66, 73, (t) => [mix(6.0, 5.7, (t - 66) / 7), 3.35, -26.9], () => [4.3, 3.95, -29.6]],
-    [73, 80, (t) => [4.3, 2.45, mix(-26.3, -26.1, (t - 73) / 7)], () => [6.2, 1.2, -19.5]],
+    [73, 80, (t) => [mix(6.6, 6.35, (t - 73) / 7), 2.0, mix(-20.6, -21.2, (t - 73) / 7)], (t) => [4.3, mix(3.0, 2.4, smooth((t - 73) / 7)), mix(-28.6, -27.6, smooth((t - 73) / 7))]],
     [80, 88, (t) => [mix(5.4, 5.25, (t - 80) / 8), 3.5, -21.9], () => [3.9, 1.2, -25.9]],
-    [88, END + 1, () => [-2.7, 1.38, 19.8], () => [-4.0, 1.5, 17.0]],
+    [88, END + 1, (t) => [mix(-2.75, -2.85, (t - 88) / 10), 1.42, mix(18.3, 18.0, (t - 88) / 10)], () => [-5.4, 1.75, 11.0]],
   ];
 }
 export function createDirector({ camera, place, finish, read, fast = false }) {
@@ -134,6 +134,8 @@ export function createDirector({ camera, place, finish, read, fast = false }) {
   };
   /* the people at the steps, back as the story finds them after the arrival */
   function settle(Q) {
+    const gran = Q?.people?.find((n) => n.id === "adina");
+    if (gran?.watching) { gran.watching = false; Q.familyLife?.hold(gran, false); }
     for (const n of Q?.extras || []) if (n.zone === "arrival") n.m.visible = true;
     for (const n of Q?.people || [])
       if (n.historical) {
@@ -192,17 +194,27 @@ export function createDirector({ camera, place, finish, read, fast = false }) {
     st.position.x = 4.3 + 7 * (1 - smooth((t - 40) / 4.5));
     p.userData.door.userData.open(smooth((t - 45) / 2.5));
     for (const n of Q.extras) if (n.zone === "arrival" && n.x > 0.6) n.m.visible = t >= 30;
+    /* back with the family: Grandma beside you, turned toward the aircraft and watching it (she faced the camera, 4 m off, while the caption
+       said "Grandma stands close beside you, watching"; 12 December 2026) */
+    const gran = Q.people.find((n) => n.id === "adina");
+    if (gran && (t >= 88) !== !!gran.watching) {
+      gran.watching = t >= 88;
+      Q.familyLife?.hold(gran, gran.watching);
+      if (gran.watching) { gran.m.rotation.y = Math.atan2(-6 - gran.m.position.x, -29 - gran.m.position.z); gran.ctl.rest(); }
+    }
     const em = Q.people.find((n) => n.id === "emperor"),
       pl = Q.people.find((n) => n.id === "planno");
     pl.m.visible = t > 48;
     if (pl.m.visible) pl.ctl.play(t < 62 ? "TalkM1" : t < 76 ? "Clap" : null);
     em.m.visible = t > 60;
     if (em.m.visible) {
-      // at the top of the steps (the salute at 62 s); from 80 s, after the shot of the crowd, at the foot of the steps
-      const top = t < 80;
-      em.m.position.set(4.3, top ? 2.56 : 0, top ? -29.72 : -25.9);
-      em.m.rotation.y = top ? 0 : 0.2;
-      em.m.userData.ground = top ? 2.56 : 0; // the main loop sets his feet on this height
+      // at the top of the steps (the salute at 62 s), then down them from 73.5 to 79.5 s, seen from among the crowd so
+      // the heads in front hide his feet on the treads (the stairs clip does not fit his body: docs/games/selassie.md); at the foot from 80 s
+      const u = smooth((t - 73.5) / 6), down = t >= 73.5 && t < 79.5;
+      em.m.position.set(4.3, mix(2.56, 0, u), mix(-29.72, -25.9, u));
+      em.m.rotation.y = t < 80 ? 0 : 0.2;
+      em.m.userData.ground = em.m.position.y; // the main loop sets his feet on this height
+      if (down !== !!em.m.userData.down) { em.m.userData.down = down; if (down) em.ctl.play("Walk", true); else if (t >= 79.5 && t < 81) em.ctl.rest?.(); }
       if (t > 30 && !welcomed) {
         welcomed = true;
         sfx("crowd", { vol: 0.6 }); /* the welcome swells as the aircraft stands in front of the crowd */

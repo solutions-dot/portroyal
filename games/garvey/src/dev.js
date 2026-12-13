@@ -9,7 +9,7 @@
                      moving in step, heads turned past what a neck can do or snapping round, walk clips on someone standing still, someone
                      sliding on a standing clip. Expect ANIM 0.
    &p=hall,street picks places. Results go to #autolog and the page title. */
-import { checkAll, CHECKS } from '../../../engine/checks.js';
+import { CHECKS, wireChecks } from '../../../engine/checks.js';
 import { auditPlace, auditHeld, auditHeldClip, auditWalk, auditWindowCover, snapMeshes } from '../../../engine/audit.js';
 import { faceCheck } from '../../../engine/faces.js';
 import { ambientTest } from '../../../engine/ambient.js';
@@ -91,7 +91,20 @@ export function devRun(A) {
       credits: () => { closeAll(); begin(); A.openCredits(); },
     }),
   };
-  window.__adapter = adapter;
+  /* review tools (tools/review/story-shots.mjs): the next thing a player would do, and whether the game is playing something by itself.
+     A puzzle panel counts as a thing to do, not as busy, so next() solves it as the autoplayer does */
+  const PANELS = ['typeset', 'pagebuild', 'inspect', 'decl', 'sortp', 'letp', 'timep', 'ansp'], panelOpen = () => PANELS.some((id) => !$(id).hidden), used = new Set();
+  adapter.busy = () => !panelOpen() && (A.busy || A.fading || document.body.classList.contains('look-on'));
+  adapter.chapterDone = (i) => A.CHAPTERS[i].done();
+  adapter.next = async () => {
+    if (adapter.busy() || !$('dialogue').hidden || !$('card').hidden) return null;
+    if (panelOpen()) return A.solveOpen();
+    const Q = P(), n = (A.TALK_TARGETS[A.stage] || []).map((id) => A.byId(id)).find((p) => p && p.m && p.m.visible && A.wantsTalk(p));
+    if (n) { [A.state.x, A.state.z] = A.talkSpot(n); A.update(0.016); A.startTalk(n); return 'talk ' + n.id; }
+    const a = (Q.actions || []).find((x) => x.on() && !used.has(A.stage + '/' + A.place + '/' + x.id));
+    if (a) { used.add(A.stage + '/' + A.place + '/' + a.id); A.state.x = a.x; A.state.z = a.z; A.update(0.016); a.go(); return 'use ' + a.label; }
+    return null; };
+  wireChecks(adapter, TABLES, adapter.ready);   /* window.__adapter, and ?test=all runs checkAll (engine/checks.js) */
 
   /* ?shot=face&id=garvey&st=10&d=0.8&a=0.3 : a close look at one person's face in the game's own light (the likeness check). d metres in front, a radians round */
   if (q.get('shot') === 'face') {
@@ -112,7 +125,6 @@ export function devRun(A) {
     (async () => {
       await adapter.ready();
       if (!CHECKS.some((c) => c.id === 'anim')) CHECKS.push({ id: 'anim', needs: [], run: async () => { closeAll(); const r = await animCheck(['hall', 'street', 'liberty'], 12); return { lines: r.lines, note: r.note }; } });
-      await checkAll(adapter, TABLES);
     })();
     return;
   }

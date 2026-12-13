@@ -111,6 +111,17 @@ Live on the menu since 25 November 2026. The full list and the faults still visi
 - [ ] A person listens to the sound of every place and the new-colours cheer (levels pass `?test=beds`; nobody has heard them).
 - [ ] Small body faults: `aj_dee04` jeans specks at the belt and the seated hip crease; `aj_dee10` seated back hem.
 
+## Wax and Bass (games/soundsystem)
+
+- [ ] The shared library has one dance (`Dance`, the owner's Mixamo "Silly Dancing", 12 December 2026), used by Lloyd and Miss Vi in the lane dance film. A couple of calmer dances that suit 1950s Kingston would let more of the crowd dance.
+- [ ] The last film, "Tonight Zara plays a small sound", plays in the place's daylight. Give the today place an evening light for that film, or re-record the caption.
+
+## Eventide (games/eventide)
+
+- [x] **Blanket fit in chapter 4** (12 December 2026). `?test=blankets` reported 55 to 59 (it varied run to run) on `main` and the review branch. Two causes: the hands rested right at the edge of the blanket's front opening, so the opening is now narrower low down (`HEM_GAP` in `games/eventide/src/blanket.js`) and full width from the shoulder seam up; and the shoulder probe in `blanketcheck.js` called a shoulder uncovered when it looked down into the blouse's own neck opening and found no shirt, though the wrap was there. Now 0, twice. Looked at front, three-quarter, side and back on both ladies and the three children.
+- [x] **Portrait views and sound** of the shots changed in the review (12 December 2026): see the review doc. Three look lines had no clip (the radio, both flowers) and are now recorded in the Narrator voice. Not listened to by a person.
+- [ ] **Quiet clips in other games.** `tools/audio/balance-dir.mjs` now lifts a clip that its own peaks held more than 2 dB under -19 LUFS (a gentle limiter first). Run with `--write` on each game as it is reviewed: Kendal had 13 such clips and Sangster 32 (12 December 2026); others not counted yet.
+
 ## Every game
 
 - [x] **One water tower in the engine.** `engine/water-tower.js` `buildWaterTower()` (straight legs on stone footings); Kendal, Bog Walk, Eventide, Melissa, Selassie and Windrush call it with their own helpers. `tests/shared-props.mjs` keeps copies out (21 Nov 2026).

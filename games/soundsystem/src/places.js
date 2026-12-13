@@ -193,10 +193,37 @@ function lane() {
   crowd(Q, "wr_tman48b", 10.4, 4.6, face(10.4, 4.6, 5.6, 0.2), { kind: "watch", at: [5.6, 0.2], idles: ["Idle", "WeightShift"], react: ["Nod"], every: [8, 12] });
   Q.keepOff = [{ at: [-6.4, -4], r: 1.6 }, { at: [5.6, 1], r: 2 }, { at: [8.4, -3.2], r: 1.2 }];
   /* the dance film: the lane's people come to the box and move (acts set in main via Q.films) */
+  /* the dance film (12 December 2026 review: the captions said the lane came out and danced while two people stood still). The neighbours are held
+     (engine/ambient.js life.hold), walk to a ring in front of the box, listen and sway once it plays (7 s), then clap, cheer and sway together (14 s).
+     Lloyd and Miss Vi dance (Dance) and the boy does the HokeyPokey; the neighbours sway, clap and cheer (ListenMusic, Clap, Cheer). Put back when the film stops. */
+  const homes = new Map(), lifeOf = (n) => (Q.people.includes(n) ? Q.storyLife : Q.life), ease = (k) => k * k * (3 - 2 * k);
+  const RING = [[3.0, 2.0], [8.2, 1.8], [2.6, 3.2], [8.6, 3.0], [3.6, 3.1], [7.6, 3.3], [2.0, 2.2], [9.2, 2.2], [6.4, 3.9]];   /* either side of the box, clear of the film's camera path */
   Q.films.dance = (t) => {
-    if (t < 0) return;
     const a = Q.items.amp;
-    if (a && a.userData.light) a.userData.light(1);
+    if (t >= 0 && a && a.userData.light) a.userData.light(1);
+    const folk = [...Q.people, ...Q.extras].filter((n) => n.m && n.m.visible && n.amb && !/elder/.test(n.look || ""));   /* the old woman keeps her seat */
+    folk.forEach((n, i) => {
+      const m = n.m;
+      if (t < 0) {
+        const h = homes.get(n);
+        if (h) { m.position.x = h.x; m.position.z = h.z; m.rotation.y = h.ry; lifeOf(n).hold(n, false); homes.delete(n); }
+        return;
+      }
+      if (!homes.has(n)) {   /* each takes the nearest free spot, so nobody crosses the lane through the camera's path */
+        const taken = new Set([...homes.values()].map((o) => o.spot)), spot = RING.map((_, j) => j).filter((j) => !taken.has(j)).sort((a, b) => Math.hypot(RING[a][0] - m.position.x, RING[a][1] - m.position.z) - Math.hypot(RING[b][0] - m.position.x, RING[b][1] - m.position.z))[0] ?? 0;
+        homes.set(n, { x: m.position.x, z: m.position.z, ry: m.rotation.y, clip: null, spot }); lifeOf(n).hold(n, true);
+      }
+      const h = homes.get(n), [gx, gz] = RING[h.spot], d = Math.hypot(gx - h.x, gz - h.z), t0 = 0.3 + (i % 3) * 0.3, walk = Math.max(0.01, d / 1.5),
+        k = ease(Math.max(0, Math.min(1, (t - t0) / walk))), moving = k > 0 && k < 1;
+      m.position.x = h.x + (gx - h.x) * k;
+      m.position.z = h.z + (gz - h.z) * k;
+      m.rotation.y = moving ? Math.atan2(gx - h.x, gz - h.z) : k >= 1 ? Math.atan2(5.6 - gx, 0.2 - gz) : h.ry;
+      const beat = Math.floor((t + i * 0.9) / 2.6), dance = ["ListenMusic", i % 2 ? "Clap" : "Cheer", "ListenMusic", n.kid ? "Cheer" : "Clap"],
+        /* who dances (the owner's clips, 12 December 2026): Lloyd and Miss Vi the Dance (Silly_Dancing.fbx), the boy the HokeyPokey (Hokey_Pokey.fbx) */
+        own = n.id === "lloyd" || n.id === "vi" ? "Dance" : /kboy/.test(n.look || "") ? "HokeyPokey" : null,
+        clip = moving ? "Walk" : k < 1 ? null : t >= 14 ? own || dance[(beat + i) % dance.length] : t >= 7 ? (own && t >= 10 ? own : "ListenMusic") : "HappyIdle";
+      if (clip && clip !== h.clip) { h.clip = clip; n.ctl?.play(clip); }
+    });
   };
   Q.films.lane = () => {};
   return Q;
@@ -258,22 +285,31 @@ function mic() {
 function turntable() {
   const g = grp(), steel = solid(0xb8b8b0, 0.3, 0.8);
   box(0.7, 0.14, 0.6, solid(0x5a5a58, 0.5, 0.5), 0, 0.07, 0, g);
-  cyl(0.24, 0.24, 0.02, P.IRON, -0.05, 0.15, 0, g, 24);
-  for (const r of [0.07, 0.11, 0.15, 0.19]) { const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.0025, 4, 40), solid(0x55585a, 0.4, 0.5)); ring.rotation.x = Math.PI / 2; ring.position.set(-0.05, 0.1615, 0); g.add(ring); }   /* the cut grooves */
+  const plat = grp(); plat.position.set(-0.05, 0, 0); g.add(plat);   /* the platter turns in the voice film (Q.films.voice) */
+  cyl(0.24, 0.24, 0.02, P.IRON, 0, 0.15, 0, plat, 24);
+  for (const r of [0.07, 0.11, 0.15, 0.19]) { const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.0025, 4, 40), solid(0x55585a, 0.4, 0.5)); ring.rotation.x = Math.PI / 2; ring.position.set(0, 0.1615, 0); plat.add(ring); }   /* the cut grooves */
+  box(0.07, 0.003, 0.018, solid(0xd8d0b8, 0.6), 0.13, 0.1625, 0, plat);   /* a chalk mark on the disc, so you can see it turn */
+  P.dynamic(plat);
   cyl(0.025, 0.025, 0.4, steel, 0.3, 0.34, -0.2, g, 8);   /* the arm's post */
   const arm = box(0.3, 0.025, 0.025, steel, 0.19, 0.5, -0.11, g); arm.rotation.y = -2.457;   /* from the post out over the disc */
-  box(0.05, 0.05, 0.05, solid(0x3a3a38, 0.5, 0.4), 0.075, 0.47, -0.02, g);   /* the cutting head */
-  cyl(0.004, 0.004, 0.3, steel, 0.075, 0.31, -0.02, g, 6);   /* the needle comes down to the disc */
+  const head = grp(); g.add(head);   /* the cutting head and its needle: lowered onto the disc in the voice film */
+  box(0.05, 0.05, 0.05, solid(0x3a3a38, 0.5, 0.4), 0.075, 0.47, -0.02, head);
+  cyl(0.004, 0.004, 0.3, steel, 0.075, 0.31, -0.02, head, 6);   /* the needle comes down to the disc */
+  P.dynamic(head);
+  g.userData.plat = plat; g.userData.head = head;
   return g;
 }
 function pressMachine() {
   const g = grp(), iron = solid(0x3a3d3f, 0.55, 0.5), red = solid(0x8a2a22, 0.6, 0.2);
   box(1.3, 0.9, 0.9, iron, 0, 0.45, 0, g);
   box(1.0, 0.12, 0.7, solid(0xb8b8b0, 0.3, 0.8), 0, 0.96, 0, g);
-  box(1.0, 0.12, 0.7, solid(0xb8b8b0, 0.3, 0.8), 0, 1.5, 0, g);
+  const plate = box(1.0, 0.12, 0.7, solid(0xb8b8b0, 0.3, 0.8), 0, 1.5, 0, g);   /* the upper plate: comes down on the disc in the press film */
   for (const x of [-0.55, 0.55]) cyl(0.05, 0.05, 0.9, solid(0x9a9a94, 0.3, 0.8), x, 1.2, -0.3, g, 8);
   box(1.3, 0.18, 0.9, iron, 0, 1.9, 0, g);
-  cyl(0.15, 0.15, 0.4, red, 0, 1.68, 0, g, 12);
+  const ram = cyl(0.15, 0.15, 0.4, red, 0, 1.68, 0, g, 12);
+  P.dynamic(plate); P.dynamic(ram);
+  /* k = 0 open, 1 closed: the plate drops 0.4 m and the ram stretches down from the head to meet it */
+  g.userData.close = (k) => { const y = 1.5 - 0.4 * k; plate.position.y = y; ram.scale.y = (1.81 - (y + 0.06)) / 0.4; ram.position.y = (1.81 + y + 0.06) / 2; };
   return g;
 }
 /* The night lawn's own dressing (owner, 7 December 2026: "this scene lacks lighting, and character.. needs some details.. it needs some personality"; the lawn is a
@@ -363,6 +399,23 @@ function lawn() {
   const looks = ["wr_kman48", "wr_kwoman48", "wr_tman48b", "wr_lwoman48", "wr_lman48", "wr_twoman48"];
   for (let i = 0; i < 6; i++) { const x = -5 + i * 2, z = 1.6 + (i % 2) * 1.8; crowd(Q, looks[i % 6], x, z, face(x, z, i % 2 ? 9.5 : -9.5, -3), { kind: "watch", at: [i % 2 ? 9.5 : -9.5, -3.4], idles: ["Idle", "HappyIdle", "WeightShift"], react: ["Nod", "HeadTurn"], every: [3, 7] }); }
   Q.keepOff = [{ at: [-7.6, -0.6], r: 1.2 }, { at: [7.6, -0.6], r: 1.2 }, { at: [0, -3.8], r: 1.2 }];
+  /* the clash film (12 December 2026 review): "The crowd moves to the one it likes" (12 s): the dancers split, each walking a couple of metres towards the
+     sound it faces, so neither real sound is shown as the winner; "The loudest cheer wins" (18 s): they cheer and clap. Held while the film plays. */
+  const homes = new Map();
+  Q.films.clash = (t) => {
+    Q.extras.filter((n) => n.m && n.amb).forEach((n, i) => {
+      const m = n.m;
+      if (t < 0) { const h = homes.get(n); if (h) { m.position.x = h.x; m.position.z = h.z; m.rotation.y = h.ry; Q.life.hold(n, false); homes.delete(n); } return; }
+      if (!homes.has(n)) { homes.set(n, { x: m.position.x, z: m.position.z, ry: m.rotation.y, clip: null }); Q.life.hold(n, true); }
+      const h = homes.get(n), side = i % 2 ? 9.5 : -9.5, tx = side, tz = -3.4, d = Math.hypot(tx - h.x, tz - h.z),
+        k = Math.max(0, Math.min(1, (t - 12.2 - (i % 3) * 0.3) / 1.8)), e = k * k * (3 - 2 * k), moving = k > 0 && k < 1;
+      m.position.x = h.x + ((tx - h.x) / d) * 2.2 * e;
+      m.position.z = h.z + ((tz - h.z) / d) * 2.2 * e;
+      m.rotation.y = Math.atan2(tx - m.position.x, tz - m.position.z);
+      const clip = moving ? "Walk" : t >= 18 ? (Math.floor((t + i) / 2.4) % 2 ? "Clap" : "Cheer") : "ListenMusic";
+      if (clip !== h.clip) { h.clip = clip; n.ctl?.play(clip); }
+    });
+  };
   return Q;
 }
 function shop() {
@@ -388,12 +441,21 @@ function backroom() {
   const tt = turntable(); tt.position.set(0, 0.93, -1.0); Q.group.add(tt);
   Q.cutterTable = tt;
   solid1(Q, P.table(0.8, 0.6, 0.82), -2.2, 1.3, 0.9, 0.7);
-  solid1(Q, mic(), 1.7, -1.2, 0.5, 0.5);
+  solid1(Q, mic(), 1.45, -0.95, 0.4, 0.4);   /* in front of Lloyd, so the voice film sees his face as he sings (12 December 2026 review) */
   windowOn(Q, -2.94, 1.5, -0.4, Math.PI / 2, { w: 0.7, h: 0.8, light: 0xd4bc82 });
   const sign = P.label("STAFF ONLY", 0.5, 0.15, "#efe6cf", "#7a1f1a", "bold"); sign.position.set(2.9, 1.6, 1.2); sign.rotation.y = -Math.PI / 2; Q.group.add(sign);
   person(Q, "aubrey", "aubrey", -0.9, 0.0, face(-0.9, 0, 0, -1), { kind: "watch", at: [0, -1], idles: ["Idle"], react: ["Nod"], every: [6, 10] });
-  person(Q, "lloyd", "lloyd", 1.2, -0.5, face(1.2, -0.5, 1.7, -1.2), { kind: "watch", at: [1.7, -1.2], idles: ["Idle", "HappyIdle"], react: ["Nod"], every: [5, 9] });
+  person(Q, "lloyd", "lloyd", 1.6, -1.45, face(1.6, -1.45, 1.45, -0.95), { kind: "watch", at: [1.45, -0.95], idles: ["Idle", "HappyIdle"], react: ["Nod"], every: [5, 9] });
   Q.keepOff = [{ at: [0, -0.5], r: 1 }];
+  /* the voice film: the platter turns while the machine runs, and the cutting head comes down onto the disc on "The needle cuts the song" (14 s) */
+  Q.films.voice = (t) => {
+    const { plat, head } = tt.userData;
+    if (t < 0) { plat.rotation.y = 0; head.position.y = 0; return; }
+    plat.rotation.y = -t * 3.5;   /* about 33 turns a minute */
+    head.position.y = 0.06 * (1 - Math.max(0, Math.min(1, (t - 13.2) / 1.2)));
+  };
+  /* the cutter Look (rule 13): the platter turns and the cutting arm lifts and comes back down onto the disc */
+  Q.reveal.cutter = (k) => { tt.userData.plat.rotation.y = -k * 7; tt.userData.head.position.y = 0.06 * Math.sin(k * Math.PI); };
   return Q;
 }
 function plant() {
@@ -402,7 +464,20 @@ function plant() {
   Q.floor = "stone";   /* a concrete floor: stone steps */
   Q.beds.machine = 0.22;   /* the plant's presses and machines: a recorded loop under the room (main.js audioTick, engine bedLoop) */
   Q.view = { pos: [0, 2.0, 3.8], look: [0, 1.2, -3] };
-  for (const x of [-3, 0]) solid1(Q, pressMachine(), x, -2.4, 1.4, 1.0);
+  const presses = [-3, 0].map((x) => solid1(Q, pressMachine(), x, -2.4, 1.4, 1.0));
+  /* the press film (12 December 2026 review: the captions said the presses ran and records came out, and nothing moved): from 6 s each press closes and
+     opens in turn, and from 13 s pressed records are stacked one by one on the table between them */
+  const stack = [];
+  for (let i = 0; i < 8; i++) { const dd = P.dynamic(P.disc()); dd.position.set(-0.45, 0.905 + i * 0.008, -1.05); dd.visible = false; dd.userData.rests = true; Q.group.add(dd); stack.push(dd); }
+  Q.films.press = (t) => {
+    presses.forEach((pr, j) => {
+      const ph = ((t - 6 - j * 1.6) / 3.2) % 1, k = t < 6 + j * 1.6 ? 0 : ph < 0.3 ? ph / 0.3 : ph < 0.55 ? 1 : ph < 0.85 ? 1 - (ph - 0.55) / 0.3 : 0;
+      pr.userData.close(t < 0 ? 0 : Math.sin((k * Math.PI) / 2));
+    });
+    stack.forEach((dd, i) => (dd.visible = t >= 13 + i * 0.9));
+  };
+  /* the press Look (rule 13): "Two hot plates close on a disc": the nearer press closes and opens again */
+  Q.reveal.plantpress = (k) => presses[1].userData.close(Math.sin(Math.min(1, k) * Math.PI));
   solid1(Q, P.table(1.4, 0.8, 0.9), -0.8, -1.2, 1.5, 0.9);
   solid1(Q, P.table(0.8, 0.6, 0.82), -3.2, 2.2, 0.9, 0.7);
   solid1(Q, P.table(2.0, 0.8, 0.92), 3.6, -1.2, 2.2, 0.9);
@@ -416,7 +491,7 @@ function plant() {
   for (const [x, y] of [[-3.2, 2.7], [-0.4, 2.7]]) { const st = glow(0xffffff, 0.9, 0.5, x, y, -3.9, Q.group); st.material.blending = THREE.NormalBlending; }
   [[0, 0], [0.5, 0], [0, 1], [0.5, 1], [0.25, 2]].forEach(([dx, lv]) => box(0.45, 0.32, 0.34, solid(0xb59a6a, 0.9), 5.0 + dx - 0.25, 0.16 + lv * 0.32, -3.5, Q.group));
   { const ck = S.wallClock(); ck.position.set(-1.0, 2.9, -4.42); Q.group.add(ck); }
-  person(Q, "khouri", "khouri", 1.8, 0.2, face(1.8, 0.2, 0, -1.2), { kind: "watch", at: [0, -1.5], idles: ["Idle"], react: ["Nod"], every: [6, 10] });
+  person(Q, "khouri", "khouri", 1.35, -1.25, face(1.35, -1.25, 0.6, 1.5),   /* beside the press, as his goal says (12 December 2026 review) */ { kind: "watch", at: [0, -1.5], idles: ["Idle"], react: ["Nod"], every: [6, 10] });
   person(Q, "lloyd", "lloyd", -1.8, 1.2, face(-1.8, 1.2, 0, -1.5), { kind: "watch", at: [0, -1.5], idles: ["Idle", "HappyIdle"], react: ["Nod"], every: [5, 9] });
   person(Q, "aubrey", "aubrey", -1.4, 2.8, face(-1.4, 2.8, 0, -1.5), { kind: "watch", at: [0, -1.5], idles: ["Idle"], react: ["Nod"], every: [6, 10] });
   crowd(Q, "wr_lman48", 4.6, 2.4, Math.PI, { kind: "work", clips: ["PickUp", "Idle"], work: [5, 9], rest: [2, 4], face: [4.6, 1] });
@@ -428,7 +503,9 @@ function mixer() {
   const g = grp();
   box(1.6, 0.3, 0.8, solid(0x3a3d3f, 0.5, 0.4), 0, 0.15, 0, g);
   box(1.5, 0.04, 0.7, solid(0x2a2c2e, 0.5, 0.3), 0, 0.32, -0.02, g).rotation.x = -0.2;
-  for (let i = 0; i < 8; i++) { cyl(0.025, 0.025, 0.05, solid(0xd8d0b8, 0.4), -0.6 + i * 0.17, 0.38, 0.08, g, 10); box(0.02, 0.1, 0.02, solid(0xb8963c, 0.4, 0.7), -0.6 + i * 0.17, 0.36, -0.12, g); }
+  const faders = [];
+  for (let i = 0; i < 8; i++) { cyl(0.025, 0.025, 0.05, solid(0xd8d0b8, 0.4), -0.6 + i * 0.17, 0.38, 0.08, g, 10); faders.push(P.dynamic(box(0.02, 0.1, 0.02, solid(0xb8963c, 0.4, 0.7), -0.6 + i * 0.17, 0.36, -0.12, g))); }
+  g.userData.faders = faders;   /* the dub film slides the voice fader down and the echo fader up (Q.films.dub) */
   return g;
 }
 function tubby() {
@@ -437,6 +514,14 @@ function tubby() {
   Q.view = { pos: [0, 1.8, 2.6], look: [0, 1.2, -2.2] };
   solid1(Q, P.table(2.0, 0.9, 0.9), 0, -1.8, 2.1, 1.0);
   const m = mixer(); m.position.set(0, 0.93, -1.8); Q.group.add(m);
+  /* the dub film: the voice fader slides down on "The voice drops out" (7 s) and the echo fader comes up on "The echo rolls round the room" (14 s) */
+  Q.films.dub = (t) => {
+    const f = m.userData.faders, slide = (a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
+    f[0].position.z = t < 0 ? -0.12 : -0.12 + 0.17 * slide(6.6, 7.8);
+    f[7].position.z = t < 0 ? -0.12 : 0.05 - 0.17 * slide(13.6, 14.8);
+  };
+  /* the mixing board Look (rule 13): "faders that slide": the voice fader slides down, then back up */
+  Q.reveal.console = (k) => { m.userData.faders[0].position.z = -0.12 + 0.17 * Math.sin(Math.min(1, k) * Math.PI); };
   solid1(Q, P.table(0.9, 0.6, 0.82), -1.8, 0.6, 1.0, 0.7);
   const dd = P.disc("#d9c58a"); dd.position.set(-1.8, 0.86, 0.6); Q.group.add(dd);
   for (const x of [-2.6, 2.6]) solid1(Q, P.speakerBox(0.9), x, -2.4, 1.0, 0.7);

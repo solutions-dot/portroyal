@@ -453,12 +453,10 @@ export function dc6() {
     wrapped(text, 2.2, Y0 + 1.08, 13.0, 0.78, side);
     wrapped(lion, 12.35, Y0 + 0.02, 0.95, 0.95, side);
   }
-  /* aerial mast and wire */
-  box(0.04, 0.5, 0.04, metal, 3.5, Y0 + R + 0.24, 0, g);
-  const wire = new THREE.BufferGeometry().setFromPoints([
-    new THREE.Vector3(3.5, Y0 + R + 0.48, 0),
-    new THREE.Vector3(-14.3, 8.2, 0),
-  ]);
-  g.add(new THREE.LineSegments(wire, new THREE.LineBasicMaterial({ color: 0x656b66 })));
+  /* the HF aerial mast on the roof just aft of the flight deck. The wire from it to the top of the fin is left out on purpose (owner,
+     12 December 2026: "what is that line in all of the shots on the plane"): drawn as a line it was a dark scratch across every shot, and as
+     a 1 cm cylinder it broke into dots against the sky, so at this model's scale it read as a fault, not as a wire. */
+  const MX = 9.4;
+  box(0.05, 0.36, 0.07, metal, MX, top(MX) + 0.14, 0, g);
   return g;
 }

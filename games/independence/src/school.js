@@ -52,7 +52,7 @@ export function buildSchool(root) {
   /* the planting place: a heap of dug earth, a hole, a stake and a watering can; the sapling stands in it. era 0: a small blue mahoe; era 1: the great tree it became. */
   const PX = 6.8, PZ = 1.6, sap = new THREE.Group(); sap.position.set(PX, 0, PZ); g.add(sap);
   const mound = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.8, 0.16, 16), mat(0x5a4028, 1)); mound.position.set(PX, 0.08, PZ); g.add(mound);
-  const sapling = tree(1.8, 7, 0, { plainStem: true }); sap.add(sapling); const stake = box(0.04, 1.5, 0.04, 0.3, 0.75, 0.1, mat(0xb08a5a), sap);
+  const sapling = tree(1.15, 7, 0, { plainStem: true, spread: 0.55 });   /* a small blue mahoe a child can carry and plant (it was 1.8 m and as wide, a grown bush in the close look: 12 December 2026) */ sap.add(sapling); const stake = box(0.04, 1.5, 0.04, 0.3, 0.75, 0.1, mat(0xb08a5a), sap);
   const big = tree(8.5, 5, 0.1, { girth: 0.5 }); big.visible = false; sap.add(big);
   const can = new THREE.Group(); can.position.set(PX - 1.0, 0, PZ + 0.5); g.add(can); { const body = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.26, 14), mat(0x6a8a9a, 0.4, { metalness: 0.5 })); body.position.y = 0.13; can.add(body); const sp = box(0.3, 0.03, 0.03, 0.2, 0.28, 0, mat(0x6a8a9a, 0.4, { metalness: 0.5 }), can); sp.rotation.z = 0.5; }
   wall(PX - 0.45, PZ - 0.45, PX + 0.45, PZ + 0.45);

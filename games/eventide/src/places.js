@@ -92,10 +92,22 @@ function myersWard() {
     box(x1 - x0, 0.08, 1.0, solid(0x4a3426, 1), (x0 + x1) / 2, 0.04, -17.05, g); wall(x0, -17.6, x1, -16.5);
     for (let x = x0 + 0.7, i = 0; x < x1 - 0.3; x += 1.5, i++) { const p = (i % 2 ? hibiscus : croton)(i + (x0 < 0 ? 0 : 50)); p.position.set(x, 0.08, -17.05); g.add(p); }
   }
-  box(0.5, 0.7, 0.4, solid(0x6a4c33, 0.9), -10, F1 + 0.35, -20.05, g); box(0.3, 0.2, 0.12, solid(0x2a2a2e, 0.5), -10, F1 + 0.8, -20.05, g);   /* a little table with Miss Iris's radio */
-  const radio = { dial: new THREE.MeshStandardMaterial({ color: 0x3a3428, emissive: 0xffb050, emissiveIntensity: 0, roughness: 0.4 }) };   /* its dial lights, its knob turns and its aerial pulls up when you listen (main.js) */
-  box(0.12, 0.03, 0.01, radio.dial, -10, F1 + 0.86, -20.05 + 0.065, g); radio.knob = cyl(0.03, 0.03, 0.02, solid(0xc8c0a8, 0.6), -9.9, F1 + 0.78, -20.05 + 0.07, g, 10); radio.knob.rotation.x = Math.PI / 2; box(0.005, 0.022, 0.005, solid(0x2a2a2e, 0.5), 0, 0.012, 0.01, radio.knob);
-  radio.aerial = grp(g, -9.88, F1 + 0.9, -20.05); box(0.012, 0.3, 0.012, solid(0xb0b4b8, 0.4, 0.6), 0, 0.15, 0, radio.aerial); radio.aerial.scale.y = 0.45;
+  box(0.5, 0.7, 0.4, solid(0x6a4c33, 0.9), -10, F1 + 0.35, -20.05, g);   /* a little table with Miss Iris's radio */
+  /* the radio: a portable set of the 1970s, in one group (rule 8): a dark case, a pale grille with slats, a dial window with marks and a red needle,
+     a tuning knob, a carry handle and a pull-up aerial. Its dial lights, its knob turns and its aerial goes up when you listen (main.js radioState). */
+  const rg = grp(g, -10, F1 + 0.8, -20.05), dark = solid(0x1e1e22, 0.6), chrome = solid(0xb0b4b8, 0.4, 0.6), rest = (m) => { m.userData.rests = true; return m; };
+  const radio = { dial: new THREE.MeshStandardMaterial({ color: 0xd9cba4, emissive: 0xffb050, emissiveIntensity: 0, roughness: 0.4 }) };
+  box(0.3, 0.2, 0.12, solid(0x2a2a2e, 0.5), 0, 0, 0, rg);
+  rest(box(0.15, 0.15, 0.006, solid(0x9a958a, 0.5, 0.3), -0.06, -0.012, 0.062, rg));   /* the grille */
+  for (let k = 0; k < 7; k++) rest(box(0.138, 0.007, 0.004, dark, -0.06, -0.074 + k * 0.0205, 0.066, rg));
+  rest(box(0.11, 0.05, 0.006, radio.dial, 0.077, 0.048, 0.062, rg));   /* the dial window */
+  for (let k = 0; k < 7; k++) rest(box(0.002, k % 2 ? 0.01 : 0.016, 0.002, dark, 0.032 + k * 0.015, 0.052, 0.066, rg));
+  radio.needle = rest(box(0.003, 0.04, 0.003, solid(0xb02a20, 0.5), 0.04, 0.048, 0.067, rg)); radio.needle.userData.fixed = true;   /* the needle, which moves along the dial as the knob turns (held by the dial, as the knob is by the case) */
+  radio.knob = cyl(0.026, 0.026, 0.02, solid(0xc8c0a8, 0.6), 0.077, -0.04, 0.07, rg, 14); radio.knob.rotation.x = Math.PI / 2; rest(radio.knob);
+  rest(box(0.005, 0.02, 0.005, dark, 0, 0.011, 0.01, radio.knob));
+  for (const x of [-0.13, 0.13]) rest(box(0.012, 0.03, 0.012, chrome, x, 0.112, 0, rg));   /* the carry handle */
+  rest(box(0.272, 0.012, 0.014, chrome, 0, 0.13, 0, rg));
+  radio.aerial = grp(rg, 0.12, 0.1, -0.04); rest(box(0.01, 0.3, 0.01, chrome, 0, 0.15, 0, radio.aerial)); radio.aerial.scale.y = 0.45;
   wall(-10.35, -20.3, -9.65, -19.8);
   const groundAt = (x, z) => {
     if (Math.abs(x) < L / 2 && z < VZ && z > Z0) return F1;   /* on the veranda */
@@ -331,14 +343,17 @@ function makeFire(parent, toMy, my) {
   const light = new THREE.PointLight(0xff7a2a, 0, 120, 1.6); { const [x, z] = toMy(0, my.VZ + 1); light.position.set(x, 6, z); g.add(light); }
   for (let i = 0; i < 44; i++) { const roof = i % 4 === 0, lx = (r() - 0.5) * my.L, lz = roof ? my.Z0 - r() * 8 : my.VZ - 0.3, [x, z] = toMy(lx, lz), y = roof ? my.EAVE + 0.8 + r() * 1.6 : (i % 2 ? 2.3 : 5.6) + r() * 0.6;
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: ft, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); s.position.set(x, y, z); s.userData = { y, k: 1.6 + r() * 2.2 + (roof ? 1.6 : 0), ph: r() * 6.28, low: !roof && i % 2 === 1 }; g.add(s); fl.push(s); }
-  for (let i = 0; i < 16; i++) { const [x, z] = toMy((r() - 0.5) * my.L * 0.9, my.Z0 - 2 - r() * 6), s = new THREE.Sprite(new THREE.SpriteMaterial({ map: pt, color: 0x3a3634, transparent: true, opacity: 0.5, depthWrite: false })); s.userData = { x, z, t: r() * 14, sp: 0.6 + r() * 0.5 }; g.add(s); sm.push(s); }
+  for (let i = 0; i < 16; i++) { const [x, z] = toMy((r() - 0.5) * my.L * 0.9, my.Z0 - 2 - r() * 6), s = new THREE.Sprite(new THREE.SpriteMaterial({ map: pt, color: 0x3a3634, transparent: true, opacity: 0.5, depthWrite: false, fog: false })); s.userData = { x, z, t: r() * 14, sp: 0.6 + r() * 0.5 }; g.add(s); sm.push(s); }
   const N = 90, pos = new Float32Array(N * 3), sd = []; for (let i = 0; i < N; i++) { const [x, z] = toMy((r() - 0.5) * my.L, my.Z0 - r() * 8); sd.push({ x, z, t: r() * 5, sp: 1.5 + r() * 2.5, dx: (r() - 0.5) * 2 }); }
   const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); const sparks = new THREE.Points(sg, new THREE.PointsMaterial({ map: roundDot(), color: 0xffc070, size: 0.18, transparent: true, depthWrite: false, fog: false })); sparks.frustumCulled = false; g.add(sparks);
   let surge = 0;
   return { light, setLevel(v) { level = v; }, get level() { return level; }, burst(k) { surge = Math.sin(Math.min(1, k) * Math.PI); },
     tick(dt, t, calm = false) { light.intensity = level * (calm ? 360 : 620 + Math.sin(t * 9) * 90 + Math.sin(t * 23) * 50);
       for (const s of fl) { const u = s.userData, on = level > 0.7 ? 1 : (u.low && level > 0.2 ? level : 0), k = u.k * on * (calm ? 0.65 : 0.8 + 0.3 * Math.sin(t * 7 + u.ph) + 0.15 * Math.sin(t * 17 + u.ph * 2)); s.visible = k > 0.05; s.scale.set(k * 0.9, k * 1.5, 1); s.position.y = (level > 0.7 ? u.y : 1.0) + k * 0.4; }
-      for (const s of sm) { const u = s.userData; u.t = (u.t + dt * u.sp) % 14; const k = u.t / 14; s.visible = level > 0.02; s.position.set(u.x + k * 6, (level > 0.7 ? 8 : 2) + u.t * 1.7, u.z + Math.sin(u.t) * 1.2); const sc = 4 + u.t * 1.1; s.scale.set(sc, sc, 1); s.material.opacity = (1 - k) * (level > 0.7 ? 0.55 : 0.4); }
+      const smokeOnly = level < 0.2;   /* dawn: the ruin smoulders. Three grey columns rise above the trees and drift out over the road as a broad pall, so "Smoke hangs over Slipe Pen Road" is seen on a phone held upright as well as wide (review, 12 to 13 December 2026: the columns were faint blobs behind the trees) */
+      for (const [i, s] of sm.entries()) { const u = s.userData, c = smokeOnly ? sm[i % 3].userData : u; u.t = (u.t + dt * u.sp) % 14; const k = u.t / 14; s.visible = level > 0.02;
+        if (smokeOnly) { s.position.set(c.x + Math.sin(i * 2.4) * 2.5 + k * 4, 6 + u.t * 0.85, c.z + k * 14); const sc = 6 + u.t * 1.5; s.scale.set(sc * 1.3, sc, 1); s.material.color.setHex(0x55504c); s.material.opacity = (1 - k * k) * Math.min(1, u.t / 1.5) * 0.8; continue; }
+        s.position.set(c.x + k * 6, (level > 0.7 ? 8 : 2) + u.t * 1.7, c.z + Math.sin(u.t) * 1.2); const sc = 4 + u.t * 1.1; s.scale.set(sc, sc, 1); s.material.color.setHex(level > 0.7 ? 0x3a3634 : 0x4a4644); s.material.opacity = (1 - k) * Math.min(1, u.t / 1.5) * (level > 0.7 ? 0.55 : 0.4); }
       sparks.visible = !calm && level > 0.3; sparks.material.size = 0.18 + surge * 0.22; for (let i = 0; i < N; i++) { const u = sd[i]; u.t = (u.t + dt) % 5; pos[i * 3] = u.x + u.dx * u.t; pos[i * 3 + 1] = (level > 0.7 ? 7 : 1.5) + u.t * u.sp * (1.6 + surge * 3); pos[i * 3 + 2] = u.z + Math.sin(u.t * 3 + i) * 0.6; } sg.attributes.position.needsUpdate = true; } };
 }
 
