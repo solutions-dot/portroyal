@@ -357,6 +357,22 @@ Still visible: your own hand is not shown when Gran reaches for it.
 
 **Automated checks.** Place audit 0 in all nine places (it first found two platform people pushed into the carriage by the spread step, and the hidden carried girl judged as seated; both fixed), layout 0, held items 0. The autoplayer (`?auto=1`) plays all seven chapters with no errors. `npm test`: 449 pass. Content lint: nothing new. One `?test=all` run stalled its autoplay step at stage 20 (the 1845 station) while the standalone autoplayer and the story-shots runs pass it; a second `?test=all` run was started to see whether it repeats. Its other counts are the existing ones: five faces at the crash site just under the brightness line (72 to 74, needs 75) and the draw-call budget in five places. After the second pass: audit, layout and held 0 again, `npm test` 449 pass, lint nothing new. The second `?test=all` run did not stall (autoplay 0). Not done: listening to the sound.
 
+## Hutchinson (The Mad Master of Edinburgh Castle)
+
+**Visual review.** All six chapters were played through `tools/review/story-shots.mjs` with the flicker probe on every frame (782 frames, no errors; the stop at the last step is the end card). Fixed, each checked in screenshots afterwards:
+
+- **The dry pond:** "Cracked mud. Hoof marks baked as hard as brick." showed plain sand. The mud is now cracked plates with old hoof prints, moved clear of the path.
+- **The hat in the roots:** the branch was hidden inside the hat. The branch is longer, the hat hangs at its end, and a side-on cut shows it.
+- **The well:** "Juba fills your pail" and "Her eyes never leave the upper window" showed the well alone. Two cuts now show Juba at the pail, then over her shoulder to the upper window.
+- **Under the court:** "You are not allowed up the stair" now cuts to the clerk at the court door.
+- **The search film:** "He lies still, under a sheet" showed a flat white slab. It is now one sheet draped over a man's outline, seen from above in the cart.
+- **Faces:** the old skin lift washed four faces out; the game now uses the engine's `lightSkin`.
+- Looks now pass their `cuts` to the shared look shot, so any game's look can cut to a second angle.
+
+Still open: no stair is modelled under the court (the 1774 plate shows none); the branch stub is a smooth peg; the gallery cut was seen only in a still, not played live.
+
+**Automated checks.** Place audit, layout and held items 0. `?test=all` ALL 0 after the fixes (it had found the four washed-out faces and Dr Hutton missing from the real people); the autoplayer plays to the end with no errors. Two flicker hits in the first run (the road in chapter 2, the castle in the chapter 4 film) did not come back in re-runs after the pond moved. `npm test`: 454 pass; lint 0 new.
+
 ## Remaining review
 
-Wax and Bass, Selassie, Independence, Sangster, Eventide, Garvey, Star Ariel, The Golden Table, Hurricane Melissa and Kendal are reviewed above. Still to review: Hutchinson, Kemp's Hill, Morant Bay and Tacky. These games have not yet received this complete review. Their existing build/smoke results must not be reported as full visual approval.
+Wax and Bass, Selassie, Independence, Sangster, Eventide, Garvey, Star Ariel, The Golden Table, Hurricane Melissa, Kendal and Hutchinson are reviewed above. Still to review: Kemp's Hill, Morant Bay and Tacky. These games have not yet received this complete review. Their existing build/smoke results must not be reported as full visual approval.

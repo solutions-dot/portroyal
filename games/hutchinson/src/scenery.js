@@ -262,25 +262,34 @@ export function patch(rx, rz, mat, seed = 1, y = 0.014, hole = null) {
   g.add(m);
   return g;
 }
+/* dried pond mud: plates split by deep cracks (a Voronoi of random points), each plate a little lighter or darker, and old hoof prints
+   baked into them (owner review, 13 December 2026: the look said "cracked mud, hoof marks" over plain sand) */
 export const mudTex = (repeat = [3, 3]) =>
-  keep("mud" + repeat, () =>
+  keep("mud2" + repeat, () =>
     cv(
       256,
       256,
       (x, w, h) => {
-        x.fillStyle = "#a8956f";
-        x.fillRect(0, 0, w, h);
-        grain(x, w, h, 16);
-        x.strokeStyle = "rgba(66,52,36,0.75)";
-        x.lineWidth = 1.6;
-        const r = rng(5);
-        for (let i = 0; i < 46; i++) {
-          let px = r() * w,
-            py = r() * h;
-          x.beginPath();
-          x.moveTo(px, py);
-          for (let k = 0; k < 4; k++) x.lineTo((px += (r() - 0.5) * 44), (py += (r() - 0.5) * 44));
-          x.stroke();
+        const r = rng(5), pts = [];
+        for (let i = 0; i < 38; i++) pts.push([r() * w, r() * h, 0.86 + r() * 0.22]);
+        const img = x.createImageData(w, h), d = img.data;
+        for (let py = 0; py < h; py++) for (let px = 0; px < w; px++) {
+          let d1 = 1e9, d2 = 1e9, s1 = 1;
+          for (const [qx, qy, sh] of pts) for (const ox of [-w, 0, w]) for (const oy of [-h, 0, h]) {   /* wrapped, so the tile repeats without a seam */
+            const dd = Math.hypot(px - qx - ox, py - qy - oy);
+            if (dd < d1) { d2 = d1; d1 = dd; s1 = sh; } else if (dd < d2) d2 = dd;
+          }
+          const edge = d2 - d1, crack = edge < 2.2 ? 0.42 + edge * 0.12 : 1, lip = edge < 5 ? 1.06 : 1, n = crack * lip * s1 * (0.94 + Math.random() * 0.1), i = (py * w + px) * 4;
+          d[i] = 172 * n; d[i + 1] = 150 * n; d[i + 2] = 112 * n; d[i + 3] = 255;
+        }
+        x.putImageData(img, 0, 0);
+        x.fillStyle = "rgba(70,54,36,0.55)";   /* hoof prints: two crescents, in a few short tracks */
+        for (let t = 0; t < 5; t++) {
+          let hx = r() * w, hy = r() * h; const a = r() * Math.PI * 2;
+          for (let k = 0; k < 4; k++) {
+            for (const side of [-1, 1]) { x.save(); x.translate(hx + Math.cos(a + Math.PI / 2) * side * 3, hy + Math.sin(a + Math.PI / 2) * side * 3); x.rotate(a); x.beginPath(); x.ellipse(0, 0, 4.2, 2.4, 0, 0, Math.PI * 2); x.fill(); x.restore(); }
+            hx += Math.cos(a) * 16; hy += Math.sin(a) * 16;
+          }
         }
       },
       repeat,

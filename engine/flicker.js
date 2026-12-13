@@ -5,12 +5,16 @@
    (which mesh, how far), then the nearest surface of a different mesh behind it. Where the two lie within a few millimetres of each other over a
    patch of pixels (not just along an edge where they meet), they fight to be drawn on a phone or tablet. A pair already drawn at different
    polygon offsets (engine/depthfight.js settled it) does not fight. Pairs over at least `minPx` pixels are reported.
-     flickerProbe(view = VIEW, { w, h, minPx, gap, slope }) -> [{ a, b, px, gapMm, at: [x, y] (0..1 on screen) }]
+     flickerProbe(view = VIEW, { w, h, minPx, gap, slope }) -> [{ a, b, px, gapMm, at: [x, y] (0..1 on screen), where: [x, y, z] in the world }]
    Dev only: engine/checks.js gives every shared review adapter `flicker()`, tools/review/story-shots.mjs --flicker runs it on every frame,
    and the 'flicker' check in ?test=all runs it in every place. Nothing is changed: materials and the camera are put back after. */
 import * as THREE from 'three';
 import { VIEW } from './perf.js';
 
+const label = (o) => {   /* the mesh itself: its own name or its shape and colour, then the named group it is part of */
+  const m = Array.isArray(o.material) ? o.material[0] : o.material, own = o.name || ((o.geometry ? o.geometry.type.replace('Geometry', '') : o.type) + (m && m.color ? ' #' + m.color.getHexString() : '') + (m && m.map ? ' textured' : ''));
+  const up = o.parent ? nameOf(o.parent) : ''; return up && up !== own ? own + ' (' + up + ')' : own;
+};
 const nameOf = (o) => { for (let p = o; p; p = p.parent) if (p.name && !/^(Scene|Group|Object3D)$/.test(p.name)) return p.name; return o.geometry ? o.geometry.type : o.type; };
 const drawn = (o) => {
   if (!(o.isMesh || o.isSkinnedMesh || o.isInstancedMesh) || !o.visible) return false;
@@ -71,7 +75,11 @@ export function flickerProbe(view = VIEW, { w = 320, h = 180, minPx = 16, gap = 
     e.px++; e.sx += x; e.sy += y; e.g += B[i * 4 + 1] - A[i * 4 + 1];
   }
   return [...pairs.values()].filter((e) => e.px >= minPx).sort((p, q) => q.px - p.px)
-    .map((e) => ({ a: nameOf(meshes[e.ia]), b: nameOf(meshes[e.ib]), px: e.px, gapMm: +(e.g / e.px * 1000).toFixed(1), at: [+(e.sx / e.px / w).toFixed(2), +(1 - e.sy / e.px / h).toFixed(2)] }));
+    .map((e) => { const cx = e.sx / e.px, cy = e.sy / e.px, i = Math.round(cy) * w + Math.round(cx), d = A[i * 4 + 1];
+      let where = null; if (camera.isPerspectiveCamera && d) { const c2 = camera.clone(); c2.aspect = w / h; c2.updateProjectionMatrix(); c2.updateMatrixWorld(true);
+        const dir = new THREE.Vector3((cx + 0.5) / w * 2 - 1, (cy + 0.5) / h * 2 - 1, 0.5).unproject(c2).sub(c2.position).normalize(), fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(c2.quaternion);
+        where = c2.position.clone().addScaledVector(dir, d / Math.max(0.05, dir.dot(fwd))).toArray().map((v) => +v.toFixed(2)); }
+      return { a: label(meshes[e.ia]), b: label(meshes[e.ib]), px: e.px, gapMm: +(e.g / e.px * 1000).toFixed(1), at: [+(cx / w).toFixed(2), +(1 - cy / h).toFixed(2)], where }; });
 }
 /* one line per pair, for an audit report */
-export const flickerLines = (found) => found.map((f) => `flicker: ${f.a} and ${f.b} lie ${f.gapMm} mm apart over ${f.px} pixels (${Math.round(f.at[0] * 100)}% across, ${Math.round(f.at[1] * 100)}% down the view): give the front one a 1 cm gap or a polygonOffset`);
+export const flickerLines = (found) => found.map((f) => `flicker: ${f.a} and ${f.b} lie ${f.gapMm} mm apart over ${f.px} pixels (${f.where ? 'at ' + f.where.join(', ') + ', ' : ''}${Math.round(f.at[0] * 100)}% across, ${Math.round(f.at[1] * 100)}% down the view): give the front one a 1 cm gap or a polygonOffset`);

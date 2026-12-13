@@ -217,3 +217,16 @@ Found by the owner playing through; all looked at in screenshots, audit, held an
 ## 7 December 2026
 
 - The gallows rope sways gently in the wind (`engine/rope-wind.js`, `hangingNoose`).
+
+## Visual review (13 December 2026)
+
+Part of the game-by-game review in `docs/reviews/visual-guidance-20261212.md`. All six chapters were played through `tools/review/story-shots.mjs` (782 frames) with the flicker probe on every frame. Changes:
+- **The dry pond:** the look said "Cracked mud. Hoof marks baked as hard as brick." over plain sand. The mud is now plates split by deep cracks with old hoof prints (`mudTex`, `scenery.js`), and the patch sits where the stick goes in.
+- **The hat in the roots:** the branch it hangs on was hidden inside the hat. The stub is longer, the hat hangs at its end, and a side-on cut (`cuts` on the look) shows the branch between the bark and the hat.
+- **The well:** "Juba fills your pail" and "Her eyes never leave the upper window" played over the well alone. Two cuts now show Juba at the pail, then over her shoulder to the castle's upper window.
+- **Under the court:** "You are not allowed up the stair" now cuts to the clerk before the court door under the gallery. There is still no stair modelled (the 1774 plate does not show one), so the way up is shown barred, not the stair itself.
+- **The search film:** "He lies still, under a sheet" showed a flat white slab from road height. The sheet is now one cloth draped over a man's outline, and the shot looks down into the cart.
+- Looks pass their `cuts` to `engine/lookshot.js` (`main.js` `lookAt`).
+- **Skin:** the old `setScalar(1.55)` lift is replaced by the engine's `lightSkin` (rule 9); the faces check had flagged Juba, the carter, Cudjoe and Hector as washed out. Faces checked in screenshots indoors and outdoors.
+- **Journal:** Dr Jonathan Hutton is real, so the journal check now lists him as real (`checktables.js`).
+

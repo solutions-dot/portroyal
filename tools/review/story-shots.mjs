@@ -18,7 +18,7 @@ await p.goto(`http://localhost:8765/games/${game}/site/?review=1`);
 await p.waitForFunction(() => window.__adapter && window.__adapter.next, null, { timeout: 400000 });
 const log = [], t0 = Date.now(); let k = 0, lastShot = 0, lastLine = '', lastCard = '';
 const shot = async (tag, cap) => { const f = `${String(k++).padStart(4, '0')}-${tag}.png`; await p.screenshot({ path: `${out}/${f}` }); log.push(f + '  ' + cap);
-  if (flick) for (const x of await p.evaluate(() => (window.__adapter.flicker ? window.__adapter.flicker() : [])).catch(() => [])) { const l = `FLICKER ${x.a} / ${x.b}: ${x.px} px at ${x.at.join(', ')}`; log.push('   ' + l); flickers.add(x.a + ' / ' + x.b); } };
+  if (flick) for (const x of await p.evaluate(() => (window.__adapter.flicker ? window.__adapter.flicker() : [])).catch(() => [])) { const l = `FLICKER ${x.a} / ${x.b}: ${x.px} px, ${x.gapMm} mm, screen ${x.at.join(', ')}${x.where ? ', world ' + x.where.join(', ') : ''}`; log.push('   ' + l); flickers.add(x.a + ' / ' + x.b); } };
 const flickers = new Set();
 const nCh = await p.evaluate(() => __adapter.chapters().length);
 for (let ch = +c0 - 1; ch <= Math.min(+c1, nCh) - 1; ch++) {
