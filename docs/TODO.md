@@ -9,6 +9,22 @@ Two things were built in Wax and Bass (`games/soundsystem/`) and not yet carried
 
 Record the result per game in a table here (game, skin: affected or not and what changed, talk camera: on or off and why, cams: count before and after). Do not call it done until every game has a row. Run the audits (rule 8) and look at every changed scene (rule 15).
 
+## Watch mode and the YouTube films (owner, 13 December 2026)
+
+Built: the engine (`engine/watch.js`), the recorder and check (`tools/film/watch.mjs`), and Port Royal's adapter. Read `docs/ENGINE.md`, "Watch mode", and `docs/PLATFORM.md`, "Watch mode and the YouTube films". Still open:
+
+- **Record Port Royal's whole film on a computer with a graphics card.** The cloud session has none, so only short samples were made there (the whole film would take most of a day). `gpu=1` on the recorder is **untried**: make a `secs=20` sample with it first. A screen recorder on `?watch=film` is the other way.
+- **Listen to and watch the whole film once, as a person.** The check reads the story's steps and the contact sheets show a picture every 8 seconds; nobody has yet sat through all 18 minutes.
+- **The other 25 games need an adapter each.** Most of the newer games are built on `engine/story.js` (`createStory`), which already knows who or what moves the story on and where the arrow points, so one shared adapter for that pattern should cover most of them. It has not been written or tried. Each game then needs its own check run, every sheet looked at, and its film choices written in its doc. Mature 13+ films are not for the Kids profile or a made for kids upload.
+- **A Watch button on the menu cards**, beside "Go there". Not built: the menu is live and one game can be watched. Ask the owner when a few more games have Watch mode. A Mature 13+ card keeps its age prompt either way.
+- **The slave-ship letter.** The film says no (the card then tells that the real Galdy said yes). The owner may want the film to say yes. One line: `cardButton` in Port Royal's adapter.
+- **The talk box in the film cut** still shows its Next button and its cross, as in play. A cleaner film could hide them. Ask the owner after they have seen a sample.
+- **The same flash between two titles** that Port Royal had going into 1691 may be in other games that hand a place-changing step to `titleFade` (`engine/chapter-end.js`) after a "Next chapter" press. Check each game's chapter joins with its Watch check, or with `at=N secs=20 sheet=0.5` around each join.
+- **Two rough edges in how the film walks**, seen on the contact sheets and left as they are for now. (1) The watcher walks on the moment a talk ends, so for about a second the view is still coming up from the speaker (the talk camera's own 1.8 s ease back) while it turns and walks. A short hold after a talk (a new `READ` time in `engine/watch.js`) would be calmer, and would add about half a minute to Port Royal's film. (2) It passes close to people: after the turtler's talk a hand shows at the edge of the picture for a moment, and in the camp it brushes past the minister on the way to the tent. A wider berth in `planPath`, or a `view` spot on the next stop, would mend each one.
+- **`at=N` on the recorder is not exact from run to run.** Two checks of the same build can differ by a few seconds late in the story (the camp came 7 s apart in two runs), most likely because voice clips load in real time while the clock is stepped. Take a window a few seconds wider than the moment, or find out why and make it repeat.
+- **A long film could be recorded faster in pieces** (`from=N` for each chapter, joined afterwards). Not built; the joins would need care with the music.
+- **A tall cut for phones** (Shorts): not built.
+
 ## Open from the 3D Game Polish and QA Audit (6 December 2026)
 
 Reports, one per game, and the portfolio summary: `docs/reviews/audit-20261206/` (start at `README.md`; findings in `findings.tsv`; raw results in `evidence/`; regenerate with `node tools/review/audit-report.mjs`). Every automatic check reports 0 in all 20 games after the fixes in that run. Still open:

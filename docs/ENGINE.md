@@ -1392,3 +1392,79 @@ All 26 games use `engine/auto-look.js`. Ordinary objectives call `autoLook` with
 Windrush queues its letter observation before the associated talk. Tivoli queues its neighbourhood and mural observations after dialogue and waits for them before calling the next speaker. Test autoplayer modes can still bypass cinematic playback. A blocked automatic attempt retries after 300 ms, and is committed only when the button can activate.
 
 Conversation camera clearance sweeps nine rays across the lens footprint and checks current animated skeleton bounds. It excludes camera-attached bodies and objects marked `noAudit`. The clearance probe refreshes every 100 ms while moving backwards. This guards camera movement around nearby scenery and people. It does not guarantee that the entire shot or distant subject is unobstructed.
+
+## Watch mode: the story plays itself (`engine/watch.js`, owner, 13 December 2026)
+
+Owner: "I see it like Netflix of stories you can play", and "play through videos that persons can just watch .. with an intro and an ending .. featuring the entire story". Watch mode is that: the game plays its own story at true speed, every line is heard, and nobody has to touch the screen. It is one model for every game (rule 10). The engine does the watching and a game only hands it a few hooks. The YouTube film of a game is a recording of its Watch run (`docs/PLATFORM.md`, "Watch mode and the YouTube films").
+
+**The page address turns it on.** In ordinary play `WATCHING` is `null` and nothing in the file runs.
+
+| Address | What plays |
+|---|---|
+| `?watch` | The whole story, with a small bar: Pause, and "Play it yourself". Space also pauses. |
+| `?watch=3` | The same, from chapter 3 (counting from 1). |
+| `?watch=film` | The film cut, for a recording: a title card first (logo, the story's name and years, read aloud with the game's own opening narration), an ending card last ("The End", "Play it now in your browser"), and no buttons on the screen. |
+| `?watch=film&from=3` | The film cut from chapter 3. |
+
+Watch mode is in the public build too, so a card on the menu can link to it one day. It is not on the menu yet (see `docs/TODO.md`).
+
+**What the watcher does, the same in every game:**
+
+1. It follows the gold arrow. It walks, with the game's own movement and at its own walking speed, to what the story needs next (`target`), and uses it there as a tap would.
+2. On the way it stops once at each person or thing the game says is worth seeing (`extras`). The one farthest from the story's next stop comes first, so the walk closes in and does not double back. Once it has set off for one it keeps to it.
+3. Every line is heard. A spoken line stays until its voice has ended and a breath has passed (`voiceBusy`, which must be `SV.busy()`: rule 18). A line with no voice stays as long as it takes to read (`readTime`: 1.2 s and 0.34 s a word, between 1.8 and 10 s).
+4. A question is answered the way the game says a film should (`choice` for a talk, `cardButton` for a card). With no word from the game it takes the first answer, and on a card the first button that is not a way out ("Not now", "Another time", "Stay"). The pick lights up for a moment before it is pressed, so the viewer sees what was chosen. The game's own focus ring moves to the pick as well, so only one answer is lit.
+5. A scene that plays by itself (a look close-up, a cinematic, a chapter title) is never touched. The watcher waits (`holding`).
+6. When something stands in the way it finds a way round with the game's own collision (`step`, `planPath`: a search over spots a body can stand on, 0.3 m apart). It never walks through a wall and never guesses.
+7. If it stands still for 25 s, cannot reach a place, uses a thing three times with no change, has to be moved, or a speaker is hidden behind somebody else, it says so in `W.faults`. A fault is found by the check, not in a film.
+8. Every press and every use happens between two frames, as a real tap does, never in the middle of one.
+
+**The hooks a game passes to `createWatch`** (`tests/watch.mjs` fails a game that leaves out one of the first twelve):
+
+| Hook | What it gives |
+|---|---|
+| `title`, `years` | The film's title card and ending card. |
+| `ready()` | The game has loaded enough to begin. |
+| `begin(chapter)` | Start the story (0), or open that chapter (counting from 0). The game's own title screen is never part of a Watch run. |
+| `pos()` | Where the player stands, `[x, z]`. |
+| `walk(to)` | Walk toward `[x, z]` with the game's own movement. `null` stops. |
+| `step(from, to)` | The game's own collision: where a body at `from` ends up if it tries to go to `to`. |
+| `target()` | What the story needs now: `{ key, at: [x, z], r, go }`. No `go` means "walk there". `null` means "wait". `stand: [x, z]` is where a viewer should stand to see it; without it the watcher stops anywhere within reach. |
+| `holding()` | A scene is playing by itself. |
+| `ended()` | The story is over (its last card is up, or its last words have gone). |
+| `chapter()` | The name of the chapter now playing, as its title card names it. `W.chapters` keeps the second each one began, and the recorder prints them as the YouTube chapter marks. |
+| `voiceBusy()` | A voice is speaking, or in the breath after it: `() => SV.busy()`. |
+| `speaker()` | Who is speaking now: `{ eye, head, others }`, the camera and the speaker's head as `[x, y, z]` and every other body in sight as `[x, z, top]`. The watcher looks once at each line, when the view has turned, and it is a fault if somebody stands in front of the speaker (`hiddenBy`). A game with Watch mode must pass it. |
+| `extras()` | People and things worth seeing once: `[{ key, at, r, go, stand }]`. |
+| `route(to)` | The next step on the way to `to`, for a game with its own way round walls (Port Royal's fort). |
+| `tidy()` | Close anything a viewer should not see open (the journal, the chapter list). |
+| `choice(texts)`, `cardButton(title, texts)` | Which answer, which button. Return the place in the list. |
+| `jump(to, r)` | The last resort when stuck: put the player there. It is logged as a fault. |
+| `where()` | A few words for the log: the place and the goal. |
+
+A game ticks it once a frame: `WATCH.tick(dt)` (Port Royal pushes it onto `TICKS`; the template calls it in its frame loop). `games/_template/src/main.js` carries a small working adapter, so a new game starts with Watch mode.
+
+**The game's page.** All the games share the same ids (`dialogue`, `who`, `line`, `choices`, `next`, `card`, `ctitle`, `cbody`, `cbtns`), so the watcher reads talks and cards in every game with no more help. A game with other ids passes `opts.ids`.
+
+**A viewer's save is never touched.** A game keeps its Watch run under its own save key (`SAVE_KEY = WATCHING ? '<game>-watch-v1' : '<game>-save-v1'`, cleared at the start of each Watch run) and starts a Watch run from nothing. The once per device cards (`onceWhenClear` in `engine/hud.js`) show once in each Watch run and are not marked as seen. No game reads `?watch` itself: it imports `WATCHING`. One other engine file looks at the address, `engine/hud.js`, on the line where `onceWhenClear` already reads `test`, `shot` and `auto`.
+
+**What a viewer sees of Watch mode itself:** a clear shield over the game (a tap never reaches it, so it cannot end a talk or skip a scene), the small bar, and the two cards. The joystick, the talk and action buttons (the round talk bubble over a near person too), the hint, the cinematic skip X and the game's own top buttons (Journal, Exit, sound) are hidden: nobody can press them through the shield. The bar sits at the top right, where those buttons were, clear of the talk box and the goal on a phone. The film cut has no bar. The goal words still show, so the viewer knows what the player is doing.
+
+**Sound.** A browser that has not been touched cannot play sound, so Watch mode shows one "Start watching" button when it needs that tap. The title screen's own narration (`shared/intro-audio.js`) is kept silent in the plain Watch mode, because its screen is not shown.
+
+**The film's title card is read aloud.** The film cut fetches the same opening narration (`#intro-audio`), plays it through the game's own sound under the title card, and shows its words (the title screen's `.intro` line) on the card. The card stays until the voice has ended, then the story begins, so two voices never overlap (rule 17). With no clip, a clip that will not load, or sound off, the card stays 5.5 s with no words and the film goes on. `opts.intro: false` turns the narration off for a game.
+
+**Faults Watch mode found on its first run, all fixed** (it walks every step, which the autoplayer does not):
+
+- `engine/composition.js`, `drawConversation`: a step-back shot with no head to frame threw an error and stopped the game when a new talk began in the same frame. It now draws the plain view.
+- Port Royal: Ned's story begun from Ned's table had no ship's doctor, and "Next chapter" into 1691 flashed the fort between two titles (`docs/games/port-royal.md`).
+
+- `engine/lens-check.js`, `solid()`: the talk camera's sweep asked a town's one-draw batch of houses (`engine/copies.js`) for its bounds. Its points are freed once drawn, so three.js wrote "Computed radius is NaN" once for each batch at the first talk, in ordinary play too. A batch cannot be hit, so the sweep now leaves it alone (`tests/framing.mjs`). `engine/sunshadow.js` asked the same batch the same thing each time the number of meshes changed, on a desktop only (a phone draws no sun shadows), and now leaves it alone too; the houses still throw their shadows (`tests/regressions.mjs`).
+
+- `engine/talk-cam.js`, `begin()`: a talk begun while the view was still easing back from the last one (the 1.8 s after a talk) took the half-eased pitch as "where you were looking", so the view never came level again. Two talks 1.2 s apart in Port Royal's camp left the walk after them looking at the sand. A player drags the view and never sees it last; in Watch mode nobody drags. `begin()` now keeps the pitch the ease was going to (`tests/talk-cam.mjs`).
+
+And one the first film sample showed, which became a check (rule 8): in the tavern Jack spoke from behind Will, because the two men face each other along the room and the watcher came from its end. `hiddenBy` now finds a hidden speaker on every line of every Watch check, and a stop can say where to stand (`stand`).
+
+**Checking a game's Watch run** (`tools/film/watch.mjs`, `docs/TESTING.md`, section 3b): `node tools/film/watch.mjs <game> check` plays the whole run on a stepped clock in a few minutes, prints what the watcher did and every fault, and draws contact sheets to look over. `engine/perf.js` skips the drawing on the frames the check does not keep (`globalThis.__noDraw`, set only by that tool).
+
+**Only Port Royal and the template have an adapter so far.** The other games are listed in `docs/TODO.md`.

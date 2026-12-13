@@ -112,12 +112,15 @@ if (typeof document !== 'undefined') document.addEventListener('click', (e) => {
   if (!list || !t || !list.contains(t)) return;
   jumped = [...list.children].indexOf(t) > 0;
 }, true);
+const watchShown = new Set();
 export function onceWhenClear(key, fn) {
   if (jumped) return;
-  try { if (localStorage.getItem(key)) return; } catch { /* storage blocked: show it */ }
   const q = new URLSearchParams(location.search); if (q.has('test') || q.has('shot') || q.has('auto')) return;
+  const watching = q.has('watch');   /* a Watch run (engine/watch.js) always shows the card and never marks it as seen: a film opens with who you are, and the player's own first visit still gets it */
+  if (watching) { if (watchShown.has(key)) return; watchShown.add(key); }   /* once in a Watch run, however many chapters it plays */
+  try { if (!watching && localStorage.getItem(key)) return; } catch { /* storage blocked: show it */ }
   pending++;
-  const tick = () => { if (screenBusy()) { setTimeout(tick, 300); return; } try { localStorage.setItem(key, '1'); } catch { /* ignore */ } pending--; fn(); centreCard();
+  const tick = () => { if (screenBusy()) { setTimeout(tick, 300); return; } try { if (!watching) localStorage.setItem(key, '1'); } catch { /* ignore */ } pending--; fn(); centreCard();
     const c = ['card', 'chcard'].map((id) => document.getElementById(id)).find((e) => e && !e.hidden);   /* Tivoli's card is #chcard */ if (c) { youOpen = true; const mo = new MutationObserver(() => { if (c.hidden) { mo.disconnect(); youClosed(); } }); mo.observe(c, { attributes: true, attributeFilter: ['hidden'] }); } else youClosed(); };
   setTimeout(tick, 400);
 }

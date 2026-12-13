@@ -91,6 +91,29 @@ timeout 295 google-chrome --headless=new --no-sandbox --use-gl=swiftshader --ena
 
 The autoplayer jumps between actions instead of walking, so it can't catch movement bugs. Use a stepped walk test for those.
 
+## 3b. The Watch run: a walked playthrough at true speed (13 December 2026)
+
+Watch mode (`engine/watch.js`, `docs/ENGINE.md`, "Watch mode") plays the whole story by itself, walking every step and hearing every line. Its check is the walked test the autoplayer cannot be: on its first run it found a pier a player could be boxed in on, a person missing from a scene, a flash between two chapter titles and an engine error in the talk camera.
+
+```bash
+node tools/build.mjs port-royal --dev
+python3 -m http.server 8765
+node tools/film/watch.mjs port-royal check              # the whole story: about 2 and a half minutes for an 18 minute film
+node tools/film/watch.mjs port-royal check from=3       # from chapter 3
+node tools/film/watch.mjs port-royal check at=700 secs=30 sheet=1   # look closely at half a minute, a picture a second
+node tools/film/watch.mjs port-royal check plain=1 size=390x844 secs=60 sheet=4   # the viewer's own mode (?watch) on a phone, with its bar
+```
+
+- It prints each thing the watcher did, with the second of the film: `go`, `use`, `line`, `card`, `press`, `chapter`, and `way round` when it had to walk round something.
+- It must end with `REACHED THE END` and `FAULTS 0`. A fault says what went wrong and where: it stood still for 25 s, it could not reach a place, it used a thing three times and the story did not move, it had to be moved, or a speaker was hidden behind somebody else. The exit code is 1 for a fault, a page error, or a run that did not reach the end.
+- It keeps a small picture every 8 seconds of film (`sheet=N` to change it) and joins them into `build/film/<game>/sheet-NN.jpg`. **Look at every sheet**: the check cannot see a missing person or a wrong picture.
+- The check draws only the pictures it keeps, so it is fast with no graphics card. `full=1` draws every frame.
+- `plain=1` checks the viewer's mode (`?watch`, with the Pause bar) and not the film cut; `size=WxH` sets the screen, so look at it at a phone's size after any change to the bar, the shield or a card. `stacks=1` prints where each console error came from.
+- The clock steps at 30 frames a second. `fps=` may change it but never below 20: every game caps one frame at 0.05 s, so a slower clock would play the story in slow motion, and the tool refuses.
+- A game needs a Watch adapter for this check (`docs/ENGINE.md`). Port Royal and the template have one.
+
+Run it after any change to a game's goals, places, people's positions, cards or chapters, as well as the autoplayer. `tests/watch.mjs` (in `npm test`) holds the watcher's rules and fails a game that reads `?watch` itself or leaves out a hook.
+
 ## 4. Character and model checks
 
 The rules every character must meet are in `docs/PEOPLE.md`; the checklist is in `docs/STANDARD.md`.

@@ -10,6 +10,7 @@ import * as THREE from 'three';
 const ray = new THREE.Raycaster(), _d = new THREE.Vector3(), _q = new THREE.Quaternion(), _e = new THREE.Euler();
 const solid = (o, scene = null) => {
   if (!o.isMesh || o.isSkinnedMesh || !o.visible) return false;
+  if (o.isBatchedMesh) return false;   /* the one-draw batch of a town's houses (engine/copies.js): nothing can hit it (its raycast is empty and its points are freed once drawn), and asking for its bounds made three.js report "Computed radius is NaN" once for each batch at the first talk (found by Watch mode, 13 December 2026) */
   let top = o;
   for (let p = o; p; p = p.parent) { if (!p.visible || p.userData.noAudit) return false; top = p; }
   if (scene && top !== scene) return false;   /* taken out of the scene since a kept list was made (sceneSolids) */
