@@ -431,6 +431,36 @@ Still open, seen by eye:
 
 **Automated checks.** Place audit, layout and held items 0 in every place, the held test now with a musket and stick sweep for every carrier (`musketCheck`; it first found the new meeting men and a runner standing on story paths, a runner 28 cm from the constable and the tied man inside the post's box; all moved). `?test=all`: only the 12 expected resume items (a resume at a chapter's opening film moves on into that film); journal, links, faces, flicker, camera, sound, continuity, autoplay and errors 0 (the journal check first named five fictional people sharing one "So are..." sentence; reworded, now 0). `npm test`: 454 pass, 0 fail, lint 0 new. Story shots: 1,040 shots, 0 errors, flicker 0, the only stall at the end card.
 
+## Tacky's War, 1760
+
+**Visual review (14 December 2026).** All six chapters were played through `tools/review/story-shots.mjs` with the flicker probe on every frame (857 frames, no errors, flicker 0). Each fix below was then looked at again in film frames (`?shot=film&key=<film>&at=<s>`), several moments a film.
+
+- **The valley (owner: "this water doesnt move.. they should be splashing as they walking along", then "they are walking on top of the water").** The stream was a flat painted strip, and the men walked on its top. It is now the shared running stream (`createStream`, ripples, glints and streaks running downstream, a wet bank, two pools), and people in it wade shin deep with spray and rings at each step: new `engine/wade.js` (`createWading`), for any game with people in water. It lowers the body's floor (`userData.ground`, which `groundFeet` stands the soles on), so the legs go into the water. No grass grows in the stream bed now (`tufts` takes a `skip(x, z)`).
+- **The valley chase.** "Far off, men chase along the stream" played over Tacky's own followers, running backwards, and nobody chasing. Now two of the militia with muskets and two Maroons run up the valley behind Tacky (the record: a party under Charles Sweigle and parties from the free Black towns), all facing the way they run, and Tacky and his men walk off the stream and out of the frame when he "goes on", instead of vanishing in view.
+- **Faces (owner: "all the faces look deformed").** Film extras were the far-off crowd copies, whose faces smear into dark blotches close up. An extra with a part in a film (`film:`) is now the full body on a computer or tablet; phones keep the phone copy.
+- **The night.** "A line of people walks out of the estate" showed nobody: the camera aimed where the line would be four seconds later, and the road shots were blocked by the hut at (-6, 15). The line now starts at once, the camera stands clear of the hut, and each shot follows the line through the yard, the gate and down the road.
+- **Spring Path.** "A fire is lit" came over a fire burning since the first frame (the fire had no way to be lit), "Four women are led forward" had arrived before its words, the light jumped from sunset orange to grey in mid-glide, and the rise "to the smoke and the first stars" stayed on the wall with no smoke. The shared `hearthFire` now has `setLevel(k)` (logs alone at 0, embers and flames growing to 1; `engine/flame.js`); the fire lights with its caption, the women walk forward slowly under theirs, night falls at a cut, and the camera rises past the wall to a thin column of smoke and the stars.
+- **Looks run their effects (engine, every game).** Steam, smoke, water and fire froze during every look close-up in all but two games, because the place's tickers stopped while the player's input was held. They now run through a look, as Golden Table and Star Ariel already did (rule 13: the thing visibly does something).
+- **The week before:** the first shot opened inside a palm crown; "People talk low" played over an empty yard (two pairs now talk by the houses).
+- **The pans:** four lines over one still shot with no worker; two cuts closer in.
+- **The powder:** the cloth was never put back; it now slides home on the last line.
+- **The torches:** the walkers passed through the lens, and the dark was not empty at "Then the dark is empty"; the rider passed through the lens and vanished in view.
+- **The hanged shape and the glade riders:** hidden behind scattered trees; the trees are kept off those lines of sight.
+- **Into the hills:** both captions ("Soldiers, militia and Maroons are out", "Many families have run into the hills") played over empty woods; a patrol now walks up the path and a family climbs among the rocks.
+- **The rocks:** Mama stood inside a boulder in her talk.
+- **Port Maria, after:** the clerk's caption played over the bay, and a glide went through the sand; a cut to the clerk.
+- **Tests (engine, every game).** A chapter opened by the checks could show an old "Chapter N is finished!" card: `begin()` now clears a waiting chapter-end offer in every game.
+
+Talks were seen for every speaker in the story frames, at eye level with hands above the box.
+
+Still open, seen by eye:
+- **The valley:** "a rocky valley" is a stream across flat parkland, not a valley between steeps; and Tacky is about 12 m off when he "looks up at the rocks, straight at you", so his wrapped arm and face are small.
+- **The pans look:** the copper pans read as terracotta bowls (model quality).
+- **The night film's road shots:** a hut still fills the right third of the frame; the line is clear of it.
+- **Chapter 3, steps 34 and 35** are at dawn by design.
+
+**Automated checks.** Place audit, layout and held items 0 in every place; `?test=all` and `npm test` as reported in the PR.
+
 ## Remaining review
 
-Wax and Bass, Selassie, Independence, Sangster, Eventide, Garvey, Star Ariel, The Golden Table, Hurricane Melissa, Kendal, Hutchinson, Kemp's Hill and Morant Bay are reviewed above. Still to review: Tacky, then the model-quality pass over the games reviewed earlier. These games have not yet received this complete review. Their existing build/smoke results must not be reported as full visual approval.
+Wax and Bass, Selassie, Independence, Sangster, Eventide, Garvey, Star Ariel, The Golden Table, Hurricane Melissa, Kendal, Hutchinson, Kemp's Hill, Morant Bay and Tacky are reviewed above. Still to review: Windrush, Nanny Town, Xaymaca, Tivoli, Rose Hall, Mr Brown, Port Royal, Helsinki 1952, Bog Walk, Pirates of Negril, Shark Papers and Air Jamaica (only sampled before), then the model-quality pass over the games reviewed earlier. These games have not yet received this complete review. Their existing build/smoke results must not be reported as full visual approval.

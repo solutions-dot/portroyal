@@ -62,12 +62,21 @@ export function hearthFire({ s = 1, bed = true, seed = 0 } = {}) {
   }
   if (bed) {
     const emberM = new THREE.MeshBasicMaterial({ color: 0xff5a1a }), emberD = new THREE.MeshBasicMaterial({ color: 0xa82a0c }), char = new THREE.MeshStandardMaterial({ color: 0x1c1512, roughness: 1 });
-    for (let i = 0; i < 16; i++) { const e = new THREE.Mesh(new THREE.DodecahedronGeometry(0.025 + (i % 3) * 0.008, 0), i % 3 ? emberM : emberD); e.position.set(((i * 37) % 11 - 5) * 0.012, 0.075 + (i % 2) * 0.012, ((i * 53) % 17 - 8) * 0.03); e.rotation.set(i, i * 2, i * 3); fire.add(e); }
+    fire.userData.embers = [];
+    for (let i = 0; i < 16; i++) { const e = new THREE.Mesh(new THREE.DodecahedronGeometry(0.025 + (i % 3) * 0.008, 0), i % 3 ? emberM : emberD); e.position.set(((i * 37) % 11 - 5) * 0.012, 0.075 + (i % 2) * 0.012, ((i * 53) % 17 - 8) * 0.03); e.rotation.set(i, i * 2, i * 3); fire.add(e);  fire.userData.embers.push(e); }
     for (const [dz, r, y] of [[-0.2, 0.3, 0.09], [0.15, -0.4, 0.09], [0, 1.2, 0.09], [0.02, 0.9, 0.17], [-0.05, -0.8, 0.16]]) { const lg = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.5, 7), char); lg.position.set(0, y, dz); lg.rotation.set(Math.PI / 2, 0, r); fire.add(lg); }
     const ash = new THREE.Mesh(new THREE.CircleGeometry(0.42, 14), new THREE.MeshStandardMaterial({ color: 0x4a443e, roughness: 1 })); ash.position.set(-0.02, 0.062, 0); ash.rotation.x = -Math.PI / 2; ash.scale.set(0.6, 1.1, 1); fire.add(ash);
   }
   fire.traverse((o) => { o.userData.noBatch = true; });
   fire.scale.setScalar(s); fire.userData.fire = true;
+  /* setLevel(k): a fire being lit or dying down (owner, 14 December 2026, Tacky's Spring Path film: "A fire is lit" played over a fire already burning).
+     0: the logs alone, no flame and no glowing embers; up to 1, the embers glow and the flames grow to their full size. */
+  fire.userData.level = 1;
+  fire.userData.setLevel = (k) => {
+    k = Math.max(0, Math.min(1, k)); fire.userData.level = k;
+    flames.visible = k > 0.02; flames.scale.setScalar(Math.max(0.05, Math.pow(k, 0.8)));
+    for (const e of fire.userData.embers || []) e.visible = k > 0.04;
+  };
   fire.userData.tick = (t) => {   /* each tongue stretches, sways and turns on its own */
     const T = fire.userData.tongues;
     for (let i = 0; i < T.length; i++) { const tn = T[i], [w, h] = tn.userData.wh, a = t * (5 + i * 0.9) + i * 1.7 + seed, k2 = 0.82 + 0.16 * Math.sin(a) + 0.1 * Math.sin(a * 2.3 + i);

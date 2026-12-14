@@ -455,7 +455,7 @@ function frontier() {
     for (const n of all) {
       if (t < 0) { n.amb.held = false; continue; }
       n.amb.held = true;
-      const k = ((t - 5 - n.fi * 0.9) * 1.7) / NIGHT_LEN,   /* a walking pace, 1.7 m/s, so the feet do not slide */
+      const k = ((t - 1 - n.fi * 0.9) * 1.7) / NIGHT_LEN,   /* a walking pace, 1.7 m/s, so the feet do not slide; from 1 s, so the line is on the track when its caption comes (from 5 s the camera had looked ahead of it, and nobody was seen) */
         [x, z, ry] = along(NIGHT_PATH, Math.max(0, Math.min(1, k)));
       n.m.visible = k > 0 && k < 1;
       place(n, x, z, ry, "Walk", 1.7);
@@ -1210,7 +1210,10 @@ function kingston() {
   silh.position.set(SP.x, 0, SP.z + 0.3);
   silh.visible = false;
   Q.group.add(silh);
-  const fireA = (k) => { fire.userData.setLevel?.(k); pool.userData.base = 11 * k; wallPlane.material.opacity = Math.min(1, k * 1.2); silh.visible = k > 0.25; };
+  /* smoke from the fire, climbing into the night sky the last shot rises to ("The camera goes up, to the smoke and the first stars") */
+  const fireSmoke = add(Q, dyn(S.smoke(16, { rise: 10, spread: 1.1, size: 1.5, tint: 0x5e5852, opacity: 0.26 })), SP.x, SP.z, 2.4);
+  Q.tickers.push((t) => fireSmoke.userData.tick(t));
+  const fireA = (k) => { fire.userData.setLevel(k); pool.userData.base = 11 * k; wallPlane.material.opacity = Math.min(1, k * 1.2); silh.visible = k > 0.25; fireSmoke.visible = k > 0.15; };
   fireA(0);
   /* four women, led forward, each with a halter (a thin rope ring at the neck) */
   for (let i = 0; i < 4; i++) crowd(Q, i % 2 ? "tk_woman2" : "tk_woman", SP.x - 6 + i * 1.5, SP.z - 12, 0, { kind: "watch", at: [0, 0], idles: ["Sad1"], react: [], every: [8, 12], when: [67, 67], film: "spring", fi: i });
@@ -1222,22 +1225,22 @@ function kingston() {
     gal.userData.cages?.forEach((c, i) => (c.rotation.z = Math.sin(Math.max(0, t) * 0.6 + i) * 0.03));
   };
   Q.films.spring = (t) => {
-    const L = t < 0 ? DAY : t < 10 ? DUSK : NIGHT;
+    const L = t < 0 ? DAY : t < 21 ? DUSK : NIGHT;   /* night falls at the cut to the fire (21 s): changed in mid-glide, the light jumped from sunset orange to grey */
     if (Q.light !== L) { Q.light = L; Q.relight?.(); }
-    const k = t < 20 ? 0 : Math.min(1, (t - 20) / 6);
+    const k = t < 21 ? 0 : Math.min(1, (t - 21) / 5);   /* lit with its caption, "A fire is lit" (it burned from the first frame: the fire had no setLevel) */
     fireA(t < 0 ? 0 : t > 36 ? 0.8 : k);
     const w = [...(Q.extras || [])].filter((e) => e.film === "spring").sort((a, b) => a.fi - b.fi);
     w.forEach((n, i) => {
       if (t < 0) { n.amb.held = false; ropes[i].visible = false; return; }
       n.amb.held = true;
-      const kk = Math.max(0, Math.min(1, (t - 11) / 4)),
+      const kk = Math.max(0, Math.min(1, (t - 14 - i * 0.4) / 5)),   /* led forward slowly under their caption (14 s), one behind another */
         x = SP.x - 6 + i * 1.5, z = SP.z - 12 + kk * 7;
       n.x = x; n.z = z;
       n.m.position.set(x, 0, z);
       n.m.rotation.y = 0;
       const clip = kk > 0 && kk < 1 ? "SadWalk" : "Sad1";
       if (n.clipNow !== clip) { n.clipNow = clip; n.ctl.play(clip); }
-      ropes[i].visible = t > 11;
+      ropes[i].visible = t > 13;
       ropes[i].position.set(x, 1.43, z);
     });
   };

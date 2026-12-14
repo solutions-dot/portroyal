@@ -133,11 +133,11 @@ export const FILMS = {
     read: ["Just after midnight on 8 April, nearly a hundred people from the estates marched on the fort at Port Maria. They took four barrels of powder and about forty guns. The guard was killed.", "Sources differ on who was killed. The 14 April letter says the sentinel."],
     captions: [[0, "Past midnight, at the end of Easter Monday."], [7, "A line of people walks out of the estate, toward the road to Port Maria."], [15, "The line goes on to the fort at Port Maria, for the powder and the guns."], [22, "The guard is killed. You do not see it. You hear a shot, far off."], [29, "Then it is quiet. The estate is awake."]],
     shots: [
-      { t: 0, p: [-6, 1.6, 8], look: [4, 1.2, 12] },
-      { t: 7, p: [-6, 1.6, 8], look: [10, 1.3, 8] },
-      { t: 15, p: [-6, 1.6, 8], look: [4, 1.4, 15] },
-      { t: 22, p: [-6, 1.6, 8], look: [4, 2.2, 30] },
-      { t: 29, p: [-6, 1.6, 8], look: [-12, 1.8, 2] },
+      { t: 0, p: [-3, 1.6, 6], look: [4, 1.2, 12] },
+      { t: 7, p: [-3, 1.6, 6], look: [14, 1.2, -1] },   /* the line coming down the track from the yard */
+      { t: 15, p: [-3, 1.6, 6], look: [4, 1.3, 14] },   /* out through the gate */
+      { t: 22, p: [-3, 1.6, 6], look: [4, 1.8, 30] },   /* and away down the road. From [-6, 1.6, 8] the hut at [-6, 15] stood across the road: the line passed behind it */
+      { t: 29, p: [-3, 1.6, 6], look: [-12, 1.8, 2] },
     ],
     fov: [[0, 48], [7, 42], [15, 40], [22, 34], [29, 48]],
     acts: [],
@@ -234,9 +234,9 @@ export const FILMS = {
       { t: 0, p: [-30, 3, 20], look: [-30, 2, 40] },
       { t: 7, p: [-30, 2.4, 22], look: [-30, 1.4, 40] },
       { t: 14, p: [-34, 1.9, 24], look: [-30, 1.4, 40] },
-      { t: 21, p: [-26, 2.0, 24], look: [-30, 1.6, 40] },
+      { t: 21, p: [-26, 2.0, 24], look: [-30, 1.6, 40], cut: true },   /* a cut, and night has fallen */
       { t: 28, p: [-24, 2.2, 26], look: [-30, 3.2, 50] },
-      { t: 35, p: [-30, 1.8, 26], look: [-30, 6.5, 40] },
+      { t: 35, p: [-30, 1.5, 25], look: [-30, 16, 46] },   /* up, past the wall, to the smoke and the stars */
     ],
     fov: [[0, 46], [7, 40], [14, 38], [21, 36], [28, 40], [35, 50]],
     acts: [],
