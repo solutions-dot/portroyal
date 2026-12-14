@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
-import { arQuery, rigMatrix, boxPlanes, tableScale, coverFit, phoneTurn, TABLE, AR, arHolding, orbitStart } from '../engine/ar.js';
+import { arQuery, rigMatrix, boxPlanes, tableScale, coverFit, phoneTurn, TABLE, AR, arHolding, orbitStart, shakeOffset } from '../engine/ar.js';
 
 test('the address asks for AR, and the film cut never has it', () => {
   for (const off of ['', '?watch', '?watch=film', '?arx=1', '?test=audit']) assert.equal(arQuery(off), null, `"${off}" is not AR`);
@@ -85,4 +85,30 @@ test('play on the table: a tap on the town goes to the game, through the engine'
   assert.match(pr, /tap: \(cx, cy, cam\) =>/, 'Port Royal plays on the table');
   assert.match(pr, /pickPerson\(cam, list, cx, cy\)/, 'and picks people with the camera it is given');
   assert.doesNotMatch(pr, /immersive-ar|requestSession|clippingPlanes|stopImmediatePropagation/, 'and has no AR code of its own');
+});
+
+test('the earthquake shakes the model by millimetres, and not at all when still', () => {
+  for (let t = 0; t < 20; t += 0.013) {
+    const o = shakeOffset(t, 1);
+    assert.ok(Math.abs(o.x) <= 0.004 + 1e-9 && Math.abs(o.z) <= 0.004 + 1e-9 && Math.abs(o.y) <= 0.0015 + 1e-9, 'at most 4 mm sideways on the table');
+    assert.ok(Math.abs(o.rx) <= 0.014 + 1e-9 && Math.abs(o.rz) <= 0.014 + 1e-9, 'and under a degree of tilt');
+  }
+  const z = shakeOffset(3.3, 0); assert.ok(Object.values(z).every((v) => v === 0), 'no shake, no movement');
+  const big = shakeOffset(5, 9), one = shakeOffset(5, 1); assert.deepEqual(big, one, 'never more than a full shake');
+});
+
+test('the earthquake on the table: shake, buzz and the town before, through the engine', () => {
+  const ar = readFileSync('engine/ar.js', 'utf8'), pr = readFileSync('games/port-royal/src/main.js', 'utf8');
+  assert.match(ar, /'shake', 'lost'\]/, 'arSetup takes shake and lost');
+  assert.match(ar, /navigator\.vibrate\(0\)/, 'the buzz is stopped when the shaking stops');
+  assert.match(ar, /buzz\(0, 0\);\n  toolbar\(false\)/, 'and when real AR stops');
+  assert.match(ar, /L\.before\(\);[\s\S]*finally \{[\s\S]*L\.after\(\)/, 'the town before is put back as it is now, even if drawing fails');
+  assert.match(pr, /shake: \(\) => Q\.on \? Q\.shake \* \(sceneIsCalm\(\) \? 0 : reduceMotion \? 0\.15 : 1\)/, 'Port Royal gives the same shake the screen uses, small for reduced motion');
+  assert.match(pr, /before: \(\) => sinkTown\(0, 0\), after: \(\) => sinkTown\(0, 1\)/, 'and the street as it stood and as it is now');
+  assert.match(pr, /lost: \(\) => \(Q\.ruin/, 'only once the town has gone under');
+});
+
+test("the game's sea height reaches the table", () => {
+  const ar = readFileSync('engine/ar.js', 'utf8');
+  assert.match(ar, /function storyAt[\s\S]{0,400}sea: f && typeof f\.sea === 'number'/, 'storyAt keeps sea, so the water block shows at the cut edge');
 });

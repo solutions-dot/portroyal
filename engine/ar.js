@@ -79,13 +79,26 @@ const ASKED = typeof location !== 'undefined' ? arQuery(location.search) : null;
 export const AR = { asked: ASKED, play: !!(ASKED && !ASKED.watch), on: false, mode: null, started: false, ready: false, declined: false, placed: false, zoom: 1, turn: 0, err: '' };
 export const arHolding = () => !!(ASKED && ASKED.watch && !AR.ready && !AR.declined);   /* engine/watch.js waits while the AR card is up and while the chosen way starts (permission prompts), so no story is missed */
 
-const HOOKS = { focus: null, base: AR_DEFAULT.base, started: null, tap: null, hide: '' };
+const HOOKS = { focus: null, base: AR_DEFAULT.base, started: null, tap: null, hide: '', shake: null, lost: null };
 /* arSetup also takes, for play on the table (?ar):
      started: () => true once the player has left the title screen (the AR card waits for it)
      tap: (x, y, camera) => true   a tap on the town at screen point x, y. camera sees the world as the table shows it, so the game's own
                                    pickPerson (engine/tap.js) and ground rays work with it: tap a person to talk, a spot to walk there
-     hide: '#stick'                CSS selectors of the game's own controls that make no sense on a table (a joystick), hidden while it is on */
-export function arSetup(opts = {}) { for (const k of ['focus', 'started', 'tap']) if (opts[k]) HOOKS[k] = opts[k]; if (typeof opts.base === 'number') HOOKS.base = opts.base; if (opts.hide) HOOKS.hide = opts.hide; }
+     hide: '#stick'                CSS selectors of the game's own controls that make no sense on a table (a joystick), hidden while it is on
+   and, for a disaster on the table (Port Royal's earthquake, owner, 14 December 2026):
+     shake: () => 0..1             how hard the ground shakes now (the game's own shake, already 0 or small for reduced motion). The model
+                                   shakes on the table, which stays still, and a phone that can buzz (navigator.vibrate, Android) buzzes
+     lost: () => null | { objects, before, after, words }   what the disaster took. While it is not null a "See the town before" button
+                                   shows; pressed, before() puts the objects back as they were, they are drawn as pale shapes, and after()
+                                   puts them back as they are now, all inside one frame, so the game never sees the change. words is the
+                                   line shown when the shapes come up */
+export function arSetup(opts = {}) { for (const k of ['focus', 'started', 'tap', 'shake', 'lost']) if (opts[k]) HOOKS[k] = opts[k]; if (typeof opts.base === 'number') HOOKS.base = opts.base; if (opts.hide) HOOKS.hide = opts.hide; }
+/* the shake of the model on its table: a few millimetres of sway and a little tilt, never more than amp x 4 mm and amp x 0.014 rad.
+   Sums of sines at unrelated rates, so it never settles into a rhythm. Pure, for the checks (tests/ar.mjs). */
+export function shakeOffset(t, amp) {
+  const a = Math.max(0, Math.min(1, amp || 0)), w = (f, p) => (Math.sin(t * f + p) * 0.6 + Math.sin(t * f * 2.3 + p * 1.7) * 0.4);
+  return { x: 0.004 * a * w(31, 0), y: 0.0015 * a * w(43, 1.1), z: 0.004 * a * w(27, 2.3), rx: 0.014 * a * w(23, 0.4), rz: 0.014 * a * w(29, 3.1) };
+}
 /* how much bigger a game draws its marks (talk marks, the ring where you tapped) while the town is on a table, so a finger can find them */
 export const arMark = () => (AR.on ? 3 : 1);
 
@@ -115,7 +128,7 @@ function framesToSession(on) {
 
 /* ---------- the view ---------- */
 const V = {
-  rig: null, cam: null, props: null, wet: null, water: null, sea: null, ref: null, plinth: null, reticle: null, table: null, bg: null, bgCam: null, bgMat: null, video: null,
+  rig: null, cam: null, props: null, wet: null, water: null, sea: null, shake: 0, buzzAt: 0, buzzing: false, old: false, oldAt: 0, ref: null, plinth: null, reticle: null, table: null, bg: null, bgCam: null, bgMat: null, video: null,
   focus: null, radius: AR_DEFAULT.radius, cut: null, planes: [], last: 0, hideList: [], hideAt: 0, drew: false, lastArgs: null,
   anchor: [0, -0.35, -0.55], orbit: { yaw: 0, pitch: 0.62, dist: 0.85 }, phone: null, phoneZero: null, hit: null, hitSource: null, session: null,
 };
@@ -178,7 +191,7 @@ function hideables(scene) {
 function storyAt(camera) {
   let f = null; try { f = HOOKS.focus ? HOOKS.focus() : null; } catch (e) { f = null; }
   const at = f && f.at ? f.at : [camera.position.x, 0, camera.position.z];
-  return { at, radius: f && f.radius > 0 ? f.radius : AR_DEFAULT.radius, cut: f && f.cut != null ? f.cut : null };
+  return { at, radius: f && f.radius > 0 ? f.radius : AR_DEFAULT.radius, cut: f && f.cut != null ? f.cut : null, sea: f && typeof f.sea === 'number' ? f.sea : null };
 }
 /* the box eases after the story (it snaps when the story jumps to another place) */
 function follow(camera, dt) {
@@ -187,11 +200,18 @@ function follow(camera, dt) {
   else { const k = 1 - Math.exp(-1.2 * dt); for (let i = 0; i < 3; i++) V.focus[i] += (s.at[i] - V.focus[i]) * k; V.radius += (s.radius - V.radius) * (1 - Math.exp(-2.5 * dt)); }
   V.cut = s.cut; V.sea = typeof s.sea === 'number' ? s.sea : null;
 }
+const _sj = new THREE.Matrix4(), _sr = new THREE.Matrix4(), _st = new THREE.Matrix4(), _se = new THREE.Euler();
 function place(dt) {
   const scale = tableScale(V.radius, AR.zoom), top = HOOKS.base, depth = 0.05 * scale;
   /* the table's top is the bottom of the base, so the base stands on the table and the town on the base (with the focus's own height the
      base and the sea sat under the pretend table's top and only the town showed) */
-  rigMatrix([V.focus[0], top - depth, V.focus[2]], V.anchor, scale, AR.turn, V.rig.matrix); V.rig.matrixWorldNeedsUpdate = true; V.rig.updateMatrixWorld(true);
+  rigMatrix([V.focus[0], top - depth, V.focus[2]], V.anchor, scale, AR.turn, V.rig.matrix);
+  /* the shake: the room is moved a little under the town, so the town and its base shake while the table (which rides with the rig) and,
+     in real AR, the real table stay still */
+  if (V.shake > 0.001) { const o = shakeOffset(performance.now() / 1000, V.shake), a = V.anchor;
+    _sj.makeTranslation(a[0], a[1], a[2]).multiply(_sr.makeRotationFromEuler(_se.set(o.rx, 0, o.rz))).multiply(_st.makeTranslation(o.x - a[0], o.y - a[1], o.z - a[2]));
+    V.rig.matrix.multiply(_sj); }
+  V.rig.matrixWorldNeedsUpdate = true; V.rig.updateMatrixWorld(true);
   V.ref.matrix.copy(V.rig.matrix); V.ref.matrixWorldNeedsUpdate = true;
   /* the base: the box's own size, from its top down to a thickness of 5 cm on the table */
   const w = V.radius * 2 * 0.999;
@@ -216,7 +236,42 @@ export function arDraw(renderer, scene, camera, run) {
   const now = performance.now(), dt = Math.min(0.1, (now - (V.last || now)) / 1000); V.last = now;
   V.lastArgs = [renderer, scene, camera, run]; V.drew = true;
   follow(camera, dt);
+  let sh = 0; try { sh = HOOKS.shake ? Math.max(0, Math.min(1, +HOOKS.shake() || 0)) : 0; } catch (er) { sh = 0; }
+  V.shake = sh; buzz(sh, now); oldButton();
   run(() => paint(renderer, scene));
+}
+/* a phone that can buzz does, in short pulses, while the ground shakes hard (Android Chrome; iPhones cannot) */
+function buzz(a, now) {
+  if (typeof navigator === 'undefined' || !navigator.vibrate) return;
+  if (a > 0.3 && AR.on) { if (now - V.buzzAt > 260) { V.buzzAt = now; V.buzzing = true; try { navigator.vibrate(Math.round(60 + 140 * a)); } catch (er) { /* not allowed yet */ } } }
+  else if (V.buzzing) { V.buzzing = false; try { navigator.vibrate(0); } catch (er) { /* fine */ } }
+}
+/* "See the town before": the button shows while the game says something was lost; the pale shapes are drawn in paint() */
+let LOST = null;
+function oldButton() {
+  try { LOST = HOOKS.lost && AR.on ? HOOKS.lost() : null; } catch (er) { LOST = null; }
+  const b = ui().tools.querySelector('.old'), want = !!LOST; if (b.hidden === want) b.hidden = !want;
+  if (!want && V.old) V.old = false;
+  const label = V.old ? 'Hide the town before' : 'See the town before'; if (b.textContent !== label) b.textContent = label;
+}
+/* front faces only, and it writes depth, so each house is one clean pale shape rather than every wall inside it stacked up */
+const GHOST = new THREE.MeshBasicMaterial({ color: 0xffe7a8, transparent: true, opacity: 0.34, depthWrite: true, toneMapped: false });
+const GHOST_LAYER = 29;   /* a spare layer: the lost pieces join it for one pass, drawn with one material and nothing else */
+function ghosts(renderer, scene) {
+  const L = LOST; if (!L || !L.objects || !L.objects.length) return;
+  GHOST.opacity = 0.3 + 0.08 * Math.sin((performance.now() - V.oldAt) / 450);
+  const mask = V.cam.layers.mask, over = scene.overrideMaterial; let n = 0;
+  try {
+    L.before();
+    for (const o of L.objects) { o.updateMatrixWorld(true); o.traverse((m) => { if (m.isMesh) { m.layers.enable(GHOST_LAYER); n++; } }); }
+    V.cam.layers.set(GHOST_LAYER); scene.overrideMaterial = GHOST;
+    renderer.render(scene, V.cam);
+  } finally {
+    V.cam.layers.mask = mask; scene.overrideMaterial = over;
+    for (const o of L.objects) o.traverse((m) => { if (m.isMesh) m.layers.disable(GHOST_LAYER); });
+    L.after(); for (const o of L.objects) o.updateMatrixWorld(true);
+  }
+  V.ghostN = n;   /* for the checks: how many pieces were drawn pale */
 }
 function paint(renderer, scene) {
   const xr = AR.mode === 'xr';
@@ -237,6 +292,7 @@ function paint(renderer, scene) {
     V.plinth.visible = showWorld; renderer.clippingPlanes = []; renderer.render(V.props, V.cam);
     if (showWorld) { renderer.clippingPlanes = V.planes; renderer.render(scene, V.cam); }
     if (showWorld && V.sea !== null && V.sea - 0.03 > HOOKS.base) { renderer.clippingPlanes = []; renderer.render(V.wet, V.cam); }
+    if (showWorld && V.old && LOST) { renderer.clippingPlanes = V.planes; ghosts(renderer, scene); }
   } finally {
     for (const o of hidden) o.visible = true;
     scene.background = bg; if (fog) { if (fog.isFog) { fog.near = f0[0]; fog.far = f0[1]; } else fog.density = f0[2]; }
@@ -281,7 +337,7 @@ async function startXR() {
 function stopXR(quiet = false) {
   const r = RENDERER; if (!V.session) return; V.session = null; V.hitSource = null;
   framesToSession(false); if (r) { r.setAnimationLoop(null); r.xr.enabled = false; r.domElement.style.visibility = ''; }
-  V.cam.near = 0.01; V.cam.far = 40; V.cam.updateProjectionMatrix(); document.body.classList.remove('ar-xr'); AR.on = false; AR.mode = null; hint('');
+  V.cam.near = 0.01; V.cam.far = 40; V.cam.updateProjectionMatrix(); document.body.classList.remove('ar-xr'); AR.on = false; AR.mode = null; hint(''); buzz(0, 0);
   toolbar(false); if (AR.play) back(true); else if (!quiet) offer('AR has stopped. The story goes on here.');
 }
 async function startWindow() {
@@ -311,7 +367,7 @@ function startPreview(why) {
 }
 function stopAR(quiet = false) { if (V.session) { const s = V.session; stopXR(quiet); s.end().catch(() => {}); return; }   /* tidied here, not left to the session's end event: a session that failed while starting may never send it */
   if (V.video && V.video.srcObject) { for (const t of V.video.srcObject.getTracks()) t.stop(); V.video = null; }
-  AR.on = false; AR.mode = null; toolbar(false); hint(''); if (AR.play && !quiet) back(true); }
+  AR.on = false; AR.mode = null; buzz(0, 0); toolbar(false); hint(''); if (AR.play && !quiet) back(true); }
 
 /* the walk-round view starts far enough back for the whole table to fit: further on a screen held upright, which is narrow */
 export function orbitStart(aspect) { return { yaw: 0, pitch: 0.62, dist: aspect >= 1 ? 0.85 : Math.min(1.6, 0.85 / Math.max(0.45, aspect) * 0.8) }; }
@@ -364,6 +420,7 @@ const CSS = `
 #artools{position:fixed;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));z-index:2147483150;display:flex;gap:8px}
 #artools[hidden]{display:none}
 #artools button{font-size:.9rem;padding:7px 12px;background:rgba(42,33,25,.85)}
+#artools .old{background:#d9a441;color:#2a1d10;border-color:#f3d48a;font-weight:600}
 body.ar-xr,html:has(body.ar-xr){background:transparent!important}
 body.ar-on #arhint{top:calc(max(12px,env(safe-area-inset-top)) + 46px)}
 body.ar-play #artools,#arback{top:38%;flex-direction:column}
@@ -379,11 +436,12 @@ function ui() {
   card.innerHTML = '<div class="ac"><h2 id="arcardh">' + (AR.play ? 'Play on your table' : 'See the story on your table') + '</h2><div class="acw"></div><div class="acb"><button type="button" class="go">Start</button><button type="button" class="no">Watch without AR</button></div></div>';
   const hintEl = document.createElement('div'); hintEl.id = 'arhint'; hintEl.hidden = true; hintEl.setAttribute('aria-live', 'polite');
   const tools = document.createElement('div'); tools.id = 'artools'; tools.hidden = true;
-  tools.innerHTML = '<button type="button" class="move">Move it</button><button type="button" class="reset">Reset</button><button type="button" class="stop">Stop AR</button>';
+  tools.innerHTML = '<button type="button" class="old" hidden>See the town before</button><button type="button" class="move">Move it</button><button type="button" class="reset">Reset</button><button type="button" class="stop">Stop AR</button>';
   for (const b of tools.querySelectorAll('button')) b.addEventListener('beforexrselect', (e) => e.preventDefault());
   tools.querySelector('.move').onclick = () => { AR.placed = false; hint('Point your phone at a table. Then tap.'); };
   tools.querySelector('.reset').onclick = () => { AR.zoom = 1; AR.turn = 0; resetOrbit(); V.phoneZero = null; };
   tools.querySelector('.stop').onclick = () => stopAR();
+  tools.querySelector('.old').onclick = () => { V.old = !V.old; if (V.old) { V.oldAt = performance.now(); if (LOST && LOST.words) hint(LOST.words); } oldButton(); };
   const backEl = document.createElement('button'); backEl.id = 'arback'; backEl.type = 'button'; backEl.hidden = true; backEl.textContent = 'Play on the table';
   backEl.onclick = () => { backEl.hidden = true; offer(''); };
   document.body.append(card, hintEl, tools, backEl);
@@ -430,4 +488,4 @@ async function arInit() {
   e.no.onclick = () => { try { audioInit(); AU.ctx && AU.ctx.resume(); } catch (er) { /* no sound */ } e.card.hidden = true; AR.declined = true; AR.started = true; if (AR.play) back(true); };
 }
 if (ASKED && typeof document !== 'undefined') { if (document.readyState === 'loading') addEventListener('DOMContentLoaded', arInit); else arInit(); }
-if (typeof window !== 'undefined' && ASKED) window.__ar = { AR, V, pick: pickCam };   /* for the checks (tests/ar-view.mjs) */
+if (typeof window !== 'undefined' && ASKED) window.__ar = { AR, V, pick: pickCam, ghost: GHOST };   /* for the checks (tests/ar-view.mjs) */

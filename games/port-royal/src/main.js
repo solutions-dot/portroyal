@@ -1888,6 +1888,9 @@ if (WATCH.on) TICKS.push((dt) => WATCH.tick(dt));
 arSetup({
   base: -0.9,   /* under the street and the harbour floor */
   focus: () => {
+    /* the earthquake: the table pulls back to the whole street, so you see it shake and sink; in the sea, the town and the boat */
+    if (Q.on && ['calm', 'tremor', 'main', 'swallow'].includes(Q.phase)) return { at: [3, 0, 0], radius: 26, sea: seaLevel };
+    if (Q.on && Q.phase === 'sea') return { at: [12, 0, 12], radius: 30, sea: seaLevel };
     if (state.place === 'in') return { at: [(IN.x0 + IN.x1) / 2, 0, 0], radius: 6, cut: IN.h - 0.25 };
     if (state.place === 'ware') return { at: [(WX0 + WX1) / 2, 0, 0], radius: 8, cut: 3.4 };
     const sea = state.place === 'sea', ahead = sea ? 0 : 4;
@@ -1896,6 +1899,9 @@ arSetup({
   /* play on the table (?ar): tap a person to talk (walking over first if they are out of reach), tap a spot to walk there */
   started: () => state.started,
   hide: '#stick',
+  shake: () => Q.on ? Q.shake * (sceneIsCalm() ? 0 : reduceMotion ? 0.15 : 1) : 0,   /* the same shake the screen uses */
+  /* after the town has gone under: the houses as they stood, as pale shapes over the water (the street the game sinks, sinkTown) */
+  lost: () => (Q.ruin && townObjs.length ? AR_LOST : null),
   tap: (cx, cy, cam) => {
     if (!state.started || !$('card').hidden) return false;
     if (!$('dialogue').hidden) { leaveTalk(); return true; }   /* as a tap on the world does on the screen */
@@ -1913,6 +1919,10 @@ arSetup({
 if (__DEV__) window.__arPlay = () => ({ x: state.x, z: state.z, busy, talking: !$('dialogue').hidden, walking: !!MV.tap, pending: AR_TALK && AR_TALK.label, place: state.place,
   talks: ACTIONS.filter((x) => isTalk(x) && !x.fb && x.where()).map((x) => ({ label: x.label, at: x.where(), r: x.r, h: markY(x, x.where()) })) });
 if (__DEV__) window.__arPut = (x, z) => { state.x = x; state.z = z; };
+const AR_LOST = { objects: [], words: 'The pale shapes show the street before the earthquake.', before: () => sinkTown(0, 0), after: () => sinkTown(0, 1) };
+if (AR.asked) TICKS.push(() => { if (AR_LOST.objects.length !== townObjs.length) AR_LOST.objects = townObjs.map((o) => o.m); });
+if (__DEV__) window.__arRuin = () => { Q.ruin = true; sinkTown(0, 1); };   /* the town as it is after the quake, for the AR check */
+if (__DEV__) window.__arQuake = () => playChapter(CHAPTERS.find((c) => c.name === 'The earthquake'));
 let AR_TALK = null;   /* a person tapped on the table, out of reach: Galdy walks over, then the talk starts */
 if (AR.play) TICKS.push(() => { const a = AR_TALK; if (!a) return; if (busy || !AR.on) { AR_TALK = null; return; } const w = a.where(); if (!w) { AR_TALK = null; return; }
   if (Math.hypot(state.x - w[0], state.z - w[1]) < a.r) { AR_TALK = null; MV.tap = null; if (ACTIONS.includes(a)) a.go(); } else if (!MV.tap) AR_TALK = null; });
