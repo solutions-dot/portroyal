@@ -1,3 +1,4 @@
+import { dressHistoricalChild } from '../../../engine/child-looks.js';
 import { autoLook } from "../../../engine/auto-look.js";
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { touchFirst } from '../../../engine/device.js';
@@ -152,6 +153,7 @@ function body(spec) {
     if (o.material.name === "Skin") lightSkin(o.material, { skin: spec.skin || 1, light: SKIN_LIGHT, owner: o });   /* lightened and warm-glowing by the engine, and capped so a lamp never turns a brown face pale (engine/skin.js) */
     if (o.material.name === "Hair") o.material.color.setScalar(1);
   });
+  dressHistoricalChild(m, spec, 'soundsystem');
   m.scale.setScalar(spec.scale || 1);
   m.position.set(spec.x, spec.ground || 0, spec.z);
   m.rotation.y = spec.ry || 0;

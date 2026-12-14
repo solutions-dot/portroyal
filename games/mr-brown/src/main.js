@@ -1,3 +1,4 @@
+import { dressChild } from '../../../engine/child-looks.js';
 import { autoLook } from "../../../engine/auto-look.js";
 import '../../../engine/textfit.js';   // first: every sign's words fit their board (engine/textfit.js)
 import { releaseOnBlur, useInteractionKey } from '../../../engine/input.js';
@@ -269,6 +270,7 @@ function makeCrowd(byBase) {
     /* no two in the same outfit run side by side (owner, 12 December 2026; docs/PEOPLE.md 5b): the k-th grown-up takes body k mod 8, the k-th child body
        k mod 4, and the runners who share a body wear tints far apart (TRI: indices into TN, at least 60 apart in colour as engine/faces.js faceCheck measures) */
     const kid = i % 5 === 4, k = kid ? Math.floor(i / 5) : i - Math.floor((i + 1) / 5), pool = kid ? BG_KIDS : CROWD_BASES, b = k % pool.length, base = pool[b], m = makeBody(cloneBody(byBase[base].scene));
+    if (kid) dressChild(m, base, Math.floor(k / pool.length) + b);
     const TRI = kid ? [[2, 7], [1, 6], [3, 4], [4, 8]] : [[1, 3, 6], [2, 4, 7], [0, 3, 6], [1, 4, 8], [6, 7, 5], [2, 7, 1], [0, 1, 6], [3, 4, 2]];
     const tn = TN[TRI[b][Math.floor(k / pool.length) % TRI[b].length]];   /* a different cloth colour for each runner (the same body in a different tint) */
     m.traverse((o) => { if (o.material && o.material.vertexColors) { o.material = o.material.clone(); o.material.color.setRGB(tn[0], tn[1], tn[2]); } });
@@ -354,6 +356,7 @@ function makeDoorFolk(byBase) {
   const free = LANE.doors.filter((d) => !(d.side < 0 && Math.abs(d.x + 0.9) < 0.5) && !(d.side > 0 && Math.abs(d.x - 7.1) < 0.5));   /* not the shop's door (its counter) or the door behind Cecil's bicycle */
   doorFolk = free.map((d, i) => {
     const base = pool[(i * 3 + 1) % pool.length], kid = BG_KIDS.includes(base), m = makeBody(cloneBody(byBase[base].scene));
+    if (kid) dressChild(m, base, i);
     m.scale.setScalar(kid ? 0.78 : 0.96 + (i % 3) * 0.03); m.rotation.y = d.side < 0 ? 0 : Math.PI; m.visible = false; LANE.group.add(m); animate(m, 'Idle');
     return { m, d, clip: CLIPS[i % CLIPS.length], state: '' };
   });

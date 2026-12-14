@@ -59,6 +59,7 @@ export const LOOKS = {
   point:    { speak: { BrowUp: 0.2 }, listen: { BrowUp: 0.1 } },
 };
 export const LEAD = 0.05;       /* the mouth is a twentieth of a second ahead of the sound, as a real mouth is */
+function smoothLid(t) { t = Math.max(0, Math.min(1, t)); return t*t*(3-2*t); }
 const LIP_RATE = 26, LOOK_IN = 3.2, LOOK_OUT = 1.1, GAZE_RATE = 9;   /* how fast (per second) the lips, a look coming, a look going and the eyes ease */
 
 /* a lip track as written ("X0D12A20X64": a letter, then when it starts in hundredths of a second) to [[seconds, letter], ...] */
@@ -127,10 +128,10 @@ export function createFaces({ voice = null, level = null, lips = null, dir = './
         const quick = f.mood === 'afraid' && on, slow = f.mood === 'sad' && on;
         if (f.blink < 0 && f.t >= f.blinkAt) f.blink = 0;
         let lid = (f.look.Blink || 0) * f.lookK;
-        if (f.blink >= 0) { f.blink += dt; const d = slow ? 0.34 : 0.22, u = f.blink / d; lid = Math.max(lid, u < 0.36 ? u / 0.36 : u < 0.5 ? 1 : Math.max(0, 1 - (u - 0.5) / 0.5)); if (u >= 1) { f.blink = -1; f.blinkAt = f.t + (quick ? 0.9 + rnd() * 1.6 : slow ? 3.5 + rnd() * 3.5 : 2.4 + rnd() * 3.6); } }
+        if (f.blink >= 0) { f.blink += dt; const d = slow ? 0.34 : 0.22, u = f.blink / d; lid = Math.max(lid, smoothLid(u < .4 ? u/.34 : (1-u)/.55)); if (u >= 1) { f.blink = -1; f.blinkAt = f.t + (quick ? 0.9 + rnd() * 1.6 : slow ? 3.5 + rnd() * 3.5 : 2.4 + rnd() * 3.6); } }
         /* the eyes: a new small glance now and then, and the lids go with them */
-        if (f.t >= f.glanceAt) { const wide = quick ? 0.55 : f.mood === 'sad' && on ? 0.2 : 0.12; f.tx = (rnd() * 2 - 1) * wide; f.ty = (rnd() * 2 - 1) * wide * 0.5 + (slow ? -0.25 : 0); f.glanceAt = f.t + (quick ? 0.35 + rnd() * 0.7 : 1.4 + rnd() * 2.6); if (!quick && rnd() < 0.5) { f.tx *= 0.3; f.ty *= 0.3; } }
-        f.gx += (f.tx - f.gx) * Math.min(1, dt * GAZE_RATE * 2.2); f.gy += (f.ty - f.gy) * Math.min(1, dt * GAZE_RATE * 2.2);
+        if (f.t >= f.glanceAt) { const wide = quick ? 0.55 : f.mood === 'sad' && on ? 0.2 : 0.19; f.tx = (rnd() * 2 - 1) * wide; f.ty = (rnd() * 2 - 1) * wide * 0.5 + (slow ? -0.25 : 0); f.glanceAt = f.t + (quick ? 0.35 + rnd() * 0.7 : 1.4 + rnd() * 2.6); if (!quick && rnd() < 0.5) { f.tx *= 0.3; f.ty *= 0.3; } }
+        f.gx += (f.tx - f.gx) * (1 - Math.exp(-dt * GAZE_RATE * 2.8)); f.gy += (f.ty - f.gy) * (1 - Math.exp(-dt * GAZE_RATE * 2.8));
         f.w.Blink = Math.min(1, lid + Math.max(0, -f.gy) * 0.3);   /* looking down, the top lid comes down too */
         /* onto the body */
         for (const o of f.face) { const d = o.morphTargetDictionary, inf = o.morphTargetInfluences; for (const k of SHAPES) { const i = d[k]; if (i !== undefined) inf[i] = f.w[k] < 0.002 ? 0 : f.w[k]; } }

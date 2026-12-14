@@ -1,4 +1,5 @@
 import { lightSkin } from "../../../engine/skin.js";   /* skin that reads in every light (owner rule 9) */
+import { dressHistoricalChild } from '../../../engine/child-looks.js';
 import { autoLook } from "../../../engine/auto-look.js";
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { touchFirst } from '../../../engine/device.js';
@@ -153,6 +154,7 @@ function body(spec) {
     if (o.material.name === "Skin") lightSkin(o.material, { skin: spec.skin || 1, owner: o });   /* engine/skin.js (owner rule 9): lightened, with a glow that follows the light, so faces read at night and in the crossing (review, 14 December 2026: 29 too dark) */
     if (o.material.name === "Hair") o.material.color.setScalar(1);
   });
+  dressHistoricalChild(m, spec, 'xaymaca');
   m.scale.setScalar(spec.scale || 1);
   m.position.set(spec.x, spec.ground || 0, spec.z);
   m.rotation.y = spec.ry || 0;

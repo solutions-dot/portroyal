@@ -1,3 +1,4 @@
+import { dressHistoricalChild } from '../../../engine/child-looks.js';
 /* People who live only inside one of this game's films (12 December 2026 review: two films told of crowds the picture never showed).
    filmFolk(spec, deps) -> { line(i), tick(dt), end(), bodies() }. A film calls line(i) as story line i starts (engine/lookshot.js onLine) and end()
    when it is over or skipped. From line spec.from to line spec.to the film's people stand in the place, today's people (deps.present) step out
@@ -131,7 +132,8 @@ export function handOn(body, { at, face, hand, from = 2 }) {
 export function filmFolk(spec, { group, BY, makeBody, cloneBody, animate, present, canvas }) {
   let walk = null, stand = null, on = false, hidden = [], t = 0;
   const lamps = (spec.lights || []).map(([x, y, z, c, k, d]) => { const l = new THREE.PointLight(c, 0, d, 1.6); l.position.set(x, y, z); l.userData.k = k; group.add(l); return l; });
-  const make = (want, scale, clip) => { const base = [].concat(want).find((b) => BY[b]); if (!base) return null; const m = makeBody(cloneBody(BY[base].scene)); m.scale.setScalar(scale); m.visible = false; group.add(m); animate(m, clip); m.userData.anim?.mx?.update?.(0.01); return m; };
+  let childIndex = 0;
+  const make = (want, scale, clip) => { const base = [].concat(want).find((b) => BY[b]); if (!base) return null; const m = makeBody(cloneBody(BY[base].scene)); dressHistoricalChild(m, {base,id:childIndex++}, 'independence'); m.scale.setScalar(scale); m.visible = false; group.add(m); animate(m, clip); m.userData.anim?.mx?.update?.(0.01); return m; };
   const play = (m, clip, once) => m && m.userData.anim && m.userData.anim.cue(clip, once);
   function build() {
     if (walk) return;

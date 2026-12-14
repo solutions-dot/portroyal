@@ -581,3 +581,4 @@ test('Air Jamaica front glass spans both sides of a narrow centre post', async (
 import './depthfight.mjs';
 import './sea.mjs';
 import './coat-fit.mjs';
+import './child-looks.mjs';
