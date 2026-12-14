@@ -8,6 +8,7 @@ import { sashWindow as engineSash } from "../../../engine/house-detail.js";
 import { candleSet } from "../../../engine/flame.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { T, cv, std, solid, flat, mesh, box, cyl, plane, grp, rng } from "./gfx.js";
+import { wallShadow } from "../../../engine/wall-shadow.js";
 
 export const MAHOG = solid(0x4a2418, 0.45),
   MAHOG_DARK = solid(0x321710, 0.5),
@@ -835,112 +836,81 @@ export function grandStair({ W = 2.2, rise = 0.17, tread = 0.3, steps = 12, H = 
 }
 
 /* ---------- the legend's shadows: flat shapes thrown on a wall. Each is drawn in code as a plain black outline. ---------- */
+/* the shapes of the shadow show, each in a W x H box with its foot at the bottom. Drawn with curves, not boxes,
+   so they read as people and things on a candle-lit wall (owner, 14 December 2026). */
+const P = (x, W, H, pts) => {   /* a closed outline from [x, y] fractions; a point with 4 values is a quadratic curve [cx, cy, x, y] */
+  x.beginPath();
+  x.moveTo(pts[0][0] * W, pts[0][1] * H);
+  for (const q of pts.slice(1)) q.length === 4 ? x.quadraticCurveTo(q[0] * W, q[1] * H, q[2] * W, q[3] * H) : x.lineTo(q[0] * W, q[1] * H);
+  x.closePath();
+  x.fill();
+};
+const E = (x, W, H, cx, cy, rx, ry, rot = 0) => {
+  x.beginPath();
+  x.ellipse(cx * W, cy * H, rx * W, ry * H, rot, 0, 7);
+  x.fill();
+};
 const SHAPES = {
-  /* a lady in a high-waisted gown and a bonnet */
+  /* a lady in a high-waisted gown of about 1820 and a poke bonnet */
   lady(x, W, H) {
-    x.beginPath();
-    x.ellipse(W * 0.5, H * 0.1, W * 0.13, H * 0.07, 0, 0, 7);
-    x.fill();
-    x.beginPath();
-    x.moveTo(W * 0.3, H * 0.06);
-    x.quadraticCurveTo(W * 0.5, -H * 0.03, W * 0.72, H * 0.1);
-    x.lineTo(W * 0.5, H * 0.14);
-    x.fill();
-    x.beginPath();
-    x.moveTo(W * 0.4, H * 0.17);
-    x.lineTo(W * 0.6, H * 0.17);
-    x.lineTo(W * 0.66, H * 0.3);
-    x.quadraticCurveTo(W * 0.86, H * 0.7, W * 0.9, H);
-    x.lineTo(W * 0.1, H);
-    x.quadraticCurveTo(W * 0.14, H * 0.7, W * 0.34, H * 0.3);
-    x.fill();
-    x.fillRect(W * 0.26, H * 0.2, W * 0.1, H * 0.3);
-    x.fillRect(W * 0.64, H * 0.2, W * 0.1, H * 0.3);
+    E(x, W, H, 0.5, 0.105, 0.1, 0.055);   /* the head */
+    P(x, W, H, [[0.36, 0.1], [0.38, 0.03, 0.52, 0.035], [0.66, 0.04, 0.68, 0.11], [0.6, 0.1, 0.56, 0.14], [0.44, 0.14], [0.39, 0.13, 0.36, 0.1]]);   /* the bonnet */
+    P(x, W, H, [[0.46, 0.14], [0.54, 0.14], [0.55, 0.18], [0.45, 0.18]]);   /* the neck */
+    P(x, W, H, [[0.45, 0.175], [0.36, 0.18, 0.33, 0.21], [0.3, 0.24, 0.32, 0.27], [0.36, 0.27], [0.38, 0.29], [0.62, 0.29], [0.64, 0.27], [0.68, 0.27], [0.7, 0.24, 0.67, 0.21], [0.64, 0.18, 0.55, 0.175]]);   /* puffed sleeves and the short bodice */
+    P(x, W, H, [[0.31, 0.25], [0.28, 0.36, 0.3, 0.46], [0.33, 0.47], [0.35, 0.36, 0.36, 0.27]]);   /* the arms, a little away from the gown */
+    P(x, W, H, [[0.69, 0.25], [0.72, 0.36, 0.7, 0.46], [0.67, 0.47], [0.65, 0.36, 0.64, 0.27]]);
+    E(x, W, H, 0.315, 0.47, 0.025, 0.018);
+    E(x, W, H, 0.685, 0.47, 0.025, 0.018);
+    P(x, W, H, [[0.38, 0.285], [0.62, 0.285], [0.7, 0.6, 0.86, 0.98], [0.88, 1], [0.12, 1], [0.14, 0.98], [0.3, 0.6, 0.38, 0.285]]);   /* the gown, falling from a high waist */
   },
-  /* a man seated at a small table with a cup */
+  /* a man seated at a small table, his hand to a cup, seen side on */
   cup(x, W, H) {
-    x.beginPath();
-    x.ellipse(W * 0.3, H * 0.2, W * 0.1, H * 0.09, 0, 0, 7);
-    x.fill();
-    x.fillRect(W * 0.18, H * 0.3, W * 0.24, H * 0.36);
-    x.fillRect(W * 0.18, H * 0.6, W * 0.4, H * 0.1);
-    x.fillRect(W * 0.5, H * 0.6, W * 0.08, H * 0.4);
-    x.fillRect(W * 0.1, H * 0.26, W * 0.06, H * 0.74);
-    x.fillRect(W * 0.1, H * 0.62, W * 0.14, H * 0.06);
-    x.fillRect(W * 0.14, H * 0.62, W * 0.06, H * 0.38);
-    x.fillRect(W * 0.36, H * 0.38, W * 0.26, H * 0.07);   /* an arm to the cup */
-    x.fillRect(W * 0.56, H * 0.52, W * 0.42, H * 0.05);   /* the table */
-    x.fillRect(W * 0.74, H * 0.56, W * 0.06, H * 0.44);
-    x.fillRect(W * 0.62, H * 0.42, W * 0.1, H * 0.1);   /* the cup */
-    x.fillRect(W * 0.72, H * 0.44, W * 0.03, H * 0.04);
+    E(x, W, H, 0.32, 0.25, 0.075, 0.07);   /* the head */
+    P(x, W, H, [[0.38, 0.24], [0.41, 0.26], [0.39, 0.28]]);   /* the nose */
+    P(x, W, H, [[0.29, 0.31], [0.36, 0.31], [0.38, 0.34], [0.4, 0.36, 0.41, 0.42], [0.4, 0.6], [0.22, 0.62], [0.2, 0.46, 0.24, 0.36], [0.26, 0.32, 0.29, 0.31]]);   /* the body, a little bent */
+    P(x, W, H, [[0.36, 0.36], [0.46, 0.44, 0.56, 0.43], [0.62, 0.44], [0.62, 0.47], [0.55, 0.48], [0.44, 0.49, 0.35, 0.42]]);   /* the arm to the cup */
+    P(x, W, H, [[0.22, 0.58], [0.4, 0.57], [0.5, 0.6, 0.52, 0.66], [0.52, 0.96], [0.57, 0.97], [0.58, 1], [0.47, 1], [0.46, 0.68], [0.3, 0.67], [0.22, 0.66]]);   /* the legs and a shoe */
+    P(x, W, H, [[0.12, 0.3], [0.16, 0.3], [0.17, 0.6], [0.3, 0.6], [0.3, 0.66], [0.2, 0.66], [0.19, 1], [0.16, 1], [0.15, 0.66], [0.11, 0.66], [0.12, 1], [0.09, 1], [0.1, 0.6]]);   /* the chair */
+    P(x, W, H, [[0.55, 0.5], [0.98, 0.5], [0.98, 0.53], [0.8, 0.54], [0.79, 0.94], [0.86, 0.98], [0.86, 1], [0.66, 1], [0.66, 0.98], [0.73, 0.94], [0.72, 0.54], [0.55, 0.53]]);   /* the little table on its pillar */
+    P(x, W, H, [[0.6, 0.42], [0.69, 0.42], [0.68, 0.5], [0.61, 0.5]]);   /* the cup */
+    P(x, W, H, [[0.69, 0.44], [0.73, 0.44, 0.73, 0.47], [0.72, 0.49, 0.68, 0.48], [0.69, 0.47], [0.71, 0.46, 0.69, 0.45]]);   /* its handle */
   },
-  /* a four-post bed with a sleeper */
+  /* a four-post bed with its curtains drawn back and a sleeper under the cover */
   bed(x, W, H) {
-    x.fillRect(W * 0.04, H * 0.08, W * 0.05, H * 0.92);
-    x.fillRect(W * 0.91, H * 0.08, W * 0.05, H * 0.92);
-    x.fillRect(W * 0.04, H * 0.08, W * 0.92, H * 0.06);
-    x.beginPath();
-    x.moveTo(W * 0.09, H * 0.14);
-    x.quadraticCurveTo(W * 0.2, H * 0.34, W * 0.09, H * 0.5);
-    x.fill();
-    x.beginPath();
-    x.moveTo(W * 0.91, H * 0.14);
-    x.quadraticCurveTo(W * 0.8, H * 0.34, W * 0.91, H * 0.5);
-    x.fill();
-    x.fillRect(W * 0.06, H * 0.66, W * 0.88, H * 0.14);
-    x.beginPath();
-    x.ellipse(W * 0.5, H * 0.66, W * 0.3, H * 0.07, 0, Math.PI, 0);   /* the sleeper under the cover */
-    x.fill();
-    x.beginPath();
-    x.ellipse(W * 0.2, H * 0.62, W * 0.06, H * 0.05, 0, 0, 7);
-    x.fill();
+    for (const px of [0.05, 0.92]) P(x, W, H, [[px, 0.07], [px + 0.03, 0.07], [px + 0.035, 1], [px - 0.005, 1]]);   /* the posts */
+    P(x, W, H, [[0.03, 0.05], [0.97, 0.05], [0.97, 0.12], [0.86, 0.12, 0.8, 0.16], [0.74, 0.12, 0.68, 0.12], [0.62, 0.12, 0.56, 0.16], [0.5, 0.12, 0.44, 0.12], [0.38, 0.12, 0.32, 0.16], [0.26, 0.12, 0.2, 0.12], [0.14, 0.12, 0.03, 0.12]]);   /* the canopy and its scalloped hem */
+    P(x, W, H, [[0.06, 0.12], [0.4, 0.12], [0.36, 0.22, 0.27, 0.32], [0.2, 0.4, 0.17, 0.46], [0.24, 0.53, 0.2, 0.6], [0.06, 0.6]]);   /* heavy curtains, drawn half across and tied back */
+    P(x, W, H, [[0.94, 0.12], [0.6, 0.12], [0.64, 0.22, 0.73, 0.32], [0.8, 0.4, 0.83, 0.46], [0.76, 0.53, 0.8, 0.6], [0.94, 0.6]]);
+    for (const cx of [0.17, 0.83]) E(x, W, H, cx, 0.46, 0.035, 0.02);   /* the tie-backs */
+    P(x, W, H, [[0.04, 0.6], [0.96, 0.6], [0.97, 0.84], [0.03, 0.84]]);   /* the mattress and its valance */
+    P(x, W, H, [[0.12, 0.62], [0.16, 0.5, 0.3, 0.5], [0.5, 0.44, 0.72, 0.5], [0.86, 0.53, 0.88, 0.62]]);   /* the sleeper under the cover */
+    E(x, W, H, 0.2, 0.505, 0.06, 0.045);   /* the head on the pillow */
+    P(x, W, H, [[0.1, 0.56], [0.12, 0.5, 0.2, 0.52], [0.3, 0.5, 0.32, 0.56]]);   /* the pillow */
   },
-  /* a man standing in a tall hat with a cane */
+  /* a man standing in a tall hat and a tail coat, a cane in his hand */
   hat(x, W, H) {
-    x.fillRect(W * 0.38, H * 0.0, W * 0.24, H * 0.12);
-    x.fillRect(W * 0.3, H * 0.11, W * 0.4, H * 0.02);
-    x.beginPath();
-    x.ellipse(W * 0.5, H * 0.18, W * 0.11, H * 0.06, 0, 0, 7);
-    x.fill();
-    x.beginPath();
-    x.moveTo(W * 0.3, H * 0.26);
-    x.lineTo(W * 0.7, H * 0.26);
-    x.lineTo(W * 0.74, H * 0.62);
-    x.lineTo(W * 0.26, H * 0.62);
-    x.fill();
-    x.fillRect(W * 0.34, H * 0.6, W * 0.12, H * 0.4);
-    x.fillRect(W * 0.54, H * 0.6, W * 0.12, H * 0.4);
-    x.fillRect(W * 0.86, H * 0.42, W * 0.03, H * 0.58);
-    x.fillRect(W * 0.68, H * 0.32, W * 0.2, H * 0.06);
+    P(x, W, H, [[0.4, 0.005], [0.6, 0.005], [0.58, 0.1], [0.42, 0.1]]);   /* the crown of the hat, a little wider at the top */
+    P(x, W, H, [[0.33, 0.1], [0.4, 0.085, 0.5, 0.088], [0.6, 0.085, 0.67, 0.1], [0.6, 0.115, 0.5, 0.113], [0.4, 0.115, 0.33, 0.1]]);   /* its curled brim */
+    E(x, W, H, 0.5, 0.15, 0.085, 0.05);   /* the head */
+    P(x, W, H, [[0.46, 0.18], [0.54, 0.18], [0.56, 0.22], [0.44, 0.22]]);   /* the neck and stock */
+    P(x, W, H, [[0.44, 0.21], [0.33, 0.22, 0.3, 0.26], [0.29, 0.4, 0.33, 0.56], [0.36, 0.56], [0.38, 0.62], [0.62, 0.62], [0.64, 0.56], [0.67, 0.56], [0.71, 0.4, 0.7, 0.26], [0.67, 0.22, 0.56, 0.21]]);   /* the coat, its tails at the back */
+    P(x, W, H, [[0.31, 0.25], [0.26, 0.36, 0.28, 0.5], [0.32, 0.5], [0.33, 0.38, 0.35, 0.3]]);   /* the left arm */
+    E(x, W, H, 0.3, 0.51, 0.03, 0.02);
+    P(x, W, H, [[0.69, 0.25], [0.78, 0.32, 0.83, 0.4], [0.81, 0.43], [0.74, 0.36, 0.66, 0.32]]);   /* the right arm, out to the cane */
+    E(x, W, H, 0.83, 0.42, 0.03, 0.022);
+    P(x, W, H, [[0.82, 0.39], [0.86, 0.38, 0.87, 0.41], [0.855, 1], [0.835, 1], [0.84, 0.42]]);   /* the cane */
+    P(x, W, H, [[0.39, 0.6], [0.49, 0.6], [0.48, 0.96], [0.5, 1], [0.36, 1], [0.38, 0.96]]);   /* the legs and shoes */
+    P(x, W, H, [[0.51, 0.6], [0.61, 0.6], [0.62, 0.96], [0.66, 1], [0.52, 1], [0.52, 0.96]]);
   },
-  /* the lady again, an arm held out */
+  /* the lady again, an arm held out toward the room */
   tall(x, W, H) {
     SHAPES.lady(x, W, H);
-    x.fillRect(W * 0.6, H * 0.2, W * 0.4, H * 0.045);
+    P(x, W, H, [[0.64, 0.21], [0.8, 0.2, 0.96, 0.22], [0.99, 0.23], [0.97, 0.25], [0.8, 0.26, 0.65, 0.27]]);
   },
 };
-/* a shadow of height h on a wall, facing +z, its foot at y = 0. userData.set(k, flick): k from 0 (sunk away) to 1 (standing). */
+/* a shadow of height h on a wall, facing +z, its foot at y = 0: the shared candle shadow (engine/wall-shadow.js). */
 export function shadowShape(kind, h = 2.6, aspect = 0.6) {
-  const tex = cv(128, 256, (x, W, H) => {
-    x.clearRect(0, 0, W, H);
-    x.fillStyle = "#000";
-    x.filter = "blur(2px)";
-    SHAPES[kind](x, W, H);
-  });
-  tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;   /* no thin line from the far edge along the top */
-  tex.needsUpdate = true;
-  const geo = new THREE.PlaneGeometry(h * aspect, h);
-  geo.translate(0, h / 2, 0);
-  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 0, color: 0x0a0806 }));
-  quiet(m);
-  m.visible = false;
-  m.userData.set = (k, flick = 0) => {
-    m.visible = k > 0.01;
-    m.material.opacity = Math.min(1, k * 1.6) * (0.78 + flick * 0.1);
-    m.scale.set(1 + flick * 0.035, Math.max(0.04, k) * (1 + flick * 0.02), 1);
-    m.rotation.z = flick * 0.012;
-  };
-  return m;
+  return wallShadow(SHAPES[kind], { h, aspect });
 }
 
 /* ---------- St James Parish Church ---------- */

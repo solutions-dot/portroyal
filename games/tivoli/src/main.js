@@ -35,7 +35,7 @@ import { buildBackOWall } from './backowall.js';
 import { buildNewTivoli } from './newtivoli.js';
 import { buildStreet, streetPlace } from './street.js';
 import { Talk, setupTalk, tapNpc, updateTalk, after as talkAfter, start as talkStart, next as talkNext, leave as talkLeave } from './talk.js';
-import { initStory, nextChapter, unlock as unlockPage, hasSave, saveProgress, openChapters, closeChapters, openJournal, closeJournal, closeCredits, panelOpen, eraseAll, flushToasts, saveData, loadData, isUnlocked } from './story.js';
+import { KEY, initStory, nextChapter, unlock as unlockPage, hasSave, saveProgress, openChapters, closeChapters, openJournal, closeJournal, closeCredits, panelOpen, eraseAll, flushToasts, saveData, loadData, isUnlocked } from './story.js';
 import { CHAPTERS, JOURNAL } from './content.js';
 import { headTop, markAt, NEAR_GAP, showTalkMark, showTalkBubble } from '../../../engine/marks.js';
 import { walkRoute } from '../../../engine/placement.js';

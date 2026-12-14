@@ -49,7 +49,7 @@ import { CHAPTERS, GOALS, TALK_TARGETS, TALK, LATER, SEEN, SEEN_GROUP, JOURNEY, 
 import { tunePixels } from '../../../engine/perf.js';
 import { setQuiet, placeKeeper } from '../../../engine/preload.js';   /* the next place is built in quiet moments, a place left behind gives back its memory */
 import { touchFirst, liveHint } from '../../../engine/device.js';
-import { addExit } from '../../../engine/exit.js';
+import { addExit, freshStart } from '../../../engine/exit.js';
 const SV = createStoryVoice();   /* every spoken line, card and look line goes through one engine module (engine/storyvoice.js, owner rule 17) */
 const DC = createDialogueCast({ voiceBusy: SV.busy, moods: LINE_MOOD });   /* gestures that match the words, one model for every game (engine/gesture.js, docs/ENGINE.md "Dialogue cast") */
 const NARR = SV.narrator;   /* title cards and captions */
@@ -850,7 +850,7 @@ function begin(skipIntroCards) {   /* the night only (dev views and the night's 
   startGame(); enterTube(); resetNight(); stage = 30; showHint(); if (skipIntroCards) startWork(); else startIntro([['Inside the Tube', 'Monday 27 June 1904, about 1 a.m.']], () => startWork(true));
 }
 let modelsReady = false;
-applySave(loadGame());
+{ const d = loadGame(), again = freshStart(d); applySave(again ? { ...d, stage: 0, story: {}, talked: [], flow: null, laneCleared: false } : d); if (again) hasSave = false; }   /* left from the end screen: the story starts again, the journal pages and the chapters stay (engine/exit.js) */
 $('start').onclick = () => { startGame(); cue('begin'); const ch = hasSave ? chapterOf(stage) : 0, st = hasSave && stage >= 10 ? (SAFE[stage] || stage) : undefined; beginChapter(ch, ch === 2 || ch === 3 ? undefined : st); setTimeout(backgroundLoad, 5000); };
 Promise.all([model('anims'), loadMule()]).then(([an]) => { loadClips(an); $('bar').style.width = '50%'; return ensurePlace(hasSave ? (CH_PLACE[chapterOf(stage)] === 'tube' ? 'station' : CH_PLACE[chapterOf(stage)]) : 'station'); }).then(() => {
   $('bar').style.width = '100%'; modelsReady = true; $('start').disabled = false; $('start').textContent = hasSave ? 'Continue' : 'Start'; $('tchap').hidden = false; $('loadnote').textContent = ''; $('savenote').hidden = !hasSave; if (__DEV__) devViews(); });

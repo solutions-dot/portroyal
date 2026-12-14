@@ -22,7 +22,7 @@ import { cineBars } from '../../../engine/cinebars.js';
 import { lookSound } from '../../../engine/look-sounds.js';
 import { sfx } from '../../../engine/sfx.js';
 import { addRecap } from '../../../engine/recap.js';
-import { addExit } from '../../../engine/exit.js';
+import { addExit, freshStart } from '../../../engine/exit.js';
 import { tunePixels } from '../../../engine/perf.js';
 import { makeSky } from '../../../engine/sky.js';
 import { renderFramed } from '../../../engine/cine.js';
@@ -57,9 +57,9 @@ onLoadFail((name) => { $('loadnote').textContent = 'Could not load ' + name + '.
 const SAVE = 'mr-brown-save';
 const S = { journal: [], seen: 0 };
 try { const d = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (d && Array.isArray(d.journal)) S.journal = d.journal.filter((id) => JOURNAL.some((p) => p.id === id)); } catch (e) { /* no storage: play on */ }
-let saved = null; try { const d = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (d && d.prog && Number.isFinite(d.prog.stage)) saved = d.prog; } catch (e) { /* no storage: play on */ }   /* where the story was left (3 December 2026: the chapter and the step in it, so Start becomes Continue) */
+let saved = null; try { const d = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (d && d.prog && Number.isFinite(d.prog.stage) && !freshStart(d)) saved = d.prog; }   /* freshStart: left from the end screen, so the story starts again; the journal and the chapters stay (engine/exit.js) */  catch (e) { /* no storage: play on */ }   /* where the story was left (3 December 2026: the chapter and the step in it, so Start becomes Continue) */
 let progress = () => null;   /* set once the story exists */
-const save = () => { try { localStorage.setItem(SAVE, JSON.stringify({ journal: S.journal, prog: progress() })); } catch (e) { /* ignore */ } };
+const save = () => { try { localStorage.setItem(SAVE, JSON.stringify({ journal: S.journal, prog: progress(), best: bestNow() })); } catch (e) { /* ignore */ } };
 function unlock(id) { if (!id || S.journal.includes(id)) return; S.journal.push(id); S.seen++; showCount(S.seen); newPage(id); save(); }
 
 /* ---------- renderer, camera, light: a bright, hot noon ---------- */
@@ -395,7 +395,11 @@ $('talk').onclick = () => { if (nearP) startTalk(nearP); };
 /* ---------- the Journal, Chapters and the end of the chapter ---------- */
 function showJournal() { journal(S.journal, '', () => { S.seen = 0; showCount(0); }); }
 const erase = () => { try { localStorage.removeItem(SAVE); } catch (e) { /* ignore */ } location.reload(); };
-function showChapters() { const END = [14, 22, 36, 44, 54, 63]; chapters({ best: Math.max(0, END.filter((e) => stage >= e).length), done: (i) => stage >= END[i], teacher: false, choose: (c) => { closeAll(); begin(); ({ gate: startChapter1, lane: startChapter2, chase: startChapter3, nobody: startChapter4, morning: startChapter5, song: startChapter6 })[c.id]?.(); }, toggle: () => {}, erase }); }
+/* the chapters reached are kept for good (as in Independence), so a story played again from the start keeps them all open (engine/exit.js freshStart) */
+const CH_END = [14, 22, 36, 44, 54, 63];
+let bestCh = 0; try { const d = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (d && Number.isFinite(d.best)) bestCh = Math.max(0, Math.min(6, d.best)); } catch (e) { /* no storage: play on */ }
+function bestNow() { bestCh = Math.max(bestCh, CH_END.filter((e) => stage >= e).length); return bestCh; }
+function showChapters() { chapters({ best: bestNow(), done: (i) => bestNow() > i, teacher: false, choose: (c) => { closeAll(); begin(); ({ gate: startChapter1, lane: startChapter2, chase: startChapter3, nobody: startChapter4, morning: startChapter5, song: startChapter6 })[c.id]?.(); }, toggle: () => {}, erase }); }
 function startChapter1() {
   closeAll(); setCast(1); setLight('noon'); Y.setNews(false); setPlace('yard'); claims.length = 0; Y.reveal.crow(0); state.x = Y.spots.start[0]; state.z = Y.spots.start[1]; state.yaw = 0; state.pitch = 0; setStage(10);
 }

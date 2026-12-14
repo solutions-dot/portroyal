@@ -20,6 +20,16 @@ The other modules, each covered below: `perf.js`, `joinbody.js`, `batch.js` and 
 
 `addExit({ url, save })` puts an Exit button to the right of the Journal button (`#jbtn`) in every game, with the Journal button's look, shown and hidden with it. It asks first, in as few words as possible: "Exit? Your progress is saved on this device." with Keep playing and Exit; Exit runs `save()` and goes to the menu. The journal pages and the Reset card no longer have a Main Menu button, the title screen's link to the menu reads Exit, and the line "Your progress is saved on this device." under the title buttons is hidden (`shared/title.css`).
 
+**Exit from the end screen starts the story again, and keeps what was earned** (owner, 14 December 2026: "If they exit on that screen.. start the game over and show start"; "if a player has gone through the game once, it should stay unlocked incase they want to just replay a specific chapter"). Every game calls `addExit({ url, save, key })`, where `key` is its save key.
+
+When Exit is pressed on the shared end screen (`engine/recap.js`):
+- Exit saves as usual and marks the save `leftAtEnd: true`. Later writes as the page goes keep the mark.
+- The question reads "You finished the story. Next time it starts again. Your journal and chapters stay."
+- Every game reads its save through `freshStart(d)`. When it is true, the title says Start and Start begins at chapter 1. The journal pages and the unlocked chapters stay, and the Activities keep their own record.
+- The mark goes the first time the game saves again.
+
+The end screen's Exit is always the shared one with its question. A game's own Exit on its last card, which went straight to the menu, is replaced. `tests/exit-fresh.mjs` checks every game.
+
 The title buttons do not jump when loading ends (`shared/title.css`): Chapters keeps its place from the first frame and fades in, Start is wide enough for its loading and ready words, and the loading bar and note keep their lines.
 
 No flicker while a game loads (owner, 6 December 2026: "the screen flickers on load ... check the other games for the load flicker too"). Every game showed the title first in a stand-in font and then jumped to its own, and the 3D view popped in behind it (bare sky, then the scene). `shared/loadfade.js`, copied into each game by the build and loaded in each page's `<head>` straight after the fonts stylesheet, fixes both the same way in every game: the title waits, hidden, until the fonts its own text uses are in (2.5 s at most) and fades in once; the 3D view stays hidden until the Start button turns on and WebGL has drawn a real frame, then fades in once (30 s at most). The styles are in `shared/title.css`. It is skipped for automated runs (`?test=`, `?shot=`, Playwright) so the checks see the page at once; `?loadfade=1` turns it on for a recorded check. A new game gets it from `games/_template/`; `tests/loadfade.mjs` fails a page without it or with its own copy.
@@ -1312,6 +1322,11 @@ One mini game for every game (owner, 4 December 2026; moved out of Nanny Town's 
 ## More wall surfaces (4 December 2026)
 Owner: "we need more wall textures for the buildings in our game.. this look is used far too much" (the atlas plaster, a stained limewash, was on nearly every wall). `engine/building-tex.js` `buildingMat(kind)` now also makes, in code and with no file to load: `render` (smooth cement render, trowel marks, rain stains), `stucco` (rough sand finish), `block` (hollow concrete blocks, 20 by 40 cm, running bond), `ashlar` (cut pale limestone), `rubble` (rough laid stone, deep joints) and `clapboard` (painted lapped boards, 15 cm). They are pale and neutral so `tint` colours them truly, and one tile covers 2.4 m under `worldUV`'s default. Mr Brown's parade uses them (`WALLKIND` in `games/mr-brown/src/parade.js`) and the Bank of Jamaica uses `render`. **Not yet moved over:** `engine/surfaces.js` (`dressSurfaces`) still dresses large plain walls from the atlas plaster, brick, stone or wood only, and the other games' houses (Windrush, Pirates, Shark Papers, Wax and Bass, Mr Brown's lane and yard) still use `plaster`. Spread the new kinds through them, a game at a time, looking at each.
 
+`carvel` (14 December 2026) is a ship's side planked flush: strakes about 22 cm wide, caulked seams, butt joints staggered from strake to strake, faint grain and treenail heads. The Shark Papers' hulls use it under their painted bands (`hullMat` in `games/shark-papers/src/ships.js`: vertex colours for the paint, the carvel picture and its normal map for the planks, a little sheen). A hull needs uv: u along the length and v up the side, both in metres divided by 2.4 (one tile).
+
+### Plain surfaces are an audit fault (owner, 14 December 2026)
+Owner: "flat plain surfaces dont help with the realism of the game.. that should be in our audit as well". `engine/plain-audit.js` `plainLines(root)` is part of every place's audit (`snapMeshes` / `auditPlace` in `engine/audit.js`, beside the cloth check): a lit, opaque mesh at least 2.5 m by 1.2 m whose material has no picture and no shader of its own is reported as a plain surface. Colours painted on the corners (vertex colours) do not count as a texture. Give it one from `buildingMat` (brick, plaster, stone, wood, clapboard, carvel and the rest), or say why it stays plain with `userData.plain = 'a short reason'` on the mesh or a parent (far scenery with `userData.far` is left out too). People, glows, glass and the sea are never judged.
+
 ## Water (4 December 2026)
 Owner: "ensure the water looks realistic in the pond". `engine/water.js` `waterMaterial({ color, deep, repeat, radial, opacity })`: a glossy physical material with two tileable ripple normal maps drifting in different directions (one shared timer moves every surface) and a sun-catching clearcoat; `radial: true` on a `CircleGeometry` shades lighter and clearer at the edge, darker in the middle. Used by Mr Brown's park fountain basin and Bog Walk's river and dam reservoir. **Not yet moved over:** every other game's water (Port Royal's harbour, Pirates' sea, Kendal, Morant Bay, Tacky, Hutchinson, Nanny's streams, Xaymaca) still uses its own flat material. The sea needs waves and a horizon, which this does not do; it is for still water.
 
@@ -1354,6 +1369,17 @@ Owner: "all games show the goal in a thin line beside the flag on a desktop", th
 ## Fireworks (9 December 2026)
 
 `engine/fireworks.js`: `createFireworks({ seed, colours, bursts, sparks, size, life, speed })` returns `{ group, launch(x, y, z, colour?), tick(t), show(on) }`. One additive `THREE.Points` holds every spark of every burst, so a whole sky is one draw call and costs nothing to shade. The game adds `group`, calls `tick(seconds)` every frame, and `launch` for each burst. First used by Independence, 1962, over the National Stadium (`games/independence/src/stadium.js`). Look sounds `cheer`, `fire`, `dig`, `boom` and `flag` were added to `engine/look-sounds.js` with it.
+
+## Shadows on a wall from a candle (owner, 14 December 2026: "make the wall shadows look more realistic")
+
+A shadow thrown on a wall by one small flame comes from `wallShadow(draw, { h, aspect, tone, dark })` in `engine/wall-shadow.js`. Never draw one as a flat black cut-out in a game. `draw(ctx, W, H)` fills the shape's outline. Draw it with curves, not boxes. The engine makes it read as a real shadow:
+
+- a crisp foot and a softer head;
+- a dark core inside a pale fringe;
+- warm dark brown, never black, with the wall showing through;
+- a touch wider at the top.
+
+It shakes with the flame through `mesh.userData.set(k, flick)`. The blur is made by scaling the shape down and up, so it looks the same on every phone, and it is drawn once when the place is built. Rose Hall's shadow show (`shadowShape` in `games/rose-hall/src/rosehall.js`) uses it.
 
 ## Cloth in the wind (owner, 9 December 2026: every flag, bunting, pennant and banner blows, in every game)
 

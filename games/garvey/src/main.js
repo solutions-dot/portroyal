@@ -49,7 +49,7 @@ import { sunShadow } from '../../../engine/sunshadow.js';
 import { setQuiet, ahead, work, warm, release } from '../../../engine/preload.js';   /* the next chapter's place built while you read, the last one let go (engine/preload.js) */
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
 import { touchFirst, liveHint } from '../../../engine/device.js';
-import { addExit } from '../../../engine/exit.js';
+import { addExit, freshStart } from '../../../engine/exit.js';
 import { createLookShot, frameOf, cineLayer, lookFrom } from '../../../engine/lookshot.js';   /* looking at a thing is a close-up action (owner rule 13) */
 import { sfx } from '../../../engine/sfx.js';   /* the kit's recorded sounds (engine/sfx.js) */
 import { lookSound } from '../../../engine/look-sounds.js';
@@ -1956,7 +1956,7 @@ function resetChapter2() {   /* the hall again: the poster comes down, the neigh
 }
 
 /* ---------- loading and starting ---------- */
-applySave(loadGame());
+{ const d = loadGame(), again = freshStart(d); applySave(again ? { ...d, stage: 0, story: {}, talked: [], flow: null, laneCleared: false } : d); if (again) hasSave = false; }   /* left from the end screen: the story starts again, the journal pages and the chapters stay (engine/exit.js) */
 let modelsReady = false;
 { const needShop = stage < 10;   /* a saved game past chapter 1 starts in a later place, so the shop people are not downloaded (ensureShop loads them if chapter 1 is replayed) */
   let done = 0; const total = 1 + (needShop ? SHOP_PEOPLE.length : 0), tick = (x) => { done++; $('bar').style.width = (done / total * 100) + '%'; return x; };

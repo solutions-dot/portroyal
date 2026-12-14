@@ -1195,8 +1195,19 @@ function today() {
     const k = grp(), poleM = X.M.pole(), hi = 2.2, lo = 1.4, dz = 1.6, tilt = Math.atan2(hi - lo, dz);
     for (const [x, z, h] of [[-1.1, -dz / 2, hi], [1.1, -dz / 2, hi], [-1.1, dz / 2, lo], [1.1, dz / 2, lo]]) cyl(0.05, 0.06, h, poleM, x, h / 2, z, k, 6);
     for (const [z, h] of [[-dz / 2, hi], [dz / 2, lo]]) box(2.5, 0.08, 0.08, poleM, 0, h, z, k);   /* a beam across the top of each pair of posts */
-    const roof = box(2.8, 0.08, Math.hypot(dz, hi - lo) + 0.6, X.replicaThatch(), 0, (hi + lo) / 2 + 0.08, 0, k);
-    roof.rotation.x = tilt;   /* high at the back posts, low at the front ones, resting on both beams */
+    /* the roof: one sheet of thatch shaped like the round houses' roofs (xaymaca.js replicaHut): a soft mound, the eaves and sides hanging ragged
+       (owner, 14 December 2026: a thin flat board read as a sheet of board). High at the back posts, low at the front, resting on both beams. */
+    const L = Math.hypot(dz, hi - lo) + 0.6, W = 2.9, rr = rng(23), geo = new THREE.PlaneGeometry(W, L, 14, 8).rotateX(-Math.PI / 2), pp = geo.attributes.position;
+    for (let i = 0; i < pp.count; i++) {
+      const x = pp.getX(i), z = pp.getZ(i), u = x / W + 0.5, v = z / L + 0.5;
+      let y = 0.12 * Math.sin(Math.PI * u) * Math.sin(Math.PI * Math.min(1, v * 1.15)) + (rr() - 0.5) * 0.025;   /* a soft mound of thatch */
+      if (v > 0.99) y -= 0.08 + rr() * 0.26;   /* the ragged hem along the low eaves */
+      else if (u < 0.01 || u > 0.99) y -= 0.04 + rr() * 0.14;   /* the sides hang a little too */
+      pp.setY(i, y);
+    }
+    geo.computeVertexNormals();
+    const roof = mesh(geo, X.replicaThatch(), 0, (hi + lo) / 2 + 0.06, 0, k);
+    roof.rotation.x = tilt;
     add(Q, k, -7.4, 1.8, 0, 0.5);
     wall(Q, -7.4, 1.8, 2.4, 2.0);
   }

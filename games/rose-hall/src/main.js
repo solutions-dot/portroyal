@@ -45,7 +45,7 @@ import * as P from "./props.js";
 import { tunePixels } from '../../../engine/perf.js';
 import { sunShadow } from '../../../engine/sunshadow.js';
 import { setQuiet, stepPlaces } from '../../../engine/preload.js';
-import { addExit, askExit } from '../../../engine/exit.js';
+import { addExit, askExit, freshStart } from '../../../engine/exit.js';
 import { createDialogueCast } from "../../../engine/gesture.js";
 
 const KEY = GAME.id + "-save-v1",
@@ -112,6 +112,10 @@ try {
 } catch {}
 const S = { stage: FIRST, best: 0, x: 0, z: 0, yaw: 0, pitch: 0, started: false, journal: [], newPages: 0, completed: {}, placed: {}, found: {}, hand: null, teacher: false };
 if (saved) S.best = saved.best || 0;
+if (freshStart(saved)) {   /* left from the end screen: the story starts again, the journal and the chapters stay (engine/exit.js) */
+  Object.assign(S, { best: saved.best || 0, journal: Array.isArray(saved.journal) ? saved.journal : [] });
+  saved = null;
+}
 try {
   S.teacher = localStorage.getItem(GAME.id + "-teacher") === "on";
 } catch {}

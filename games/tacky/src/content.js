@@ -10,9 +10,9 @@ export const GAME = {
   fiction: "Abena and her family are fictional. Tacky was real, and the few words he says are imagined.",
   mature: ["This story is about the rising of Easter 1760 in St Mary, Jamaica, and what the planters did after it.", "It has fear, fighting, killing, hangings, iron cages and a burning at a stake, seen far off or as shadows. There is no blood."],
   recap: [
-    { icon: "⚔️", label: "Tacky", page: "tacky" },
-    { icon: "📜", label: "The new law", page: "act" },
-    { icon: "🗿", label: "The monument", page: "plaque" },
+    { icon: "⚔️", label: "Tacky", page: "tacky", img: "recap/tacky.jpg" },
+    { icon: "📜", label: "The new law", page: "act", img: "recap/act.jpg" },
+    { icon: "🗿", label: "The monument", page: "plaque", img: "recap/plaque.jpg" },
   ],
 };
 export const CHAPTERS = [

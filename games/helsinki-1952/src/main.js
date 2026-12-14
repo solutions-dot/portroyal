@@ -22,7 +22,7 @@ import { createLookShot } from '../../../engine/lookshot.js';
 import { cineBars } from '../../../engine/cinebars.js';
 import { sfx } from '../../../engine/sfx.js';
 import { lookSound } from '../../../engine/look-sounds.js';
-import { addExit, askExit } from '../../../engine/exit.js';
+import { addExit, askExit, freshStart } from '../../../engine/exit.js';
 import { offerNextChapter, nextLines, goingStraight, startCard, titleFade } from '../../../engine/chapter-end.js';   /* the one chapter flow every game has (end card, straight on, title fade) */
 import { createFlashes } from '../../../engine/camflash.js';   /* press-camera pops in the stands (rate-limited, none for reduced motion) */
 import { addRecap } from '../../../engine/recap.js';   /* three things you learned, on the last card */
@@ -54,7 +54,7 @@ onLoadFail((name) => { $('loadnote').textContent = 'Could not load ' + name + '.
 const SAVE = 'helsinki-1952-save-v1';
 const S = { journal: [], seen: 0 };
 try { const d = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (d && Array.isArray(d.journal)) S.journal = d.journal.filter((id) => JOURNAL.some((p) => p.id === id)); } catch (e) { /* no storage: play on */ }
-let saved = null; try { const d = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (d && d.prog && Number.isFinite(d.prog.stage)) saved = d.prog; } catch (e) { /* no storage: play on */ }
+let saved = null; try { const d = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (d && d.prog && Number.isFinite(d.prog.stage) && !freshStart(d)) saved = d.prog; }   /* freshStart: left from the end screen, so the story starts again; the journal and the chapters stay (engine/exit.js) */  catch (e) { /* no storage: play on */ }
 let progress = () => null;
 const save = () => { try { localStorage.setItem(SAVE, JSON.stringify({ journal: S.journal, prog: progress(), best: bestNow() })); } catch (e) { /* ignore */ } };
 function unlock(id) { if (!id || S.journal.includes(id)) return; S.journal.push(id); S.seen++; showCount(S.seen); newPage(id); save(); }

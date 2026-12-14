@@ -14,22 +14,48 @@ const CSS = `#exitask{position:fixed;inset:0;z-index:9000;display:flex;align-ite
 const COPY = ['backgroundColor', 'color', 'borderTopWidth', 'borderTopStyle', 'borderTopColor', 'borderRadius', 'paddingTop', 'paddingBottom', 'paddingLeft', 'paddingRight', 'fontFamily', 'fontSize', 'fontWeight', 'letterSpacing', 'lineHeight', 'height', 'minHeight', 'textTransform'];
 
 /* Exit from the end screen starts the story afresh next time (owner, 14 December 2026: "If they exit on that screen.. start the game over and show
-   start on the main game card"). Coming back used to open the end screen again, a few clicks from the story. key is the game's save key (or a list
-   of keys). The story is at its end when the shared end screen, the same in every game (engine/recap.js addRecap, its .endbtns row), is on
-   screen. Then Exit wipes that save instead of saving, as Start The Story Over does, so the title says Start; the Activities stay open (they keep
-   their own record, engine/activities.js). */
-const END = { key: null };
+   start on the main game card"), and keeps what the player has earned ("if a player has gone through the game once, it should stay unlocked incase
+   they want to just replay a specific chapter"): the journal and the unlocked chapters stay; only the place in the story goes back to the start.
+   key is the game's save key (or a list of keys). The story is at its end when the shared end screen, the same in every game (engine/recap.js
+   addRecap, its .endbtns row), is on screen. Then Exit saves as usual and marks the save leftAtEnd: true. Every game reads its save through
+   freshStart(d): true means "show Start, begin at chapter 1, keep the journal and the chapters". The Activities keep their own record. */
+const END = { key: null, pressed: false };
 export function atEnd() {
+  if (END.pressed) return true;   /* the end screen's own Exit was pressed: the game closes its card before it asks */
   if (typeof document === 'undefined') return false;
   return [...document.querySelectorAll('.endbtns')].some((r) => r.getClientRects().length > 0 && !r.closest('[hidden]'));
 }
+/* engine/recap.js calls this as its Exit button is pressed, before the game's own handler closes the end card */
+export function endExitPressed() { END.pressed = true; }
+/* the save d, as the game read it, was left from the end screen: start the story again, keep the journal and the chapters */
+export const freshStart = (d) => !!(d && typeof d === 'object' && d.leftAtEnd === true);
+function markFresh(keys) {
+  /* a game that saves again as the page goes (pagehide, visibilitychange) must not write the mark away: every later write to these keys keeps it */
+  try {
+    const set = Storage.prototype.setItem;
+    if (!set.__endKeep) {
+      const keep = function (k, v) {
+        if (keys.includes(k)) { try { const o = JSON.parse(v); if (o && typeof o === 'object') { o.leftAtEnd = true; v = JSON.stringify(o); } } catch (err) { /* not JSON: as it is */ } }
+        return set.call(this, k, v);
+      };
+      keep.__endKeep = true;
+      Storage.prototype.setItem = keep;
+    }
+  } catch (err) { /* no storage */ }
+  for (const k of keys) {
+    try {
+      const v = JSON.parse(localStorage.getItem(k) || 'null');
+      if (v && typeof v === 'object') { v.leftAtEnd = true; localStorage.setItem(k, JSON.stringify(v)); }
+    } catch (err) { /* storage shut or not JSON: nothing kept anyway */ }
+  }
+}
 function leave(save, url) {
+  try { if (save) save(); } catch (err) { /* leave anyway */ }
   const keys = [].concat(END.key || []);
-  if (keys.length && atEnd()) { try { for (const k of keys) localStorage.removeItem(k); } catch (err) { /* storage shut: nothing kept anyway */ } }
-  else { try { if (save) save(); } catch (err) { /* leave anyway */ } }
+  if (keys.length && atEnd()) markFresh(keys);
   location.href = url;
 }
-const SAY = { on: 'Your progress is saved on this device.', end: 'You have finished the story. Next time, it starts from the beginning.' };
+const SAY = { on: 'Your progress is saved on this device.', end: 'You finished the story. Next time it starts again. Your journal and chapters stay.' };
 export function addExit({ url = '../../../menu/', save = null, key = null } = {}) {
   END.key = key;
   const jb = document.getElementById('jbtn'); if (!jb || document.getElementById('exitbtn')) return null;
@@ -46,7 +72,7 @@ export function addExit({ url = '../../../menu/', save = null, key = null } = {}
   const ask = document.createElement('div'); ask.id = 'exitask'; ask.hidden = true; ask.setAttribute('role', 'dialog'); ask.setAttribute('aria-modal', 'true'); ask.setAttribute('aria-labelledby', 'exitq');
   ask.innerHTML = '<div class="ex"><h2 id="exitq">Exit?</h2><p>Your progress is saved on this device.</p><div class="exb"><button class="stay" type="button">Keep playing</button><button class="go" type="button">Exit</button></div></div>';
   document.body.appendChild(ask);
-  const close = () => { ask.hidden = true; btn.focus(); };
+  const close = () => { ask.hidden = true; END.pressed = false; btn.focus(); };
   btn.addEventListener('click', (e) => { e.stopPropagation(); dispatchEvent(new Event('blur')); say(ask); ask.hidden = false; ask.querySelector('.stay').focus(); });   /* every game lets go of held keys and the joystick on blur, so a walk does not carry on behind the question (Codex review) */
   ask.querySelector('.stay').addEventListener('click', (e) => { e.stopPropagation(); close(); });
   ask.querySelector('.go').addEventListener('click', (e) => { e.stopPropagation(); leave(save, url); });

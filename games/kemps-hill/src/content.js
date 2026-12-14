@@ -9,9 +9,9 @@ export const GAME = {
   fiction: "Kwasi and his people are fictional. Hubbard, Sutton and Lloyd were real, and the few plain words they say are imagined.",
   mature: ["This story is about the French landing at Carlisle Bay in July 1694 and the stand at a brick house.", "It has fear, fighting, killing and fire, seen from where you stand. There is no blood."],
   recap: [
-    { icon: "🏠", label: "The brick house", page: "house" },
-    { icon: "🔭", label: "Kemp's Hill", page: "kemp" },
-    { icon: "📜", label: "The count", page: "count" },
+    { icon: "🏠", label: "The brick house", page: "house", img: "recap/house.jpg" },
+    { icon: "🔭", label: "Kemp's Hill", page: "kemp", img: "recap/kemp.jpg" },
+    { icon: "📜", label: "The count", page: "count", img: "recap/count.jpg" },
   ],
 };
 export const CHAPTERS = [

@@ -897,12 +897,6 @@ function monument() {
     pl = mesh(new THREE.PlaneGeometry(1.7, 1.06), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.5 }), 0, 0.2 + 0.85, 0.6, g);
   pl.rotation.x = -0.38;
   pl.name = "plaque";
-  /* two wreaths at the foot: one teal with black and white ribbon, one yellow (the owner's photograph) */
-  for (const [x, c, rb] of [[-0.8, 0x2a7a72, 0x202020], [0.9, 0xe4c230, 0xe8d880]]) {
-    const w = mesh(new THREE.TorusGeometry(0.21, 0.05, 6, 20), solid(c, 0.9), x, 0.55, 1.16, g);
-    w.rotation.x = -0.25;
-    box(0.06, 0.3, 0.01, solid(rb, 1), x + 0.12, 0.3, 1.24, g);
-  }
   g.traverse((o) => (o.userData.noBatch = true));
   return g;
 }
@@ -986,7 +980,7 @@ function port() {
   pg.rotation.x = -Math.PI / 2;
   addTo(then, act, CLERK.x, CLERK.z, 0.81);
   Q.reveal.act = (seen) => { act.rotation.z = (1 - span(K(seen), 0, 0.6)) * 0.12; };
-  /* 2026: the monument, wreaths, the lawn and a few people reading */
+  /* 2026: the monument, the lawn and a few people reading (the wreaths were taken off: owner, 14 December 2026) */
   const mon = addTo(now, monument(), MON.x, MON.z);
   mon.rotation.y = 0;
   wall(Q, MON.x, MON.z, 4.6, 2.8);

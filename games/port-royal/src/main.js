@@ -58,7 +58,7 @@ import { drawCopies } from '../../../engine/copies.js';   /* many copies of a fe
 import { setQuiet } from '../../../engine/preload.js';
 import { pickPerson } from '../../../engine/tap.js';   /* tap a person to talk to them */   /* tells the engine when the player is reading, not moving */
 import { touchFirst, liveHint } from '../../../engine/device.js';
-import { addExit } from '../../../engine/exit.js';
+import { addExit, freshStart } from '../../../engine/exit.js';
 import { createWatch, WATCHING } from '../../../engine/watch.js';   /* Watch mode: the story plays itself (?watch, ?watch=film) */
 const SV = createStoryVoice();   /* every spoken line, card and look line goes through one engine module (engine/storyvoice.js, owner rule 17) */
 
@@ -353,7 +353,7 @@ function buildHarbour() {
   // ships: the merchantman you came on, and a Jamaica sloop across the pier
   const m = shipsM.merchant; m.position.set(SHORE + 17.5, -0.35, -5.9); scene.add(m);
   const sl = shipsM.sloop; sl.position.set(SHORE + 17.5, -0.35, 4.9); sl.rotation.y = Math.PI; scene.add(sl);
-  cur = pier; const gp = B(1.0, 0.07, 2.3, deckM, SHORE + 17.6, 0.66, -2.1); gp.rotation.x = -0.56; for (let i = 0; i < 5; i++) { const c = B(1.0, 0.03, 0.05, timber, SHORE + 17.6, 0.2 + i * 0.25, -1.4 - i * 0.4); c.rotation.x = -0.56; } cur = scene;
+  /* no gangplank from the pier: a fixed plank stayed still while the ship rocked against it (owner, 14 December 2026: removed) */
   const line = (a, b) => {
     const ship = b[2] < 0 ? m : sl;
     const pile = new THREE.Vector3(...a), end = new THREE.Vector3(...b);
@@ -859,10 +859,11 @@ if (WATCHING) { try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore
 function saveGame() { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ unlocked: state.unlocked, talked: state.talked, ate: state.ate, done: state.done, ch: state.ch,
   pos: RESTORE.pos || (state.place === 'out' && !Q.on ? [state.x, state.z, state.yaw] : null) })); }   /* while a saved spot is still waiting to be restored, keep it rather than the temporary start position */ catch (e) { /* storage may be blocked; the game still plays */ } }
 function loadGame() { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { return null; } }
-function applySave(d) { if (!d || !Array.isArray(d.unlocked)) return; state.unlocked = d.unlocked.filter((id) => JOURNAL.some((p) => p.id === id)); state.talked = !!d.talked; state.ate = !!d.ate; state.done = !!d.done; state.ch = d.ch && typeof d.ch === 'object' ? d.ch : {};
+function applySave(d) { if (!d || !Array.isArray(d.unlocked)) return; const again = freshStart(d); if (again) d = { ...d, pos: null, talked: false, ate: false, done: false };   /* left from the end screen: the story starts again, the journal and the chapters stay (engine/exit.js) */
+  state.unlocked = d.unlocked.filter((id) => JOURNAL.some((p) => p.id === id)); state.talked = !!d.talked; state.ate = !!d.ate; state.done = !!d.done; state.ch = d.ch && typeof d.ch === 'object' ? d.ch : {};
   const p = d.pos; const okMain = (x, z) => x > X0 - 1 && x < SHORE + 24 && Math.abs(z) < 9.5 && !(x < X1 + 0.3 && Math.abs(z) > S), okCorner = (x, z) => x > X1 + 0.3 && x < SHORE && z > -9 && z < 21.3, okNew = (x, z) => x > NS.x0 && x < X1 + 3 && z > NS.zmin && z < NS.zmax;   /* the main street, the harbour-corner strip and the new street are all fine places to wake up */
   if (Array.isArray(p) && p.every(Number.isFinite) && (okMain(p[0], p[1]) || okCorner(p[0], p[1]) || okNew(p[0], p[1]))) RESTORE.pos = p;   /* put you back there once the town and the new street have loaded (see RESTORE below) */
-  hasSave = state.unlocked.length > 0; }
+  hasSave = state.unlocked.length > 0 && !again; }
 addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && state.started) saveGame(); });
 
 /* ---------- chapters ---------- */
