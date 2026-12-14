@@ -1,3 +1,4 @@
+import { screenBusy } from '../../../engine/story-next.js';
 import { sceneWarning } from '../../../engine/scene-warning.js';
 /* Port Royal's dev checks (dev builds only: main.js calls wireChecks under __DEV__, so none of this ships).
      ?test=audit   the place audit in every place (engine/audit.js auditPlace): floating things, people inside solids or each other, seats, spots that cannot be
@@ -13,7 +14,7 @@ import * as THREE from 'three';
 import { snapMeshes, auditPlace, auditWalk, headWatch } from '../../../engine/audit.js';
 import { auditBoatShell, auditBoatClear } from '../../../engine/audit-course.js';
 import { faceCheck, skinShape } from '../../../engine/faces.js';
-import { checkAll, hipRatio } from '../../../engine/checks.js';
+import { checkAll, hipRatio, wireChecks as wireShared } from '../../../engine/checks.js';
 import { CL, isSeated, strideOf, WALKS, topSpeed } from '../../../engine/anim.js';
 import { footWatch } from '../../../engine/foot-watch.js';
 import { AU, setSound } from '../../../engine/audio.js';
@@ -236,6 +237,7 @@ async function runLife(A, q) {
 }
 
 /* ---------- ?test=all: the shared runner's hooks ---------- */
+const endShown = () => { const c = document.getElementById('card'), t = document.getElementById('ctitle'); return !!(c && !c.hidden && t && t.textContent === 'The End'); };
 export function makeAdapter(A) {
   const move = makeMove(A); let P = null, grid = null;
   const speakers = () => { const s = new Set(), walk = (o, d = 0) => { if (!o || d > 6) return; if (Array.isArray(o)) { for (const x of o) walk(x, d + 1); return; } if (typeof o === 'object') { if (typeof o.who === 'string' && typeof o.text === 'string') s.add(o.who); for (const v of Object.values(o)) if (typeof v === 'object') walk(v, d + 1); } }; walk(A.CONVOS); return [...s]; };
@@ -255,8 +257,17 @@ export function makeAdapter(A) {
       card: async () => { A.closeChapters(); A.card('7 June 1692', ['Two years later. Lewis is now a merchant.'], [{ t: 'Begin', go: () => A.hideCard() }, { t: 'Read what happened instead', go: () => A.hideCard() }]); },
       done: async () => { A.hideCard(); } }),
     chapters: () => A.CHAPTERS.map((c) => ({ name: c.name, year: c.year })),
-    openChapter: async (i) => { A.hideCard(); A.closeChapters(); A.state.ch.all = true; const c = A.CHAPTERS[i]; c.go(); await sleep(100); let n = 0; while (!$('card').hidden && n++ < 6) { const b = $('cbtns').querySelector('button'); if (b) b.click(); await sleep(100); } A.busy = false; },
-    step: () => A.chapterNow() + ':' + (A.state.place) + ':' + (A.Q.on ? A.Q.phase : A.FB.on ? 'fb' + A.FB.step : '-'),
+    /* the shared review hooks every game gives (tools/review/story-shots.mjs; owner, 14 December 2026): the story's next thing, done as the
+       autoplayer does it (A.autoAct), whether the game is in a film or a look, and whether a chapter is finished */
+    chapterDone: (i) => (!!A.CHAPTERS[i].done() && !(i === 1 && A.FB.on)) || (i === A.CHAPTERS.length - 1 && endShown()),   /* Ned's story unlocks its page at the first talk: it ends when the flashback does */
+    busy: () => !endShown() && !!(A.busy || screenBusy()),   /* the end screen is the story's last stop: nothing more to wait for */
+    next: (() => { const used = {}; let goal = '', since = 0, idle = 0; return () => { const t = performance.now(); if (A.goalText !== goal) { goal = A.goalText; since = t; for (const k in used) delete used[k]; }
+      if (endShown()) return '';
+    const did = A.autoAct(used, t - since > 6000) || '';
+      if (did) idle = t; else if (t - idle > 8000) { for (const k in used) delete used[k]; idle = t; }   /* a step that asks for the same thing again (another crate): free the actions, as the autoplayer does at a stall */
+      return did; }; })(),
+    openChapter: async (i) => { await until(() => A.townReady && A.tavernReady, 240000); if (!A.state.started) A.startGame(); A.hideCard(); A.closeChapters(); A.state.ch.all = true; const c = A.CHAPTERS[i]; A.playChapter(c); await sleep(100);   /* the same path as a pick from the Chapters list */ let n = 0; while (!$('card').hidden && n++ < 6) { const b = $('cbtns').querySelector('button'); if (b) b.click(); await sleep(100); } A.busy = false; },
+    step: () => A.chapterNow() + ':' + (A.state.place) + ':' + (A.Q.on ? A.Q.phase : A.FB.on ? 'fb' + A.FB.step : '-') + ':' + A.state.unlocked.length + ':' + A.goalText,   /* it changes as the story moves on, so a review tool sees progress */
     people: () => peopleHere(A).map((m) => ({ id: idOf(A, m), name: idOf(A, m), body: m.userData.body || null })),
     steps: () => placeList(A).map((p) => p.id),
     goStep: async (id) => { P = await goPlace(A, id); grid = walkGrid(A, P); },
@@ -309,8 +320,9 @@ async function runHeads(A, q) {
 }
 /* ---------- wiring ---------- */
 export function wireChecks(A) {
-  window.__prA = A; window.__prDev = { makeMove, walkGrid, placeList, goPlace, placeAudit, peopleHere, idOf, clipOf, lifeIssues, makeAdapter, auditWalk, strideOf };   /* for poking at the game from a test script */
-  const q = new URLSearchParams(location.search), t = q.get('test'); if (!t) return;
+  const q = new URLSearchParams(location.search), t = q.get('test');
+  if (t !== 'all') wireShared(makeAdapter(A), CHECK_TABLES);   /* window.__adapter for the review tools, as every game (engine/checks.js) */
+  if (!t) return;
   const start = async () => { await makeAdapter(A).ready(); };
   const run = (fn) => (async () => { try { await start(); await fn(); } catch (e) { log(['ERROR ' + (e && e.stack || e)], 'ERROR ' + (e && e.message)); console.error(e); } })();
   if (t === 'audit') run(() => runAudit(A, q));

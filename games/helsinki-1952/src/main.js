@@ -1,3 +1,4 @@
+import { screenBusy } from '../../../engine/story-next.js';
 import { dressSurfaces } from '../../../engine/surfaces.js';
 import { sceneWarning } from '../../../engine/scene-warning.js';   /* every film starts through the shared scene card (off: it plays at once) */
 import { dressHistoricalChild } from '../../../engine/child-looks.js';
@@ -18,7 +19,8 @@ import { registerActivities, openActivities, hasActivities } from '../../../engi
 import { createDialogueCast } from '../../../engine/gesture.js';
 import { createStory } from '../../../engine/story.js';
 import { createGuide } from '../../../engine/guide.js';
-import { walkRoute } from '../../../engine/placement.js';
+import { walkRoute, standSpot } from '../../../engine/placement.js';
+import { wireChecks } from '../../../engine/checks.js';
 import { createTalkCam, speakerHead, angleDiff, easeAngle } from '../../../engine/talk-cam.js';
 import { createLookShot } from '../../../engine/lookshot.js';
 import { cineBars } from '../../../engine/cinebars.js';
@@ -184,6 +186,7 @@ function addPerson(id, gltf) {
   if (spec) { dress(m, spec); if (spec.label) chestMarks(m, { label: spec.label, ink: spec.ink }); }
   m.scale.setScalar((spec ? spec.scale : c.scale || 1) * (m.userData.childHeight || 1)); m.position.set(c.at[0], 0, c.at[1]); m.rotation.y = c.face || 0; scene.add(m);
   if (c.hatDrop) m.traverse((o) => { if (o.isMesh && (HATS.test(o.name) || HATS.test((o.material && o.material.name) || ''))) { o.geometry = o.geometry.clone(); o.geometry.translate(0, -c.hatDrop, 0); } });   /* a borrowed body whose hat sits too high on the head: its own copy of the hat, set lower (owner, 10 December 2026: "his hat is not on his head properly") */
+  if (c.hide) m.traverse((o) => { if (o.isMesh && c.hide.some((h) => o.name === h || o.name.startsWith(h + '_') || o.name === h + 'Band' || o.name.startsWith(h + 'Band'))) o.visible = false; });   /* a borrowed body's other hats (one file carries a trilby, a cap and a top hat) */
   if (c.real) m.traverse((o) => { if (o.isMesh && (HATS.test(o.name) || HATS.test((o.material && o.material.name) || ''))) o.visible = false; });   /* the four runners wear no hat (a stand-in body from a street crowd had one) */
   animate(m, c.idle || 'Idle'); P[id] = { id, m, x: c.at[0], z: c.at[1], who: c.who, scale: spec ? spec.scale : c.scale || 1, ground: 0, place: 'none' }; m.visible = false;
   MARKS.add(P[id]);
@@ -346,14 +349,29 @@ const RACES = {
     { lane: 2, b: 2, f: (K) => K * 0.99 }, { lane: 3, b: 4, f: (K) => K * 0.98 }, { lane: 0, b: 0, f: (K) => K * 0.97 }] },
   e1952: { track: 'helsinki', thru: true, thruK: 0.03, runners: (() => {   /* thruK: the run-through is 0.03 of the film (about 3 s), his pace at the line carries him about 11 m */   /* 27 July 1952: four legs, two teams; Jamaica (lane 2) trails the United States (lane 1) until McKenley, then Rhoden holds Whitfield off (Olympedia) */
     const leg = (i, team) => (K) => { const u = K * 4 - i; if (u <= 0) return 0.012; if (u >= 1) return 0.995; const D = team === 'j' ? [0, -0.004, -0.030, 0.002, 0.003] : [0, 0, 0, 0, 0]; return Math.min(1, Math.max(0.012, 0.012 + u * 0.983 + (D[i] + (D[i + 1] - D[i]) * sm(u)))); };
-    return [0, 1, 2, 3].map((i) => ({ lane: 2, b: [7, 3, 0, 4][i], sl: 3.93, f: leg(i, 'j') })).concat([0, 1, 2, 3].map((i) => ({ lane: 1, b: [1, 2, 8, 9][i], sl: 3.93, f: leg(i, 'u') })));
+    return [0, 1, 2, 3].map((i) => ({ lane: 2, b: [7, 3, 0, 4][i], sl: 3.93, f: leg(i, 'j'), leg: i, team: 'j' })).concat([0, 1, 2, 3].map((i) => ({ lane: 1, b: [1, 2, 8, 9][i], sl: 3.93, f: leg(i, 'u'), leg: i, team: 'u' })));
   })() },
   home: { track: 'kingston', runners: [{ lane: 0, b: 5, f: (K) => K }, { lane: 1, b: 6, f: (K) => K * 0.97 }, { lane: 2, b: 10, f: (K) => K * 0.94 }, { lane: 3, b: 11, f: (K) => K * 0.9 }] },
 };
 const THRU = 0.12;   /* the run-through past the line: K 1 to 1 + THRU, at the race pace first and easing to a stop (a hard stop at the line read as a glitch); he covers THRU / 2 of the lap, about 11 m */
 function runnerPoint(R, T, r, K) {   /* where a runner is at film time K (the same for the body and for a camera that follows him) */
-  const r0 = T.RI + 0.9, D = 4 * T.HX + 2 * Math.PI * r0, rr = T.RI + 0.9 + r.lane * T.lane, TH = R.thruK || THRU, p = Math.max(0, Math.min(1, r.f(Math.min(K, 1)))) + (R.thru && K > 1 ? TH * (r.sl || 1) * (() => { const t = Math.min(1, (K - 1) / TH); return t - t * t / 2; })() : 0);   /* r.sl: how fast he runs, in laps per film (a relay leg is a whole lap in a quarter of the film, so slope 3.93), so the run-through starts at his own pace */   /* K past 1: the runners carry on through the line (R.thru), then stop */
-  return { p, pt: lapPoint(T, rr, 2 * Math.PI * (rr - r0) + p * D) };
+  const r0 = T.RI + 0.9, D = 4 * T.HX + 2 * Math.PI * r0, lane = T.RI + 0.9 + r.lane * T.lane, TH = R.thruK || THRU, p0 = Math.max(0, Math.min(1, r.f(Math.min(K, 1)))) + (R.thru && K > 1 ? TH * (r.sl || 1) * (() => { const t = Math.min(1, (K - 1) / TH); return t - t * t / 2; })() : 0);
+  /* A relay runner who is not running waits on the infield and steps into his lane while the leg before his is run (out of shot), and a runner who has
+     handed on runs on a few metres and goes off onto the infield. Each has his own spot: before, every waiting man stood on one spot in his lane, and
+     every man who had run stood in the lane where the next one came in (owner, 14 December 2026: "people standing around on the track", "people overlapping"). */
+  let rr = lane, more = 0;
+  if (r.leg != null) {
+    const u = 4 * Math.min(K, 1) - r.leg, inF = T.RI - (r.team === 'j' ? 1.6 : 3.0), e = (t) => sm(Math.max(0, Math.min(1, t)));
+    if (u < 0 && r.leg > 0) { const w = e((u + 0.4) / 0.15); rr = inF + (lane - inF) * w; more = (-4 - 1.6 * (r.leg - 1)) * (1 - w); }
+    else if (u >= 1 && r.leg < 3) { rr = lane + (inF - lane) * e((u - 1) / 0.25); more = ((r.team === 'j' ? 6 : 12) + 2.5 * r.leg) * e((u - 1) / 0.15); }   /* he runs on along the line first, then slows onto the grass */
+  }
+  const p = p0 + more / D;   /* r.sl: how fast he runs, in laps per film (a relay leg is a whole lap in a quarter of the film, so slope 3.93), so the run-through starts at his own pace */   /* K past 1: the runners carry on through the line (R.thru), then stop */
+  /* his place along his own lane: the first runner starts from his lane's stagger; a relay's later legs start at the line and run a whole lap of
+     their lane, so the baton changes hands at the line, where the incoming man arrives (before, every leg kept the stagger, and the next man stood
+     13 to 22 m past the line) */
+  const stag = 2 * Math.PI * (lane - r0), pt = lapPoint(T, lane, r.leg > 0 ? p * (D + stag) : stag + p * D);
+  if (rr !== lane) { const cx = Math.max(-T.HX, Math.min(T.HX, pt.x)), dx = pt.x - cx, L = Math.hypot(dx, pt.z) || 1, k = Math.max(0, L - (lane - rr)) / L; pt.x = cx + dx * k; pt.z *= k; }   /* then straight in toward the middle of the oval */
+  return { p, pt };
 }
 function packAt(id, idx, K) {   /* the middle of some runners (indexes into the race's list) at film time K: where a panning camera looks. { xch: i } is the baton exchange after leg i: the camera follows the two runners of leg i (both teams) up to the exchange and the two of leg i + 1 after it, blended so it never jumps. */
   if (idx.xch !== undefined) { const i = idx.xch, w = sm((K - ((i + 1) / 4 - 0.012)) / 0.024), A = packAt(id, [i, i + 4], K), B = packAt(id, [i + 1, i + 5], K); return [A[0] + (B[0] - A[0]) * w, 1.1, A[2] + (B[2] - A[2]) * w]; }
@@ -423,6 +441,8 @@ function tapeAt(P0, id, K, B) {
     const mk = (sgn) => { const piv = new THREE.Group(); piv.position.set(P0.tape.position.x, P0.tape.position.y, P0.tape.position.z + sgn * len / 2); const m = new THREE.Mesh(new THREE.BoxGeometry(g.width, g.height, len / 2), mat); m.position.z = -sgn * len / 4; m.userData.still = 'the finish tape, torn'; piv.add(m); G.add(piv); return piv; };
     P0.tapeG = G; P0.tapeA = mk(-1); P0.tapeB = mk(1); P0.tape.parent.add(G); G.visible = false;
   }
+  /* a relay crosses the line at every changeover: the tape is stretched only for the last leg (owner, 14 December 2026: "the final lap tape on every lap") */
+  if (/4 X 400/.test(B.ev) && K < 0.75) { P0.tape.visible = false; P0.tapeG.visible = false; P0.tapeBroke = false; return; }
   const breaks = B.win !== false, kw = winKOf(id), t = breaks && K > kw ? Math.min(1, (K - kw) / 0.03) : 0;
   if (t <= 0) { P0.tape.visible = true; P0.tapeG.visible = false; P0.tapeBroke = false; return; }
   P0.tape.visible = false; P0.tapeG.visible = true;
@@ -626,6 +646,23 @@ async function runAuto() {
 async function devTests() {
   if (!DEV) return;
   const q = new URLSearchParams(location.search);
+  /* the shared checks adapter every game hands the review tools (engine/checks.js wireChecks; tools/review/story-shots.mjs): next() does what the
+     story asks next as a player would, walking up to the person or the thing (owner, 14 December 2026: "standard like the others") */
+  const last = CHAPTERS.length - 1, face = (x, z) => { state.yaw = Math.atan2(-(x - state.x), -(z - state.z)); state.pitch = 0; };
+  wireChecks({
+    chapters: () => CHAPTERS.map((c) => ({ name: c.name, first: c.first })),
+    openChapter: (i) => { closeAll(); begin(); STARTS[i + 1](); },   /* as the Chapters list opens one */
+    chapterDone: (i) => i === last ? stage === 62 && !$('card').hidden : stage >= CHAPTERS[i + 1].first,
+    step: () => stage,
+    busy: () => !!(busy || fading || LS.on || screenBusy()),
+    next: () => {
+      if (busy || LS.on || talking) return '';
+      const pk = STORY.pick(); if (!pk) return '';
+      if (P[pk.id]) { const p = P[pk.id], at = standSpot({ x: p.x, z: p.z, ry: p.m.rotation.y }, () => false, Object.values(P).filter((o) => o !== p && o.m.visible)) || [p.x + 1.2, p.z]; [state.x, state.z] = at; face(p.x, p.z); startTalk(p); return 'talk ' + pk.id; }
+      if (ACTS[pk.id]) { [state.x, state.z] = ACTS[pk.id].at; lookAt(pk.id); return 'look ' + pk.id; }
+      return '';
+    },
+  });
   if (q.has('auto')) { runAuto(); return; }
   const test = q.get('test'); if (!test) return;
   const out = []; let n = 0; const all = test === 'all';

@@ -1,3 +1,4 @@
+import { screenBusy } from '../../../engine/story-next.js';
 import { handsOn } from '../../../engine/grip.js';
 import { dressChild } from '../../../engine/child-looks.js';
 import { sceneWarning } from '../../../engine/scene-warning.js';   /* every film starts through the shared scene card (off: it plays at once) */
@@ -635,7 +636,7 @@ function reviewHooks() {
     /* the last chapter ends on the "Mr Brown is finished" card; the others when the next chapter's first step is reached */
     chapterDone: (i) => { if (i === last && !$('card').hidden && /^Mr Brown is finished/.test($('ctitle').textContent)) ended = true; return i === last ? ended : stage >= CHAPTERS[i + 1].first; },
     step: () => stage,
-    busy: () => !!(busy || LS.on || ['look-on', 'ls-cine', 'cine'].some((c) => document.body.classList.contains(c))),
+    busy: () => !!(busy || LS.on || screenBusy()),
     next: () => {
       if (busy || LS.on || talking) return '';
       const pk = STORY.pick(); if (!pk) return '';

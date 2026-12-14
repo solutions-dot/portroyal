@@ -1,3 +1,4 @@
+import { screenBusy } from '../../../engine/story-next.js';
 import { dressHistoricalChild } from '../../../engine/child-looks.js';
 import { autoLook } from "../../../engine/auto-look.js";
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
@@ -1197,7 +1198,7 @@ function devViews() {
       openChapter: (ch) => beginChapter(ch),
       chapterDone: (ch) => stage >= DONE[ch],
       step: () => stage,
-      busy: () => !SG.on && !!(DIR.on || fading || frozen || FIGHT.on || ['look-on', 'ls-cine', 'cine'].some((c) => document.body.classList.contains(c))),
+      busy: () => !SG.on && !!(DIR.on || fading || frozen || FIGHT.on || screenBusy()),
       flicker: (o) => flickerProbe(undefined, o),
       next: () => {
         if (SG.on) { if (SG.ready) { SG.tap(SG.autoKey()); return 'horn'; } return ''; }

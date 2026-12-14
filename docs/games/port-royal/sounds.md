@@ -2,7 +2,7 @@
 
 Written 10 December 2026 from the code (`games/port-royal/src/main.js`, `engine/audio.js`, `engine/sfx.js`, `engine/look-sounds.js`, `engine/action-sound.js`) and the kit list (`node tools/audio/sfx-list.mjs`). It follows `docs/games/_sounds-template.md`. **Nobody has listened to any of it.** A row says "kit" or "engine" only where I read the line of code that plays it.
 
-**Coverage:** 46 moments: 10 engine, 25 kit, 9 code-made, 2 NOT WIRED (need an engine change), 1 MISSING, 1 stand-in. Wired on 10 December 2026, built and autoplayed, not listened to.
+**Coverage:** 46 moments: 11 engine, 25 kit, 9 code-made, 0 NOT WIRED, 0 MISSING, 2 stand-ins (14 December 2026: the walkers' steps and the sinking sand added, not listened to).
 
 How this game makes sound: one `audioTick` (`main.js:887`) sets the sea, surf, wind, room and crowd beds by place, and plays one-shots (gull, ship creak, hammer, tavern clink, hearth crackle, birds) on timers. The sea, wind and crowd beds also get a recorded loop under them from the engine (`setG` on those channels, `bedLayer` in `engine/audio.js`). Footsteps come from `floorKind()` (`main.js:881`). The game has no films, no doors that open (a place change is a cut), no animals and no `createAmbient` people. Violence rule: this game shows none (the earthquake only), so no cries or killing sounds are listed.
 
@@ -18,7 +18,7 @@ How this game makes sound: one `audioTick` (`main.js:887`) sets the sea, surf, w
 | Main street | a hammer on timber, now and then | kit | `hammer` | `hammer()` `main.js:906` (2 to 4 blows) |
 | New street, market (Grace's stall, Jews Street) | market crowd | engine | `crowd_walla` under a code-made crowd bed | `main.js:891` crowd bed when z > 11 |
 | New street, market | a marketplace, not just a crowd | engine | low `crowd_walla` under a code-made bed | owner, 10 December 2026: the market street holds only four or five people, so a market-crowd recording would be wrong; the bed is a low murmur (0.1) |
-| Main street and new street, the soldier, the constable, Mendes, Peter, Kofi walking | their footsteps on stone and sand | NOT WIRED (engine) | `step_stone`, `step_sand` | needs an engine change: this game's people walk in `STROLL`, not `crowd-steps.js` |
+| Main street and new street, the soldier, the constable, Mendes, Peter, Kofi walking | their footsteps on stone and sand | **engine** | `step_sand`, `step_wood` | Wired 14 December 2026: the soldier and the new street's strollers use the shared `walkerSteps` (engine/crowd-steps.js), as Kofi already did. Sand on the land, wood on the wharf; the strollers take the ground you walk on. |
 | Go into the tavern, back to the street | a door opening and shutting | kit | `door_open`, `door_close` | `sfx('door_open')` and `door_close` in the two exit actions, `main.js:806`, `807` |
 | Warehouse door, arriving and leaving | a door | kit | `door_open`, `door_close` | `beginWare` `main.js:1318`, `leaveWare` `main.js:1323` |
 | Tavern (The Turtle) | a room full of low talk | stand-in | `crowd_walla` | the engine crowd bed (0.3, `main.js:891`) is an outdoor walla; the kit also has `crowd_murmur`, which the engine cannot be told to use |
@@ -44,7 +44,7 @@ How this game makes sound: one `audioTick` (`main.js:887`) sets the sea, surf, w
 | Earthquake, calm and tremor | a low rumble that grows | code-made | none | `rumble()` `main.js:1046`, gain follows `Q.shake` |
 | Earthquake, the shocks | a deep recorded earth rumble under the code-made one | kit | `quake_loop` | `bedLoop('pr-quake', 'quake_loop', ...)` `main.js:1121`; stops at `main.js:1081` and `1099` |
 | Earthquake, houses and roofs coming down | a crash of buildings, at most once every 3.2 s | kit | `buildings_fall` | `debrisTick` `main.js:1038` |
-| Earthquake, "Swallowed" (the sand turns soft, you sink) | wet sand giving way, a sucking mud sound | **MISSING** | none | search: mud squelch, quicksand, wet sand collapse, CC0, 2 to 3 s. `bubble` is water bubbles and is not a good match |
+| Earthquake, "Swallowed" (the sand turns soft, you sink) | wet sand giving way, a sucking mud sound | **stand-in** | `mud_suck` | Added 14 December 2026: Gold Tape G39-14 "Rubber Plunger" (CC0), played twice as you sink. A plunger's suck, not real mud: replace it if a CC0 mud or quicksand recording turns up. Not yet listened to by a person. |
 | Earthquake, the sea rises over the wharf and you swim | splashes, water moving round you | kit | `splash`, `wave` | `toSea()` `main.js:1106` plays `splash` and `wave`; the sea scene repeats `wave` with the boat creak, `main.js:913` |
 | Earthquake, floating timber and crates | timber knocking and bobbing | kit | `wood_fall`, `thud` | `audioTick` `main.js:912`, placed at a random floating piece every 3 to 8 s |
 | Rescue boat, "Reach for the boat" | the boat's hull creaking and lapping | kit | `creak`, `wave` | `audioTick` `main.js:913`, placed at the boat every 4 to 10 s; still no oar sounds on purpose |
@@ -53,14 +53,14 @@ How this game makes sound: one `audioTick` (`main.js:887`) sets the sea, surf, w
 | The camp, "Look at the big tent" | sailcloth moving | kit | `cloth` | look sound `cloth`, `main.js:796` |
 | The camp, "Look across the water" | small waves on the shore | kit | `wave` | look sound `water`, `main.js:797`, `engine/look-sounds.js:23` |
 | Church yard (1739 and today) | a light wind and the sea far off | engine | `wind_breeze`, `sea_loop` | `yard` beds `main.js:895` |
-| Church yard | small birds | code-made | none (kit has no bird) | `chirp()` `main.js:904`, every 3 to 9 s |
+| Church yard | small birds | **kit** and code-made | `birds_day` | a recorded bird loop, low, under `chirp()` every 3 to 9 s (14 December 2026) |
 | Church yard, "Read the tombstone" | a chisel scrape on stone | code-made | none | look sound `stone`, `engine/look-sounds.js:34`, one noise burst; the kit has no stone-on-stone sound |
 | The End card | silence | engine | none | all beds are set to 0 while "The End" shows (`main.js:897`), on purpose |
 
 ## Missing sounds (to copy to docs/TODO.md, "Sound still to do", when the owner agrees)
 
-- **Mud or wet sand giving way** (the Swallowed moment): search "mud squelch" or "quicksand" or "wet sand collapse", CC0, 2 to 3 s.
-- **Small tropical birdsong** (church yard, one short call, several variants): search "tropical bird call", "small bird chirp", CC0, under 1 s each. `chirp()` is code-made.
+- ~~Mud or wet sand giving way~~: a stand-in, `mud_suck`, since 14 December 2026 (see Stand-ins).
+- ~~Small tropical birdsong~~: the kit's `birds_day` loop plays under the chirps since 14 December 2026.
 - **Stone chisel or scraping on a slab** (tombstone look): search "chisel on stone", CC0, 1 s.
 
 ## Stand-ins (the kit has something close, but not the real thing)
@@ -68,6 +68,7 @@ How this game makes sound: one `audioTick` (`main.js:887`) sets the sea, surf, w
 - Tavern chatter is `crowd_walla`, an outdoor crowd, played under the room. The kit has `crowd_murmur`, which is nearer an indoor room, but the engine picks the recording for the crowd bed itself.
 - The cannon is one recorded cannon (OpenGameArt "cannon fire", kit `cannon`). It was not checked against a 17th century gun, and the fort has several guns of different bore. It plays for all of them.
 - `ship_creak` and `hammer` are general recordings, not checked for the period.
+- The sinking sand is `mud_suck`, a rubber plunger's suck (Gold Tape G39-14), until a CC0 mud or quicksand recording is found.
 
 ## Checked
 

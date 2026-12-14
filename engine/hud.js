@@ -110,8 +110,30 @@ if (typeof document !== 'undefined') document.addEventListener('click', (e) => {
   if (el.closest('#start')) { jumped = false; return; }   /* Start begins the story at chapter 1 */
   const list = document.getElementById('chlist'), t = el.closest('#chlist > *');
   if (!list || !t || !list.contains(t)) return;
-  jumped = [...list.children].indexOf(t) > 0;
+  chapterJump([...list.children].indexOf(t));
 }, true);
+/* A chapter picked while the title screen is up: the game hides the title at once and its chapter card's black eases in over the game screen, so the
+   player saw the place, the buttons and the controls tip flash for half a second first (review, 14 December 2026: "look for backgrounds or chapters
+   glitching before this screen"). The title goes straight to black instead, and the black is handed over to the chapter's own card (#fade) once that
+   covers the screen; a chapter with no card lets it go after a short while. One cover serves every game. */
+function titleUp() { const t = document.getElementById('title'); if (!t || t.hidden) return false; const cs = getComputedStyle(t); return cs.display !== 'none' && cs.visibility !== 'hidden' && +cs.opacity > 0.05; }
+function coverFromTitle() {
+  if (document.getElementById('jumpCover')) return;
+  const c = document.createElement('div'); c.id = 'jumpCover'; c.setAttribute('aria-hidden', 'true');
+  c.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#120d08;pointer-events:none;opacity:1;transition:opacity .45s ease';
+  document.body.appendChild(c);
+  const t0 = performance.now(), go = () => { c.style.opacity = '0'; setTimeout(() => c.remove(), 500); };
+  const tick = () => { const f = document.getElementById('fade'), fs = f && !f.hidden ? getComputedStyle(f) : null;
+    if (fs && fs.display !== 'none' && +fs.opacity > 0.97) { c.remove(); return; }   /* the chapter's own black is up: hand over without a seam */
+    if (performance.now() - t0 > (f && f.classList.contains('on') ? 4000 : 1200)) { go(); return; } requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+}
+/* i: the chapter's place in the list. The Chapters list's clicks come here, and so does the review tools' openChapter (window.__chapterJump), so a review sees what a player sees */
+export function chapterJump(i) { jumped = i > 0; if (titleUp()) coverFromTitle(); }
+if (typeof window !== 'undefined') window.__chapterJump = chapterJump;
+/* a card, the chapter card or a film is in front: the controls tip, a passing note and the goal stay out of it (they showed through cards: review, 14 December 2026) */
+const QUIET_CSS = 'body:has(#card:not([hidden])) :is(#hint,#toast,#goal),body:has(#chcard:not([hidden])) :is(#hint,#toast,#goal),body:has(#fade.on) :is(#hint,#toast,#goal){opacity:0!important;pointer-events:none!important;transition:opacity .2s}';
+if (typeof document !== 'undefined' && !document.getElementById('hudQuietCss')) { const st = document.createElement('style'); st.id = 'hudQuietCss'; st.textContent = QUIET_CSS; (document.head || document.documentElement).appendChild(st); }
 const watchShown = new Set();
 export function onceWhenClear(key, fn) {
   if (jumped) return;

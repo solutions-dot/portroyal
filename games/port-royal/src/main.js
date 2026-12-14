@@ -810,7 +810,7 @@ TICKS.push((dt) => { if (!W.walk) return; if (state.place !== 'ware' || !abba.vi
 /* things you can walk up to and use */
 const ACTIONS = [
   ...['sugar', 'cocoa', 'logwood'].map((id, i) => ({ label: ['Look at the casks', 'Look at the sacks', 'Look at the red wood'][i], focusY: 0.75, r: 2.6, where: () => state.place === 'ware' && !state.unlocked.includes(id) && WGOODS[id], go: () => { wareMark[id].visible = false; closeLook(id, [WGOODS[id][0], 0.75, WGOODS[id][1]], { sound: 'wood', dist: 1.6 }).then(() => { unlock(id); wareGoal(); }); } })),
-  { label: 'Sit at the desk', r: 2.4, where: () => state.place === 'ware' && wareSeen() && !W.coins && [-258.6, 2.9], go: () => startConvo(COINS, () => { sfx('coins', { vol: 0.9 }); sfx('coins', { vol: 0.7, delay: 0.5, rate: 1.1 }); W.coins = true; abba.visible = true; ABBA.x = -250.2; ABBA.z = 0.4; abba.position.set(ABBA.x, 0, ABBA.z); W.walk = true; if (abba.userData.anim) abba.userData.anim.play('Walk'); toast('Abba has come in.'); wareGoal(); }) },
+  { label: 'Sit at the desk', r: 2.4, where: () => state.place === 'ware' && wareSeen() && !W.coins && [-258.6, 2.9], go: () => { state.x = -258.4; state.z = 2.9 - 1.0; state.yaw = Math.PI; state.pitch = -0.48; startConvo(COINS, () => { sfx('coins', { vol: 0.9 }); sfx('coins', { vol: 0.7, delay: 0.5, rate: 1.1 }); W.coins = true; abba.visible = true; ABBA.x = -250.2; ABBA.z = 0.4; abba.position.set(ABBA.x, 0, ABBA.z); W.walk = true; if (abba.userData.anim) abba.userData.anim.play('Walk'); toast('Abba has come in.'); wareGoal(); }); } },   /* you sit behind the desk and look down at the scale and the coins while you do the sum (it faced a bare wall: review, 14 December 2026) */
   { label: 'Talk to Abba', r: 3.0, where: () => state.place === 'ware' && W.coins && !W.walk && !W.talked && [ABBA.x, ABBA.z], go: () => startConvo(WARE1, () => { W.talked = true; const ac = abba.userData.anim; if (ac && CL.WaveSlow) ac.play('WaveSlow', true); setTimeout(() => { if (state.place === 'ware') { abba.visible = false; ABBA.x = 9999; toast('Abba goes out to the wharf.'); } }, 2600); wareGoal(); }) },
   { label: 'Read the letter', focus: [-258.5, 0.94, 3.15], r: 2.4, where: () => state.place === 'ware' && W.talked && [-258.6, 2.9], go: () => closeLook('letter', [-258.5, 0.94, 3.15], { lines: ['A letter lies open on the desk.'], sound: 'paper', view: { p: [-258.5, 1.47, 3.45], look: [-258.5, 0.94, 3.15], fov: 36 } }).then(readLetter) },
   { label: 'Talk to Abba', r: 3.2, where: () => state.place === 'after' && [ABBA.x, ABBA.z], go: () => { if (afterDone() && Q.aTalk) startConvo(AFTER2, stayOrGo); else startConvo(AFTER1, () => { Q.aTalk = true; afterGoal(); }); } },
@@ -892,8 +892,9 @@ function renderChapters() { const ul = $('chlist'); ul.replaceChildren();
   $('chteacher').setAttribute('aria-pressed',String(!!state.ch.all));$('chteacher').textContent='Unlock All';$('chteachernote').hidden=!state.ch.all; $('chreset').textContent = 'Restart'; $('chreset').dataset.armed = ''; }
 function openChapters() { closeJournal(); busy = true; keys.clear(); renderChapters(); $('chapters').hidden = false; const f = $('chlist').querySelector('button:not(:disabled)'); (f || $('chclose')).focus(); }
 function closeChapters() { if ($('chapters').hidden) return; $('chapters').hidden = true; busy = !$('card').hidden; if (state.started) canvas.focus(); }
-function playChapter(c) { if (c !== CHAPTERS[0] && !CLIPS_LATER.ok) { if (!CLIPS_LATER.asked) { CLIPS_LATER.asked = true; toast('Getting the chapter ready.'); wantAnimsLater(0).then(() => { CLIPS_LATER.ok = true; CLIPS_LATER.asked = false; playChapter(c); }, () => { CLIPS_LATER.ok = true; CLIPS_LATER.asked = false; playChapter(c); }); } return; }   /* a later chapter waits for its clips (anims_later.js), usually here long before */
-  const keepStraight = !startCard(); navGen++; $('chapters').hidden = true; busy = false; fbReset(); if (!state.started) startGame(); if (keepStraight) goingStraight(); c.go(); startCard(); }
+function playChapter(c) { goingStraight();   /* the black comes in at once, also while the chapter's clips are still being fetched below (the old place showed for a moment: review, 14 December 2026) */
+  if (c !== CHAPTERS[0] && !CLIPS_LATER.ok) { if (!CLIPS_LATER.asked) { CLIPS_LATER.asked = true; toast('Getting the chapter ready.'); wantAnimsLater(0).then(() => { CLIPS_LATER.ok = true; CLIPS_LATER.asked = false; playChapter(c); }, () => { CLIPS_LATER.ok = true; CLIPS_LATER.asked = false; playChapter(c); }); } return; }   /* a later chapter waits for its clips (anims_later.js), usually here long before */
+  startCard(); navGen++; $('chapters').hidden = true; busy = false; fbReset(); if (!state.started) startGame(); goingStraight(); c.go(); startCard(); }   /* a chapter picked from the list goes straight in: black, its title read, the place behind it. The Begin / Not now card it used to show sat over the place you were in (the 1690 wharf behind 1691) and asked again what the player had just chosen (review, 14 December 2026) */
 $('chclose').onclick = closeChapters; $('tchap').onclick = openChapters; $('jchap').onclick = openChapters;
 $('chteacher').onclick = () => { state.ch.all = !state.ch.all; saveGame(); renderChapters();$('chteacher').focus(); };
 function eraseAll() { try { localStorage.removeItem(SAVE_KEY); sessionStorage.setItem('pr-fresh', '1'); } catch (e) { /* ignore */ } location.reload(); }   /* the whole story again: the Reset button and the end screen's Start The Story Over */
@@ -930,6 +931,7 @@ function audioTick(t) { if (!AU.ctx || !state.started || t < auNext) return; auN
   if (!shaking && p === 'out' && !Q.ruin && state.x > X0 && state.x < X1 && t > hammerAt) { hammerAt = t + 5 + Math.random() * 8; hammer(); }
   if (p === 'in' && t > clinkAt) { clinkAt = t + 2.5 + Math.random() * 6; clink(); }
   /* recorded fire loops: the tavern hearth and the camp fire (10 December 2026, not listened to) */
+  bedLoop('place-birds', 'birds_day', birds ? 0.16 * BED_SCALE : 0, 0.8);   /* recorded day birds in the church yard, under the chirps (kit, as Eventide and Sangster) */
   bedLoop('pr-hearth', 'fire_loop', fire && !shaking ? 0.18 * BED_SCALE : 0, 0.8);
   { const dFire = p === 'after' ? Math.hypot(state.x - FX, state.z - FZ) : 99; bedLoop('pr-camp', 'fire_loop', dFire < 14 ? 0.3 * BED_SCALE * (1 - dFire / 14) : 0, 0.8); }
   /* the sea scene: timber and crates knocking, and the boat's hull creaking, now and then */
@@ -977,7 +979,8 @@ TICKS.push((dt) => { const S0 = SOLDIER, m = S0.m; if (!m) return;
     else if (blocked) { if (S0.walking) { S0.walking = false; if (ac) ac.rest(); } }
     else { if (!S0.walking) { S0.walking = true; if (ac) ac.play('Walk'); } const v = Math.min(d, 0.85 * dt); m.position.x += dx / d * v; m.position.z += dz / d * v; if (ac) ac.pace(0.85);
       let e = Math.atan2(dx, dz) - m.rotation.y; e = Math.atan2(Math.sin(e), Math.cos(e)); m.rotation.y += e * Math.min(1, dt * 6); } }
-  if (show && S0.pike) gripTick(m); });
+  if (show && S0.pike) gripTick(m);
+  S0.x = m.position.x; S0.z = m.position.z; walkerSteps(S0, show ? dt : 0, { px: state.x, pz: state.z, view: { yaw: state.yaw } }, { footKind: (x) => (x > SHORE ? 'wood' : 'sand') }); });   /* his boots near you (engine/crowd-steps.js) */
 /* ---------- the helper nudge: if the player stands still or the goal does not change for a while, the goal pops open and a gold arrow shows the way ---------- */
 const NUDGE_MAP = [   /* goal words -> the action (or place) that moves the story on */
   [/pier and into the town/, [18, 0]], [/Walk to the harbour/, [21, 0]], [/Fort Charles/, [14.6, -23]],
@@ -1140,7 +1143,7 @@ function quakeTick(dt, time) { Q.t += dt; const t = Q.t;
   else if (Q.phase === 'tremor') { Q.shake = t < 2.6 ? 0.22 * Math.sin(t / 2.6 * Math.PI) : 0; if (abba.userData.anim && CL.Terrified && abba.userData.anim.cur === abba.userData.anim.base && t > 0.6) abba.userData.anim.play('Terrified'); if (t > 4.6) { setPhase('main'); goalText = 'Run away from the houses!'; showGoal(); } }
   else if (Q.phase === 'main') { if (!Q.abbaHit && abba.visible && abba.userData.anim && CL.Scared) { Q.abbaHit = true; abba.userData.anim.play('Scared', true); }   /* she crouches and covers her head (she used to stagger and fall, which owner rule 4 does not allow in view) */ Q.shake = Math.min(1, t / 1.5); Q.T = t; sinkTown(t); const k = ease(t / 5); scene.fog.color.copy(HAZE).lerp(DUST, k); scene.fog.near = 70 - 62 * k; scene.fog.far = 900 - 830 * k; skyDust(k);
     if (t > 2.5 && abba.visible && !Q.abbaRun) { toast('Abba: \u201cRun! To the boats!\u201d'); if (runA) { Q.abbaRun = true; ABBA.x = 9999; const ac = abba.userData.anim; (ac ? ac.cur : idle).fadeOut(0.25); runA.reset().fadeIn(0.25).play(); { runA.timeScale = 1.3; Q.abbaV = 3.2; }   /* a natural running step, not the clip sped up 2.4 times to match her pace (owner, 6 December 2026: her run looked ridiculous) */ if (ac) { ac.cur = runA; ac.timer = 0; } } else abba.visible = false; }
-    if (t > 8.5) { setPhase('swallow'); goalText = 'The sand is pulling you down!'; showGoal(); } }
+    if (t > 8.5) { setPhase('swallow'); goalText = 'The sand is pulling you down!'; showGoal(); sfx('mud_suck', { vol: 0.9 }); sfx('mud_suck', { delay: 1.6, vol: 0.7, rate: 0.85 }); } }   /* the wet sand sucks you down (kit: Gold Tape rubber plunger, a stand-in) */
   else if (Q.phase === 'swallow') { Q.shake = 1; Q.T += dt; sinkTown(Q.T); const k = ease(t / 3.6); eyeY = 1.62 - 1.25 * k; moveSpeed = 2.7 * (1 - 0.9 * k); $('vig').style.opacity = k;
     if (t > 4 && $('card').hidden) { Q.shake = 0.3; card('Swallowed', ['The wet sand has gone soft, like mud. You sink up to your neck.', 'You cannot move. Then the ground shakes again!'], [{ t: 'Next', go: toSea }]); } }
   else if (Q.phase === 'sea') { const ts = t - rescueLen(); Q.shake = ts < 0 ? 0 : ts < 1.5 ? 0.6 * (1 - ts / 1.5) : (Math.sin(time * 0.5) > 0.96 ? 0.25 : 0); eyeY = seaLevel + 0.6 + Math.sin(time * 1.6) * 0.07;   /* the eye a little higher (owner: the view was too low to see who was in the boat) */
@@ -1810,7 +1813,8 @@ TICKS.push((dt) => {   /* the new street's people stroll, and stop to face you w
     if (d < 0.12) { u.i = (u.i + 1) % path.length; u.wait = 2 + Math.random() * 4; continue; }
     if (!u.walking) { u.walking = true; if (ac) ac.play('Walk'); }
     const v = Math.min(d, STROLL_V * dt); n.x += dx / d * v; n.z += dz / d * v; m.position.x = n.x; m.position.z = n.z; if (ac) ac.pace(STROLL_V);
-    let e = Math.atan2(dx, dz) - m.rotation.y; e = Math.atan2(Math.sin(e), Math.cos(e)); m.rotation.y += e * Math.min(1, dt * 6); } });
+    let e = Math.atan2(dx, dz) - m.rotation.y; e = Math.atan2(Math.sin(e), Math.cos(e)); m.rotation.y += e * Math.min(1, dt * 6); }
+  for (const n of NS_PEOPLE) if (STROLL[n.id] && n.st) { n.walking = n.st.walking; walkerSteps(n, dt, { px: state.x, pz: state.z, view: { yaw: state.yaw } }); } });   /* the strollers' feet near you, on the ground you walk on (engine/crowd-steps.js) */
 TICKS.push((dt) => { if (!NS.g) return; const show = !Q.on && !FB.on && (state.place === 'out'); NS.g.visible = show; if (!show) return; const t = performance.now() / 1000;
   for (const tu of NS.turtles) { const u = tu.userData; u.a += u.sp * dt; const st = t * 1.6 + u.ph, k = Math.sin(st);   /* green turtles 'fly' with both front flippers together */
     tu.position.set(Math.cos(u.a) * u.r * 1.2, -0.3 + Math.sin(st) * 0.025, Math.sin(u.a) * u.r); tu.rotation.set(Math.sin(st) * 0.05, Math.atan2(-1.2 * Math.sin(u.a), Math.cos(u.a)), Math.sin(t * 0.7 + u.ph) * 0.06);   /* head first, along the way it is swimming */
@@ -1884,6 +1888,20 @@ const WATCH = createWatch({
 });
 if (WATCH.on) TICKS.push((dt) => WATCH.tick(dt));
 
+/* autoAct(used, loose, log): the one thing the story asks next, done as the autoplayer does it (walk up and use it), for autoRun and for the
+   shared review adapter's next() (engine/checks.js wireChecks; owner, 14 December 2026: Port Royal gets the hook "as standard like the others").
+   Returns a short label, or '' when nothing is waiting. `loose` lets it take a way out when nothing else is offered. */
+function autoAct(used, loose, log = () => {}) {
+    const acts = ACTIONS.filter((a) => !!FB.on === !!a.fb).map((a) => [a, a.where()]).filter(([a, w]) => w && (used[a.label + '|' + goalText] || 0) < 1 && !/wharf/.test(a.label));
+    const EXIT = /back to the street|Go out|Leave|Go outside|Back to|Go home/i; const pref = acts.filter(([a]) => !EXIT.test(a.label)); const pickA = pref.length ? pref : (loose ? acts : []);
+    if (pickA.length) { const [a, w] = pickA[0]; used[a.label + '|' + goalText] = (used[a.label + '|' + goalText] || 0) + 1; state.x = w[0] + 0.7; state.z = w[1] + 0.2; if (FORT.ready && onSpit(state.x, state.z)) { try { state.fz = fz(state.x, state.z, state.fz) || state.fz; } catch (e) {} } log('do: ' + a.label + ' @' + w.map((v) => v.toFixed(1)).join(',')); a.go(); return 'do ' + a.label; }
+    /* walk-to goals the game checks by position */
+    if (/pier and into the town/.test(goalText)) { state.x = SHORE - 3; state.z = 0.3; return 'walk into the town'; }
+    if (Q.on && Q.phase === 'calm') { state.x = 10; state.z = 0.4; return 'walk to the street'; }
+    if (Q.on && /tremor|main|swallow/.test(Q.phase)) { Q.t += 1; if (Q.phase === 'main') { state.x = Math.min(state.x + 0.5, SHORE - 1); } }   /* headless draws few frames; move the quake clock on */
+    if (Q.on && Q.phase === 'sea' && Q.boat) { state.x = Q.boat.position.x + 1; state.z = Q.boat.position.z; return 'swim to the boat'; }
+  return '';
+}
 /* ---------- test-only autoplayer (?auto=<chapter>): follows what the game offers, logs it, and flags stalls ---------- */
 function autoRun(START, ONE, opts = {}) { return new Promise((resolve) => {   /* also used by ?test=all (checks.js): resolves with { ok, why, stalls, log } when the run ends */
   const AQ = { has: (k) => k === 'one' ? ONE : false }, used = {}, LOG = [], stallList = []; let pre = document.getElementById('autolog'); if (!pre && !opts.quiet) { pre = document.createElement('pre'); pre.id = 'autolog'; pre.hidden = true; document.body.appendChild(pre); }
@@ -1902,14 +1920,7 @@ function autoRun(START, ONE, opts = {}) { return new Promise((resolve) => {   /*
     if (!$('chapters').hidden || !$('journal')?.hidden) { $('chapters').hidden = true; closeJournal(); busy = false; return; }
     if (busy) return;
     if (CHAPTERS[chap].done() && performance.now() - lastMove > 4000) { log('chapter ' + chap + ' DONE'); if (++chap >= CHAPTERS.length || AQ.has('one')) { log('ALL DONE'); started = 'end'; return; } beginChapter(); return; }
-    const acts = ACTIONS.filter((a) => !!FB.on === !!a.fb).map((a) => [a, a.where()]).filter(([a, w]) => w && (used[a.label + '|' + goalText] || 0) < 1 && !/wharf/.test(a.label));
-    const EXIT = /back to the street|Go out|Leave|Go outside|Back to|Go home/i; const pref = acts.filter(([a]) => !EXIT.test(a.label)); const pickA = pref.length ? pref : (performance.now() - lastMove > 6000 ? acts : []);
-    if (pickA.length) { const [a, w] = pickA[0]; used[a.label + '|' + goalText] = (used[a.label + '|' + goalText] || 0) + 1; state.x = w[0] + 0.7; state.z = w[1] + 0.2; if (FORT.ready && onSpit(state.x, state.z)) { try { state.fz = fz(state.x, state.z, state.fz) || state.fz; } catch (e) {} } log('do: ' + a.label + ' @' + w.map((v) => v.toFixed(1)).join(',')); a.go(); lastMove = performance.now(); return; }
-    /* walk-to goals the game checks by position */
-    if (/pier and into the town/.test(goalText)) { state.x = SHORE - 3; state.z = 0.3; return; }
-    if (Q.on && Q.phase === 'calm') { state.x = 10; state.z = 0.4; return; }
-    if (Q.on && /tremor|main|swallow/.test(Q.phase)) { Q.t += 1; if (Q.phase === 'main') { state.x = Math.min(state.x + 0.5, SHORE - 1); } }   /* headless draws few frames; move the quake clock on */
-    if (Q.on && Q.phase === 'sea' && Q.boat) { state.x = Q.boat.position.x + 1; state.z = Q.boat.position.z; return; }
+    const did = autoAct(used, performance.now() - lastMove > 6000, log); if (did) { if (did.startsWith('do ')) lastMove = performance.now(); return; }
     if (performance.now() - lastMove > 20000) { stalls++; log('STALL #' + stalls + ' goal="' + goalText + '" place=' + state.place + ' phase=' + (Q.on ? Q.phase : '-') + ' pos=' + state.x.toFixed(1) + ',' + state.z.toFixed(1)); lastMove = performance.now(); for (const k in used) used[k] = 0; stallList.push('chapter ' + chap + ': goal "' + goalText + '" place ' + state.place); if (stalls >= 3) { log('giving up on chapter ' + chap); gaveUp++; if (++chap >= CHAPTERS.length || AQ.has('one')) { started = 'end'; return; } beginChapter(); } }
   }, 250);
 }); }
@@ -2063,8 +2074,8 @@ JOURNAL.push({ id: 'panama', title: 'The raid on Panama',
    table asks for the same people the chapter list does (fbIntro), and the story waits a moment for them if it must. */
 const fbWant = () => Promise.all([queued('morgan', 0), queued('gunner', 0), queued('buc1', 0), queued('buc2', 0), wantGaldy(0), wantAnimsLater(0)]);
 function fbHear() { if (people.morgan && galdy) { fbStart(); return; } if (FB.waiting) return; FB.waiting = true; toast('Getting Ned’s story ready.'); const go = () => setTimeout(() => { FB.waiting = false; fbStart(); }, 50); fbWant().then(go, go); }
-function fbIntro() { if (townReady && tavernReady && (!people.morgan || !galdy) && !FB.waiting) { FB.waiting = true; toast('Getting Ned’s story ready.'); Promise.all([queued('morgan', 0), queued('gunner', 0), queued('buc1', 0), queued('buc2', 0), wantGaldy(0), wantAnimsLater(0)]).then(() => setTimeout(() => { FB.waiting = false; fbIntro(); }, 50), () => { FB.waiting = false; toast('The town is still loading.'); }); return; }   /* Morgan is unpacked only when his story is wanted (engine/loader.js queued) */
-  if (!townReady || !tavernReady || !people.morgan || !galdy) { toast('The town is still loading.'); return; } closeJournal(); if (!startCard()) { titleFadeN($('fade'), '1670', 'Old Ned’s story, from 20 years ago. In it, you are young Ned, a ship’s boy.', fbStart); return; }   /* came straight on from the last chapter: the title fades in and out, no click (engine/chapter-end.js) */
+function fbIntro() { if (townReady && tavernReady && (!people.morgan || !galdy) && !FB.waiting) { FB.waiting = true; FB.straightAsked = !startCard();   /* a pick from the list goes straight in once the story is ready, not to the Begin card (the flag was gone by then: review, 14 December 2026) */ toast('Getting Ned’s story ready.'); Promise.all([queued('morgan', 0), queued('gunner', 0), queued('buc1', 0), queued('buc2', 0), wantGaldy(0), wantAnimsLater(0)]).then(() => setTimeout(() => { FB.waiting = false; FB.straight = FB.straightAsked; fbIntro(); }, 50), () => { FB.waiting = false; toast('The town is still loading.'); }); return; }   /* Morgan is unpacked only when his story is wanted (engine/loader.js queued) */
+  if (!townReady || !tavernReady || !people.morgan || !galdy) { toast('The town is still loading.'); return; } closeJournal(); const again = FB.straight; FB.straight = false; if (!startCard() || again) { titleFadeN($('fade'), '1670', 'Old Ned’s story, from 20 years ago. In it, you are young Ned, a ship’s boy.', fbStart); return; }   /* came straight on from the last chapter: the title fades in and out, no click (engine/chapter-end.js) */
   card('1670', ['This is old Ned’s story, from 20 years ago.', 'In it, you are young Ned, a ship’s boy.'], [{ t: 'Begin', go: () => { hideCard(); fbStart(); } }, { t: 'Not now', go: hideCard }]); }
 function clone(id, tint) { const keep = people[id].userData.anim, sw = people[id].userData.sword; delete people[id].userData.anim; delete people[id].userData.sword; const m = skClone(people[id]); people[id].userData.anim = keep; if (sw) people[id].userData.sword = sw; if (tint) m.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); o.material.color.setRGB(...tint); } }); return m; }
 const drillHalf = () => (CL.Sword1 ? CL.Sword1.duration / 2 : 1);
@@ -2556,7 +2567,7 @@ if (__DEV__) wireChecks({
   setPlace, playChapter, startGame, setGoalText: (t) => { goalText = t; }, showGoal, showHint, toast, startConvo, leaveTalk, endTalk, card, hideCard, openJournal, closeJournal, openChapters, closeChapters, setActionButton, saveGame, loadGame, applySave, chapterNow, fbReset, toSea: () => toSea(),
   raw: { fbStart: () => fbStart(), beginWare: () => beginWare(), beginQuake: () => beginQuake(), beginAfter: () => beginAfter(), toYard: () => toYard() },
   tick(dt) { const raf = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; try { checkTime = Math.max(checkTime, last) + dt * 1000; frame(checkTime, dt); } finally { window.requestAnimationFrame = raf; } },
-  autoRun, prep, model, animate, skClone, GULLS,
+  autoRun, autoAct, fbReset, prep, model, animate, skClone, GULLS,
 });
 hudTidy();   /* the toast keeps clear of the action button and wraps its words (engine/hud.js) */
 addRecap({ restart: eraseAll, items: [{ icon: '\uD83E\uDE99', label: 'Pieces of eight', page: 'coins', img: 'recap/coins.jpg' }, { icon: '\uD83C\uDF0A', label: 'The earthquake', page: 'quake', img: 'recap/quake.jpg' }, { icon: '\uD83E\uDEA6', label: 'The tombstone', page: 'stone', img: 'recap/stone.jpg' }], open: () => { hideCard(); openJournal(); }, title: 'The End', unlocked: () => state.unlocked });   /* three tappable journal pages on the last card (engine/recap.js) */

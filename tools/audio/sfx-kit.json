@@ -295,7 +295,7 @@
     "g39": {
       "archive": "GOLD_TAPE_39_Miscellaneous",
       "files": [
-        "G39-17-Flashbulb.mp3"
+        "G39-14-Rubber%20Plunger.mp3"
       ],
       "by": "USC Cinema and Sunset Editorial Collection, \"Gold Tape\" sound effects"
     },
@@ -2375,6 +2375,18 @@
           "ss": 10.5,
           "t": 6.5,
           "xf": 0.6
+        }
+      ]
+    },
+    "mud_suck": {
+      "vol": 0.7,
+      "v": [
+        {
+          "p": "g39",
+          "f": "G39-14-Rubber%20Plunger.mp3",
+          "ss": 4.0,
+          "t": 2.6,
+          "fo": 0.5
         }
       ]
     }

@@ -1,3 +1,4 @@
+import { screenBusy } from '../../../engine/story-next.js';
 import { createLookRequest } from "../../../engine/auto-look.js";
 import { offerNextChapter, nextLines } from '../../../engine/chapter-end.js';
 import { matureLook } from '../../../engine/look.js';
@@ -453,7 +454,7 @@ async function devViews() {
       openChapter: (i) => { done.delete(i); shown = ''; opening = true; Promise.resolve(startChapter(CHAPTERS[i].id)).finally(() => { opening = false; }); },
       chapterDone: (i) => done.has(i),
       step: stepNow_,
-      busy: () => !!(opening || FILM.on || (FIGHT.on && !FIGHT.ended) || vis('fightload') || ['ls-cine', 'look-on', 'cine'].some((c) => document.body.classList.contains(c))),
+      busy: () => !!(opening || FILM.on || (FIGHT.on && !FIGHT.ended) || vis('fightload') || screenBusy()),
       flicker: (o) => flickerProbe(undefined, o),
       next: () => {
         if (vis('aftercard')) { if (shown !== 'after') { shown = 'after'; return 'show the after card'; } done.add(idx(5)); return ''; }

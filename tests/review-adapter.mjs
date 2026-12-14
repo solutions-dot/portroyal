@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { standSpot } from '../engine/placement.js';
 
-const NOT_YET = ['bog-walk', 'helsinki-1952', 'independence'];
+const NOT_YET = ['bog-walk', 'independence'];
 
 test('standSpot: in front of the person, clear of walls and other people', () => {
   const n = { x: 0, z: 0, ry: 0 }, open = () => false;
@@ -26,6 +26,9 @@ test('every game hands out the shared checks adapter (window.__adapter)', () => 
   for (const g of games) {
     if (NOT_YET.includes(g)) { assert.ok(!wired(src(g)), `${g} now wires the adapter: take it off NOT_YET in tests/review-adapter.mjs`); continue; }
     assert.ok(wired(src(g)), `${g} does not hand out the checks adapter (engine/checks.js wireChecks)`);
+    /* the hook the review tools drive (tools/review/story-shots.mjs): every wired game also says what the story asks next (owner, 14 December 2026:
+       Port Royal had its own autoplayer and no hook, "it needs one as standard like the others") */
+    assert.ok(/storyNext\(|\bnext:\s*(\(|async)|\.next\s*=\s*(\(|async)/.test(src(g)), `${g}: its checks adapter has no next() for the review tools (engine/checks.js wireChecks)`);
   }
   assert.ok(!/window\.__EV\b/.test(src('eventide')), 'Eventide drives its review tools through the shared adapter, not a handle of its own');
 });
@@ -35,7 +38,7 @@ test('every game built on the shared step tables gives review tools next() and b
   let n = 0;
   for (const g of games) {
     const s = readFileSync(`games/${g}/src/dev.js`, 'utf8');
-    if (!/needList\(row\)\.find/.test(s)) continue;   /* the step-table autoplayer */
+    if (!/needList\((row|step)\)\.find/.test(s)) continue;   /* the step-table autoplayer */
     n++; assert.ok(/storyNext\(A, STEPS\)/.test(s), `${g}: add Object.assign(A.checkAdapter, storyNext(A, STEPS)) in dev.js (engine/story-next.js)`);
   }
   assert.ok(n >= 14, 'the step-table games are found');

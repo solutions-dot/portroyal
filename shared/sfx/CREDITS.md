@@ -363,6 +363,7 @@ Page: https://archive.org/details/GOLD_TAPE_35_Gun_Shots. Licence: CC0 1.0.
 Page: https://archive.org/details/GOLD_TAPE_39_Miscellaneous. Licence: CC0 1.0.
 
 - `G39-17-Flashbulb.mp3`, used for flashbulb
+- `G39-14-Rubber Plunger.mp3`, used for mud_suck
 
 ## GOLD_TAPE_40_Motors (USC Cinema and Sunset Editorial Collection, "Gold Tape" sound effects)
 

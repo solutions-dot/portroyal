@@ -7,15 +7,15 @@
 export const CAST = {
   bennett: { who: 'Mr Bennett', base: 'sel_crowdman66', at: [-14, 9.5], face: Math.PI * 0.5, idle: 'IdleM', scale: 1, sex: 'm' },          /* a school coach, fictional */
   lloyd: { who: 'Lloyd', base: 'sel_boy66', at: [-11.5, 8.0], face: Math.PI * 0.6, idle: 'Idle', scale: 0.9, sex: 'm' },                      /* a school runner, fictional */
-  hollis: { who: 'Mr Hollis', base: 'sel_crowdman66_b_crowd', at: [-13, 8.5], face: Math.PI * 0.5, idle: 'IdleM', scale: 1, sex: 'm', hatDrop: 0.035 },     /* the club trainer at the London ground, fictional */
-  pryce: { who: 'Mr Pryce', base: 'sel_crowdman66_c_crowd', at: [-30, 14.2], face: Math.PI * 0.5, idle: 'IdleM', scale: 1, sex: 'm' },      /* the team's steward, fictional */
+  hollis: { who: 'Mr Hollis', base: 'man_shirt', hide: ['Cap'], at: [-13, 8.5], face: Math.PI * 0.5, idle: 'IdleM', scale: 1, sex: 'm' },   /* Kendal's man in shirt and waistcoat, with a face, so his mouth moves with his voice (14 December 2026: the crowd copy he had has no face) */     /* the club trainer at the London ground, fictional */
+  pryce: { who: 'Mr Pryce', base: 'man_suit', hide: ['Cap', 'TopHat'], at: [-30, 14.2], face: Math.PI * 0.5, idle: 'IdleM', scale: 1, sex: 'm' },   /* Kendal's man in a suit and trilby, with a face (14 December 2026) */      /* the team's steward, fictional */
   wint: { who: 'Arthur Wint', base: 'hs_runner_a', run: 7, at: [-30, 14], face: Math.PI * 0.5, idle: 'IdleM', scale: 1.08, sex: 'm', real: true },
   laing: { who: 'Leslie Laing', base: 'hs_runner_b', run: 3, at: [-6, 5], face: 0, idle: 'IdleM', scale: 1, sex: 'm', real: true },
   mckenley: { who: 'Herb McKenley', base: 'hs_runner_a', run: 0, at: [-3, 5.4], face: 0.2, idle: 'IdleM', scale: 1, sex: 'm', real: true },
   rhoden: { who: 'George Rhoden', base: 'hs_runner_c', run: 4, at: [1, 5.2], face: -0.2, idle: 'IdleM', scale: 1, sex: 'm', real: true },
   aarne: { who: 'Aarne', base: 'sel_boy66_crowd', at: [-12, 5.8], face: 0, idle: 'Idle', scale: 0.86, sex: 'm' },                             /* a Finnish boy at the village, fictional */
   jada: { who: 'Jada', base: 'sel_girl66_crowd', at: [-30, 14], face: Math.PI * 0.5, idle: 'Idle', scale: 0.92, sex: 'f' },                    /* a school runner in Kingston today, fictional */
-  champ: { who: 'Mr Clarke', base: 'sel_crowdman66_d_crowd', at: [-26, 19.4], face: Math.PI * 0.5, idle: 'IdleM', scale: 1, sex: 'm' },     /* a Champs official, fictional */
+  champ: { who: 'Mr Clarke', base: 'man2025', hide: ['Cap', 'Hat', 'Chain'], at: [-26, 19.4], face: Math.PI * 0.5, idle: 'IdleM', scale: 1, sex: 'm' },     /* a Champs official, fictional */
 };
 export const NAMES = Object.fromEntries(Object.entries(CAST).map(([k, c]) => [k, c.who]));
 export const PEOPLE = NAMES;
