@@ -349,7 +349,7 @@ function river() {
   const noon = (k, g) => { noonK = k; glintK = g; };
   Q.tickers.push((t) => {
     shafts.set(t, (noonK - 0.3) * 0.6);
-    rings.set(t, 0.4 * (1 - noonK) + 0.12, 1 - noonK * 0.8);
+    rings.set(t, 0.4 * (1 - noonK) + 0.12 + 0.48 * glintK, 1 - noonK * 0.8 + glintK);
     glints.set(t, 0.2 + glintK);
     deep.set(glintK * (0.5 + 0.25 * Math.sin(t * 2.3)), 1);
     table.visible = glintK > 0.02;
@@ -676,23 +676,31 @@ function hole() {
   const splash = ripples(Q.group, { x: HC[0], z: HC[1], y: HW + 0.03, n: 6, maxR: HR * 0.9, period: 3 });
   const drops = motes(Q.group, { n: 60, min: [HC[0] - 1, HW, HC[1] - 1], max: [HC[0] + 1, HW + 0.4, HC[1] + 1], rise: 1.6, size: 0.09, color: 0xe8fbff, speed: 0.5, seed: 11 });
   const SPAN = ["xa_mendez", "xa_sailor_c", "xa_sailor2"], GUARD = ["xa_sailor"];
-  let splashT = -1;
-  Q.tickers.push((t) => { if (splashT >= 0) { const e = performance.now() / 1000 - splashT; splash.set(e, Math.max(0, 1 - e / 7)); drops.set(e, Math.max(0, 1 - e / 2)); } });
+  // Solve the smooth descent for the instant the table feet touch water.
+  let lo = 9, hi = 19;
+  const lowered = t => 4.2 - span(t, 9, 19) * (4.2 - (HW - 1.2));
+  for (let i = 0; i < 15; i++) {
+    const mid = (lo + hi) / 2;
+    if (lowered(mid) - 0.95 > HW) lo = mid;
+    else hi = mid;
+  }
   Q.films.hole = (t) => {
     const folk = taleFolk(Q, SPAN), guard = taleFolk(Q, GUARD);
-    if (t < 0) { frame.visible = false; showFolk(folk, false); showFolk(guard, false); guard.forEach((n) => spirit(n, 0)); splashT = -1; splash.set(0, 0); drops.set(0, 0); lightBeat(null); glowK = 0.4; return; }
+    if (t < 0) { frame.visible = false; showFolk(folk, false); showFolk(guard, false); guard.forEach((n) => spirit(n, 0)); splash.set(0, 0); drops.set(0, 0); lightBeat(null); glowK = 0.4; return; }
     frame.visible = true;
     showFolk(folk, t < 22);
     showFolk(guard, t < 23 || t > 25.5);
     guard.forEach((n) => spirit(n, t > 25.5 ? 1 : 0));
     if (t > 21.8 && t < 22) lightBeat("cold", 2);
-    const y = 4.2 - span(t, 9, 19) * (4.2 - (HW - 1.2));
+    const y = lowered(t);
     table.position.set(apex[0], y - 0.95, apex[2]);
     table.rotation.y = t * 0.3;
     table.visible = t < 19.5;
     stretch(rope, apex, [apex[0], y, apex[2]]);
     rope.visible = t < 19.5;
-    if (t >= 17.6 && splashT < 0) splashT = performance.now() / 1000;
+    const age = t - hi;
+    splash.impact(age, 0.7);
+    drops.set(Math.max(0, age), age < 0 ? 0 : Math.max(0, 1 - age / 1.6));
     glowK = 0.4 + span(t, 17, 18) * 0.8 * (1 - span(t, 20, 26));
   };
   Q.enter = () => { showFolk(taleFolk(Q, [...SPAN, ...GUARD]), false); };
@@ -852,10 +860,13 @@ function bank() {
   /* order the count down one column, then the other */
   const order = [0, 2, 4, 6, 8, 10, 1, 3, 5, 7, 9, 11];
   Q.reveal.count = (k) => { const n = Math.floor(+k * 12.999); order.forEach((j, i) => { nums[j].visible = +k > 0 && +k < 1 && i < n; }); };
-  let noonK = 0, riseK = 0, tableT = 0;
+  let noonK = 0, riseK = 0, tableT = 0, filmTime = -1;
   const pose = (t) => {
     shafts.set(t, noonK * 0.5 + riseK * 0.6);
-    rings.set(t, 0.2 * (1 - noonK) + riseK * 0.45, 1 - noonK * 0.85 + riseK * 1.4);
+    // The 1.32 m high tabletop breaks through on ascent, then the feet hit on descent.
+    if (filmTime >= 33.9) rings.impact(filmTime - 33.9, 1.32, 1, 0.65);
+    else if (filmTime >= 25.43) rings.impact(filmTime - 25.43, 1.32, 0.78, 0.65);
+    else rings.set(t, 0.2 * (1 - noonK), 1 - noonK * 0.85);
     glints.set(t, riseK * 1.2);
     drips.set(t, riseK);
     halo.set(riseK * (0.65 + 0.2 * Math.sin(t * 3)), 1 + riseK * 0.3);
@@ -870,6 +881,7 @@ function bank() {
   Q.reveal.after = (k) => { noonK = 0; riseK = 0; rings.set(performance.now() / 1000, 0.6 * (1 - span(k, 0, 1))); };
   const DIVERS = ["sp_docker", "sp_docker2", "sp_ben"];
   Q.films.rise = (t) => {
+    filmTime = t;
     if (t < 0) { noonK = 0; riseK = 0; tableT = 0; pull = 0; tight = 0; layChain(); lightBeat(null); return; }
     tight = span(t, 12.5, 15) * (1 - span(t, 38, 40) * 0.6);
     noonK = span(t, 19, 23);

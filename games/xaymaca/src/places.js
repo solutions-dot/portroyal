@@ -156,13 +156,13 @@ function floatBoat(Q, canoe, { water, sea = null, ground = null, edge = Infinity
   let prevT = null;
   const seed = Q.posers ? Q.posers.length : 0;
   (Q.posers || (Q.posers = [])).push((t) => {
-    const x = canoe.position.x, z = canoe.position.z, k = canoe.userData.afloat ?? (edge === Infinity ? 1 : sm((edge + 0.5 - z) / 1.0));   /* 0 on the sand, 1 in the water (a scene may say: userData.afloat) */
-    const fx = Math.cos(canoe.rotation.y) * L * 0.35, fz = -Math.sin(canoe.rotation.y) * L * 0.35;   /* toward the bow */
-    const h = (px, pz) => (sea ? sea.height(px, pz, t) : water + Math.sin(t * 1.3 + seed) * bob);
-    const hm = h(x, z), hb = h(x + fx, z + fz), hs = h(x - fx, z - fz);
-    const afloat = hm - DR;
-    canoe.position.y = ground === null ? afloat : ground + (afloat - ground) * k;
-    canoe.rotation.z = k * Math.atan2(hb - hs, L * 0.7);   /* the bow lifts on the swell and dips after it */
+    const z = canoe.position.z, k = canoe.userData.afloat ?? (edge === Infinity ? 1 : sm((edge + 0.5 - z) / 1.0));   /* 0 on the sand, 1 in the water (a scene may say: userData.afloat) */
+    if (sea) {
+      sea.ride(canoe, L, hull.userData.beam || 1, -DR);
+      canoe.rotation.x *= k;
+      canoe.rotation.z *= k;
+    } else canoe.position.y = water - DR + Math.sin(t * 1.3 + seed) * bob;
+    if (ground !== null) canoe.position.y = ground + (canoe.position.y - ground) * k;
     const dt = prevT === null ? 0 : Math.abs(t - prevT); prevT = t;
     const moved = Math.hypot(canoe.position.x - last.x, canoe.position.z - last.z); last.copy(canoe.position);
     const speed = dt > 0 && dt < 0.5 ? Math.min(1, moved / dt / 2.2) : 0;   /* about 2 m a second is full speed */
@@ -584,6 +584,7 @@ function maima({ night = false } = {}) {
   const shipHome = ships.map((s) => [s.position.clone(), s.rotation.y]);   /* turned bow to the beach, local +x is west: each ship is propped on its outer side only, the two lean on each other */
   /* the rescue ship of June 1504, anchored off the wrecks (shown in chapter 6) */
   const rescue = add(Q, dyn(far(X.caravel({ aground: false, sails: true }))), 14, -230, BAY.y + 1.3, Math.PI * 0.55);
+  (Q.posers ||= []).push(() => { if (rescue.visible) sea.ride(rescue, 6.4, 21, 1.3); });
   shipWater(Q, rescue, { water: BAY.y, sea, foam: night ? 0x55607a : 0xffffff });
   rescue.visible = false;
   /* her crew and the men going home, at the rails and down the deck (owner, 29 November 2026: "no men are on the boat in the new ship that is sent",

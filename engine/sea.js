@@ -118,7 +118,7 @@ function seaLook(mat, o) {
       w += `{ float ph = dot(sp, vec2(${s.dx.toFixed(5)}, ${s.dz.toFixed(5)})) + uT * ${s.w.toFixed(5)}; float a = ${s.a.toFixed(4)} * amp; sh_ += sin(ph) * a; float c = cos(ph) * a; sgx += c * ${s.dx.toFixed(5)}; sgz += c * ${s.dz.toFixed(5)}; }\n`;
     }
     sh.vertexShader = sh.vertexShader
-      .replace("#include <common>", "#include <common>\nuniform float uT, uSwell, uHalf;\nuniform vec2 uOff;\nvarying vec2 vSeaP;")
+      .replace("#include <common>", "#include <common>\nuniform float uT, uSwell, uHalf;\nuniform vec2 uOff;\nvarying vec2 vSeaP; varying float vLift;")
       .replace(
         "#include <beginnormal_vertex>",
         n
@@ -132,9 +132,9 @@ vec3 objectTangent = vec3(tangent.xyz);
           : "#include <beginnormal_vertex>",
       )
       .replace("#include <begin_vertex>", n ? "vec3 transformed = vec3(position.x, position.y + sh_, position.z);" : "#include <begin_vertex>")
-      .replace("#include <project_vertex>", "#include <project_vertex>\nvSeaP = (modelMatrix * vec4(transformed, 1.0)).xz;");
+      .replace("#include <project_vertex>", "#include <project_vertex>\nvLift = transformed.y - position.y; vSeaP = (modelMatrix * vec4(transformed, 1.0)).xz;");
     sh.fragmentShader = (o.lite ? "#define SEA_LITE\n" : "") + sh.fragmentShader
-      .replace("#include <common>", "#include <common>\nuniform float uT, uRefl, uRip;\nuniform vec3 uDeep, uSky;\nuniform sampler2D uSeaN;\nvarying vec2 vSeaP;")
+      .replace("#include <common>", "#include <common>\nuniform float uT, uRefl, uRip;\nuniform vec3 uDeep, uSky;\nuniform sampler2D uSeaN;\nvarying vec2 vSeaP; varying float vLift;")
       .replace(
         "#include <normal_fragment_maps>",
         `float sDist = length(vViewPosition), sNear = 1.0 - smoothstep(12.0, 220.0, sDist);
@@ -150,8 +150,13 @@ vec2 sxy = (n1 * 0.45 * mix(0.3, 1.0, sNear) + n2 * 0.6) * uRip * mix(0.4, 1.0, 
 normal = normalize(normal + viewMatrix[0].xyz * sxy.x - viewMatrix[2].xyz * sxy.y);
 float sNV = clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), sG = 1.0 - sNV, sG2 = sG * sG;
 float sFres = 0.02 + 0.98 * sG2 * sG2 * sG;
-diffuseColor.rgb = mix(uDeep, diffuseColor.rgb, sG2);
-roughnessFactor = mix(roughnessFactor * 1.7, roughnessFactor * 0.65, sNear);`,
+// Light through the crests, darker troughs and short, broken caps.
+float lift = smoothstep(-0.095, 0.11, vLift);
+float cap = smoothstep(0.075, 0.135, vLift) * smoothstep(0.03, 0.17, sxy.x + sxy.y) * sNear;
+diffuseColor.rgb = mix(uDeep, diffuseColor.rgb, clamp(sG2 + 0.48 * (lift - 0.46), 0.0, 1.0));
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.68, 0.86, 0.88), cap * 0.74);
+sFres = min(1.0, sFres + 0.24 * sG2);
+roughnessFactor = mix(roughnessFactor * 1.7, roughnessFactor * 0.78, sNear);`,
       )
       .replace(
         "#include <fog_fragment>",
@@ -179,7 +184,7 @@ export function createSea(parent, { kind = "caribbean", y = -2.1, at = [0, -40],
   seaLook(farMat, { deep: W.deep, refl: W.refl, rip, lite: true });   /* far off, one ripple read is enough */
   const fa = farAt || at, farM = new THREE.Mesh(new THREE.PlaneGeometry(far, far), farMat);
   farM.rotation.x = -Math.PI / 2; farM.position.set(fa[0], y - farDrop, fa[1]); farM.userData.noBatch = true; farM.userData.water = true; farM.name = "sea far"; parent.add(farM);
-  const seg = phone ? 40 : 60, wg = new THREE.PlaneGeometry(size, size, seg, seg); wg.rotateX(-Math.PI / 2);
+  const seg = phone ? 40 : 96, wg = new THREE.PlaneGeometry(size, size, seg, seg); wg.rotateX(-Math.PI / 2);
   const near = new THREE.Mesh(wg, mat); near.position.set(at[0], y, at[1]); near.userData.noBatch = true; near.userData.water = true; near.renderOrder = 2; near.name = "sea"; parent.add(near);
   const foams = [];
   for (const [x0, z0, x1, z1] of edges) {
@@ -200,6 +205,27 @@ export function createSea(parent, { kind = "caribbean", y = -2.1, at = [0, -40],
       let h = 0;
       for (const s of waves) h += Math.sin(x * s.dx + z * s.dz + t * s.w) * s.a;
       return level + h * amp;
+    },
+    // Sample in the hull frame. Limit the lever arm on long hulls and
+    // damp their response so the ends never seesaw through the quay.
+    ride(ship, spanX, spanZ, offset = 0, gain = 1) {
+      const { x, z } = ship.position, yaw = ship.rotation.y;
+      const c = Math.cos(yaw), d = Math.sin(yaw), t = Math.max(0, last);
+      const a = Math.min(5, spanX * 0.37), b = Math.min(5, spanZ * 0.45);
+      const front = S.height(x + c*a, z - d*a, t), back = S.height(x - c*a, z + d*a, t);
+      const right = S.height(x + d*b, z + c*b, t), left = S.height(x - d*b, z - c*b, t);
+      const h = (front + back + right + left + 2*S.height(x, z, t)) / 6;
+      ship.position.y = level + offset + gain * (h - level);
+      ship.rotation.set((left - right) * gain / spanZ, yaw, (front - back) * gain / spanX, "YXZ");
+    },
+    // Drift about a fixed berth, never integrate offsets from the previous frame.
+    moor(ship, spanX, spanZ, offset = 0) {
+      const home = ship.userData.berth ||= [ship.position.x, ship.position.z, ship.rotation.y];
+      const phase = (reduced ? 0 : last) * 0.57 + home[1];
+      ship.position.x = home[0] + 0.045 * Math.sin(phase);
+      ship.position.z = home[1] + 0.024 * Math.sin(phase * 1.27);
+      ship.rotation.y = home[2] + 0.075 / Math.max(spanX, spanZ) * Math.sin(phase * 0.83);
+      S.ride(ship, spanX, spanZ, offset);
     },
     setLevel(v) { if (v === level) return; level = v; near.position.y = v; },
     tick(t, self) {
@@ -233,6 +259,7 @@ export function makeWake(L = 152, B = 20) {
   const g = new THREE.Group(),
     t = foam();
   const trail = new THREE.Mesh(new THREE.PlaneGeometry(160, B * 1.6, 1, 1), new THREE.MeshBasicMaterial({ map: wakeTex(), transparent: true, depthWrite: false, opacity: 0.8 }));
+  // Keep the widening foam envelope fixed to the stern. Bow foam streams aft.
   trail.rotation.x = -Math.PI / 2;
   trail.position.set(-L / 2 - 78, 0.08, 0);
   g.add(trail);
@@ -253,9 +280,16 @@ export function makeWake(L = 152, B = 20) {
   });
   g.userData.tick = (time, strength) => {
     g.visible = strength > 0.02;
+    if (g.parent) {
+      g.rotation.set(-g.parent.rotation.x, 0, -g.parent.rotation.z, "ZXY");
+    }
     g.children.forEach((c, i) => {
       c.material.opacity = (i ? 0.85 : 0.75) * Math.min(1, strength);
-      if (c.material.map) c.material.map.offset.x = i ? -time * 0.25 * strength : time * 0.04 * strength;
+      if (i) c.material.map.offset.x = time * 0.25;
+      else {
+        c.scale.y = 0.85 + 0.15 * strength + 0.04 * Math.sin(time * 1.7);
+        c.material.opacity *= 0.91 + 0.09 * Math.sin(time * 2.1);
+      }
     });
   };
   return g;

@@ -1,3 +1,5 @@
+import { fitCoats } from './coat-fit.js';
+import { dressPeriodCast } from './period-trim.js';
 /* engine/loader.js: models are packed as base64 inside small .js files (models/<name>.js) so the game
    works on hosts that will not serve .glb. tools/pack_models.py makes them. See docs/PIPELINE.md. */
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -39,7 +41,7 @@ function unpack(s) { if (typeof Uint8Array.fromBase64 === 'function') return Uin
    is marked hidden in its file (tools/people/face.mjs) and starts hidden here, so it costs nothing to draw while nobody speaks */
 function asleep(g) { g.scene.traverse((o) => { if (o.userData && o.userData.hidden) o.visible = false; }); return g; }
 /* the garment repairs every body gets as it loads (engine/clothfix.js; docs/ENGINE.md, "Garment fixes at load"); the review sheets call it too */
-export function repairGarments(g, n) { g.scene.traverse((o) => { if (o.isMesh) o.geometry.userData.model = n; }); applyClothFixes(g.scene, FIXES[n]); relaxRims(g.scene, 2, TEETH[n]); hideCovered(g.scene, HIDE[n]); return g; }
+export function repairGarments(g, n) { g.scene.traverse((o) => { if (o.isMesh) o.geometry.userData.model = n; }); applyClothFixes(g.scene, FIXES[n]); relaxRims(g.scene, 2, TEETH[n]); hideCovered(g.scene, HIDE[n]); fitCoats(g.scene, n); dressPeriodCast(g, n); return g; }
 /* Glass that light passes through (a model's KHR_materials_transmission: Eventide's car windows and tail lights) makes three.js draw every solid thing
    in the place a second time each frame, into a picture the glass can show. On a phone that was 211 of Eventide's 504 calls (8 December 2026). Such
    glass is drawn as ordinary see-through glass instead: the same colour and shine, letting through as much as it did. */

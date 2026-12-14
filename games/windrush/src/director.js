@@ -130,8 +130,7 @@ export function createDirector({ camera, world, finish, read, fast = false, redu
       const course = Math.atan2(-(z2 - z), x2 - x), w = Math.min(1, Math.max(0, (speed - 0.15) / 1.2));
       let dr = course - ry; dr = Math.atan2(Math.sin(dr), Math.cos(dr));
       s.rotation.y = ry + (Math.abs(dr) < Math.PI / 2 ? dr * w : 0);   /* going astern, she keeps the keyed heading */
-      s.position.y = (Q.sea ? Q.sea.level : -2.1) + Math.sin(t * 0.8) * 0.05;
-      s.rotation.z = Math.sin(t * 0.45) * 0.004;
+      Q.sea?.ride(s, 152, 20);
       if (Q.props.wake) Q.props.wake.userData.tick(t, Math.min(1, speed / 3));
       shipSound(Math.min(1, speed / 3));   /* the engine beat and the wash of her wake (engine/sfx.js) */
       if (Q.props.gangway) Q.props.gangway.visible = speed < 0.05 && Math.hypot(x - Q.props.shipHome.x, z - Q.props.shipHome.z) < 0.5;

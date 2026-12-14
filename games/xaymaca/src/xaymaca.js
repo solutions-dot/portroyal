@@ -362,6 +362,7 @@ export function caravel({ aground = true, sails = !aground, seed = 1, shores = [
     /* sails gone; a strip of old canvas still bent to the main yard, torn */
     const t = mesh(new THREE.PlaneGeometry(3.2, 1.2, 6, 2), M.sailOld(), -1.2, mainTop - 2.7, mz + 0.05, g);
     t.rotation.z = 0.08;
+    flutter(t, { kind: "sail", free: "down", amp: 0.09 });
   }
   if (aground) {
     /* straw roofs over the waist and on the castles: ridged sheds on poles */

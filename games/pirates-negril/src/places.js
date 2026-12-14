@@ -228,7 +228,7 @@ function deck({ night = false } = {}) {
     Q.walls.push([h, z, 3.6, z + 0.5], [-3.6, z, -h, z + 0.5]);
   }
   Q.walls.push([-3.6, 8.75, 3.6, 9.6]);
-  const sea = createSea(Q.group, { kind: "caribbean", y: SEA, at: [0, 0], swell: 0.5 });
+  const sea = createSea(Q.group, { kind: "caribbean", y: SEA, at: [95, 0], swell: 0.5 });
   Q.tickers.push((t) => sea.tick && sea.tick(t));
   /* Jamaica's north coast to starboard: a low green shore with the hills behind */
   ranges(Q, { centre: 0, spread: 2.3, y: SEA, seed: 21, green: 0x44703e, haze: night ? 0x1c2638 : 0xd9c9a8, layers: [{ r: 392, base: 2, amp: 30, k: 0.14 }, { r: 450, base: 12, amp: 52, k: 0.3 }, { r: 540, base: 30, amp: 84, k: 0.48 }] });
@@ -448,7 +448,20 @@ function deck({ night = false } = {}) {
   Q.lookViews = { glass: { p: [1.35, 1.5, 5.7], look: [SLOOP_FAR[0], SEA + 3, SLOOP_FAR[2]], fov: 9 }, pendant: { p: [2.2, 1.7, 1.4], look: [ALONG_X, SEA + 14.8, -2.0], fov: 26 } };
   /* where Rackam's sloop lies at each time: far in the bay, then alongside the Mary's starboard side, then (at night) a cable off the port bow */
   const ALONG = [6.9, SEA + 1.0, -0.6, 0];
-  const place = (o, p) => { o.position.set(p[0], p[1], p[2]); o.rotation.y = p[3]; };
+  const rideSloop = o => {
+    const { B, L } = o.userData.F;
+    sea.ride(o, B, L, o.userData.freeboard);
+  };
+  rackam.userData.freeboard = barnet.userData.freeboard = 1.2;
+  Q.tickers.push(() => {
+    if (rackam.visible) rideSloop(rackam);
+    if (barnet.visible) rideSloop(barnet);
+  });
+  const place = (o, p) => {
+    o.position.set(p[0], p[1], p[2]); o.rotation.y = p[3];
+    o.userData.freeboard = p[1] - SEA;
+    rideSloop(o);
+  };
   Q.sloops = { rackam, barnet, SLOOP_FAR, ALONG, SEA, place };
   const _v = new THREE.Vector3();
   const bowOf = (o, x, y, z) => () => { o.updateMatrixWorld(true); return o.localToWorld(_v.set(x, y, z)).clone(); };
@@ -495,7 +508,7 @@ function deck({ night = false } = {}) {
   Q.films.drybay = (t) => {
     if (t < 0) { place(rackam, ALONG); fx(-1); return; }
     const k = sm(t / 24);
-    place(rackam, [SLOOP_FAR[0] + (ALONG[0] - SLOOP_FAR[0]) * k, SEA + 1.0 + Math.sin(t * 0.9) * 0.05, SLOOP_FAR[2] + (ALONG[2] - SLOOP_FAR[2]) * k, SLOOP_FAR[3] + (ALONG[3] - SLOOP_FAR[3]) * k]);
+    place(rackam, [SLOOP_FAR[0] + (ALONG[0] - SLOOP_FAR[0]) * k, SEA + 1.0, SLOOP_FAR[2] + (ALONG[2] - SLOOP_FAR[2]) * k, SLOOP_FAR[3] + (ALONG[3] - SLOOP_FAR[3]) * k]);
     fx(t);
   };
   Q.films.negril = (t) => {
@@ -503,7 +516,7 @@ function deck({ night = false } = {}) {
     const dim = t > 1 && t < 16.8;   /* the dark closes in as the strange sloop comes up and hails (engine/look.js "drama"), and lifts when the guns light the night */
     if (dim !== !!Q.dim) { Q.dim = dim; lightBeat(dim ? "dim" : null, dim ? 6 : 3); }
     const k = sm(t / 20);
-    place(barnet, [-60 + 54.8 * k, SEA + 1.0 + Math.sin(t * 0.9) * 0.05, 70 - 66 * k, 0.9 - 0.75 * k]);
+    place(barnet, [-60 + 54.8 * k, SEA + 1.0, 70 - 66 * k, 0.9 - 0.75 * k]);
     fx(t);
   };
   /* ---- people: each with something to do ---- */
@@ -591,7 +604,10 @@ function quay() {
   const mary = S.sloopShip({ L: 16, B: 5.0, hullBand: 0xc8b07a });
   mary.rotation.y = Math.PI / 2;
   mary.position.set(-2, 0.45, -6.35);
+  batchStatic(mary, { lines: true });
+  mary.userData.noBatch = true;
   Q.group.add(mary);
+  Q.tickers.push(() => sea.moor(mary, 5, 16, 0.45 - SEA));
   /* her mooring lines to the bollards, the fenders, and the gang plank with a rope across it */
   for (const x of [-13, -6.5, 6.5, 13]) {
     const b = grp();
@@ -810,16 +826,16 @@ function quay() {
   dyn(wherry);
   Q.group.add(wherry);
   const ride = (t) => {
-    wherry.position.set(-30, SEA - 0.16 + Math.sin(t * 0.8) * 0.03, -62);
+    wherry.position.set(-30, SEA - 0.16, -62);
     wherry.rotation.y = 1.1 + Math.sin(t * 0.17) * 0.12;   /* swinging a little on her painter */
-    wherry.rotation.z = Math.sin(t * 0.6) * 0.015;
+    sea.ride(wherry, 5.6, 1.6, -0.16);
   };
   ride(0);
   Q.tickers.push(ride);
   const stepsBoat = rowBoat({ L: 5.2, beam: 1.6, depth: 0.62, wood: BOATW(), timber: BOATT(), oars: "shipped", gear: true, mask: true });
   stepsBoat.position.set(-14.65, SEA - 0.16, -3.58);   /* moored along the quay face (z -2.7) just west of the landing steps (x -11.4 to -9.0), clear of the Mary's stern; at (-10.2, -3.7) it lay across the stairs, the treads inside its hull (5 December 2026) */
   Q.group.add(dyn(stepsBoat));
-  Q.tickers.push((t) => (stepsBoat.position.y = SEA - 0.16 + Math.sin(t * 0.9 + 1) * 0.03));
+  Q.tickers.push(() => sea.moor(stepsBoat, 5.2, 1.6, -0.16));
   S.rope([-13, 0.62, -1.45], [-12.7, 0.06, -2.79], 0.02, S.SM.hemp, Q.group, 4);   /* her painter from the bollard at x -13, over the coping, */
   S.rope([-12.7, 0.06, -2.79], [-12.35, SEA + 0.55, -3.3], 0.02, S.SM.hemp, Q.group, 4);   /* down to her bow */
   for (let i = 0; i < 5; i++) box(2.4, 0.24, 0.36 + i * 0.3, std(T.stone([150, 144, 130], [2, 1]), 1), -10.2, -0.12 - i * 0.24, -2.88 - i * 0.15, Q.group);   /* the landing steps, down to the water */
