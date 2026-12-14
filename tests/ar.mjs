@@ -1,0 +1,71 @@
+/* The story on a table (engine/ar.js, a prototype, 14 December 2026). These tests hold the pure parts: the address, the rig that maps the room to
+   the world, the box that cuts the world, the camera picture's fit, the phone's turn, and that AR reaches every game through draw() and Watch
+   mode, never through a game's own copy (CLAUDE.md rule 10). Run with npm test. */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import * as THREE from 'three';
+import { arQuery, rigMatrix, boxPlanes, tableScale, coverFit, phoneTurn, TABLE, AR, arHolding, orbitStart } from '../engine/ar.js';
+
+test('the address asks for AR, and the film cut never has it', () => {
+  for (const off of ['', '?watch', '?watch=film', '?arx=1', '?test=audit']) assert.equal(arQuery(off), null, `"${off}" is not AR`);
+  assert.deepEqual(arQuery('?watch&ar'), { mode: 'auto', watch: true });
+  assert.deepEqual(arQuery('?ar'), { mode: 'auto', watch: false }, 'a plain ?ar is sent on to Watch mode');
+  for (const m of ['xr', 'window', 'preview']) assert.equal(arQuery('?watch&ar=' + m).mode, m);
+  assert.equal(arQuery('?watch&ar=XR').mode, 'xr');
+  assert.equal(arQuery('?watch&ar=nonsense').mode, 'auto');
+  assert.equal(arQuery('?watch=film&ar'), null, 'the film is the plain story');
+  assert.equal(AR.asked, null, 'outside a browser nothing is asked'); assert.equal(arHolding(), false, 'and Watch mode never waits');
+});
+
+test('the model fills the table, and zoom makes it bigger', () => {
+  assert.ok(Math.abs(tableScale(22) * TABLE - 44) < 1e-9, 'a box 44 m across fills the table');
+  assert.ok(tableScale(22, 2) < tableScale(22), 'zoom 2 shows the world bigger (fewer world metres for each table metre)');
+  assert.ok(Number.isFinite(tableScale(22, 0)), 'zoom 0 never divides by nothing');
+});
+
+test('the walk-round view starts further back on a screen held upright', () => {
+  assert.equal(orbitStart(1.6).dist, 0.85);
+  assert.ok(orbitStart(0.46).dist > 1.2 && orbitStart(0.2).dist <= 1.6, 'a phone held upright stands back, but not out of the room');
+});
+
+test('the rig puts the story on the table spot, scaled and turned', () => {
+  const focus = [38, 0.5, -3], anchor = [0.2, -0.4, -0.6], s = tableScale(22), M = rigMatrix(focus, anchor, s, 0.7);
+  const w = new THREE.Vector3(...anchor).applyMatrix4(M);
+  assert.ok(w.distanceTo(new THREE.Vector3(...focus)) < 1e-9, 'the table spot is the story spot');
+  const step = new THREE.Vector3(anchor[0] + 0.1, anchor[1], anchor[2]).applyMatrix4(M);
+  assert.ok(Math.abs(step.distanceTo(w) - 0.1 * s) < 1e-6, '10 cm on the table is 10 cm times the scale in the world');
+  const up = new THREE.Vector3(anchor[0], anchor[1] + 0.1, anchor[2]).applyMatrix4(M);
+  assert.ok(Math.abs(up.y - w.y - 0.1 * s) < 1e-6 && Math.abs(up.x - w.x) < 1e-9, 'up on the table is up in the world: the turn is round the upright only');
+});
+
+test('the box keeps what is inside it and cuts what is outside', () => {
+  const focus = [10, 0, -5], P = boxPlanes(focus, 6, 2.5), keep = (x, y, z) => P.every((p) => p.distanceToPoint(new THREE.Vector3(x, y, z)) >= 0);
+  assert.equal(P.length, 5, 'four walls and a roof cut');
+  assert.ok(keep(10, 1, -5) && keep(15.9, 0, -10.9), 'inside, and just inside a corner');
+  for (const p of [[16.1, 0, -5], [3.9, 0, -5], [10, 0, 1.1], [10, 0, -11.1], [10, 2.6, -5]]) assert.ok(!keep(...p), `cut: ${p}`);
+  assert.equal(boxPlanes(focus, 6, null).length, 4, 'no roof cut outdoors');
+});
+
+test('the camera picture fills the screen and is never stretched', () => {
+  const wide = coverFit(16 / 9, 9 / 19.5); assert.ok(wide.repeat[0] < 1 && wide.repeat[1] === 1, 'a wide picture on a tall phone: its sides are cut');
+  assert.ok(Math.abs(wide.offset[0] - (1 - wide.repeat[0]) / 2) < 1e-12, 'and the middle is kept');
+  const tall = coverFit(3 / 4, 16 / 9); assert.ok(tall.repeat[1] < 1 && tall.repeat[0] === 1, 'a tall picture on a wide screen: top and bottom are cut');
+  assert.deepEqual(coverFit(0, 1), { repeat: [1, 1], offset: [0, 0] }, 'no picture yet: the whole of it');
+});
+
+test("the phone's tilt turns the view the usual way", () => {
+  const f = (a, b, g, sc = 0) => new THREE.Vector3(0, 0, -1).applyQuaternion(phoneTurn(a, b, g, sc));
+  const flat = f(0, 0, 0); assert.ok(flat.y < -0.99, 'a phone lying flat looks at the floor');
+  const upright = f(0, 90, 0); assert.ok(Math.abs(upright.y) < 1e-6 && upright.z < -0.99, 'held upright it looks straight ahead');
+  const turned = f(90, 90, 0); assert.ok(turned.x < -0.99, 'turned to the left it looks left');
+});
+
+test('AR reaches every game through the engine, not a game of its own', () => {
+  const look = readFileSync('engine/look.js', 'utf8'), watch = readFileSync('engine/watch.js', 'utf8'), sky = readFileSync('engine/sky.js', 'utf8');
+  assert.match(look, /if \(AR\.on\) return arDraw\(/, 'draw() hands the picture to engine/ar.js');
+  assert.match(watch, /hooks\.ready\(\) \|\| arHolding\(\)/, 'Watch mode waits for the AR card');
+  assert.match(sky, /userData\.sky = true/, 'the one sky is marked, so the table leaves it out');
+  assert.match(readFileSync('games/_template/src/main.js', 'utf8'), /\bdraw\(renderer, scene, camera\)/, 'a new game draws through draw(), so it has AR from the start');
+  for (const g of ['port-royal']) assert.doesNotMatch(readFileSync(`games/${g}/src/main.js`, 'utf8'), /immersive-ar|requestSession|clippingPlanes/, `${g} has no AR code of its own`);
+});

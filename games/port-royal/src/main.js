@@ -59,7 +59,8 @@ import { setQuiet } from '../../../engine/preload.js';
 import { pickPerson } from '../../../engine/tap.js';   /* tap a person to talk to them */   /* tells the engine when the player is reading, not moving */
 import { touchFirst, liveHint } from '../../../engine/device.js';
 import { addExit } from '../../../engine/exit.js';
-import { createWatch, WATCHING } from '../../../engine/watch.js';   /* Watch mode: the story plays itself (?watch, ?watch=film) */
+import { createWatch, WATCHING } from '../../../engine/watch.js';
+import { AR, arSetup } from '../../../engine/ar.js';   /* the story on a table (?watch&ar, engine/ar.js) */   /* Watch mode: the story plays itself (?watch, ?watch=film) */
 const SV = createStoryVoice();   /* every spoken line, card and look line goes through one engine module (engine/storyvoice.js, owner rule 17) */
 
 const NARR = SV.narrator;   /* title cards and captions */
@@ -1882,6 +1883,18 @@ const WATCH = createWatch({
   voiceBusy: () => SV.busy(),
 });
 if (WATCH.on) TICKS.push((dt) => WATCH.tick(dt));
+/* the story on a table (?watch&ar, engine/ar.js): the box follows a spot a few steps ahead of you, the tavern and the warehouse are cut open
+   under their ceilings like a dolls' house, and Lewis Galdy's own body walks the story (in Ned's story you are young Ned, who has no body) */
+arSetup({
+  base: -0.9,   /* under the street and the harbour floor */
+  focus: () => {
+    if (state.place === 'in') return { at: [(IN.x0 + IN.x1) / 2, 0, 0], radius: 6, cut: IN.h - 0.25 };
+    if (state.place === 'ware') return { at: [(WX0 + WX1) / 2, 0, 0], radius: 8, cut: 3.4 };
+    const sea = state.place === 'sea', ahead = sea ? 0 : 4;
+    return { at: [state.x - Math.sin(state.yaw) * ahead, 0, state.z - Math.cos(state.yaw) * ahead], radius: sea ? 28 : 22 };
+  },
+});
+if (AR.asked) { wantGaldy(2); TICKS.push(() => { const want = AR.on && !FB.on; if (galdy && third !== want && (want || !VIEW_SWITCH)) { third = want; if (want) galdy.rotation.y = state.yaw + Math.PI; } }); }
 
 /* ---------- test-only autoplayer (?auto=<chapter>): follows what the game offers, logs it, and flags stalls ---------- */
 function autoRun(START, ONE, opts = {}) { return new Promise((resolve) => {   /* also used by ?test=all (checks.js): resolves with { ok, why, stalls, log } when the run ends */

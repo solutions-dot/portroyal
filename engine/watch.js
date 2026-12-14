@@ -54,6 +54,7 @@
 
    The pure parts (watchQuery, readTime, lineDone, nextStop, defaultButton, planPath, hiddenBy) are tested in tests/watch.mjs. */
 import { AU, audioInit, holdSound } from './audio.js';
+import { arHolding } from './ar.js';   /* ?watch&ar: the story waits while the AR card asks how to show it (engine/ar.js) */
 
 export const BAR_SHOW = 3500;   /* ms the viewer's bar stays after a touch, a mouse move or a key */
 /* the page's own timers, kept before pauseClock wraps them, so the bar comes and goes while the story is paused too */
@@ -433,7 +434,7 @@ export function createWatch(hooks, opts = {}) {
     if (pressing) return;
     if (W.phase === 'load') {
       hooks.walk?.(null);
-      if (!hooks.ready()) return;
+      if (!hooks.ready() || arHolding()) return;
       if (!audioAsked) { audioAsked = true; try { audioInit(); } catch (e) { /* no sound: the film still plays */ } audioWait = 0; }
       /* the film waits for its opening narration (a file takes real time to come, and a moment to decode) */
       if (intro.state === 'bytes') { if (AU.ctx && AU.on) { intro.state = 'decode'; const ok = (b) => { intro.buf = b; intro.state = 'ready'; }, no = () => { intro.state = 'none'; }; try { const p = AU.ctx.decodeAudioData(intro.bytes, ok, no); if (p && p.catch) p.catch(no); } catch (e) { no(); } } else intro.state = 'none'; }

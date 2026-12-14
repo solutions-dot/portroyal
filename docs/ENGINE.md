@@ -1530,3 +1530,23 @@ And one the first film sample showed, which became a check (rule 8): in the tave
 **Checking a game's Watch run** (`tools/film/watch.mjs`, `docs/TESTING.md`, section 3b): `node tools/film/watch.mjs <game> check` plays the whole run on a stepped clock in a few minutes, prints what the watcher did and every fault, and draws contact sheets to look over. `engine/perf.js` skips the drawing on the frames the check does not keep (`globalThis.__noDraw`, set only by that tool).
 
 **Only Port Royal and the template have an adapter so far.** The other games are listed in `docs/TODO.md`.
+
+## AR: the story on a table (`engine/ar.js`, a prototype, 14 December 2026)
+
+Owner, 14 December 2026: "Could this game be turned into an AR experience with your phone?", then "Yes" to a tabletop prototype of Port Royal. Watch mode plays the story by itself; AR draws that same run as a small model on a real table, like a model railway, instead of through the player's eyes. It is one model for every game (rule 10): it takes over the picture inside `draw()` in `engine/look.js`, which every game reaches directly or through `renderFramed` (`engine/cine.js`), and it waits inside Watch mode's start (`arHolding()` in `engine/watch.js`). A game with Watch mode has AR with no code of its own; a game may say where the story is with `arSetup`.
+
+| Address | What you see |
+|---|---|
+| `?watch&ar` | The best way this device has, chosen in this order: real AR, the camera window, the preview. A plain `?ar` gets `&watch` added. The film cut (`?watch=film`) never has AR. |
+| `?watch&ar=xr` | Real AR (WebXR `immersive-ar` with `hit-test` and `dom-overlay`; Android Chrome). Point at a table, tap, and the town stays there as you walk round it. |
+| `?watch&ar=window` | The camera's picture behind the town, steered by the phone's tilt sensor (iPhone Safari, which has no WebXR AR). The town does not stick to the table, but looks as if it does while you stand still. With no tilt sensor a drag turns the view. With no camera it becomes the preview. |
+| `?watch&ar=preview` | No camera: the town on a pretend wooden table in a soft room, turned with a drag and sized with the wheel or a pinch. This is what a computer shows, and how the checks see it. |
+
+**How the picture is made.** The game's camera is left alone. A second camera hangs from a rig whose matrix maps the room to the world (`rigMatrix`: world = focus + scale x turn x (room - anchor)), so the town is drawn small without moving or scaling anything in the game: every check, tap and audit still reads the world as it is. The world is cut to a square box round the story with `renderer.clippingPlanes` (`boxPlanes`), with a roof cut indoors so a room shows like a dolls' house, and stands on a wooden base. The sky (`userData.sky`, set by `makeSky`), anything marked `userData.far`, raw shader materials that cannot be cut, the fog and the extra picture passes are left out, so the room shows behind the town. A box 44 m across fills 0.6 m of table (`TABLE`, `tableScale`), so a person is about 2.5 cm tall, as on a model railway. One finger turns the town, two fingers (or the wheel) change its size; Reset and Stop AR sit at the top left, Move it (real AR only) puts it somewhere else.
+
+**The page's frames.** An AR session draws in its own frames, and a page's frames may not come while one is on. So when the address asks for AR, `engine/ar.js` puts a switch on `requestAnimationFrame` before Watch mode wraps the clock: off a session it hands frames straight on, and during one it runs them from the session's frames. Watch mode's Pause still stops the story; the town is then drawn standing still.
+
+**`arSetup`** (optional): `focus: () => ({ at: [x, y, z], radius, cut })` is where the story is now, the box's half width in metres and the height of a roof cut (null outdoors); `base` is the height of the wooden base's top, under the ground and the sea floor. Without it the box follows the game camera's spot, 22 m each way. Port Royal centres the box four steps ahead of you outdoors (28 m round you at sea), on the tavern (6 m, cut 0.25 m under its 2.8 m ceiling) and on the warehouse (8 m, cut at 3.4 m), and shows Lewis Galdy's own body walking (the third-person body, `third`), except in Ned's story, where you are young Ned and have no body.
+
+**Checked so far:** the pure parts in `tests/ar.mjs` (the address, the rig, the box, the camera picture's fit, the tilt sensor's turn, and that AR reaches the games only through the engine), and the preview and the camera window in desktop Chromium with a stand-in camera. **Not checked: real AR on a phone, and the tilt sensor on an iPhone.** The cloud session has no phone. See `docs/TODO.md`, "AR".
+

@@ -48,5 +48,6 @@ export function makeSky() {
     P.forEach((q, k) => { c.copy(hor).lerp(W, 0.5 + 0.25 * Math.min(1, q.e * 2.5)).multiplyScalar(0.25 + 0.75 * light); for (let j = 0; j < 4; j++) cc.set([c.r, c.g, c.b, q.base], (k * 4 + j) * 4); }); cg.attributes.color.needsUpdate = true; cloudMat.opacity = 1 - starsOn * 0.75;
     stars.visible = starsOn > 0.01; moon.visible = moonOn > 0.01;
   }
+  for (const o of [dome, stars, moon, clouds]) o.userData.sky = true;   /* engine/ar.js leaves the sky out of the town on a table */
   return { dome, stars, moon, clouds, setSky, objects: [dome, stars, moon, clouds] };
 }
