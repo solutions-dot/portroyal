@@ -330,7 +330,7 @@ export function waterRing(boat, o = {}) {
   if (!o.points && u.L) {
     const c = document.createElement('canvas'); c.width = 32; c.height = 128; const gx = c.getContext('2d'), img = gx.createImageData(32, 128);
     for (let y = 0; y < 128; y++) for (let x = 0; x < 32; x++) { const v = y / 127, e = Math.abs(x / 15.5 - 1), edge = Math.pow(Math.max(0, 1 - Math.abs(e - 0.75) / 0.25), 1.5) * 0.9 + 0.25 * (1 - e), n = 0.6 + 0.4 * Math.sin(y * 0.9 + x * 0.7) * Math.sin(y * 0.31 + x * 1.3); const a = Math.max(0, Math.min(1, edge * n * Math.pow(1 - v, 1.6))); const i = (y * 32 + x) * 4; img.data[i] = img.data[i + 1] = img.data[i + 2] = 245; img.data[i + 3] = Math.round(255 * a); }
-    gx.putImageData(img, 0, 0); const tt = new THREE.CanvasTexture(c); tt.colorSpace = THREE.SRGBColorSpace;
+    gx.putImageData(img, 0, 0); const tt = new THREE.CanvasTexture(c); tt.colorSpace = THREE.SRGBColorSpace; tt.flipY = false;
     const len = Math.min(5, u.L * 0.5), b0 = (u.beam || 1) * 0.7, b1 = (u.beam || 1) * 2.4, sx = -u.L / 2 + 0.2;
     const tg = new THREE.BufferGeometry();
     tg.setAttribute('position', new THREE.Float32BufferAttribute([sx, wl + 0.025, -b0 / 2, sx, wl + 0.025, b0 / 2, sx - len, wl + 0.025, -b1 / 2, sx - len, wl + 0.025, b1 / 2], 3));
@@ -339,7 +339,7 @@ export function waterRing(boat, o = {}) {
     trail.name = 'wake'; trail.renderOrder = 3; trail.frustumCulled = false; trail.userData.noBatch = true; trail.userData.noAudit = true; trail.userData.water = true;
     boat.add(trail);
   }
-  ring.userData.tick = (time, speed = 0) => { const k = Math.max(0, Math.min(1, speed)); m.opacity = 0.78 + 0.2 * k; m.map.offset.x = (time * (0.12 + 0.5 * k)) % 1; if (trail) { trail.material.opacity = 0.85 * k; trail.visible = k > 0.03 && ring.visible; } };
+  ring.userData.tick = (time, speed = 0) => { const k = Math.max(0, Math.min(1, speed)); m.opacity = 0.62 + 0.26 * k + 0.1 * Math.sin(time * 1.8 + Lh); m.map.offset.x = (time * (0.12 + 0.5 * k)) % 1; if (trail) { trail.scale.z = 1 + 0.07 * Math.sin(time * 2.3); trail.material.opacity = 0.85 * k; trail.visible = k > 0.03 && ring.visible; } };
   boat.add(ring); u.ring = ring; return ring;
 }
 

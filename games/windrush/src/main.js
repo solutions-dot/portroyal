@@ -59,7 +59,7 @@ import { makeSky, G, cv } from "./gfx.js";
 import { buildPlace, mergePlace, PLACE_IDS } from "./places.js";
 import { CAST, CROWD } from "./cast.js";
 import { hold, suitcase, marketBasket } from "./period-props.js";
-import { rideShip } from "./sea.js";
+
 import { SHIP } from "./ship.js";
 import { shoppingBag, headBasket } from "./scenery.js";
 import { STEPS, TASKS, ITEMS, TASK_IDS } from "./steps.js";
@@ -1295,7 +1295,7 @@ function tick(dt, now = performance.now()) {
     for (const f of Q.tickers) f(t, dt);
     if (Q.sea) Q.sea.tick(t);
     const ship = Q.props.ship;
-    if (ship && Q.props.shipHome && !(DIR.on && DIR.moves(Q))) rideShip(ship, Q.sea ? Q.sea.level : -2.1, reduced ? 0 : t);
+    if (ship && Q.props.shipHome && Q.sea) Q.sea.ride(ship, SHIP.L, SHIP.B);
     if (Q.props.wake && Q.id === "deck48") Q.props.wake.userData.tick(t, 1);
   }
   if (Q.shipLife) {

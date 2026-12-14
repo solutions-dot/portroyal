@@ -1,3 +1,4 @@
+import { rigSail, windCloth } from "../../../engine/cloth-wind.js";
 /* Ships, their gear and the shark: the builders the three places share. Everything here is drawn in code.
    A hull is a set of lines (how wide she is and how high her rail stands, from stern to bow); the planking, the deck, the bulwarks and the
    stern are made from those lines, so a schooner, a cutter, a brig and a two-decker are the same builder with different numbers.
@@ -74,46 +75,8 @@ export function rope(a, b, r = 0.012, m = SM.tar, parent, seg = 5, r1 = r) {
   return o;
 }
 export const spar = (a, b, r0, r1, m = SM.spar, parent) => rope(a, b, r0, m, parent, 10, r1);
-/* a sail between four corners (tack, clew, peak, throat, going round), hanging with a little belly toward +x * belly */
 export function sail(c, belly = 0.25, parent, n = 6) {
-  const P = c.map(V),
-    wgt = [],
-    pos = [],
-    uv = [],
-    idx = [];
-  for (let i = 0; i <= n; i++)
-    for (let j = 0; j <= n; j++) {
-      const u = i / n,
-        v = j / n,
-        a = P[0].clone().lerp(P[1], u),
-        b = P[3].clone().lerp(P[2], u),
-        p = a.lerp(b, v);
-      p.x += Math.sin(u * Math.PI) * Math.sin(v * Math.PI) * belly;
-      pos.push(p.x, p.y, p.z);
-      wgt.push(Math.sin(u * Math.PI) * Math.sin(v * Math.PI));
-      uv.push(u * Math.max(1, P[0].distanceTo(P[1]) / 2.4), v);
-    }
-  for (let i = 0; i < n; i++)
-    for (let j = 0; j < n; j++) {
-      const a = i * (n + 1) + j,
-        b = a + n + 1;
-      idx.push(a, b, a + 1, a + 1, b, b + 1);
-    }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
-  g.setIndex(idx);
-  g.computeVertexNormals();
-  const o = new THREE.Mesh(g, sailMat());
-  /* userData.breathe(t, amount): the cloth fills and slackens a little, as a sail does in a near calm (the place calls it; it stays still otherwise) */
-  const base = Float32Array.from(pos);
-  o.userData.breathe = (t, amount = 0.12, phase = 0) => {
-    const p = g.attributes.position;
-    for (let i = 0; i < wgt.length; i++) p.setX(i, base[i * 3] + wgt[i] * belly * amount * (Math.sin(t * 0.55 + phase) + 0.35 * Math.sin(t * 1.7 + phase * 2 + base[i * 3 + 1] * 0.4)));
-    p.needsUpdate = true;
-  };
-  if (parent) parent.add(o);
-  return o;
+  return rigSail(sailMat(), c, belly, parent, n);
 }
 /* a three-cornered sail (a jib or a staysail): the head corner doubled */
 export const jib = (tack, clew, head, belly, parent) => sail([tack, clew, head, head], belly, parent, 5);
@@ -892,6 +855,10 @@ export function sloopShip({ L = 15, B = 4.6, pendant = null, lamps = false, set 
     pen.geometry.computeVertexNormals();
     pen.position.set(0, 16.0 - 1.6, mz - 0.24 + 14.4 * Math.sin(RAKE));
     pen.rotation.y = Math.PI / 2;
+    pen.geometry.translate(0, -1.7, 0);
+    pen.position.y += 1.7;
+    windCloth(pm, { free: "down", width: 3.4, amp: 0.05, speed: 1.4 });
+    pen.userData.noBatch = true;
     g.add(pen);
   }
   const c = companion(0.9, 1.1, 0.75);

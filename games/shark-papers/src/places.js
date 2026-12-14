@@ -1,3 +1,4 @@
+import { flutter } from "../../../engine/cloth-wind.js";
 /* The three places of the story: the deck of the schooner Ferret off Jacmel, the dockyard quay at Port Royal and the Court of Vice-Admiralty
    in Kingston. What follows a source, and what is still a general picture, is in docs/games/shark-papers.md ("Places").
    Every place lists its people with something to do (engine/ambient.js behaviours), its walking walls, what the story changes in it
@@ -87,6 +88,14 @@ const far = (o) => {
   o.traverse((n) => (n.userData.far = true));
   return o;
 };
+// Merge each hull once in its own frame. The ships here run along local Z.
+function anchor(Q, sea, ship, freeboard) {
+  const { B, L } = ship.userData.lines;
+  batchStatic(ship, { lines: true });
+  ship.userData.noBatch = true;
+  Q.group.add(ship);
+  Q.tickers.push(() => sea.moor(ship, B, L, freeboard));
+}
 const sounds = () => AU.ctx && AU.on && AU.ctx.state === "running";
 /* a camera scene's hold on some people: while it runs they leave their everyday life (stage(t, people) moves them); when it stops
    (t = -1) each goes back where they stood, facing as they faced */
@@ -180,7 +189,7 @@ function deck() {
     Q.walls.push([h, z, 3.6, z + 0.5], [-3.6, z, -h, z + 0.5]);
   }
   Q.walls.push([-3.6, 9.05, 3.6, 9.9]);
-  const sea = createSea(Q.group, { kind: "caribbean", y: SEA, at: [0, 0], swell: 0.5 });
+  const sea = createSea(Q.group, { kind: "caribbean", y: SEA, at: [95, 0], swell: 0.5 });
   Q.tickers.push((t) => sea.tick && sea.tick(t));
   /* the south coast of Saint-Domingue to starboard: a low green shore, hills behind, and the high blue ridges inland */
   /* the Massif de la Selle rises behind Jacmel to over 2,600 m: high, steep ridges, the far ones lost in the morning haze */
@@ -365,7 +374,7 @@ function deck() {
   const sparrow = far(S.cutter("set"));
   sparrow.position.set(205, SEA + 1.5, -46);
   sparrow.rotation.y = -1.9;
-  Q.group.add(sparrow);
+  anchor(Q, sea, sparrow, 1.5);
   /* the Sparrow's gig pulling over (owner, 30 November 2026: the crew were "blocks", the boat came stern first, and alongside the men sat with the oars
      loose): two oarsmen, each pulling his own pair, facing the stern as rowers do, their hands on the oars' grips through every stroke, and a seaman
      at the tiller facing the bow. Real people the whole way, riding in the boat; she comes bow first. */
@@ -405,8 +414,9 @@ function deck() {
       along = k >= 1,
       x = along ? GIG.to[0] : GIG.from[0] + (GIG.to[0] + 6 - GIG.from[0]) * k,
       z = along ? GIG.to[1] : GIG.from[1] + (GIG.to[1] - GIG.from[1]) * k;
-    gig.position.set(x, SEA - 0.16 + Math.sin(t * 1.1) * 0.03, z);
+    gig.position.set(x, SEA - 0.16, z);
     gig.rotation.y = along ? Math.PI / 2 : Math.atan2(-(GIG.to[1] - GIG.from[1]), GIG.to[0] - GIG.from[0]);   /* bow first (the bow is the boat's +x) */
+    sea.ride(gig, 5.4, 1.6, -0.16);
     if (!along) { rowStroke(gig, t * 2.4, true); tossOars(gig, 0); }
     else { rowStroke(gig, 0, false); tossOars(gig, 1); }   /* alongside the brig the oars are tossed, straight up: resting out to the sides they went into her hull (engine/boats.js tossOars) */
     crewTick(t, !along);
@@ -667,8 +677,9 @@ function deck() {
       az = GIG.from[1] + (GIG.to[1] - GIG.from[1]) * k,
       heading = Math.atan2(-(GIG.to[1] - GIG.from[1]), GIG.to[0] - GIG.from[0]),
       last = sm((t - 24) / 5);   /* the last few strokes, while the camera is on the papers: she sweeps round and lays herself along the side */
-    if (last <= 0) { gig.position.set(ax, SEA - 0.16 + Math.sin(t * 1.1) * 0.03, az); gig.rotation.y = heading; }
-    else { const [cx, cz, ch] = gigCurve(last); gig.position.set(cx, SEA - 0.16 + Math.sin(t * 1.1) * 0.03, cz); gig.rotation.y = last >= 1 ? Math.PI / 2 : ch; }
+    if (last <= 0) { gig.position.set(ax, SEA - 0.16, az); gig.rotation.y = heading; }
+    else { const [cx, cz, ch] = gigCurve(last); gig.position.set(cx, SEA - 0.16, cz); gig.rotation.y = last >= 1 ? Math.PI / 2 : ch; }
+    sea.ride(gig, 5.4, 1.6, -0.16);
     const TOSS = 24, tk = sm((t - TOSS) / 1.2);   /* "toss oars": as she turns in, with the brig still four metres off, the oarsmen stand their oars up on end, and glide in */
     rowStroke(gig, Math.min(t, TOSS) * 2.4, true); tossOars(gig, tk); crewTick(t, 1 - tk);
   };
@@ -755,7 +766,7 @@ function quay() {
   const nancy = S.brig(PLANK(), { fb: 1.4, bul: 0.75 });
   nancy.rotation.y = Math.PI / 2;
   nancy.position.set(0, SEA + 1.4, -6.35);
-  Q.group.add(nancy);
+  anchor(Q, sea, nancy, 1.4);
   /* her mooring lines to the bollards, the fenders, and the gang plank with a rope across it */
   for (const x of [-13, -6.5, 6.5, 13]) {
     const b = grp();
@@ -872,7 +883,7 @@ function quay() {
   const ab = far(S.twoDecker());
   ab.position.set(-92, SEA + 6.2, -150);
   ab.rotation.y = 1.15;
-  Q.group.add(ab);
+  anchor(Q, sea, ab, 6.2);
   /* she makes a signal when you look at her: a hoist of flags runs up (plain colours; no real signal is copied) */
   /* the flags hang on a halyard from the starboard arm of her main topgallant yard (the yard's place as twoDecker builds it) */
   const hoist = dyn(grp()),
@@ -880,7 +891,12 @@ function quay() {
     mz = AF.z(0.46),
     yardY = AF.sheer(AF.s(mz)) + 27.5,
     yardZ = mz - 0.46 * 2.9 - 0.14;
-  for (const [i, c] of [0xc8342c, 0xf0ead8, 0x2a4a8a, 0xe8c040].entries()) box(0.06, 1.5, 2.2, solid(c, 1, 0, { side: THREE.DoubleSide }), 0, -0.9 - i * 1.6, 1.15, hoist);
+  for (const [i, c] of [0xc8342c, 0xf0ead8, 0x2a4a8a, 0xe8c040].entries()) {
+    const flag = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.5, 10, 3), solid(c, 1, 0, { side: THREE.DoubleSide }));
+    flag.position.set(0, -0.9 - i * 1.6, 1.12);
+    flag.rotation.y = -Math.PI / 2;
+    hoist.add(flutter(flag, { amp: 0.08, speed: 1.2 }));
+  }
   cyl(0.04, 0.04, 6.6, S.SM.hemp, 0, -3.43, 0.02, hoist, 5);   /* the halyard, from just under the yard down the flags' edge */
   hoist.traverse((o) => (o.userData.far = true));
   hoist.position.set(8.2, yardY - 0.005, yardZ);
@@ -902,7 +918,7 @@ function quay() {
   const hulk = far(S.sheerHulk());
   hulk.position.set(120, SEA + 4.2, -130);
   hulk.rotation.y = -0.7;
-  Q.group.add(hulk);
+  anchor(Q, sea, hulk, 4.2);
   const wherry = rowBoat({ L: 5.6, beam: 1.6, depth: 0.6, wood: BOATW(), timber: BOATT(), oars: "rowing", gear: false, mask: true });
   dyn(wherry);
   Q.group.add(wherry);
@@ -910,12 +926,13 @@ function quay() {
     const a = t * 0.02;
     wherry.position.set(-30 + Math.cos(a) * 46, SEA - 0.16, -62 + Math.sin(a) * 18);
     wherry.rotation.y = -a - Math.PI / 2 + Math.PI;
+    sea.ride(wherry, 5.6, 1.6, -0.16);
     rowStroke(wherry, t * 2.2, true);
   });
   const stepsBoat = rowBoat({ L: 5.2, beam: 1.6, depth: 0.62, wood: BOATW(), timber: BOATT(), oars: "shipped", gear: true, mask: true });
   stepsBoat.position.set(-10.2, SEA - 0.16, -3.7);
   Q.group.add(dyn(stepsBoat));
-  Q.tickers.push((t) => (stepsBoat.position.y = SEA - 0.16 + Math.sin(t * 0.9 + 1) * 0.03));
+  Q.tickers.push(() => sea.moor(stepsBoat, 5.2, 1.6, -0.16));
   S.rope([-10.2, 0.2, -1.9], [-8.6, SEA + 0.5, -3.3], 0.02, S.SM.hemp, Q.group, 5);
   for (let i = 0; i < 5; i++) box(2.4, 0.24, 0.36 + i * 0.3, std(T.stone([150, 144, 130], [2, 1]), 1), -10.2, -0.12 - i * 0.24, -2.88 - i * 0.15, Q.group);   /* the landing steps, down to the water */
   const flyGulls = gulls(Q.group, 6, [-20, -30], 12, 20, 4);

@@ -121,14 +121,27 @@ export function ripples(parent, { x = 0, z = 0, y = 0.02, n = 5, period = 4.5, m
     parent.add(m);
     rings.push(m);
   }
+  const still = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let phase = 0, last;
+  function draw(m, i, ph, gain, radius, drift) {
+    m.visible = ph >= 0 && ph < 1 && gain > 0.01;
+    if (!m.visible) return;
+    const r = radius + ph * (maxR - radius);
+    m.position.x = x + drift * ph * ph;
+    m.scale.set(r, r * (1 - 0.04 * Math.sin(i + ph * 3)), 1);
+    m.material.opacity = Math.min(1, gain) * Math.pow(1 - ph, 1.6) * 0.45;
+  }
   return {
     set(t, gain = 1, speed = 1) {
-      rings.forEach((m, i) => {
-        const ph = (((t * speed) / period) + i / n) % 1;
-        m.scale.setScalar(0.15 + ph * maxR);
-        m.material.opacity = gain * Math.pow(1 - ph, 1.6) * 0.45;
-        m.visible = gain > 0.01;
-      });
+      // Integrate speed so slowing the current never reverses an outgoing wave.
+      if (!still && last !== undefined) phase = (phase + Math.max(0, t - last) * speed / period) % 1;
+      last = t;
+      rings.forEach((m, i) => draw(m, i, (phase + i/n) % 1, gain, 0.15, 0.35));
+    },
+    impact(age, radius, gain = 1, drift = 0) {
+      // A finite wave train, starting at the rim. Film time also handles seeks.
+      rings.forEach((m, i) => draw(m, i, (age - i * 0.24) / period,
+        still ? 0 : gain * (1 - 0.12 * i), radius, drift));
     },
   };
 }

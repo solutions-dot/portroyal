@@ -1,3 +1,4 @@
+import { flutter } from "../../../engine/cloth-wind.js";
 /* HMT Empire Windrush as she looked in June 1948, reconstructed in code (no archive image is used as a texture).
    Built 1930 by Blohm & Voss as the motor ship Monte Rosa: 152.5 m long, 20 m beam, 8 m draught, 14,414 tons after her 1947 refit.
    Shape: a straight stem raked forward, a cruiser stern, sheer rising to bow and stern, a raised forecastle and poop with well decks,
@@ -297,7 +298,22 @@ export function windrush() {
   stern.rotation.y = -Math.PI / 2;
   const port = plane(5, 0.7, nameplate("LONDON", 5, 0.7), X(0) - 0.12, sheer(0) - 2.4, 0, g);
   port.rotation.y = -Math.PI / 2;
-  // a flagstaff at the stern with the Red Ensign's staff left bare (no flag shown) and a jackstaff at the bow
+  // Red Ensign at the stern. The right edge is secured to the staff.
+  const ensign = cv(512, 256, ctx => {
+    ctx.fillStyle = "#ad2330"; ctx.fillRect(0, 0, 512, 256);
+    ctx.translate(256, 0);
+    ctx.fillStyle = "#183564"; ctx.fillRect(0, 0, 256, 128);
+    ctx.beginPath(); ctx.rect(0, 0, 256, 128); ctx.clip();
+    for (const [color, diagonal, cross] of [["white", 25, 42], ["#bf2337", 9, 26]]) {
+      ctx.strokeStyle = color; ctx.lineWidth = diagonal;
+      ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(256,128); ctx.moveTo(0,128); ctx.lineTo(256,0); ctx.stroke();
+      ctx.lineWidth = cross; ctx.beginPath(); ctx.moveTo(128,0); ctx.lineTo(128,128); ctx.moveTo(0,64); ctx.lineTo(256,64); ctx.stroke();
+    }
+  });
+  const flag = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 1.8, 24, 8),
+    new THREE.MeshStandardMaterial({ map: ensign, side: THREE.DoubleSide, roughness: 0.92 }));
+  flag.position.set(X(0.02) - 1.8, sheer(0.02) + 4.95, 0);
+  g.add(flutter(flag, { free: "-u", amp: 0.12, speed: 1.9 }));
   cyl(0.05, 0.07, 6, steel, X(0.02), sheer(0.02) + 3, 0, g, 6);
   cyl(0.04, 0.06, 4, steel, X(0.985), sheer(0.985) + 2, 0, g, 6);
   return g;

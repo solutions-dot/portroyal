@@ -331,7 +331,7 @@ const NOBATCH = __DEV__ && (/[?&]nobatch\b/.test(location.search) || ['audit', '
 function still(root, keep = []) { if (!NOBATCH) batchStill(root, keep); }   /* engine/batch.js; off for the checks that read each piece's own shape */
 
 /* ---------- harbour: pier, moored ships, cargo, beached boat, nets ---------- */
-let seaN = null, waves = null, SEA = null, SAND_MAT = null; const streetProps = [], PIER_FLOAT = []; const shipsM = {}; const DEVBOATS = {};   /* the boats, for the dev screenshot script */
+let seaN = null, waves = null, SEA = null, SAND_MAT = null; const streetProps = [], PIER_FLOAT = []; const shipsM = {}, moorings = []; const DEVBOATS = {};   /* the boats, for the dev screenshot script */
 function buildHarbour() {
   const std = (map, r) => new THREE.MeshStandardMaterial({ map, roughness: r === undefined ? 0.9 : r });
   const B = (w, h, d, m, x, y, z, p) => mk(new THREE.BoxGeometry(w, h, d), m, x, y, z, p);
@@ -353,7 +353,23 @@ function buildHarbour() {
   const m = shipsM.merchant; m.position.set(SHORE + 17.5, -0.35, -5.9); scene.add(m);
   const sl = shipsM.sloop; sl.position.set(SHORE + 17.5, -0.35, 4.9); sl.rotation.y = Math.PI; scene.add(sl);
   cur = pier; const gp = B(1.0, 0.07, 2.3, deckM, SHORE + 17.6, 0.66, -2.1); gp.rotation.x = -0.56; for (let i = 0; i < 5; i++) { const c = B(1.0, 0.03, 0.05, timber, SHORE + 17.6, 0.2 + i * 0.25, -1.4 - i * 0.4); c.rotation.x = -0.56; } cur = scene;
-  const line = (a, b) => { const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...a), new THREE.Vector3((a[0] + b[0]) / 2, Math.min(a[1], b[1]) - 0.25, (a[2] + b[2]) / 2), new THREE.Vector3(...b)]); scene.add(new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0x8a744e }))); };
+  const line = (a, b) => {
+    const ship = b[2] < 0 ? m : sl;
+    const pile = new THREE.Vector3(...a), end = new THREE.Vector3(...b);
+    const cleat = ship.worldToLocal(end.clone());
+    const g = new THREE.BufferGeometry().setFromPoints([pile, pile.clone().lerp(end, 0.5), end]);
+    const rope = new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0x8a744e }));
+    scene.add(rope);
+    moorings.push(() => {
+      rope.visible = !Q.ruin && ship.visible;
+      if (!rope.visible) return;
+      ship.localToWorld(end.copy(cleat));
+      const p = g.attributes.position;
+      p.setXYZ(1, (pile.x + end.x)/2, (pile.y + end.y)/2 - 0.38, (pile.z + end.z)/2);
+      p.setXYZ(2, end.x, end.y, end.z);
+      p.needsUpdate = true;
+    });
+  };
   /* each line leaves from a rope wrap on a pile (x = x0 + 1 + 2.6k: SHORE + 8.9, 14.1, 19.3) */
   line([SHORE + 8.9, 0.8, -1.72], [SHORE + 6, 3.2, -3.6]); line([SHORE + 19.3, 0.8, -1.72], [SHORE + 21.5, 2.2, -3.4]); line([SHORE + 14.1, 0.8, 1.72], [SHORE + 10.5, 1.5, 3.4]); line([SHORE + 19.3, 0.8, 1.72], [SHORE + 24.5, 1.9, 3.3]);
   // cargo: casks with hoops, slatted crates, sacks
@@ -1290,7 +1306,7 @@ function buildWare() { if (wareG) return; wareG = new THREE.Group(); wareG.visib
     for (let z = -13; z <= 15; z += 2.4) { mk(new THREE.CylinderGeometry(0.16, 0.18, 2.2, 9), tim, WX1 + 7.05, -0.9, z, ext); if (Math.abs(z - 0.8) > 2 && Math.round(z) % 2 === 0) mk(new THREE.CylinderGeometry(0.13, 0.15, 0.55, 9), tim, WX1 + 6.6, 0.27, z, ext); }
     for (const [x, z] of [[WX1 + 2.2, -3.4], [WX1 + 2.9, -2.6], [WX1 + 1.9, 5.2]]) mk(new THREE.CylinderGeometry(0.34, 0.34, 0.85, 14), tim, x, 0.42, z, ext);
     const lagoon = mk(new THREE.PlaneGeometry(400, 400), seaMat, WX1 + 207, -0.45, 0.8, ext); lagoon.rotation.x = -Math.PI / 2;
-    if (shipsM.sloop) { const sl = shipsM.sloop.clone(); sl.position.set(WX1 + 17, -0.35, 1.5); sl.rotation.y = Math.PI / 2; sl.visible = true; sl.traverse((o) => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial) { o.material = o.material.clone(); o.material.emissive.set(0xffffff); o.material.emissiveMap = o.material.map; o.material.emissiveIntensity = 0.55; } }); ext.add(sl); } }   /* daylight outside: the inside lamps don't reach it */
+    if (shipsM.sloop) { const sl = shipsM.sloop.clone(); sl.position.set(WX1 + 17, -0.35, 1.5); sl.rotation.y = Math.PI / 2; sl.visible = true; sl.traverse((o) => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial) { o.material = o.material.clone(); o.material.emissive.set(0xffffff); o.material.emissiveMap = o.material.map; o.material.emissiveIntensity = 0.55; } }); ext.add(sl); shipsM.lagoon = sl; } }   /* daylight outside: the inside lamps don't reach it */
   const pool = mk(new THREE.PlaneGeometry(4.5, 3.2), new THREE.MeshBasicMaterial({ color: 0xfff2cf, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false }), WX1 - 2.6, 0.012, 0.8); pool.rotation.x = -Math.PI / 2;
   mk(new THREE.PlaneGeometry(1.4, 0.9), new THREE.MeshBasicMaterial({ color: 0xdfe9e2 }), cx - 2, 2.9, 4.99).rotation.y = Math.PI; for (const dx of [-0.35, 0, 0.35]) B(0.04, 0.9, 0.04, iron, cx - 2 + dx, 2.9, 4.96);
   // sugar hogsheads
@@ -1370,9 +1386,24 @@ function frame(now, step) {
   if (!reduceMotion) flickerAll(flames, now / 1000);   /* every candle flame (engine/flame.js) */
   if (__DEV__ && window.__free) { const f = window.__free; camera.position.set(...f.pos); camera.lookAt(...f.look); }   /* dev only: a free camera for close looks (?shot=free&c=x,y,z&t=x,y,z) */
   for (const [b, q] of animQ) b.quaternion.copy(q);            // put back the animation's own pose before adding ours
-  if (seaN && state.place !== 'in' && state.place !== 'ware') { const t = now / 1000;
-    SEA.setLevel(seaLevel); const m = Q.ruin ? null : shipsM.merchant, sl = Q.ruin ? null : shipsM.sloop; if (m) { m.position.y = -0.35 + Math.sin(t * 0.8) * 0.05; m.rotation.x = Math.sin(t * 0.6) * 0.012; m.rotation.z = Math.sin(t * 0.45) * 0.004; } if (sl) { sl.position.y = -0.35 + Math.sin(t * 1.0 + 1) * 0.07; sl.rotation.x = Math.sin(t * 0.75 + 2) * 0.025; }
-    for (const f of flagsM) { for (let i = 0; i < f.p.count; i++) { const d = f.uv.getX(i); /* 0 at the staff, 1 at the free end, so the hoist edge never leaves the pole */ f.p.setZ(i, f.base[i * 3 + 2] + (Math.sin(d * 5.5 - t * 5.2) * 0.2 + Math.sin(d * 11 - t * 8.3) * 0.05) * d * (f.k || 1)); f.p.setY(i, f.base[i * 3 + 1] + Math.sin(d * 4 - t * 3.1) * 0.05 * d * (f.ky || 1)); } f.p.needsUpdate = true; } }
+  if (seaN && state.place !== 'in') { const t = now / 1000;
+    if (state.place === 'ware' && shipsM.lagoon) {
+      const sl = shipsM.lagoon, clock = reduceMotion ? 0 : t;
+      sl.position.y = -0.35 + 0.035 * Math.sin(clock * 1.1);
+      sl.rotation.set(0.012 * Math.sin(clock * 0.85), Math.PI / 2, 0.005 * Math.sin(clock * 1.3), 'YXZ');
+    }
+    SEA.setLevel(seaLevel); SEA.tick(t);
+    if (!Q.ruin && state.place !== 'ware') {
+      if (shipsM.merchant) SEA.moor(shipsM.merchant, 24, 6);
+      if (shipsM.sloop) SEA.moor(shipsM.sloop, 14, 4);
+    }
+    if (LOAD.boat && FB.on) {
+      const elapsed = t - (LOAD.dropTime ?? -1);
+      const dip = elapsed >= 0 && elapsed < 0.6 ? 0.07 * Math.sin(elapsed * 10.47) * Math.exp(-4 * elapsed) : 0;
+      SEA.moor(LOAD.boat, 3.6, 1.4, -0.25 - dip);
+    }
+    for (const update of moorings) update();
+    for (const f of flagsM) { for (let i = 0; i < f.p.count; i++) { const d = f.uv.getX(i), gust = reduceMotion ? 0 : t + f.phase; /* 0 at the staff, 1 at the free end, so the hoist edge never leaves the pole */ f.p.setZ(i, f.base[i * 3 + 2] + (Math.sin(d * 5.5 - gust * 5.2) * 0.2 + Math.sin(d * 11 - gust * 8.3) * 0.05) * d * (f.k || 1)); f.p.setY(i, f.base[i * 3 + 1] + Math.sin(d * 4 - gust * 3.1) * 0.05 * d * (f.ky || 1)); } f.p.needsUpdate = true; } }
   audioTick(now / 1000); if (state.started && now - lastSave > 5000) { lastSave = now; saveGame(); }
   if (mixer) mixer.update(dt); tickVisible(dt);   /* every shown person's mixer and controller (engine/anim.js); the game's own loop, which missed the 1670 cast, moved there */ if (abba && abba.visible && abba.userData.anim) abba.userData.anim.tick(dt);   /* Abba runs on the game's own mixer, updated above */
   for (const m of grounded) if (m.visible && m.parent && m.parent.visible) groundFeet(m);
@@ -1416,7 +1447,7 @@ async function loadAll() {
   // stage 1: only what you can see from the pier. The game can start as soon as this is in.
   await stage(['tex_harbour', 'merchant', 'sloop'], (f) => { $('bar').style.width = Math.round(f * 100) + '%'; });
   await decodeTex();
-  for (const k of ['merchant', 'sloop']) { shipsM[k] = prep(window.__got[k].scene); shipsM[k].traverse((o) => { if (o.isMesh && (o.material.name === 'Rope' || o.material.name === 'Tar')) { o.material.fog = false; o.material.color.multiplyScalar(0.55); o.material.needsUpdate = true; }   /* ropes stay dark against the sky instead of fading into pale dashes in the haze */ if (o.isMesh && o.material.name === 'Sail') { o.material = billowSail(o.material, { amp: 0.02 }); }   /* the sails (furled or set) stir on the shared breeze (rule 22) */ if (o.isMesh && o.material.name === 'Flag') { const q = o.geometry.attributes.position, f = new Float32Array(q.count * 3); for (let i = 0; i < q.count; i++) { f[i * 3] = q.getX(i); f[i * 3 + 1] = q.getY(i); f[i * 3 + 2] = q.getZ(i); } const p = new THREE.BufferAttribute(f, 3); o.geometry.setAttribute('position', p); o.updateMatrixWorld(true); const sc = o.getWorldScale(new THREE.Vector3()), u = o.geometry.attributes.uv, uv = { getX: (i) => u.getX(i) }; flagsM.push({ p, base: f.slice(), uv, k: 1 / ((sc.z || 1) / (shipsM[k].scale.z || 1)), ky: 1 / ((sc.y || 1) / (shipsM[k].scale.y || 1)) }); o.frustumCulled = false; } }); }
+  for (const k of ['merchant', 'sloop']) { shipsM[k] = prep(window.__got[k].scene); shipsM[k].traverse((o) => { if (o.isMesh && (o.material.name === 'Rope' || o.material.name === 'Tar')) { o.material.fog = false; o.material.color.multiplyScalar(0.55); o.material.needsUpdate = true; }   /* ropes stay dark against the sky instead of fading into pale dashes in the haze */ if (o.isMesh && o.material.name === 'Sail') { o.material = billowSail(o.material, { amp: 0.02 }); }   /* the sails (furled or set) stir on the shared breeze (rule 22) */ if (o.isMesh && o.material.name === 'Flag') { const q = o.geometry.attributes.position, f = new Float32Array(q.count * 3); for (let i = 0; i < q.count; i++) { f[i * 3] = q.getX(i); f[i * 3 + 1] = q.getY(i); f[i * 3 + 2] = q.getZ(i); } const p = new THREE.BufferAttribute(f, 3); o.geometry.setAttribute('position', p); o.updateMatrixWorld(true); const sc = o.getWorldScale(new THREE.Vector3()), u = o.geometry.attributes.uv, uv = { getX: (i) => u.getX(i) }; flagsM.push({ phase: flagsM.length * 1.43, p, base: f.slice(), uv, k: 1 / ((sc.z || 1) / (shipsM[k].scale.z || 1)), ky: 1 / ((sc.y || 1) / (shipsM[k].scale.y || 1)) }); o.frustumCulled = false; } }); }
   buildHarbour(); $('start').disabled = false; $('tchap').hidden = false;   /* with Start and Exit, all three buttons appear together (the chapter list says Loading until the town is built) */ $('start').textContent = hasSave ? 'Continue' : 'Start'; $('savenote').hidden = !hasSave; $('loadnote').hidden = true;
   // stage 2: the town streams in while you walk the pier
   await stage(['tex_town', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'abba', 'kofi', 'sailor', 'benning', 'anims']);
@@ -2171,7 +2202,7 @@ function loadReset() { if (!LOAD.g) return; LOAD.n = 0; LOAD.carrying = false; L
 TICKS.push(() => { if (!LOAD.g) return; const on = FB.on && FB.step === 2; LOAD.r1.visible = on && !LOAD.carrying; LOAD.r2.visible = on && LOAD.carrying; if (!FB.on) LOAD.held.visible = false; });
 ACTIONS.push(
   { fb: true, label: 'Pick up a crate', r: 1.6, where: () => FB.on && FB.step === 2 && !LOAD.carrying && [LOAD.pile[0], LOAD.pile[1] - 0.9], go: () => { const c = LOAD.crates.filter((k) => k.visible).pop(); if (c) c.visible = false; LOAD.carrying = true; LOAD.held.visible = true; goalText = 'Carry it to the boat at the gold ring, loaded: ' + LOAD.n + ' of ' + LOAD.need + '.'; showGoal(); } },
-  { fb: true, label: 'Put the crate in the boat', r: 1.8, where: () => FB.on && FB.step === 2 && LOAD.carrying && LOAD.drop, go: () => { LOAD.carrying = false; LOAD.held.visible = false; LOAD.n++; const c = LOAD.held.clone(); c.visible = true; c.rotation.set(0, LOAD.n * 0.4, 0); const by = LOAD.boat.position.y; LOAD.boat.position.y = by - 0.07; sfx('thud', { vol: 0.9 }); sfx('wood_fall', { vol: 0.6, delay: 0.1 }); setTimeout(() => { LOAD.boat.position.y = by; }, 260); uiSound('tap');   /* the clone of the held crate was copied while hidden, so nothing showed in the boat; now it shows, and the boat dips and thumps */ c.position.set(LOAD.drop[0] - 1.05 + LOAD.n * 0.52, -0.6 + LOAD.boat.userData.boards + 0.18, LOAD.drop[1] + 1.5 + (LOAD.n === 2 ? 0.12 : -0.1));   /* on the bottom boards, between the thwarts */ LOAD.g.add(c); LOAD.inBoat.push(c);
+  { fb: true, label: 'Put the crate in the boat', r: 1.8, where: () => FB.on && FB.step === 2 && LOAD.carrying && LOAD.drop, go: () => { LOAD.carrying = false; LOAD.held.visible = false; LOAD.n++; const c = LOAD.held.clone(); c.visible = true; c.rotation.set(0, LOAD.n * 0.4, 0); LOAD.dropTime = performance.now() / 1000; sfx('thud', { vol: 0.9 }); sfx('wood_fall', { vol: 0.6, delay: 0.1 }); uiSound('tap');   /* the clone of the held crate was copied while hidden, so nothing showed in the boat; now it shows, and the boat dips and thumps */ c.position.set(-1.05 + LOAD.n * 0.52, LOAD.boat.userData.boards + 0.18, LOAD.n === 2 ? 0.12 : -0.1);   /* on the bottom boards, between the thwarts */ LOAD.boat.add(c); LOAD.inBoat.push(c);
       if (LOAD.n >= LOAD.need) { startConvo([{ who: 'Sailor', text: 'Good lad! That is the last one.' }, { who: 'Sailor', text: 'Quick now, the Admiral is calling everyone to the pier!' }], fbMuster); }
       else { goalText = 'Good! Get another crate, loaded: ' + LOAD.n + ' of ' + LOAD.need + '.'; showGoal(); toast('Crate loaded!'); } } });
 for (let i = ACTIONS.length - 1; i >= 0; i--) if (ACTIONS[i].fb && ACTIONS[i].label === 'Help load the ships') ACTIONS.splice(i, 1);

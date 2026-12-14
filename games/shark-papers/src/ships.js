@@ -1,3 +1,5 @@
+import { windCloth } from "../../../engine/cloth-wind.js";
+import { rigSail } from "../../../engine/cloth-wind.js";
 /* Ships, their gear and the shark: the builders the three places share. Everything here is drawn in code.
    A hull is a set of lines (how wide she is and how high her rail stands, from stern to bow); the planking, the deck, the bulwarks and the
    stern are made from those lines, so a schooner, a cutter, a brig and a two-decker are the same builder with different numbers.
@@ -77,44 +79,7 @@ export function rope(a, b, r = 0.012, m = SM.tar, parent, seg = 5, r1 = r) {
 export const spar = (a, b, r0, r1, m = SM.spar, parent) => rope(a, b, r0, m, parent, 10, r1);
 /* a sail between four corners (tack, clew, peak, throat, going round), hanging with a little belly toward +x * belly */
 export function sail(c, belly = 0.25, parent, n = 6) {
-  const P = c.map(V),
-    wgt = [],
-    pos = [],
-    uv = [],
-    idx = [];
-  for (let i = 0; i <= n; i++)
-    for (let j = 0; j <= n; j++) {
-      const u = i / n,
-        v = j / n,
-        a = P[0].clone().lerp(P[1], u),
-        b = P[3].clone().lerp(P[2], u),
-        p = a.lerp(b, v);
-      p.x += Math.sin(u * Math.PI) * Math.sin(v * Math.PI) * belly;
-      pos.push(p.x, p.y, p.z);
-      wgt.push(Math.sin(u * Math.PI) * Math.sin(v * Math.PI));
-      uv.push(u * Math.max(1, P[0].distanceTo(P[1]) / 2.4), v);
-    }
-  for (let i = 0; i < n; i++)
-    for (let j = 0; j < n; j++) {
-      const a = i * (n + 1) + j,
-        b = a + n + 1;
-      idx.push(a, b, a + 1, a + 1, b, b + 1);
-    }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
-  g.setIndex(idx);
-  g.computeVertexNormals();
-  const o = new THREE.Mesh(g, sailMat());
-  /* userData.breathe(t, amount): the cloth fills and slackens a little, as a sail does in a near calm (the place calls it; it stays still otherwise) */
-  const base = Float32Array.from(pos);
-  o.userData.breathe = (t, amount = 0.12, phase = 0) => {
-    const p = g.attributes.position;
-    for (let i = 0; i < wgt.length; i++) p.setX(i, base[i * 3] + wgt[i] * belly * amount * (Math.sin(t * 0.55 + phase) + 0.35 * Math.sin(t * 1.7 + phase * 2 + base[i * 3 + 1] * 0.4)));
-    p.needsUpdate = true;
-  };
-  if (parent) parent.add(o);
-  return o;
+  return rigSail(sailMat(), c, belly, parent, n);
 }
 /* a three-cornered sail (a jib or a staysail): the head corner doubled */
 export const jib = (tack, clew, head, belly, parent) => sail([tack, clew, head, head], belly, parent, 5);
@@ -777,10 +742,18 @@ export function cutter(set = "set") {
   const pen = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 5.5, 1, 10), red);
   { const p = pen.geometry.attributes.position; for (let k = 0; k < p.count; k++) { const y = p.getY(k), t = (2.75 - y) / 5.5; p.setX(k, p.getX(k) * (1 - 0.7 * t) + Math.sin(t * 3) * 0.12); p.setZ(k, -t * 0.5); } pen.geometry.computeVertexNormals(); }
   pen.position.set(head[0], head[1] - 2.75, head[2]); pen.rotation.y = Math.PI / 2; g.add(pen);
+  pen.geometry.translate(0, -5.5/2, 0);
+  pen.position.y += 5.5/2;
+  pen.material = windCloth(red.clone(), { width: 5.5, free: "down", amp: 0.026, speed: 0.85 });
+  pen.userData.noBatch = true;
   { const w = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.5), new THREE.MeshStandardMaterial({ color: 0xf2efe6, roughness: 0.9, side: THREE.DoubleSide })); w.position.set(head[0], head[1] - 0.25, head[2] + 0.003); w.rotation.y = Math.PI / 2; g.add(w); }   /* its white hoist */
   const pk = m.userData.peak, ens = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 2.0, 1, 6), red);
   { const p = ens.geometry.attributes.position; for (let k = 0; k < p.count; k++) { const t = (1 - p.getY(k)) / 2; p.setZ(k, Math.sin(t * 4 + p.getX(k)) * 0.06); } ens.geometry.computeVertexNormals(); }
   ens.position.set(pk[0], pk[1] - 1.05, pk[2]); ens.rotation.y = Math.PI / 2; g.add(ens);
+  ens.geometry.translate(0, -2/2, 0);
+  ens.position.y += 2/2;
+  ens.material = windCloth(red.clone(), { width: 2, free: "down", amp: 0.026, speed: 0.85 });
+  ens.userData.noBatch = true;
   const canton = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.42), new THREE.MeshStandardMaterial({ map: unionTexture(), roughness: 0.9, side: THREE.DoubleSide }));
   canton.position.set(pk[0] + 0.004, pk[1] - 0.24, pk[2] - 0.29); canton.rotation.y = Math.PI / 2; g.add(canton);   /* the union in the upper corner by the halyard */
   /* a low companion and a skylight, so her deck is not bare */
