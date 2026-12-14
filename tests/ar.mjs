@@ -65,6 +65,10 @@ test('AR reaches every game through the engine, not a game of its own', () => {
   const look = readFileSync('engine/look.js', 'utf8'), watch = readFileSync('engine/watch.js', 'utf8'), sky = readFileSync('engine/sky.js', 'utf8');
   assert.match(look, /if \(AR\.on\) return arDraw\(/, 'draw() hands the picture to engine/ar.js');
   assert.match(watch, /hooks\.ready\(\) \|\| arHolding\(\)/, 'Watch mode waits for the AR card');
+  assert.match(watch, /searchParams\.delete\('ar'\)/, 'Play it yourself leaves AR behind (?ar would bring Watch mode back)');
+  const ar = readFileSync('engine/ar.js', 'utf8');
+  assert.match(ar, /!AR\.ready && !AR\.declined/, 'Watch mode waits until the chosen way has started, not only for the tap');
+  assert.ok(ar.indexOf("session.addEventListener('end'") < ar.indexOf('requestReferenceSpace'), 'the session is tidied away even if it fails while starting');
   assert.match(sky, /userData\.sky = true/, 'the one sky is marked, so the table leaves it out');
   assert.match(readFileSync('games/_template/src/main.js', 'utf8'), /\bdraw\(renderer, scene, camera\)/, 'a new game draws through draw(), so it has AR from the start');
   for (const g of ['port-royal']) assert.doesNotMatch(readFileSync(`games/${g}/src/main.js`, 'utf8'), /immersive-ar|requestSession|clippingPlanes/, `${g} has no AR code of its own`);

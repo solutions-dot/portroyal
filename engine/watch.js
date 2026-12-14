@@ -284,7 +284,7 @@ export function createWatch(hooks, opts = {}) {
   const style = document.createElement('style'); style.textContent = CSS; document.head.appendChild(style);
   document.body.classList.add('watching'); if (W.film) document.body.classList.add('watchfilm');
   const shield = document.createElement('div'); shield.id = 'watchshield'; shield.setAttribute('aria-hidden', 'true'); document.body.appendChild(shield);   /* a viewer's tap never reaches the game: it would end a talk or skip a scene */
-  const playUrl = () => { const u = new URL(location.href); u.searchParams.delete('watch'); u.searchParams.delete('from'); return u.pathname + (u.searchParams.toString() ? '?' + u.searchParams : ''); };
+  const playUrl = () => { const u = new URL(location.href); u.searchParams.delete('watch'); u.searchParams.delete('from'); u.searchParams.delete('ar');   /* ?ar always brings Watch mode back (engine/ar.js) */ return u.pathname + (u.searchParams.toString() ? '?' + u.searchParams : ''); };
   const cardEl = document.createElement('div'); cardEl.id = 'watchcard'; cardEl.setAttribute('role', 'status'); document.body.appendChild(cardEl);
   const logo = opts.logo === undefined ? '../../../menu/pastport-logo.webp' : opts.logo;
   function showCard(html, cut) { cardEl.classList.toggle('cut', !!cut); cardEl.innerHTML = html; void cardEl.offsetWidth; cardEl.classList.add('on'); for (const im of cardEl.querySelectorAll('img')) im.onerror = () => { im.remove(); }; }

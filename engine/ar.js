@@ -77,8 +77,8 @@ const ASKED = typeof location !== 'undefined' ? arQuery(location.search) : null;
 /* AR always comes with Watch mode: the story plays itself while you look. A plain ?ar gets &watch added before anything starts. */
 if (ASKED && !ASKED.watch && typeof location !== 'undefined') location.replace(location.pathname + location.search + '&watch' + location.hash);
 
-export const AR = { asked: ASKED, on: false, mode: null, started: false, declined: false, placed: false, zoom: 1, turn: 0, err: '' };
-export const arHolding = () => !!(ASKED && ASKED.watch && !AR.started && !AR.declined);   /* engine/watch.js waits while the AR card is up */
+export const AR = { asked: ASKED, on: false, mode: null, started: false, ready: false, declined: false, placed: false, zoom: 1, turn: 0, err: '' };
+export const arHolding = () => !!(ASKED && ASKED.watch && !AR.ready && !AR.declined);   /* engine/watch.js waits while the AR card is up and while the chosen way starts (permission prompts), so no story is missed */
 
 const HOOKS = { focus: null, base: AR_DEFAULT.base };
 export function arSetup(opts = {}) { if (opts.focus) HOOKS.focus = opts.focus; if (typeof opts.base === 'number') HOOKS.base = opts.base; }
@@ -238,12 +238,12 @@ async function startXR() {
   const root = document.body;
   const session = await navigator.xr.requestSession('immersive-ar', { requiredFeatures: ['hit-test'], optionalFeatures: ['dom-overlay', 'local-floor'], domOverlay: { root } });
   build(); V.cam.near = 0.01; V.cam.far = 40; V.cam.updateProjectionMatrix(); V.session = session; AR.mode = 'xr'; AR.placed = false; V.hit = null;
+  session.addEventListener('end', () => stopXR());   /* first, so a session that fails while starting is still tidied away */
   r.xr.enabled = true; r.xr.setReferenceSpaceType('local'); try { r.xr.setFramebufferScaleFactor(0.8); } catch (e) { /* the default */ }
   await r.xr.setSession(session);
   document.body.classList.add('ar-xr'); r.domElement.style.visibility = 'hidden';   /* the overlay is the page: the canvas must not cover the room */
   const viewer = await session.requestReferenceSpace('viewer'); V.hitSource = await session.requestHitTestSource({ space: viewer });
   session.addEventListener('select', () => { if (!AR.placed && V.hit) { AR.placed = true; V.anchor = V.hit.slice(); hint('The town is on the table. Drag to turn it. Pinch to change its size.'); } });
-  session.addEventListener('end', () => stopXR());
   framesToSession(true);
   r.setAnimationLoop((t, frame) => {
     if (frame && V.hitSource && !AR.placed) { const ref = r.xr.getReferenceSpace(), hits = frame.getHitTestResults(V.hitSource); if (hits.length) { const p = hits[0].getPose(ref); if (p) { const q = p.transform.position; V.hit = [q.x, q.y, q.z]; } } else V.hit = null; }
@@ -252,11 +252,11 @@ async function startXR() {
   });
   AR.on = true; hint('Point your phone at a table. Move it slowly. Then tap.');
 }
-function stopXR() {
+function stopXR(quiet = false) {
   const r = RENDERER; if (!V.session) return; V.session = null; V.hitSource = null;
   framesToSession(false); if (r) { r.setAnimationLoop(null); r.xr.enabled = false; r.domElement.style.visibility = ''; }
   V.cam.near = 0.01; V.cam.far = 40; V.cam.updateProjectionMatrix(); document.body.classList.remove('ar-xr'); AR.on = false; AR.mode = null; hint('');
-  toolbar(false); offer('AR has stopped. The story goes on here.');
+  toolbar(false); if (!quiet) offer('AR has stopped. The story goes on here.');
 }
 async function startWindow() {
   /* both asked for inside the tap: Safari wants the tilt sensor asked for from a tap */
@@ -283,7 +283,7 @@ function startPreview(why) {
   build(); AR.mode = 'preview'; AR.on = true; V.anchor = [0, 0, 0]; V.bgMat.map = V.bgMat.map && !V.bgMat.map.isVideoTexture ? V.bgMat.map : roomTex(); V.bgMat.needsUpdate = true;
   hint(why || 'Drag to look around the town. Use the wheel or pinch to change its size.');
 }
-function stopAR() { if (AR.mode === 'xr' && V.session) { V.session.end().catch(() => stopXR()); return; }
+function stopAR(quiet = false) { if (V.session) { const s = V.session; stopXR(quiet); s.end().catch(() => {}); return; }   /* tidied here, not left to the session's end event: a session that failed while starting may never send it */
   if (V.video && V.video.srcObject) { for (const t of V.video.srcObject.getTracks()) t.stop(); V.video = null; }
   AR.on = false; AR.mode = null; toolbar(false); hint(''); }
 
@@ -366,7 +366,8 @@ async function arInit() {
     try { audioInit(); AU.ctx && AU.ctx.resume(); } catch (er) { /* the story plays without sound */ }
     e.card.hidden = true; AR.started = true; AR.zoom = 1; AR.turn = 0; resetOrbit();
     try { if (AR.want === 'xr') await startXR(); else if (AR.want === 'window') await startWindow(); else startPreview(); toolbar(true); }
-    catch (er) { AR.err = String(er && er.message || er); stopAR(); startPreview('AR would not start here, so the town sits on a pretend table.'); toolbar(true); }
+    catch (er) { AR.err = String(er && er.message || er); stopAR(true); startPreview('AR would not start here, so the town sits on a pretend table.'); toolbar(true); }
+    finally { AR.ready = true; }   /* the story starts once the town can be seen */
   };
   e.no.onclick = () => { try { audioInit(); AU.ctx && AU.ctx.resume(); } catch (er) { /* no sound */ } e.card.hidden = true; AR.declined = true; AR.started = true; };
 }
