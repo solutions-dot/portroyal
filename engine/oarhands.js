@@ -153,6 +153,11 @@ function fistFit(model, side, radius) {
   const hand = model.getObjectByName('mixamorig' + side + 'Hand'); let m = FIST_FIT.get(hand); if (!m) FIST_FIT.set(hand, (m = new Map()));
   if (!m.has(radius)) m.set(radius, fitFist(model, side, radius)); return m.get(radius);
 }
+/* fistClose(model, side, radius): close the hand to the depth fitted for a shaft of that radius (as fistOn does) and return the middle of the fist, in the world */
+export function fistClose(model, side, radius = 0.017, curl = 1) {
+  const hand = model.getObjectByName('mixamorig' + side + 'Hand'), fit = hand && fistFit(model, side, radius); if (!fit) return null;
+  relaxHand(model, side, curl * fit.k, { fist: true }); model.updateMatrixWorld(true); return hand.localToWorld(fit.local.clone());
+}
 export function fistOn(model, side, P, dir, { curl = 1, maxTurn = 0.9, pole = null, radius = 0.017, rollMax = 1.3 } = {}) {
   const B = (n) => model.getObjectByName('mixamorig' + side + n), hand = B('Hand'), idx = B('HandIndex1'), mid = B('HandMiddle1'), pky = B('HandPinky1'), tip = B('HandMiddle3');
   if (!hand || !idx || !mid || !pky) return reachTo(model, side, P);

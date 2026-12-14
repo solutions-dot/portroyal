@@ -15,6 +15,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CL } from './anim.js';
+import { fistClose } from './oarhands.js';
+import { untwistWrist, wristSqueeze } from './wrist-squeeze.js';
 
 export const FIRE_CLIPS = /^(FireStand|ShootRifle)$/;
 const MAT_IRON = new THREE.MeshStandardMaterial({ color: 0x3a3d42, roughness: 0.5, metalness: 0.35 });
@@ -91,6 +93,7 @@ function palmNormal(body, side) {
 function palmTo(body, side, dir) {
   const hand = bone(body, side + 'Hand'), n = palmNormal(body, side); if (!hand || !n) return;
   const ax = new THREE.Vector3().crossVectors(n, dir); if (ax.lengthSq() > 1e-8) turnWorld(hand, ax.normalize(), n.angleTo(dir));
+  untwistWrist(body, side);   /* the twist this gives the hand goes to the forearm, or the wrist thins (musketCheck measures it) */
 }
 
 /* Bones this file turns (arms, hands, neck, head) start each frame from the clip's pose. A clip that does not move a bone leaves our last turn
@@ -221,8 +224,9 @@ function hiddenIn(o) { for (; o; o = o.parent) if (o.visible === false) return t
    and tried again from full every twentieth tick, so a swinging arm cannot trap a finger open for good. (owner, 9 December 2026: "bad grip") */
 const FINGER_NAMES = ['Index', 'Middle', 'Ring', 'Pinky', 'Thumb'];
 const inOutline = (P, z, y) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [zi, yi] = P[i], [zj, yj] = P[j]; if ((yi > y) !== (yj > y) && z < ((zj - zi) * (y - yi)) / (yj - yi) + zi) c = !c; } return c; };   /* is the point (z, y) inside the polygon of [z, y] points */
+const stickR = (K, z) => K.breechR + ((K.muzzleR - K.breechR) * Math.max(0, Math.min(1, (z - K.butt) / (K.muzzle - K.butt))));   /* a stick's radius at z: it tapers from the end to the top */
 function woodDepth(w, body, p, thr = 0.004) {   /* how far a world point is inside the stock's wood, m (0 if outside) */
-  const sc = body.getWorldScale(V()).x || 1, q = p.clone().applyMatrix4(w.invGun), d = (0.018 - Math.abs(q.x)) * sc;
+  const sc = body.getWorldScale(V()).x || 1, q = p.clone().applyMatrix4(w.invGun), d = (w.K.stick ? stickR(w.K, q.z) - Math.hypot(q.x, q.y) : 0.018 - Math.abs(q.x)) * sc;
   return d > thr && inOutline(geometry(w.kind).prof, q.z, q.y) ? d : 0;
 }
 function fitFingers(body, w) {
@@ -246,7 +250,7 @@ export function firingTick(body) {
   if (body.parent && m.parent !== body.parent) body.parent.add(m);   /* a child of the place, as Tivoli's weapons are of the scene: its matrix is the world matrix */
   m.visible = !hiddenIn(body); if (!m.visible) return;
   const mode = modeOf(body); freshen(body, w);
-  setHands(body, w, 'R', mode !== 'shoulder' || RIFLE_ARMS.test(clipOf(body)) ? mode !== 'shoulder' : null); setHands(body, w, 'L', mode !== 'trail' ? true : null); body.updateMatrixWorld(true);
+  setHands(body, w, 'R', mode !== 'shoulder' || RIFLE_ARMS.test(clipOf(body)) ? mode !== 'shoulder' : null); setHands(body, w, 'L', mode !== 'trail' && !w.K.stick ? true : null);   /* a stick's fist is closed by fistClose (tickWeapon) */ body.updateMatrixWorld(true);
   try { tickWeapon(body, w, mode, m); fitFingers(body, w); } finally { remember(body, w); }
 }
 /* place obj so that its own point g (in its own frame) sits at world p, its +z along f and its +y near u */
@@ -257,12 +261,37 @@ function frame(body) {
   const len = (s) => wpos(bone(body, s + 'Arm')).distanceTo(wpos(bone(body, s + 'ForeArm'))) + wpos(bone(body, s + 'ForeArm')).distanceTo(wpos(bone(body, s + 'Hand')));
   return { sR, sL, inward, bodyUp, bodyFwd, armR: len('Right'), armL: len('Left') };
 }
-/* the right arm hangs at the side, swinging against the left leg as a walker's does */
+/* the right arm hangs at the side, swinging against the left leg as a walker's does, clear of the clothes (hangRoom) */
+/* How far this body's clothes stand out past its own hips at the height where the right hand hangs, measured once on the bind shape (arm points left out):
+   a coat of the 1690s or 1760s flares into a full skirt there, and a hand hung 5 cm out from the shoulder line had its fingers 25 to 29 mm into the skirt
+   (Kemp's Hill's militiaman walking with the musket, 14 December 2026). A fitted suit stands out a centimetre or so. Measured on the posed shape the first time
+   the hand is hung (the compressed positions of a packed body are each on their own scale, so its bind shapes cannot be compared). */
+const HANG_ROOM = new Map();      /* one measure per kind of body: every copy of a body shares its geometry, so the soldiers of one look are measured once */
+function hangRoom(body, F) {
+  if (body.userData._hangRoom != null) return body.userData._hangRoom;
+  let key = null; body.traverse((o) => { if (!key && o.isSkinnedMesh) key = o.geometry.uuid; });
+  if (key && HANG_ROOM.has(key)) return (body.userData._hangRoom = HANG_ROOM.get(key));
+  const t0 = performance.now(); let skin = 0, cloth = 0; const H = wpos(bone(body, 'Hips')), v = new THREE.Vector3();      /* skin: the legs' line, cloth: anything worn over it */
+  body.traverse((o) => {
+    if (!o.isSkinnedMesh || !o.geometry.attributes.skinIndex || !o.visible || /_joined$/.test(o.name)) return;      /* (a merged mesh repeats pieces measured on their own) */
+    const bs = o.skeleton.bones, P = o.geometry.attributes.position, SI = o.geometry.attributes.skinIndex, SW = o.geometry.attributes.skinWeight, isSkin = /^(Skin|Breeches|Trousers|Pants|Stockings?|Sock)$/.test((o.material && o.material.name) || '');      /* the line of the legs: the skin left showing and what is worn tight on the legs */
+    for (let i = 0; i < P.count; i += 4) {      /* every fourth point is plenty to find the widest */
+      let bw = 0, bn = 0; for (let k = 0; k < 4; k++) { const w = SW.getComponent(i, k); if (w > bw) { bw = w; bn = SI.getComponent(i, k); } }
+      if (!/(Hips|UpLeg|Spine)$/.test((bs[bn] || {}).name || '')) continue;      /* only points that follow the hips, thighs or trunk (the arms, hands and the rest are left out before any sum) */
+      v.fromBufferAttribute(P, i); o.applyBoneTransform(i, v); v.applyMatrix4(o.matrixWorld).sub(H);
+      const y = v.dot(F.bodyUp); if (y > -0.02 || y < -0.22) continue;
+      const d = -v.dot(F.inward); if (isSkin) skin = Math.max(skin, d); else cloth = Math.max(cloth, d);
+    }
+  });
+  const room = Math.max(0, Math.min(0.1, cloth - skin)); if (key) HANG_ROOM.set(key, room);
+  return (body.userData._hangRoom = room);
+}
 function hangRight(body, F) {
   const hip = wpos(bone(body, 'LeftUpLeg')), knee = wpos(bone(body, 'LeftLeg')), swing = Math.max(-0.16, Math.min(0.16, knee.sub(hip).dot(F.bodyFwd) * 0.55));
-  const T = F.sR.clone().addScaledVector(F.bodyUp, -0.9 * F.armR).addScaledVector(F.inward, -0.05).addScaledVector(F.bodyFwd, 0.02 + swing);
-  for (let k = 0; k < 2; k++) { palmTo(body, 'Right', F.inward); reach(body, 'Right', T.clone().sub(palm(body, 'Right', V()).sub(wpos(bone(body, 'RightHand')))), F.bodyFwd.clone().negate()); }
-  palmTo(body, 'Right', F.inward);
+  const T = F.sR.clone().addScaledVector(F.bodyUp, -0.9 * F.armR).addScaledVector(F.inward, -0.05 - hangRoom(body, F)).addScaledVector(F.bodyFwd, 0.02 + swing);
+  const sq = () => { const ax = wpos(bone(body, 'RightHand')).sub(wpos(bone(body, 'RightForeArm'))).normalize(); return F.inward.clone().addScaledVector(ax, -F.inward.dot(ax)).normalize(); };      /* the palm toward the body, taken square to the forearm: hung out clear of a skirt, the forearm angles out, and turning the palm to face straight in bent the wrist sideways and pinched it 8 to 10 per cent thin */
+  for (let k = 0; k < 2; k++) { palmTo(body, 'Right', sq()); reach(body, 'Right', T.clone().sub(palm(body, 'Right', V()).sub(wpos(bone(body, 'RightHand')))), F.bodyFwd.clone().negate()); }
+  palmTo(body, 'Right', sq());
 }
 const GRIP_OFF = { R: 0.056, L: 0.03 };   /* how far a holding palm's centre stands off the middle of the wood: half the stock plus half a palm */
 function tickWeapon(body, w, mode, m) {
@@ -305,7 +334,7 @@ function tickWeapon(body, w, mode, m) {
     palmTo(body, 'Right', inward); body.updateMatrixWorld(true);
     const g = new THREE.Vector3(0.006, 0.026, K.balance);   /* the fore-end just ahead of the lock, in the palm */
     placeAt(m, g, palm(body, 'Right', V()).addScaledVector(inward, 0.046), dir, bodyUp);
-    w.at = { R: g, L: null };
+    w.at = { R: g, L: null }; untwistWrist(body, 'Left');   /* the free left hand: the clip's own twist of it goes to the forearm too */
     return;
   }
   /* shoulder: the gun upright against the front of the left shoulder, the lock outward (the gun's right side to the body's left), held low in the left hand.
@@ -318,10 +347,9 @@ function tickWeapon(body, w, mode, m) {
   const stick = !!K.stick;
   const T = sL.clone().addScaledVector(bodyUp, -(stick ? 0.74 : 0.7) * F.armL).addScaledVector(inward, 0.07).addScaledVector(bodyFwd, stick ? 0.14 : 0.2);   /* the left hand, low and a little forward, the elbow a little bent */
   const pole = bodyFwd.clone().negate().addScaledVector(inward, 0.5).normalize();   /* the elbow back and a little out (inward runs from the right shoulder to the left: for the left arm it points out) */
-  const hand = bone(body, 'LeftHand'), mid = bone(body, 'LeftHandMiddle1');
+  const hand = bone(body, 'LeftHand'), mid = bone(body, 'LeftHandMiddle1'), fore = bone(body, 'LeftForeArm');
   const ortho = (v, a) => v.clone().addScaledVector(a, -v.dot(a)).normalize();
   /* turn the hand at the wrist so its fingers point along f and its palm faces n (both world directions, f square to n) */
-  const fore = bone(body, 'LeftForeArm');
   const handTurn = (f, n) => {   /* the world turn that takes the hand from how it is now to fingers along f, palm toward n */
     body.updateMatrixWorld(true); const f0 = wpos(mid).sub(wpos(hand)).normalize(), n0 = palmNormal(body, 'Left'); if (!n0) return null;
     const a0 = ortho(n0, f0), m0 = new THREE.Matrix4().makeBasis(f0, a0, new THREE.Vector3().crossVectors(f0, a0)), m1 = new THREE.Matrix4().makeBasis(f, n, new THREE.Vector3().crossVectors(f, n));
@@ -336,7 +364,36 @@ function tickWeapon(body, w, mode, m) {
     turnWorld(fore, a, Math.max(-1.3, Math.min(1.3, ang > Math.PI ? ang - 2 * Math.PI : ang)));
     r = handTurn(f, n); if (!r) return; const pq = wquat(hand.parent);
     hand.quaternion.premultiply(pq.clone().invert().multiply(r).multiply(pq)); body.updateMatrixWorld(true);
+    untwistWrist(body, 'Left');   /* what twist the hand still has goes to the forearm, or the wrist thins (the check: musketCheck) */
   };
+  if (stick && mid && fore) {
+    /* a stick: low in the hand, the wrist straight (owner, 14 December 2026: "looks thin here for the wrist", then "If the stick was a bit lower, the wrist could
+       have been more relaxed"). The first hold hung the arm almost straight and still sent the stick up to the shoulder, so the stick ran nearly along the forearm
+       and the hand was cocked up hard to meet it, and the wrist's skin pulled thin. Now the upper arm hangs and the elbow bends, so the forearm comes forward a
+       little below level and the fist sits in front of the hip; the hand carries on the forearm's line, palm to the body, thumb up; the fist closes to the ring
+       fitted for the shaft (engine/oarhands.js fistClose, as the oars are held); and the stick runs through the middle of the fist along its knuckles, the natural
+       line across a closed hand, the hand tipped toward the shoulder by a small sideways bend of the wrist. The wrist is never twisted or cocked up to the stick. */
+    const r = K.breechR + 0.002, idx = bone(body, 'LeftHandIndex1'), pky = bone(body, 'LeftHandPinky1'), el = bone(body, 'LeftForeArm');
+    const up = wpos(bone(body, 'LeftArm')).distanceTo(wpos(el)), lo = wpos(el).distanceTo(wpos(hand)), dip = 0.08;
+    const fd = bodyFwd.clone().multiplyScalar(Math.cos(dip)).addScaledVector(inward, 1.1).addScaledVector(bodyUp, -Math.sin(dip)).normalize();   /* the forearm forward and out to the side (the rifle clips turn the shoulders, so straight forward put the stick up in front of the face), a little down */
+    const W = sL.clone().addScaledVector(bodyUp, -0.96 * up).addScaledVector(inward, 0.05).addScaledVector(bodyFwd, -0.03).addScaledVector(fd, lo);   /* the wrist, the elbow at the side */
+    const elbowPole = bodyUp.clone().negate().addScaledVector(bodyFwd, -0.4).addScaledVector(inward, 0.25).normalize();   /* the elbow down, a little back and out */
+    for (let k = 0; k < 2; k++) reach(body, 'Left', W, elbowPole);
+    const a = wpos(hand).sub(wpos(fore)).normalize(); turnHand(a, ortho(inward.clone().negate(), a));   /* the wrist straight, the palm to the body, and the roll in the forearm, not the wrist */
+    const knuckles = () => { const U = wpos(idx).sub(wpos(pky)).normalize(); return U.dot(bodyUp) < 0 ? U.negate() : U; };
+    if (idx && pky) {   /* the hand tipped a little in its own plane toward the shoulder (at most 17 degrees: a sideways bend of the wrist, not a twist) */
+      const n = palmNormal(body, 'Left'), U = knuckles(), S = contact.clone().sub(wpos(mid)).normalize();
+      if (n) { const flat = (v) => v.clone().addScaledVector(n, -v.dot(n)).normalize(), u = flat(U), t = flat(S); let g = u.angleTo(t); if (new THREE.Vector3().crossVectors(u, t).dot(n) < 0) g = -g; turnWorld(hand, n, Math.max(-0.3, Math.min(0.3, g))); }
+    }
+    const c = fistClose(body, 'Left', r) || wpos(mid), U = idx && pky ? knuckles() : bodyUp.clone();
+    const toSh = contact.clone().sub(c).normalize(), lean = U.angleTo(toSh), most = 0.04;   /* the stick along the knuckles: tipped off them, its ends go into the first and little fingers */
+    const dir = lean <= most ? toSh : U.clone().applyAxisAngle(new THREE.Vector3().crossVectors(U, toSh).normalize(), most);
+    const hold = new THREE.Vector3(0, 0, K.butt + 0.075);   /* the middle finger 7.5 cm above the end, so the whole fist is on the shaft */
+    placeAt(m, hold, c, dir, new THREE.Vector3().crossVectors(dir, inward).normalize());
+    w.at = { R: null, L: hold };
+    if (RIFLE_ARMS.test(clipOf(body))) hangRight(body, F);
+    return;
+  }
   let dir = contact.clone().sub(T).normalize(), P = T.clone(), hold;
   for (let k = 0; k < 3; k++) {
     reach(body, 'Left', T.clone().sub(palm(body, 'Left', V()).sub(wpos(bone(body, 'LeftHand')))), pole);
@@ -348,7 +405,7 @@ function tickWeapon(body, w, mode, m) {
     dir = contact.clone().sub(P).normalize();
   }
   const gunUp = new THREE.Vector3().crossVectors(dir, inward).normalize();   /* +y of the gun = dir x (-x of the gun = inward): the comb and the barrel forward */
-  hold = stick ? new THREE.Vector3(0, 0, K.butt + 0.035) : new THREE.Vector3(0, K.heel - 0.05, K.butt - 0.004);   /* a stick: the middle finger 3.5 cm above its end, so the little finger curls just under the end; a butt: the palm's middle 5 cm behind its front edge, so the fingers reach round it */
+  hold = stick ? new THREE.Vector3(0, 0, K.butt + 0.075) : new THREE.Vector3(0, K.heel - 0.05, K.butt - 0.004);   /* a stick: the middle finger 7.5 cm above its end, so the whole fist closes round the shaft (at 3.5 cm the ring finger curled over the end into the wood: sheet, 14 December 2026); a butt: the palm's middle 5 cm behind its front edge, so the fingers reach round it */
   placeAt(m, hold, P, dir, gunUp);
   w.at = { R: null, L: hold };
   if (RIFLE_ARMS.test(clipOf(body))) hangRight(body, F);
@@ -396,7 +453,7 @@ export function musketThrough(body) {
     if (!on) continue; const inv = w.mesh.matrixWorld.clone().invert(); let worst = 0, n = 0;
     for (const nm of ['Hand', 'HandIndex1', 'HandIndex2', 'HandMiddle1', 'HandMiddle2', 'HandRing1', 'HandRing2', 'HandPinky1', 'HandPinky2', 'HandThumb2']) {
       const b = bone(body, (side === 'left' ? 'Left' : 'Right') + nm); if (!b) continue;
-      const q = b.getWorldPosition(V()).applyMatrix4(inv), d = (0.018 - Math.abs(q.x)) * sc;   /* depth inside the stock's face, m */
+      const q = b.getWorldPosition(V()).applyMatrix4(inv), d = (K.stick ? stickR(K, q.z) - Math.hypot(q.x, q.y) : 0.018 - Math.abs(q.x)) * sc;   /* depth inside the stock's face (a stick: inside its round surface), m */
       if (d > (nm === 'HandThumb2' ? 0.011 : 0.004) && inOutline(geometry(w.kind).prof, q.z, q.y))   /* a thumb pressed on the wood is half in it by its own thickness: 1.1 cm of its centre is the limit */ { n++; worst = Math.max(worst, d); if (globalThis.__HANDDBG) lines.push('  ' + nm + ' x' + (q.x * 100).toFixed(1) + ' y' + (q.y * 100).toFixed(1) + ' z' + (q.z * 100).toFixed(1)); }
     }
     if (n) lines.push(`${side} hand passes through the stock: ${n} finger joints, ${(worst * 100).toFixed(1)} cm deep`);
@@ -407,17 +464,22 @@ export function musketThrough(body) {
 }
 
 /* musketCheck(body, ctl, kinds, after): the held test's sweep (?test=held, every game that arms people). For each kind the body carries it is armed,
-   each clip a carrier plays is posed at twelve moments, after() (the game's gripTick) puts the hands back, and musketThrough lists what goes wrong.
+   each clip a carrier plays is posed at thirty moments (twelve missed a finger in the stick at 0.4 of RifleIdle), each wrist is measured against the body standing at ease (engine/wrist-squeeze.js; more than 8 per cent thinner is a fault), after() (the game's gripTick) puts the hands back, and musketThrough lists what goes wrong.
    Returns lines like "enfield musket barrel in the chest: 3 cm (in RifleWalk)", and one line for a clip that is not loaded. The body is disarmed after. */
 export function musketCheck(body, ctl, kinds, after, clips = ['RifleIdle', 'RifleWalk', 'FireStand', 'Run', 'Talk1', 'IdleM']) {
   deriveFiringClips(); const lines = [];
+  /* each wrist against the same body standing at ease, unarmed (a hold that twists the hand thins it: owner, 14 December 2026) */
+  const base = {}; if (CL.IdleM || CL.Idle) { disarmMusket(body); ctl.snap(CL.IdleM ? 'IdleM' : 'Idle'); ctl.cur.time = 0; ctl.mx.update(0); if (after) after(body); for (const sd of ['Left', 'Right']) base[sd] = wristSqueeze(body, sd); }
   for (const kind of kinds) {
     disarmMusket(body); armMusket(body, { kind });
     for (const clip of clips) {
       if (kind === 'stick' && FIRE_CLIPS.test(clip)) continue;   /* a stick is never fired */
       if (!CL[clip]) { lines.push('musket clip ' + clip + ' is not loaded, so it was not checked'); continue; }
+      const own = [];   /* a clip made for everyone (a run, a talk) may bend the wrist by itself: the hold is judged against that, at the same moment, unarmed */
+      if (!RIFLE_ARMS.test(clip) && !FIRE_CLIPS.test(clip)) { disarmMusket(body); ctl.snap(clip); for (let k = 0; k < 30; k++) { ctl.cur.time = (ctl.cur.getClip().duration * k) / 30; ctl.mx.update(0); if (after) after(body); own.push(['Left', 'Right'].map((sd) => wristSqueeze(body, sd))); } armMusket(body, { kind }); }
       ctl.snap(clip); const found = new Set();
-      for (let k = 0; k < 12; k++) { ctl.cur.time = (ctl.cur.getClip().duration * k) / 12; ctl.mx.update(0); if (after) after(body); for (const l of musketThrough(body)) found.add(l); }
+      for (let k = 0; k < 30; k++) { ctl.cur.time = (ctl.cur.getClip().duration * k) / 30; ctl.mx.update(0); if (after) after(body); for (const l of musketThrough(body)) found.add(l);
+        ['Left', 'Right'].forEach((sd, i) => { const x = wristSqueeze(body, sd), ref = Math.min(base[sd] || 1, own[k] && own[k][i] != null ? own[k][i] + 0.02 : 9); if (x != null && base[sd] && x < ref * 0.92) found.add(sd.toLowerCase() + ' wrist squeezed thin: ' + Math.round((1 - x / base[sd]) * 100) + ' per cent thinner than at ease'); }); }
       lines.push(...[...found].map((l) => kind + ' musket ' + l + ' (in ' + clip + ')'));
     }
   }
