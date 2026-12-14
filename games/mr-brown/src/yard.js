@@ -292,7 +292,7 @@ export function buildYard(root) {
      the bell swings on its post and settles */
   const reveal = {
     crow: (k) => { const e = Math.sin(Math.min(1, k) * Math.PI); crow.rotation.y = Math.PI * 1.12 + 0.5 * Math.min(1, k * 1.4); crow.rotation.z = 0.06 * e; crow.position.y = 2.0 + 0.03 * e; },   /* it turns to look at you and ruffles up a little (the model is one piece) */
-    paper: (k) => { const u = Math.min(1, k * 1.4); paperSheet.position.set(0, 0.67 + 0.22 * u, -0.24 * u); paperSheet.rotation.x = (-Math.PI / 2) * (1 - u); paperSheet.scale.setScalar(1 - 0.28 * u); },   /* lifted off the stack to a boy's chest height in front of him, where Tiny's hands take it (main.js, holdPaper) */
+    paper: (k) => { const u = Math.min(1, k * 4); paperSheet.position.set(0, 0.67 + 0.22 * u, -0.26 * u); paperSheet.rotation.x = (-Math.PI / 2) * (1 - u); paperSheet.scale.setScalar(1 - 0.28 * u); },   /* lifted off the stack to a boy's chest height in front of him, where Tiny's hands take it (main.js, holdPaper) */
     sky: (k) => { flock.visible = k > 0.005 && k < 0.995; birds.forEach((c, i) => { const a = k * Math.PI * 2.4 + i * 0.9, r = 7 + (i % 3) * 2.8; c.position.set(r * Math.cos(a), 14 + (i % 4) * 1.4, -3 + r * Math.sin(a)); c.rotation.y = -a + Math.PI; c.rotation.z = 0.12 * Math.sin(k * 9 + i); const f = Math.sin(k * 7 + i * 1.7) * 0.07;   /* John Crows soar and hardly flap: the wings stay up in a shallow V and only teeter */ const wl = c.getObjectByName('wingL'), wr = c.getObjectByName('wingR'); if (wl) wl.rotation.z = 0.2 + f; if (wr) wr.rotation.z = 0.2 - f; }); },
     bell: (k) => { bell.rotation.z = Math.sin(k * Math.PI * 7) * 0.55 * (1 - k * 0.7); },
   };

@@ -263,7 +263,7 @@ async function lookAt(id) {
    facing you, and both his hands close on the sides of the sheet as it lifts off the stack (engine/grip.js handsOn, after his clip each frame). */
 function holdPaper(on) {
   const p = P.tiny; if (!p) return;
-  if (on) { p.home = [p.x, p.z, p.m.rotation.y]; p.x = -0.6; p.z = 5.02; p.m.position.x = p.x; p.m.position.z = p.z; p.m.rotation.y = Math.PI; p.pose = true; p.reach = () => handsOn(p.m, Y.paperSheet, Math.min(1, (Y.paperSheet.position.y - 0.67) / 0.2)); }
+  if (on) { p.home = [p.x, p.z, p.m.rotation.y]; p.x = -0.6; p.z = 4.94; p.m.position.x = p.x; p.m.position.z = p.z; p.m.rotation.y = Math.PI; p.pose = true; p.reach = () => handsOn(p.m, Y.paperSheet, 1); }   /* he holds it from the moment he lifts it off the stack */
   else { if (p.home) { [p.x, p.z] = p.home; p.m.position.x = p.x; p.m.position.z = p.z; p.m.rotation.y = p.home[2]; } p.pose = false; p.reach = null; }
 }
 /* the things you look at by pressing the look button: where you must stand, and in which place */
@@ -578,7 +578,7 @@ Promise.all([model('anims'), model('mb_vulture'), model('mb_coffin'), model('mb_
   $('bar').style.width = '100%'; $('start').disabled = false; $('start').textContent = canResume(saved) ? 'Continue' : 'Start'; $('loadnote').textContent = ''; $('tchap').hidden = false;
   if (!restDone) loadRest().catch((e) => console.warn('later people', e));   /* the later chapters' people, one or two at a time while the title is up */
   releaseCars();   /* the four real cars come now, while the title is on screen (engine/carmodels.js holdCars): Start did not wait for them */
-  if (DEV) { window.__mb = { scene, setLight, setDusk, at: (x, z, yaw, pitch = 0) => { state.x = x; state.z = z; state.yaw = yaw; state.pitch = pitch; }, dusk: (k) => PAR.reveal.dusk(k), clothFix: (id, poses, extra = 0.003) => {   /* dev: which skin points poke through a cover in these poses, and the way and amount to push each one in (in the model's own units), for engine/clothfix.js */
+  if (DEV) { window.__mb = { scene, P, Y, setLight, setDusk, at: (x, z, yaw, pitch = 0) => { state.x = x; state.z = z; state.yaw = yaw; state.pitch = pitch; }, dusk: (k) => PAR.reveal.dusk(k), clothFix: (id, poses, extra = 0.003) => {   /* dev: which skin points poke through a cover in these poses, and the way and amount to push each one in (in the model's own units), for engine/clothfix.js */
       const m = P[id].m, marks = []; auditCloth(id, m, { poses, played: poses.map((q) => q[0]), marks }); const want = {};
       for (const k of marks) if ((k[3] === 'Body' && k[4] === 'Shirt') || (/^(Skirt|Breeches)$/.test(k[3]) && k[4] === 'Belt')) for (const vi of new Set([k[6], k[7], k[8]])) { const key = k[5].name + ':' + vi; want[key] = Math.max(want[key] || 0, k[9] + extra); }
       const out = {}; for (const [key, d] of Object.entries(want)) { const [name, vi] = [key.slice(0, key.lastIndexOf(':')), +key.slice(key.lastIndexOf(':') + 1)];

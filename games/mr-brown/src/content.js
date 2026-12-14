@@ -211,7 +211,7 @@ export const STEPS = {
 /* the looks (owner rule 13: a close-up action, engine/lookshot.js). view.p is the camera, view.look the point it looks at; say: the story lines while the
    thing moves; lines: what it means; bed: the quiet score under a look that is a story film of its own (rule 16; scores/score-<bed>.mp3). The John Crow is a stand-in made of simple shapes (src/yard.js); nothing here says there is a coffin. */
 export const LOOKS = {
-  paper: { label: 'Read the paper', sound: 'paper', view: { p: [-0.6, 1.4, 2.75], look: [-0.6, 1.1, 4.4], fov: 50 }, act: 2.6, line: 3,
+  paper: { label: 'Read the paper', sound: 'paper', view: { p: [-0.6, 1.22, 3.5], look: [-0.6, 1.05, 4.7], fov: 50 }, act: 2.6, line: 3,
     say: ['Tiny holds out the morning paper. The ink is still fresh.', 'THOUSANDS HUNT A COFFIN THAT NOBODY SAW.'], lines: ['This newspaper is made up for the game. The real reports are in the journal.'], page: 'paper' },
   sky: { bed: 'story', sound: 'wind', view: { p: [0, 1.6, 4.5], look: [0, 12.5, -2.5], fov: 58 }, act: 6, line: 3.4,
     say: ['The school day begins. Overhead, John Crows turn slowly over Kingston.', 'They are only birds. They are always only birds.'], lines: [] },
