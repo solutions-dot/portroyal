@@ -9,16 +9,16 @@ import { rng } from './gfx.js';
 export const HATS = { maroon_woman: ['Hat'], maroon_elder_woman: ['Hat'], maroon_man: ['Hat'], maroon_elder: ['Hat'], redcoat: ['Hat'], militia: ['Hat'] };
 export const KID = { maroon_boy: 1 / 1.26, maroon_girl: 1 / 1.26, maroon_child: 1 / 1.5 };   /* 1 / the recipe's upscale */
 const L = (base, tint, o = {}) => ({ base, tint, ...(KID[base] ? { scale: KID[base] } : {}), ...o });
-const CLOTH = [0xd8ccae, 0xc9bb98, 0xe2d8c0, 0xb8a888], EARTH = [0x6a4a34, 0x7a5a3a, 0x5a4636, 0x8a6a48], INDIGO = [0x2f3f6a, 0x3a4a78, 0x28365a], WRAP = [0xc9962e, 0xa8402e, 0x2f3f6a, 0xd8ccae, 0x7a5a3a];
+const CLOTH = [0xd8ccae, 0xc9bb98, 0xe2d8c0, 0xb8a888], EARTH = [0x6a4a34, 0x7a5a3a, 0x5a4636, 0x8a6a48], INDIGO = [0x2f3f6a, 0x3a4a78, 0x28365a], WRAP = [0xc9962e, 0x9a7a4a, 0x2f3f6a, 0xd8ccae, 0x7a5a3a];   /* no red: a red head-tie is Nanny's mark, and a villager in one up close reads as her (Nanny is only seen far off) */
 export const LOOKS = {
-  mama: L('maroon_woman', { Shirt: 0xd8ccae, Skirt: 0x2f3f6a, Hat: 0xc9962e }, { hat: 'Hat', h: 1.74 }),
+  mama: L('maroon_woman', { Shirt: 0xd8ccae, Skirt: 0x2f3f6a, Hat: 0xc9962e }, { hat: 'Hat', h: 1.74, skin: 1.15 }),   /* a little lighter: her face at night measured 71 of the 75 the face check needs (review, 14 December 2026) */
   mamaOld: L('maroon_elder_woman', { Shirt: 0xd8ccae, Skirt: 0x2f3f6a, Hat: 0xc9962e }, { hat: 'Hat', h: 1.72 }),
   mimba: L('maroon_elder_woman', { Shirt: 0xc9bb98, Skirt: 0x7a4a2e, Hat: 0x2f3f6a }, { hat: 'Hat', h: 1.72 }),
   /* Nanny: a head wrap, a plain light garment and a string of beads, after the best known picture of her (which was drawn long after her time). Seen far off only.
      The wrap and a sash are red (owner, 29 November 2026): in pale cloth she was lost against the trees behind the rock. No source gives her colours. */
   nanny: L('maroon_elder_woman', { Shirt: 0xe6dcc4, Skirt: 0xd4c7a6, Hat: 0xa8202a, Belt: 0xa8202a }, { hat: 'Hat', h: 1.72, beads: true, sash: true }),
   benebaGrown: L('maroon_woman', { Shirt: 0xe2d8c0, Skirt: 0xa8402e, Hat: 0x2f3f6a }, { hat: 'Hat', h: 1.74 }),
-  quamin: L('maroon_scout', { Shirt: 0xc9bb98, Breeches: 0x5a4636 }, { h: 1.8 }),
+  quamin: L('maroon_scout', { Shirt: 0xc9bb98, Breeches: 0x5a4636 }, { h: 1.8, skin: 1.06 }),   /* 74 of 75 at night */
   cubbenah: L('maroon_man', { Shirt: 0xd8ccae, Breeches: 0x6a4a34, Hat: 0x4a3a2a }, { hat: 'Hat', h: 1.84 }),
   watchman: L('maroon_man', { Shirt: 0x9a9484, Breeches: 0x3a342c, Hat: 0x2a2620 }, { hat: 'Hat', h: 1.84 }),
   elder: L('maroon_elder', { Shirt: 0xc9bb98, Breeches: 0x5a4636, Hat: 0x6a5a40 }, { hat: 'Hat', h: 1.8 }),

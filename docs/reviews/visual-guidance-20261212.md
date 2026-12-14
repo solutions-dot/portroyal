@@ -487,6 +487,26 @@ Still open, seen by eye:
 
 **Automated checks.** Place audit, layout, held items and the animation check 0 in every place (131 people sampled). `?test=all` (1,250 s; run it with `--secs 1800`): every check 0 except `budget`, which reports 34.9 MB downloaded against a 30 MB budget. It counts everything fetched by the time it runs, from a test server that does not compress files; it used to pass because the flicker check before it crashed early (see Tacky) and fewer places had loaded. Still open: measure what a player really downloads, compressed, and trim it (the three 1948 cars are 0.85 to 1.2 MB each).
 
+## Nanny Town 1734: The Narrow Path
+
+**Visual review (14 December 2026).** All six chapters were played through `tools/review/story-shots.mjs` with the flicker probe on every frame (427 frames, no errors, no flicker), then chapters 3 to 5 again with a longer time limit, so the fight and the dawn films were seen to the end (`--stall 900`; the first run stopped there on its time limit, not on a fault). This needed a review adapter: Nanny Town now has `?review=1` like the story-kit games (`games/nanny/src/main.js`), and is off the not-yet list in `tests/review-adapter.mjs`.
+
+Seen and fixed:
+- **"Far below, soldiers stand in the town." and "Our house is burning."** From the ridge at dawn the camera looked into the forest canopy: no soldiers, no fire, only a faint glow. The trees in the line of sight from the ridge to the clearing are gone (`sightLine` in `places.js`), and the three nearest burning houses now burn with flames and smoke from the shared fire (`engine/blaze.js`). In the film the town shows below, the houses burn and the soldiers stand among them.
+- **A villager who looked like Nanny up close.** Village women's head-ties could be a red almost the same as Nanny's, and one stood at the front of the dawn shot. Nanny is only ever seen far off (rule 2 of the game), so the villagers' red is now an ochre.
+- **"Smoke and thunder. Stay low!"** The guns in the bush and the soldiers' return fire left only faint puffs at this distance. Each shot now makes a black-powder cloud you can see from the rock.
+
+Looked at and right: every talk (eye level, hands above the box), the narrow path, the horn game, the high rock (Nanny far off, never speaking), the yams, the forked sticks and trenches, the leaf cloak, the fight (the soldiers turn back, the hillside full of people when the bush falls away, nobody hurt or falling, the "This fight is fictional" card), the night of the guns and the walk with Phibba, the paper look (the cloth comes back, the real words) and the end cards. No warning card plays before the fight or the guns (`SHOW_CARD = false`).
+
+Still open, seen by eye:
+- At 640 by 360 the soldiers in the dawn film and the people on the hillside are small figures; they read at full screen size.
+- **Faults the full test pass found** (`?test=all`), all there before this review:
+  - Two carriers and a boy at play ran on the spot in the morning town: a person placed with a walk clip stood in it while waiting to set off. Fixed in `engine/ambient.js`, for every game: they wait in an idle.
+  - A girl fleeing up the back trail slid her feet (1.95 m/s on a run paced for 1.35): on a bend the path's side offset made her step longer than the speed her clip was paced for. `engine/follow.js` now paces a path walker to the step it really takes.
+  - Mama's and Quamin's faces at night on the estate measured 71 and 74 of the 75 the face check needs: their skin is a little lighter (`skin` in `cast.js`).
+
+**Automated checks.** Place audit, layout and held items 0 in every place. `?test=all`: every check 0 but `budget` (6, listed in `docs/TODO.md`: the town's 428 draw calls against the phone budget of 220, and too many triangles in view in three places; known before, in the game's doc). Unit tests: 492 pass, 0 fail.
+
 ## Remaining review
 
-Wax and Bass, Selassie, Independence, Sangster, Eventide, Garvey, Star Ariel, The Golden Table, Hurricane Melissa, Kendal, Hutchinson, Kemp's Hill, Morant Bay, Tacky and Windrush are reviewed above. Still to review: Nanny Town, Xaymaca, Tivoli, Rose Hall, Mr Brown, Port Royal, Helsinki 1952, Bog Walk, Pirates of Negril, Shark Papers and Air Jamaica (only sampled before), then the model-quality pass over the games reviewed earlier. These games have not yet received this complete review. Their existing build/smoke results must not be reported as full visual approval.
+Wax and Bass, Selassie, Independence, Sangster, Eventide, Garvey, Star Ariel, The Golden Table, Hurricane Melissa, Kendal, Hutchinson, Kemp's Hill, Morant Bay, Tacky, Windrush and Nanny Town are reviewed above. Still to review: Xaymaca, Tivoli, Rose Hall, Mr Brown, Port Royal, Helsinki 1952, Bog Walk, Pirates of Negril, Shark Papers and Air Jamaica (only sampled before), then the model-quality pass over the games reviewed earlier. These games have not yet received this complete review. Their existing build/smoke results must not be reported as full visual approval.

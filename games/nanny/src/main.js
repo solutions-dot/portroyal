@@ -630,6 +630,7 @@ ON[21] = () => { const q = byId('quaminT'), m = byId('mamaT'); for (const n of [
 function townTick(dt, t) {
   const P = P_(), S = P.spots; if (P.fire.userData.flame) P.fire.userData.flame.scale.set(0.9 + Math.sin(t * 11) * 0.08, 1.1 + Math.sin(t * 7.3) * 0.14, 1); if (S.hearth.intensity > 0) S.hearth.intensity = 2.2 + Math.sin(t * 13) * 0.3 + Math.sin(t * 5.1) * 0.3;
   if (stage === 20 && pathS(S.pathIn.dense, state.x, state.z) >= S.sIn - 1.2) setStage(21);
+  for (const b of S.burn) if (b.userData.blaze) b.userData.blaze.visible = b.visible;   /* the real fires follow their glows */
   if (stage >= 55 && stage <= 59) for (const b of S.burn) if (b.visible && Math.random() < dt * 0.5) smoke.emit(b.position, new THREE.Vector3(0.5, 1.8 + Math.random(), 0.2), { size: 2.2, grow: 8, life: 8, color: 0x5a524c, opacity: 0.42 });
   if (stage >= 50 && stage <= 54 && !GUNS.on) { const sB = pathS(S.back.dense, state.x, state.z); if (sB > 9 && Math.hypot(state.x, state.z) > 15) { const [x, z] = pathAt(S.back.dense, 8.6); state.x = x; state.z = z; if (!ctr.stayHint) { ctr.stayHint = 1; toast(stage === 54 ? 'Go up the back trail from its start.' : SAY.stay, 3000); } } }   /* the back trail waits until everyone is ready */
   if (GUNS.on) gunsTick(dt, t);
@@ -687,8 +688,8 @@ function fightTick(dt, t) {
   else if (F.mode === 'flee') { F.sHead += FLEE * dt; columnPlace(P, F.sHead, false, 'Run', FLEE); }
   if (F.firing > 0 && F.t > F.next) {   /* guns from the bush (the Maroons stay unseen), and the soldiers firing back blind */
     F.next = F.t + 0.25 + Math.random() * 0.7 / F.firing; const fromBush = Math.random() < 0.6;
-    if (fromBush) { const p = S.posts[(Math.random() * S.posts.length) | 0]; gunFlash(p[0], P.G.h(p[0], p[1]) + 1.3, p[1], 1.5); SFX.musket(0.35 + Math.random() * 0.3, clamp01(p[0] / 30) * 2 - 1); }
-    else { const col = P.extras.filter((n) => n.column !== undefined && n.m.visible); if (col.length) { const n = col[(Math.random() * col.length) | 0]; gunFlash(n.x, n.m.userData.ground + 1.6, n.z, 1.3); SFX.musket(0.55 + Math.random() * 0.25, 0.3); } }
+    if (fromBush) { const p = S.posts[(Math.random() * S.posts.length) | 0]; gunFlash(p[0], P.G.h(p[0], p[1]) + 1.3, p[1], 1.5, 3);   /* black powder: a thick white cloud from each gun, so "Smoke and thunder" shows on the hillside (review, 14 December 2026) */ SFX.musket(0.35 + Math.random() * 0.3, clamp01(p[0] / 30) * 2 - 1); }
+    else { const col = P.extras.filter((n) => n.column !== undefined && n.m.visible); if (col.length) { const n = col[(Math.random() * col.length) | 0]; gunFlash(n.x, n.m.userData.ground + 1.6, n.z, 1.3, 2.5); SFX.musket(0.55 + Math.random() * 0.25, 0.3); } }
     FX.shake = Math.max(FX.shake, 0.12);
   }
   F.hold = !$('holdwrap').hidden; if (F.hold) { FX.low += ((HOLD.on ? 1 : 0) - FX.low) * Math.min(1, dt * 6); $('holdbar').firstElementChild.style.width = (FX.low * 100) + '%'; leavesUI(); }

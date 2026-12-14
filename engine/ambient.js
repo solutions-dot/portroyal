@@ -34,7 +34,7 @@
    person, sliding, standing still too long in a lively scene, or blocking a story path. */
 import * as THREE from 'three';
 import { walkRoute, segmentHitsWall } from './placement.js';
-import { groundFeet, strideOf, lookBegin, lookEnd, idleOK, mixers, EMPTY_HANDS, holdsAnything, RETIRED } from './anim.js';
+import { groundFeet, strideOf, lookBegin, lookEnd, idleOK, mixers, EMPTY_HANDS, holdsAnything, RETIRED, WALKS } from './anim.js';
 import { gripTick } from './grip.js';
 import { crowdStep } from './crowd-steps.js';
 import { sfx } from './sfx.js';   /* the sound a character's clip makes, near you only (CLIP_SOUND below) */   /* people walking nearby are heard (engine/crowd-steps.js) */
@@ -170,7 +170,7 @@ export function createAmbient(opts = {}) {
       sx: n.x, sz: n.z, home: [n.x, n.z], ry0: n.m ? n.m.rotation.y : 0, hide: r0(), pT: 0, pOff: r0() * 9, quiet: 0 };
     if (spec.kind === 'work' && spec.between) n.amb.spec = spec = { drop: true, pick: 'PickUp', walk: 'Carry', idle: 'CarryIdle', back: 'Walk', from: spec.between[0], to: spec.between[1], ...spec };   /* carrying between two points is an errand that puts its load down */
     if (spec.seat && n.m) n.m.userData.seatAnchor = { ...spec.seat };
-    if (/^(wander|errand|play)$/.test(n.amb.kind) || spec.between) { n.amb.st = 'pause'; n.amb.t = r0() * 3; }   /* not everyone sets off in the same frame */
+    if (/^(wander|errand|play)$/.test(n.amb.kind) || spec.between) { n.amb.st = 'pause'; n.amb.t = r0() * 3; if (n.ctl && WALKS.test((n.ctl.cur && n.ctl.cur.getClip && n.ctl.cur.getClip().name) || n.anim || '')) stand(n, idleFor(n)); }   /* not everyone sets off in the same frame; and one placed with a walk or a run stands in an idle while they wait, never running on the spot (review, 14 December 2026: Nanny Town's carriers and a boy at play did) */
     if (spec.group !== undefined) { const g = groups.get(spec.group) || { id: spec.group, kind: spec.kind, members: [], speaker: -1, t: 0, ready: false }; g.members.push(n); groups.set(spec.group, g); n.amb.g = g; }
     people.push(n); return n;
   };

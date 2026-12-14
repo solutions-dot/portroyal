@@ -213,7 +213,7 @@ function pathMove(n, f, diff, gap, dt, W, sp) {
   const stepLen = Math.hypot(x - n.x, z - n.z);
   f.s = s; n.x = x; n.z = z;
   if (stepLen < (n.walking ? 0.1 : 0.3) * v * dt) { f.moving = false; gait(n, null); turn(n, diff > 0 ? hd : hd + Math.PI, dt, 6); return; }   /* held where they stand (a leader waiting on the circle round you): stand, never walk on the spot (Windrush's anim check, 14 December 2026) */
-  f.moving = true; gait(n, run || 'Walk', v); turn(n, diff > 0 ? hd : hd + Math.PI, dt, 6);
+  f.moving = true; gait(n, run || 'Walk', dt > 0 ? Math.min(stepLen / dt, v * 1.6) : v); turn(n, diff > 0 ? hd : hd + Math.PI, dt, 6);   /* paced to the step really taken: on a bend the side offset makes it longer than v (Nanny Town's back trail, 14 December 2026: a girl moved 1.95 m/s on a run paced for 1.35) */
 }
 /* someone sent to a spot */
 function goTick(n, f, dt, W) {
