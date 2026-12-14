@@ -53,6 +53,8 @@ Also sampled four chapter 5 street captions with the opening fade cleared. The f
 
 Sampled conversation openings and 45 frames across four films. Miss Bryan now leads on steps 13 and 15, with a prompt to talk on arrival.
 
+**Full review, 14 December 2026.** The whole story was shot (727 frames to the end card) and looked through. Fixed: window and ground flicker at the great house; the arrival film's lost line about the 1971 restoration; four lines that did not match the screen (Tia's quiz line, "Stay close to me", the mirror look, the guide at the table); the newspaper and deed drawn as flat papers; the shadow show drawn with the shared candle shadows (`engine/wall-shadow.js`); people cleared from the monument close-up; and Rosa Palmer's monument rebuilt from two photographs, with the full inscription (see `docs/games/rose-hall.md`). Audits: 0 in the house, estate and archive; the church shows only its plain red runner, left for the plain-surfaces work. Still open: the two narrated clips re-recorded today have no lip or word timings yet.
+
 ## Mr Brown
 
 Sampled 17 conversation openings, six Look actions and six films. Verified automatic radio activation. The Parade crowd used 15 Run and 11 RunSprint animations. Checked that runners resumed their assigned gait after stumbling. Winnie stayed ahead during the staged chase.
