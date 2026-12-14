@@ -56,6 +56,7 @@ import { checkAll, CHECKS, hipRatio } from '../../../engine/checks.js';   /* dev
 import { lightSkin } from '../../../engine/skin.js';   /* skin that reads in every light (owner rule 9) */
 import { makeAdapter, CHECK_TABLES } from './checktables.js';
 import { tunePixels } from '../../../engine/perf.js';
+import { flickerProbe } from '../../../engine/flicker.js';
 import { setQuiet, placeKeeper } from '../../../engine/preload.js';   /* the next place is built in quiet moments, a place left behind gives back its memory */
 import { touchFirst, liveHint } from '../../../engine/device.js';
 import { addExit } from '../../../engine/exit.js';
@@ -1183,6 +1184,34 @@ function devViews() {
     const log = [], L = (m) => { log.push(m); document.title = log.join(' | '); const el = $('autolog'); if (el) el.textContent = log.join('\n'); };
     autoRun(+q.get('auto'), q.has('one'), L);
   }
+  /* ?review=1 : the shared review hooks for tools/review/story-shots.mjs (chapters, openChapter, step, next, busy, chapterDone, flicker), in real time.
+     next() is one move of the autoplayer above; the tool clicks talk lines, cards and quizzes itself (games on step tables get these from engine/story-next.js). */
+  if (q.has('review')) (async () => {
+    await waitFor(() => modelsReady); startGame(true);
+    const walkTo = (dense, d = 5) => { const [x, z] = ahead(dense, d); state.x = x; state.z = z; };
+    window.__adapter = {
+      chapters: () => CHAPTERS.map((c, i) => ({ name: c.name, first: CH_FIRST[i] })),
+      openChapter: (ch) => beginChapter(ch),
+      chapterDone: (ch) => stage >= DONE[ch],
+      step: () => stage,
+      busy: () => !SG.on && !!(DIR.on || fading || frozen || FIGHT.on || ['look-on', 'ls-cine', 'cine'].some((c) => document.body.classList.contains(c))),
+      flicker: (o) => flickerProbe(undefined, o),
+      next: () => {
+        if (SG.on) { if (SG.ready) { SG.tap(SG.autoKey()); return 'horn'; } return ''; }
+        if (!$('holdwrap').hidden) { HOLD.on = true; return 'hold'; }
+        if (busy || frozen || DIR.on || fading || FIGHT.on) return '';
+        const P = P_(); if (!P) return '';
+        if (cur === 'estate' && (stage === 11 || stage === 13)) { walkTo(P.spots.trail.dense, 5); return 'walk the trail'; }
+        if (cur === 'estate' && stage === 12) { const w = byId('watchman'), S = P.spots; if (Math.hypot(S.crossX - w.x, 8 - w.z) > 20) { const [x, z] = pathAt(S.trail.dense, S.sRoadN + 1.5); state.x = x; state.z = z; return 'cross the road'; } return ''; }
+        if (cur === 'town' && stage === 20) { walkTo(P.spots.pathIn.dense, 6); return 'walk in'; }
+        if (cur === 'town' && GUNS.on) { walkTo(P.spots.back.dense, 5); return 'go back'; }
+        const a = P.actions.find((x) => x.on());
+        if (a) { state.x = a.x; state.z = a.z; update(0.016); a.go(); return 'do ' + a.label; }
+        const n = P.people.find((p) => wantsTalk(p) && p.m.visible); if (n) { const [x, z] = P.G.clamp(n.x + 1.1, n.z + 0.4); state.x = x; state.z = z; update(0.016); startTalk(n); return 'talk ' + n.id; }
+        return '';
+      },
+    };
+  })();
   /* ?test=all : the shared runner (engine/checks.js) with this game's hooks (checktables.js), plus this game's animation check (animcheck.js). Expect ALL 0. */
   if (q.get('test') === 'all') (async () => {
     const PLACE_CH = { estate: 0, town: 1, watch: 2, newtown: 5 }, closeAll = () => { hideCard(); closeJournal(); closeChapters(); closeCredits(); leaveTalk(); };

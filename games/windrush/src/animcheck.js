@@ -11,7 +11,7 @@
    In each camera scene it also checks the camera: never under the water or the quay, never inside the ship or a person, never on an empty
    view (no person and no ship in the picture) for more than 2 seconds. */
 import * as THREE from "three";
-import { WALKS, SEATED } from "../../../engine/anim.js";
+import { WALKS, SEATED, LOW_SKIRT } from "../../../engine/anim.js";
 import { footWatch } from "../../../engine/foot-watch.js";
 import { SHIP } from "./ship.js";
 import { closeAll } from "./ui.js";
@@ -155,7 +155,8 @@ export async function animCheck(A, { seconds = 20, films = true, only = null, fe
         const a = hb.getWorldPosition(new THREE.Vector3()),
           b = hp.getWorldPosition(new THREE.Vector3());
         if (!Number.isFinite(a.x + a.y + a.z)) tell(s, "nohead", `has no head (the head bone is not at a real place; ${clip} at ${t.toFixed(1)} s)`);
-        else if (a.y < b.y + 0.2 * (n.m.scale.y || 1)) tell(s, "lowhead", `head is not above the hips (${clip} at ${t.toFixed(1)} s)`);
+        else if (a.y < b.y + (LOW_SKIRT.test(clip) ? 0.02 : 0.2) * (n.m.scale.y || 1)) tell(s, "lowhead",   /* kneeling work (FixKneel: Samuel bent over a chair on the ground) brings the head near hip height; a lost head is still far below */
+          `head is not above the hips (${clip} at ${t.toFixed(1)} s)`);
       }
       const L = s.last;
       if (L) {
@@ -211,7 +212,7 @@ export async function animCheck(A, { seconds = 20, films = true, only = null, fe
     ["yard", 10, "may"],
     ["leaving", 20, "pearl"],
     ["deck", 30, "lionel"],
-    ["tilbury", 40, "porter"],
+    ["tilbury", 41, "porter"],   /* step 40 was folded into the arrival film: the porter talk is 41 */
     ["brixton 1948", 50, "may"],
     ["Celia's room", 55, "celia"],
     ["brixton 1962", 60, "sam"],

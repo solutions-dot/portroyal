@@ -464,6 +464,29 @@ Still open, seen by eye:
 - The flicker behind it: Kingston's four dirt patches lay 6 mm over the Parade ground. They are lifted to 2.2 cm.
 - The journal check wanted Tacky listed as real (`real: ["Tacky"]`). His page already says his words are imagined.
 
+## Windrush: Two Places Called Home
+
+**Visual review (14 December 2026).** All eight chapters were played through `tools/review/story-shots.mjs` with the flicker probe on every frame (451 frames, then chapters 7 and 8 again after the fix below: 45 frames, no errors). Each fix was looked at again in film frames (`?shot=film&key=<film>&at=<s>`).
+
+- **The departure: "Pearl waves from the quay."** The words came at 9 s over a wide shot, her waves at 10 and 21 s, and the camera held on her only from 15 s, so she never waved on screen. The words now come with her shot, the camera holds on her from 15 to 19 s, and she waves twice in it.
+- **The arrival: "Passengers come ashore from Empire Windrush."** The words came at 10 s, while the ship was still out on the river, and the gangway stayed empty once she berthed. The five people of the queue at the welfare table now come down the gangway one after another under those words, then walk to their places, and stand there when play begins (`walks` in the film, `director.js`). The film is 4 s longer for it.
+- **The envelope.** Carried to the post box, the letter and the postal order lay on top of the envelope, so the player walked down the road behind loose papers reading "Postal order". They are inside it now.
+- **The ship's windows flickered** against the white deckhouse walls from the quay: the window bands were 2 cm off the wall. They are 5 cm off now (`ship.js`, both harbours and the deck).
+- **"Read the letter with Iris" stalled the review tool** (not the game). The game offers the close-up by its own button; the shared review helper talked to Iris again, which only asked for the look again. `engine/story-next.js` now presses a waiting look button, for every game that offers one.
+- **Shot view (dev).** `?shot=film` now runs each person's clips up to the moment, so a wave or a walk shows in a posed frame.
+
+Talks were seen for every speaker in the story frames: eye level, hands above the box. The notice in the window, the letter look (the paper slides out and the postal order with it), the memory table and the end card were looked at.
+
+Still open, seen by eye:
+- Things carried are shown large at the bottom of the screen (the framed photo, the envelope), as in the other games built this way; they read as cards on the ground more than things in the hand.
+
+- **Animation faults the check had been hiding.** Windrush's `anim` check crashed on a step that no longer exists (40: the porter talk is 41 since the arrival film took its place), so it never ran. Run again it found five faults, now fixed in the shared engine:
+  - Iris walked on the spot at the front gate while the chapter card was up: a held follower now stands (`engine/follow.js`).
+  - A small girl playing tag ran her Run clip at 1.86 times its speed, and her feet swung 47 degrees in a frame: a background run is capped at 1.6 times, with the runner slowed to match, and turns are capped at 7 rad/s (`engine/ambient.js`).
+  - Samuel's kneeling repair pose brings his head near hip height, as it should. The check now allows that for kneeling work only; a lost head is still caught.
+
+**Automated checks.** Place audit, layout, held items and the animation check 0 in every place (131 people sampled). `?test=all` (1,250 s; run it with `--secs 1800`): every check 0 except `budget`, which reports 34.9 MB downloaded against a 30 MB budget. It counts everything fetched by the time it runs, from a test server that does not compress files; it used to pass because the flicker check before it crashed early (see Tacky) and fewer places had loaded. Still open: measure what a player really downloads, compressed, and trim it (the three 1948 cars are 0.85 to 1.2 MB each).
+
 ## Remaining review
 
-Wax and Bass, Selassie, Independence, Sangster, Eventide, Garvey, Star Ariel, The Golden Table, Hurricane Melissa, Kendal, Hutchinson, Kemp's Hill, Morant Bay and Tacky are reviewed above. Still to review: Windrush, Nanny Town, Xaymaca, Tivoli, Rose Hall, Mr Brown, Port Royal, Helsinki 1952, Bog Walk, Pirates of Negril, Shark Papers and Air Jamaica (only sampled before), then the model-quality pass over the games reviewed earlier. These games have not yet received this complete review. Their existing build/smoke results must not be reported as full visual approval.
+Wax and Bass, Selassie, Independence, Sangster, Eventide, Garvey, Star Ariel, The Golden Table, Hurricane Melissa, Kendal, Hutchinson, Kemp's Hill, Morant Bay, Tacky and Windrush are reviewed above. Still to review: Nanny Town, Xaymaca, Tivoli, Rose Hall, Mr Brown, Port Royal, Helsinki 1952, Bog Walk, Pirates of Negril, Shark Papers and Air Jamaica (only sampled before), then the model-quality pass over the games reviewed earlier. These games have not yet received this complete review. Their existing build/smoke results must not be reported as full visual approval.

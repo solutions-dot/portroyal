@@ -483,6 +483,7 @@ function bundle(Q) {
     if (o) {
       envelope.add(o);
       o.position.set((i - 0.5) * 0.06, 0.023 + i * 0.012, 0);
+      o.visible = false;   /* they are inside the envelope now: carried on top, they read as loose papers with "Postal order" across the road (review, 14 December 2026) */
     }
   }
 }

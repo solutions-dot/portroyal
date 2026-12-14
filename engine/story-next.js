@@ -17,6 +17,9 @@ export function storyNext(A, STEPS) {
     busy: () => !!(A.DIR && A.DIR.on) || !!(A.LS && (typeof A.LS === 'function' ? A.LS() : A.LS)?.on) ||   /* a film, or a look close-up (engine/lookshot.js: .on while it plays) */
       (typeof document !== 'undefined' && ['look-on', 'ls-cine', 'cine'].some((c) => document.body.classList.contains(c))),
     next: () => {
+      /* a look the game is offering by its own button (engine/auto-look.js createLookRequest: Windrush's "Read the letter"): press it, as a child would.
+         Talking again only asked for the same look again, so the review stalled there (14 December 2026). */
+      if (A.lookRequest?.pending && A.lookRequest.activate()) return 'look request';
       const row = STEPS ? STEPS[A.S.stage] : null, n = row && needList(row).find((x) => A.story.needs(x.id));
       if (!n) {   /* a step that only plays a film: the checks adapter's openChapter stops the film, so start the step again once to play it */
         if (row && row.film && typeof A.go === 'function' && filmed !== A.S.stage) { filmed = A.S.stage; A.go(A.S.stage); return 'film ' + row.film; }

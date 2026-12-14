@@ -354,6 +354,7 @@ function harbour(id, { phone = false, reduced = false } = {}) {
   gw.traverse((o) => (o.userData.noBatch = true));
   Q.group.add(gw);
   Q.props.gangway = gw;
+  Q.props.gangwayEnds = [[10.8, deckY, side + 0.4], [10.8, 0.05, 6.2]];   /* the films walk people down it (director.js, FILMS[...].walks) */
   wall(Q, 10.8, 4.2, 2.2, 4.4);
   portalCrane(Q, -16, 7.7);
   portalCrane(Q, 30, 7.7);
@@ -459,7 +460,7 @@ function tilburyStage(Q) {
   add(Q, P.paper("PASSENGERS"), -1.4, 14.6, 0.78);
   crowd(Q, "wr_lman48", -1, 15.6, Math.PI, { kind: "work", clips: ["IdleM", "Nod", "TalkM2"], work: [4, 7], face: [-1, 12] });
   const queue = [["wr_tman48b", -1.2, 12.9], ["wr_twoman48", -1.5, 11.6], ["wr_tman48a", -1.1, 10.3], ["wr_tman48c", -1.6, 9.0], ["wr_kboy48", -2.4, 9.3]];
-  for (const [look, x, z] of queue) crowd(Q, look, x, z, 0, { kind: "watch", at: [-1, 15.6], idles: look === "wr_kboy48" ? ["HappyIdle"] : ["BriefcaseIdle"], react: ["HeadTurn", "LookAround"], every: [4, 8] }, look === "wr_kboy48" ? { kid: true } : { held: "case" });
+  for (const [i, [look, x, z]] of queue.entries()) crowd(Q, look, x, z, 0, { kind: "watch", at: [-1, 15.6], idles: look === "wr_kboy48" ? ["HappyIdle"] : ["BriefcaseIdle"], react: ["HeadTurn", "LookAround"], every: [4, 8] }, { id: Q.id + "-ashore" + i, ...(look === "wr_kboy48" ? { kid: true } : { held: "case" }) });   /* the arrival film walks them down the gangway first */
   crowd(Q, "wr_lwoman48", 14, 25.5, Math.PI, { kind: "wander", area: [6, 21, 22, 27.5], pause: [3, 7] });
   railCrowd(Q, ["wr_tman48a", "wr_twoman48", "wr_tman48c", "wr_tman48b"], 9, SHIP.deck + 3.02, -(SHIP.B / 2 - 1.4), -30, 22, ["Wave", "LookAround", "HeadTurn"]);
   point(Q, "station", 0, 29.6, "Walk to the station");

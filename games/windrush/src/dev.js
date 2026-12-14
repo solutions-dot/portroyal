@@ -82,6 +82,7 @@ export async function dev(A) {
   A.checkTables = CHECK_TABLES;
   Object.assign(A.checkAdapter, storyNext(A, STEPS));   /* next() and busy() for review tools (engine/story-next.js) */
   window.__adapter = A.checkAdapter;
+  window.__world = () => A.world();   /* dev: the place now, for page probes */
   window.__tables = CHECK_TABLES;
   const emit = (lines) => {
     $("autolog").hidden = false;
@@ -282,7 +283,10 @@ export async function dev(A) {
       A.DIR.start(q.get("key") || "departure");
       A.DIR.paused = true;
       A.DIR.time = Number(q.get("at") || 0);
-      for (let t = 0; t <= A.DIR.time; t += 0.25) A.DIR.apply(t);
+      for (let t = 0; t <= A.DIR.time; t += 0.25) {   /* the clips run too, so a wave or a walk shows at its own moment */
+        A.DIR.apply(t);
+        for (const n of [...world().people, ...world().extras]) { n.ctl.mx.update(0.25); n.ctl.tick?.(0.25); }
+      }
       $("cineControls").hidden = !q.has("ui");
       if (!q.has("ui")) { A.DIR.hideSkip(); document.body.classList.remove("cine"); }
     }
