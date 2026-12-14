@@ -59,6 +59,16 @@ Sampled conversation openings and 45 frames across four films. Miss Bryan now le
 
 Sampled 17 conversation openings, six Look actions and six films. Verified automatic radio activation. The Parade crowd used 15 Run and 11 RunSprint animations. Checked that runners resumed their assigned gait after stumbling. Winnie stayed ahead during the staged chase.
 
+**Full review (14 December 2026).** Every line, card, look and film shot with `story-shots.mjs` (chapters 1 to 6, 388 frames, 0 page errors), then chapters 1 to 5 shot again after the fixes. HELD 0, LAYOUT 0; the place audit's 108 are all plain surfaces (waiting on the surfaces work, by the owner's order). Fixed:
+- **The washing looked all one brown** (owner). Two engine faults. Every material with its own shader hook skipped the colour step of the extra pass on computers and was drawn dark and over-strong (`engine/look.js` now wraps any hook; this also lightened Kemp's Hill's ship hulls and the Helsinki stand's raised arms). And the shared sun shadow made each thin two-sided sheet shade itself (`engine/sunshadow.js` honours `userData.noReceive`; washing throws a shadow but takes none). Light now comes through the cloth from behind, and sheets come in five pale colours.
+- **The John Crows in flight** (owner: "the bird models need to be fixed ... and not zoom in too close"). The flier stand-in is rebuilt: a tapered body, a rounded tail, wings a real 1.7 m span held in a shallow V with upturned fingers. At dusk the birds circle down in wide rings behind the roof, banked into the turn, flare, beat twice and land; nothing flies at the camera, and the camera stands further back. No downloadable model of a turkey vulture in flight was found (Sketchfab searched); the perched birds stay dgred's scan.
+- **The crow on the fence** framed so it sits on the post above the pickets.
+- **The tale ran ahead of its words**: it is now tied to its lines, with the coffin in frame for each, and **the boy** the line names ("A wheel rolls over a boy's foot") is there: he stands at the roadside, hops back as the wheel passes and nods to "So sorry". Only in the tale's grey-gold light.
+- **"Doors swing open all along the lane"** was shot from 14 m up, over the roofs; it is now at door height down the lane.
+- **The newspaper's headline** was cut off at the top; now whole.
+- **Sound**: the far rumble after the school bell (the kit's far thunder, a stand-in) and the dusk radio's crackle are wired (`docs/games/mr-brown/sounds.md`).
+Still open: the paper rises by itself and hangs beside Tiny while the line says "Tiny holds out the morning paper"; the washing look opens on a blank wall for a moment; children's voices in the yard and the coffin's rolling wheels have no sound (MISSING in the kit); the end screen uses icons, not pictures.
+
 ## Nanny Town sprint follow-up
 
 Mama and Quamin switched to RunSprint on the trail. After that check, sprint playback was capped at 1.8 times normal speed to reduce excessive arm movement. The final appearance needs a live check.

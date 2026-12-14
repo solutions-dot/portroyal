@@ -1056,7 +1056,7 @@ function hill() {
   }
   /* beside the lookout: the dry crown of the hill. Limestone outcrops, thorn, cactus, yucca, as the south coast is. */
   for (const [x, z, s, h, sd] of [[-15, -6, 2.6, 2.2, 41], [14.5, -2, 2.2, 1.8, 42], [-6, -13, 3.2, 2.6, 43], [10, 11, 2.0, 1.5, 44], [-14, 8.4, 2.4, 1.7, 45]]) solid1(Q, C.limestone(s, h, sd), x, z, s * 0.9, s * 0.9);
-  for (let i = 0; i < 12; i++) { const a = [-13, -10.6, -3.4, 2.4, 9.4, 12.4, -11.2, 7.6, 12.8, -1.6, -8.4, 4.4][i], b = [3.4, -9.6, 8.1, 6.8, 7.6, -7.6, 5.6, -8.6, 1.2, -9.6, 8.6, 8.6][i]; add(Q, C.turksCap(i + 1), a, b); }
+  for (let i = 0; i < 12; i++) { const a = [-13, -10.6, -3.4, 6.6, 9.4, 12.4, -11.2, 7.6, 12.8, -1.6, -8.4, 8.2][i], b = [3.4, -9.6, 8.1, 3.6, 7.6, -7.6, 5.6, -8.6, 1.2, -9.6, 8.6, 5.4][i];   /* none in front of the glass (it looks north from x 2.2, z 0.1): two that stood in its view, filling it, were moved aside (owner, 14 December 2026) */ add(Q, C.turksCap(i + 1), a, b); }
   for (let i = 0; i < 7; i++) add(Q, C.pricklyPear(i + 5, 6), [-12.6, 11, 12.6, -13, 6, -9.4, 1.4][i], [-1.2, 1.6, -6.4, 6.4, 8.2, -7.8, -10.6][i], 0, i);
   for (let i = 0; i < 6; i++) add(Q, C.yucca(0.9 + (i % 3) * 0.35, i + 2), [-13.2, 13.4, 9.2, -8.6, 13.6, -12.2][i], [-9, 3.4, -10.4, -10.2, -9, 9][i]);
   /* the summit: trees, rocks and tufts round the edge, kept clear of the lookout and the paths */

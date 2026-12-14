@@ -24,7 +24,7 @@ What the game does today, in short:
 | Every place, walking on different ground | dirt in the school yard, stone or tarmac on the road | **kit** | `step_dirt`, `step_stone` | Wired 10 December 2026: `FLOOR` (`main.js:686`), earth in the school yard, road stone in the lane and on Parade. |
 | Chapter 1, school yard, children at play | a school break: children's voices at a distance | MISSING | none | The yard has four children playing (`main.js:101` to `104`). No kit sound is for children. Search below. The shared crowd bed is not children. |
 | Chapter 1, look at the John Crow on the fence | a bird on a fence | silent on purpose | none | Wired: `content.js` crow `sound: null`. Earlier it was `cloth`, a rustle of cloth. Turkey vultures have almost no voice (they hiss and grunt), so silence is more true than any cry, and no bird call should be added. A soft wing shuffle would be right if one is found. |
-| Chapter 1, the school bell and "something low and heavy is rumbling" (film) | a school bell, then a far low rumble | **kit** | `bell_small` | Wired: look sound `schoolbell` (`main.js:231`), three rings. The rumble is still MISSING. A school hand bell is `bell_small`. The rumble has no sound at all. |
+| Chapter 1, the school bell and "something low and heavy is rumbling" (film) | a school bell, then a far low rumble | **kit** | `bell_small` | Wired: look sound `schoolbell`, three rings. A school hand bell is `bell_small`. The rumble after it is the kit's `thunder`, far and low (a **stand-in**, 14 December 2026): a real far rumble of something heavy on the road would be better. |
 | Chapter 2, look at the washing line | sheets lifting in a breeze | kit | `cloth` | `content.js:232`. The kit's `wind` could sit under it. |
 | Chapter 2, the Ripple film | doors along the lane swinging open, a bicycle bell | **kit** | `door_open` x8, `bike_bell` x2 | Wired: look sound `doorsopen` (`main.js:231`). Was `doors`. The lines say the doors "swing open" and the kit plays `door_close`. The kit has `door_open` (3 variants) if the picture is meant to show them opening. |
 | Chapter 3, the Surge, the crowd runs along the road | many feet running, a crowd surging, then a sudden hush | stand-in | `step_dirt` x5, `crowd` | Wired: look sound `surge` (`main.js:231`) adds a shouting crowd clip to the five steps. Still a stand-in for a whole crowd running. The crowd bed rises to 0.4 (`surging`, `main.js:672`) which is the engine bed (kit `crowd_walla` under it), so there is a swell. "Everything goes quiet" at the end of the film is not wired: the bed stays up until the film ends. |
@@ -36,7 +36,7 @@ What the game does today, in short:
 | Chapter 5, read the paper | newspaper handled | kit | `paper` x2 | `content.js:214`. |
 | Chapter 5, "the day begins", John Crows turn overhead | wind, a school day starting | **kit** | `wind` | `content.js:216` `sound: 'wind'`: code-made. The crows are silent. |
 | Chapter 6, listen to the shop radio | a radio crackles, a bass line walks in, a drum | code-made | none | `content.js:218` `sound: 'riff'`: the game's own original riff (`main.js:427`). The look's line says "a shop radio crackles". |
-| Chapter 6, listen to the shop radio | radio crackle under the riff | **kit** | `radio_static` | Wired: look sound `riff` now plays kit `radio_static` first (`main.js:231`), then the game's own riff. The far radio at dusk has no static. |
+| Chapter 6, listen to the shop radio | radio crackle under the riff | **kit** | `radio_static` | Wired: look sound `riff` now plays kit `radio_static` first, then the game's own riff. The far radio at dusk now crackles too, far and low (14 December 2026). |
 | Chapter 3, the crowd, panic, a boy's foot run over, a woman who fainted | cries, a fall | (left out on purpose) | none | The tale shows these as lines and a cut away. A cry or a thud would be invented and the Mature 13+ line is "no wounds". Not counted. |
 
 ## Missing sounds (copied to docs/TODO.md by the owner or the main session, not by this sheet)
@@ -65,7 +65,7 @@ What the game does today, in short:
 - Look sounds in `OWN` (`main.js:231`): `riff` (adds `radio_static`), `schoolbell`, `doorsopen`, `surge`. The John Crow and shoe looks are silent now.
 - Footsteps by ground (`FLOOR`, `main.js:686`).
 - Autoplayer: chapters 1, 3 and 6, `errors: 0`. The autoplayer skips look animations, so these look sounds were not seen playing (kit clips seen: `wind_breeze`, `crowd_walla`, `dog_bark`).
-- Left: children in the yard, wheels rolling and the far rumble (MISSING), "everything goes quiet" at the end of the Surge, and the far radio at dusk has no static.
+- Left: children in the yard and wheels rolling (MISSING). The far rumble now has a stand-in (far thunder) and the far radio at dusk its crackle (14 December 2026).
 
 ## Not wired but the kit has it
 

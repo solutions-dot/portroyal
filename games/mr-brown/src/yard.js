@@ -104,15 +104,18 @@ export function whenCrow(cb) { if (crowShape) cb(crowShape); else crowWait.push(
 export function setCrowModel(scene) { crowTpl = scene; crowShape = measure(); for (const g of crowGroups) fillCrow(g); for (const cb of crowWait.splice(0)) cb(crowShape); }
 export function makeFlier() {
   /* A turkey vulture, the Jamaican John Crow: a small bare red head with a grey nape, a pale hooked bill, dark brown-black plumage, silvery flight feathers
-     along the back of each wing, a longish tail, pinkish-grey legs. Built from simple solids (no photograph or model has been used yet: rule 3, to do).
+     along the back of each wing, a longish tail, pinkish-grey legs. Built from simple solids, after photographs of soaring turkey vultures: a long body, broad wings held in a shallow V with six fingered primaries, a long rounded tail. No downloadable model of one in flight has been found (searched Sketchfab, 14 December 2026), so it is only ever seen in the sky or at a distance, never close.
      Parts the scenes move: 'head', 'neck', 'wingL', 'wingR' (each wing is hinged at the shoulder and extends outward; rotation.z -1.25 is folded, about -0.1 spread). */
   const crow = new THREE.Group();
   const plume = mat(0x1f1915, 0.9), plume2 = mat(0x2c241e, 0.9), flight = mat(0x8a8580, 0.8), skin = mat(0xb04a3c, 0.8), nape = mat(0x8c8a88, 0.8), beak = mat(0xefe6cf, 0.6), leg = mat(0xc9a19a, 0.8), dark = mat(0x0b0b0b, 0.5);
   const ell = (r, sx, sy, sz, m, x, y, z, parent = crow) => { const o = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), m); o.scale.set(sx, sy, sz); o.position.set(x, y, z); parent.add(o); return o; };
   const bx = (w, h, d, m, x, y, z, parent = crow) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); parent.add(o); return o; };
-  ell(0.2, 1.0, 0.95, 1.7, plume, 0, 0.3, 0.02); ell(0.16, 0.95, 0.8, 1.2, plume2, 0, 0.26, -0.12);   /* the body and the breast */
-  ell(0.1, 1.5, 0.9, 1.0, plume2, 0, 0.4, -0.27);   /* the ruff of dark feathers at the base of the neck */
-  for (let i = -2; i <= 2; i++) { const f = bx(0.055, 0.015, 0.3, i % 2 ? plume : plume2, i * 0.045, 0.2, 0.46); f.rotation.y = i * 0.09; f.rotation.x = 0.12; }   /* the tail, a fan of five feathers */
+  /* the body: one tapered spindle (deep at the breast, thin at the tail), not a ball, so it reads as a bird from below and from the side */
+  const prof = [[0, -0.36], [0.07, -0.3], [0.13, -0.2], [0.15, -0.06], [0.14, 0.08], [0.1, 0.2], [0.05, 0.3], [0, 0.34]].map(([r, y]) => new THREE.Vector2(r, y));
+  const bodyG = new THREE.LatheGeometry(prof, 14); bodyG.rotateX(Math.PI / 2); const body = new THREE.Mesh(bodyG, plume); body.scale.set(1, 0.85, 1); body.position.set(0, 0.3, 0.02); crow.add(body);
+  ell(0.1, 1.5, 0.9, 1.0, plume2, 0, 0.36, -0.27);   /* the ruff of dark feathers at the base of the neck */
+  { const ts = new THREE.Shape(); ts.moveTo(-0.05, 0); ts.lineTo(0.05, 0); ts.lineTo(0.1, 0.24); ts.quadraticCurveTo(0, 0.31, -0.1, 0.24); ts.lineTo(-0.05, 0);   /* the tail: one long rounded fan */
+    const tg = new THREE.ShapeGeometry(ts, 6); tg.rotateX(Math.PI / 2); const tl = new THREE.Mesh(tg, plume2); tl.position.set(0, 0.29, 0.3); tl.rotation.x = -0.08; crow.add(tl); }
   const neck = new THREE.Group(); neck.name = 'neck'; neck.position.set(0, 0.42, -0.3); crow.add(neck);
   const nk = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, 0.22, 10), nape); nk.position.set(0, 0.09, -0.04); nk.rotation.x = 0.5; neck.add(nk);
   const head = new THREE.Group(); head.name = 'head'; head.position.set(0, 0.2, -0.1); neck.add(head);
@@ -121,14 +124,14 @@ export function makeFlier() {
   const tip = new THREE.Mesh(new THREE.ConeGeometry(0.014, 0.035, 6), beak); tip.rotation.x = -Math.PI / 2 + 0.8; tip.position.set(0, -0.03, -0.15); head.add(tip);   /* the hook */
   for (const sx of [-1, 1]) ell(0.011, 1, 1, 1, dark, 0.034 * sx, 0.012, -0.045, head);   /* the eyes */
   for (const s2 of [-1, 1]) {   /* the wings: coverts, then the silvery flight feathers, each hinged at the shoulder */
-    const w = new THREE.Group(); w.name = s2 < 0 ? 'wingL' : 'wingR'; w.position.set(0.17 * s2, 0.36, -0.02); w.scale.x = s2; w.rotation.z = -1.25; crow.add(w);
+    const w = new THREE.Group(); w.name = s2 < 0 ? 'wingL' : 'wingR'; w.position.set(0.12 * s2, 0.33, -0.04); w.scale.set(s2 * 0.8, 1, 0.92); w.rotation.z = -1.25;   /* 0.8: a span of about 1.7 m at full size, a turkey vulture's */ crow.add(w);
     /* a shaped wing, drawn flat (x out from the shoulder, y forward) and laid in the wing's plane: dark coverts along the leading edge over silvery flight feathers
        with a ragged trailing edge, and six long fingered primaries at the tip, spread like a soaring John Crow's (the two-tone underwing is how it is told apart in the sky) */
     const flat = (pts) => { const sh = new THREE.Shape(); sh.moveTo(pts[0][0], pts[0][1]); for (const [px, py] of pts.slice(1)) sh.lineTo(px, py); const geo = new THREE.ShapeGeometry(sh); geo.rotateX(-Math.PI / 2); return geo; };
     const trail = []; for (let j = 0; j <= 12; j++) { const tx = 0.62 - j * 0.052; trail.push([tx, -0.2 + 0.04 * (tx / 0.62) - (j % 2 ? 0.025 : 0)]); }
     const fl = new THREE.Mesh(flat([[0, 0.05], [0.64, 0.04], [0.66, -0.14], ...trail, [0, -0.17]]), flight); fl.position.y = -0.006; w.add(fl);
     const cov = new THREE.Mesh(flat([[0, 0.08], [0.68, 0.075], [0.63, -0.02], [0.45, -0.05], [0.2, -0.07], [0, -0.06]]), plume); w.add(cov);
-    for (let i = 0; i < 6; i++) { const a0 = 0.06 - i * 0.038, len = 0.3 - Math.abs(i - 2) * 0.03, sp = (i - 2.5) * 0.11; const pf = new THREE.Mesh(flat([[0, 0.018], [len * 0.7, 0.014], [len, 0], [len * 0.7, -0.014], [0, -0.018]]), i < 2 ? plume : flight); pf.position.set(0.6, -0.003, -a0); pf.rotation.y = -sp; w.add(pf); }
+    for (let i = 0; i < 6; i++) { const a0 = 0.06 - i * 0.038, len = 0.3 - Math.abs(i - 2) * 0.03, sp = (i - 2.5) * 0.11; const pf = new THREE.Mesh(flat([[0, 0.018], [len * 0.7, 0.014], [len, 0], [len * 0.7, -0.014], [0, -0.018]]), i < 2 ? plume : flight); pf.position.set(0.6, -0.003, -a0); pf.rotation.y = -sp; pf.rotation.z = 0.12 + i * 0.03; w.add(pf); }   /* the fingers curl up a little at the tip, as they do in a glide */
     const lg = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.012, 0.2, 6), leg); lg.position.set(0.07 * s2, 0.08, 0.04); lg.rotation.z = s2 * 0.05; crow.add(lg);   /* the leg */
     bx(0.06, 0.012, 0.11, leg, 0.075 * s2, -0.012, -0.015);
   }
@@ -290,7 +293,7 @@ export function buildYard(root) {
   const reveal = {
     crow: (k) => { const e = Math.sin(Math.min(1, k) * Math.PI); crow.rotation.y = Math.PI * 1.12 + 0.5 * Math.min(1, k * 1.4); crow.rotation.z = 0.06 * e; crow.position.y = 2.0 + 0.03 * e; },   /* it turns to look at you and ruffles up a little (the model is one piece) */
     paper: (k) => { const u = Math.min(1, k * 1.4); paperSheet.position.set(0, 0.67 + 0.55 * u, 0.25 * u); paperSheet.rotation.x = (-Math.PI / 2) * (1 - u); },
-    sky: (k) => { flock.visible = k > 0.005 && k < 0.995; birds.forEach((c, i) => { const a = k * Math.PI * 2.4 + i * 0.9, r = 7 + (i % 3) * 2.8; c.position.set(r * Math.cos(a), 14 + (i % 4) * 1.4, -3 + r * Math.sin(a)); c.rotation.y = -a + Math.PI; c.rotation.z = 0.12 * Math.sin(k * 9 + i); const f = Math.sin(k * 7 + i * 1.7) * 0.07;   /* John Crows soar and hardly flap: the wings stay out and only teeter */ const wl = c.getObjectByName('wingL'), wr = c.getObjectByName('wingR'); if (wl) wl.rotation.z = -0.12 + f * 0.8; if (wr) wr.rotation.z = -0.12 + f * 0.8; }); },
+    sky: (k) => { flock.visible = k > 0.005 && k < 0.995; birds.forEach((c, i) => { const a = k * Math.PI * 2.4 + i * 0.9, r = 7 + (i % 3) * 2.8; c.position.set(r * Math.cos(a), 14 + (i % 4) * 1.4, -3 + r * Math.sin(a)); c.rotation.y = -a + Math.PI; c.rotation.z = 0.12 * Math.sin(k * 9 + i); const f = Math.sin(k * 7 + i * 1.7) * 0.07;   /* John Crows soar and hardly flap: the wings stay up in a shallow V and only teeter */ const wl = c.getObjectByName('wingL'), wr = c.getObjectByName('wingR'); if (wl) wl.rotation.z = 0.2 + f; if (wr) wr.rotation.z = 0.2 - f; }); },
     bell: (k) => { bell.rotation.z = Math.sin(k * Math.PI * 7) * 0.55 * (1 - k * 0.7); },
   };
   const spots = {

@@ -237,7 +237,7 @@ const homeEye = () => ({ pos: new THREE.Vector3(state.x, 1.6, state.z), quat: ne
 /* look sounds this game adds on the kit (names not in engine/look-sounds.js) */
 const OWN = {
   riff: () => { sfx('radio_static', { vol: 0.5 }); riff(); },   /* a shop radio crackles, the game's own original riff walks in */
-  schoolbell: () => { [0, 0.5, 1.0].forEach((d) => sfx('bell_small', { delay: d })); },   /* a school hand bell; the far rumble after it is still missing */
+  schoolbell: () => { [0, 0.5, 1.0].forEach((d) => sfx('bell_small', { delay: d })); sfx('thunder', { delay: 2.2, far: 0.9, vol: 0.3 }); },   /* a school hand bell, then far off something low and heavy rumbling (the kit's far thunder, a stand-in) */
   doorsopen: () => { for (let i = 0; i < 8; i++) sfx('door_open', { pan: i % 2 ? 0.45 : -0.45, vol: 0.9 - i * 0.05, delay: 1.6 + i * 0.75 }); [2.4, 2.62].forEach((d) => sfx('bike_bell', { pan: 0.3, delay: d })); },   /* doors swing open down the lane, and a bicycle bell */
   surge: () => { for (let i = 0; i < 5; i++) sfx('step_dirt', { delay: i * 0.5, pan: 0.2, vol: 0.8 }); sfx('crowd', { delay: 0.6, vol: 0.7 }); },   /* a crowd turns and runs: feet and a shout */
 };
@@ -297,6 +297,22 @@ function makeCrowd(byBase) {
   const band = new THREE.Mesh(new THREE.CylinderGeometry(0.101, 0.101, 0.025, 14), new THREE.MeshStandardMaterial({ color: 0x1c1410, roughness: 0.8 })); band.position.y = 0.018; hat.add(band);
   hat.visible = false; PAR.group.add(hat); crowdHat = { m: hat, owner: crowd[9], land: null };
 }
+/* the boy in the crowd's tale ("A wheel rolls over a boy's foot. Oh! So sorry."): he stands at the kerb side of the road watching the coffin come, the near
+   back wheel runs over his toes, he hops back a step, then nods to the crow's "So sorry". Only in the tale (its grey-gold light), so nobody is hurt in the story itself. */
+let taleBoy = null;
+function makeTaleBoy(byBase) {
+  const base = 'sel_boy66_crowd', m = makeBody(cloneBody(byBase[base].scene)); dressChild(m, base, 5);
+  m.scale.setScalar(0.78 * (m.userData.childHeight || 1)); m.position.set(TALE_BOY.x, 0, TALE_BOY.z); m.rotation.y = Math.PI * 0.92; m.visible = false;   /* facing the road, a little toward the coming coffin */
+  PAR.group.add(m); animate(m, 'Idle'); taleBoy = { m, hop: -1, nod: false };
+}
+const TALE_BOY = { x: 13.2, z: 0.42 };   /* the coffin runs along z -0.4, its near back wheel at about z 0; the boy's toes reach that line */
+function taleBoyAt(on) {
+  const B = taleBoy; if (!B) return; B.m.visible = on; if (!on) { B.hop = -1; B.nod = false; B.m.position.set(TALE_BOY.x, 0, TALE_BOY.z); return; }
+  if (B.hop < 0 || performance.now() < B.hop) return;
+  const h = Math.min(1, (performance.now() - B.hop) / 420), e = h * h * (3 - 2 * h);   /* a quick hop back and up, then down on the other foot */
+  B.m.position.set(TALE_BOY.x + 0.05 * e, Math.sin(Math.PI * h) * 0.13, TALE_BOY.z + 0.32 * e);
+  if (h >= 1 && !B.nod) { B.nod = true; const ac = B.m.userData.anim; if (ac) ac.play('Nod', true); }
+}
 let crowdHat = null;
 /* where the hat leaves its owner's head (from the scene's own clock, so a skipped scene puts it in the same place) and its flight: up, over and down
    onto its brim in the road, a little behind where it came off (t from 0 to 1) */
@@ -338,8 +354,14 @@ async function surgeThenTale() {
   await LS.play({ view: S1.view, bed: S1.bed, reveal: surgeAt, sound: S1.sound, act: S1.act, line: S1.line, lines: SV.lookLines(S1) });
   await LS.back(); PAR.crowdRoot.visible = false; surging = false; showLitter(true);
   canvas.style.filter = 'sepia(.75) saturate(.55) contrast(1.08) brightness(.95)';   /* the crowd's tale is told in grey-gold light, so you always know it is the telling (docs/games/folklore.md) */
-  await LS.play({ view: T.view, bed: T.bed, reveal: PAR.reveal.tale, sound: T.sound, act: T.act, line: T.line, lines: SV.lookLines(T) });
-  canvas.style.filter = ''; await LS.back(); busy = false; unlock('crowd'); setStage(33);
+  /* the tale follows its words: each spoken line has its own stretch of the coffin's ride (it rolled on its own 7 s clock and was gone before the
+     little crow lifted his hat), and the colour comes back on the line that says so */
+  /* the coffin's ride, line by line, so each line has it in frame (the camera sees x 10 to 18): it rolls in, the crows ride, it all but stops for the hat,
+     rolls past the boy's toes (x 13.2), then rolls away as the colour comes back */
+  const TS = [0, 0.18, 0.44, 0.6, 0.7, 1]; let tl = 0, t0 = performance.now();
+  const taleAt = () => { const u = Math.min(1, (performance.now() - t0) / 3200); PAR.reveal.tale(TS[tl] + (TS[tl + 1] - TS[tl]) * u); taleBoyAt(true); };   /* the look's own 7 s clock is not used: it reached 1 long before the words did */
+  await LS.play({ view: T.view, bed: T.bed, reveal: taleAt, onLine: (i) => { tl = Math.min(i, 4); t0 = performance.now(); if (i === 3 && taleBoy) taleBoy.hop = performance.now() + 900; if (i === 4) canvas.style.filter = ''; }, sound: T.sound, act: T.act, line: T.line, lines: SV.lookLines(T) });
+  canvas.style.filter = ''; await LS.back(); taleBoyAt(false); busy = false; unlock('crowd'); setStage(33);
 }
 let turnRoad = false;   /* the bell rings and every head turns to the road (south, +z) */
 async function ringBell() {
@@ -526,7 +548,7 @@ function placeLoaded() {   /* everyone whose body is here and who is not yet in 
   for (const id of Object.keys(CAST)) if (!placed.has(id) && byBase[CAST[id].base]) { addPerson(id, byBase[CAST[id].base]); placed.add(id); }
   const lifeNow = Object.keys(BG_SPEC).filter((pl) => !LIFE[pl] && BG_SPEC[pl].who.every((w) => byBase[w.base]));
   if (lifeNow.length) makeLife(byBase, lifeNow);
-  if (!crowd && [...CROWD_BASES, ...BG_KIDS].every((b) => byBase[b])) { makeCrowd(byBase); makeDoorFolk(byBase); }
+  if (!crowd && [...CROWD_BASES, ...BG_KIDS].every((b) => byBase[b])) { makeCrowd(byBase); makeDoorFolk(byBase); makeTaleBoy(byBase); }
   SH.prepare(scene);   /* every mesh casts and receives, except faces (people never receive, rule 9) */
 }
 function loadRest() {
@@ -547,7 +569,7 @@ Promise.all([model('anims'), model('mb_vulture'), model('mb_coffin'), model('mb_
   $('bar').style.width = '100%'; $('start').disabled = false; $('start').textContent = canResume(saved) ? 'Continue' : 'Start'; $('loadnote').textContent = ''; $('tchap').hidden = false;
   if (!restDone) loadRest().catch((e) => console.warn('later people', e));   /* the later chapters' people, one or two at a time while the title is up */
   releaseCars();   /* the four real cars come now, while the title is on screen (engine/carmodels.js holdCars): Start did not wait for them */
-  if (DEV) { window.__mb = { setLight, setDusk, at: (x, z, yaw, pitch = 0) => { state.x = x; state.z = z; state.yaw = yaw; state.pitch = pitch; }, dusk: (k) => PAR.reveal.dusk(k), clothFix: (id, poses, extra = 0.003) => {   /* dev: which skin points poke through a cover in these poses, and the way and amount to push each one in (in the model's own units), for engine/clothfix.js */
+  if (DEV) { window.__mb = { scene, setLight, setDusk, at: (x, z, yaw, pitch = 0) => { state.x = x; state.z = z; state.yaw = yaw; state.pitch = pitch; }, dusk: (k) => PAR.reveal.dusk(k), clothFix: (id, poses, extra = 0.003) => {   /* dev: which skin points poke through a cover in these poses, and the way and amount to push each one in (in the model's own units), for engine/clothfix.js */
       const m = P[id].m, marks = []; auditCloth(id, m, { poses, played: poses.map((q) => q[0]), marks }); const want = {};
       for (const k of marks) if ((k[3] === 'Body' && k[4] === 'Shirt') || (/^(Skirt|Breeches)$/.test(k[3]) && k[4] === 'Belt')) for (const vi of new Set([k[6], k[7], k[8]])) { const key = k[5].name + ':' + vi; want[key] = Math.max(want[key] || 0, k[9] + extra); }
       const out = {}; for (const [key, d] of Object.entries(want)) { const [name, vi] = [key.slice(0, key.lastIndexOf(':')), +key.slice(key.lastIndexOf(':') + 1)];
@@ -729,7 +751,7 @@ function ambientSound(now, dt) {
   bedT -= dt; if (bedT <= 0) { bedT = 0.6; const b = { ...BEDS_BY[place] }; if (lightMode === 'dusk') { b.cricket = 0.3; b.traffic = (b.traffic || 0) * 0.5; } if (surging) b.crowd = 0.4; mixBeds(b, { tc: 0.6 }); }
   if (now < nextSound || !state.started || !AU.ctx || !AU.on || AU.ctx.state !== 'running') return; nextSound = now + 5 + Math.random() * 9;   /* only when sound is on and running */
   const r = Math.random();
-  if (lightMode === 'dusk' && place !== 'yard' && r < 0.3) riff(true);   /* a shop radio, far off along the road, low and muffled */
+  if (lightMode === 'dusk' && place !== 'yard' && r < 0.3) { sfx('radio_static', { far: 0.9, vol: 0.25 }); riff(true); }   /* a shop radio, far off along the road, low and muffled, a crackle as it comes on */
   else if (lightMode !== 'dusk' && r < 0.45) chirp(); else if ((place === 'lane' || place === 'parade') && r < 0.6) dogFar(); else if (place === 'parade' && r < 0.75) carFar(); else if (r < 0.85) hornFar();
 }
 const FLOOR = { yard: 'dirt', lane: 'stone', parade: 'stone' };   /* the school yard is earth, the lane and Parade are road */

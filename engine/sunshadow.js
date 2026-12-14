@@ -53,7 +53,8 @@ export function sunShadow(renderer, sun, { phone = false, size = 46, map = 2048,
       const glow = !m || m.isMeshBasicMaterial || m.isSpriteMaterial || m.transparent || m.blending === THREE.AdditiveBlending || o.userData.water || o.userData.noShadow;
       if (o.isSkinnedMesh) { o.castShadow = true; o.receiveShadow = false; return; }   /* a person: throws a shadow, keeps a clear face */
       o.castShadow = !glow && o.name !== 'terrain' && !small(o);
-      o.receiveShadow = !glow;
+      o.receiveShadow = !glow && !o.userData.noReceive;   /* noReceive: thin two-sided cloth (washing on a line) throws its shadow on the ground but never takes one:
+        a sheet one triangle thick shaded itself and every sheet came out a dull brown whatever its colour (Mr Brown, 14 December 2026) */
     });
   };
   /* follow(camera, d, y): d, the sun's direction this frame, for a game that keeps it in its own vector (Bog Walk, Eventide, Kendal, Melissa,

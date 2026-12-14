@@ -7,7 +7,7 @@ import { weatherZinc, paintedBoards } from '../../../engine/house-detail.js';
 import { groundTex } from '../../../engine/ground.js';
 import { mangoTree, palm, bush } from '../../../engine/flora.js';
 import { yardDog } from '../../../engine/dogs.js';
-import { clothesLine } from '../../../engine/laundry.js';
+import { clothesLine, thinClothShader } from '../../../engine/laundry.js';
 import { radioHolder, bikeHolder } from '../../../engine/prop-models.js';
 import { batchStill } from '../../../engine/batch.js';
 import { louvreWindow, panelDoor, jamaicaFlag, gutter, fretValance, utilityPole, wire, waterDrum, rollShutter, shopSign, shopWindow, solid } from './details.js';
@@ -81,7 +81,7 @@ export function buildLane(root) {
   cloths.forEach(({ o }) => o.traverse((m) => {
     if (!m.isMesh || !m.userData.laundry) return; m.material = m.material.clone();
     m.material.onBeforeCompile = (sh) => {
-      Object.assign(sh.uniforms, SH);
+      Object.assign(sh.uniforms, SH); thinClothShader(sh);   /* keep the shared light through thin cloth (engine/laundry.js) */
       sh.vertexShader = 'varying vec3 vMbW;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vMbW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
       sh.fragmentShader = 'varying vec3 vMbW; uniform sampler2D uBird; uniform vec3 uAt; uniform float uK;\n' + sh.fragmentShader.replace('#include <dithering_fragment>',
         '#include <dithering_fragment>\n vec2 bu = vec2((vMbW.z - uAt.z) / 0.95 + 0.5, (vMbW.y - uAt.y) / 1.7 + 0.5);\n if (bu.x > 0.0 && bu.x < 1.0 && bu.y > 0.0 && bu.y < 1.0) gl_FragColor.rgb *= 1.0 - uK * texture2D(uBird, bu).a;');

@@ -8,7 +8,7 @@ export const MAX_PER_SECOND = 3;
 
 /* When each pop of a burst happens, in milliseconds from the start: n pops spread over ms, spaced by chance but never closer than the rate limit allows. Pure, so it can be tested without a page. */
 export function planFlashes(n, ms, rng = Math.random) {
-  const gap = 1000 / MAX_PER_SECOND, times = [];
+  const gap = Math.ceil(1000 / MAX_PER_SECOND) + 1, times = [];   /* a hair over a third of a second: four pops exactly 333 ms apart fitted inside one second, one more than the limit (found by tests/camflash.mjs, 14 December 2026) */
   const k = Math.max(0, Math.min(Math.floor(n), Math.floor(ms / gap) + 1));   /* more than the limit allows are dropped, never squeezed together */
   for (let i = 0; i < k; i++) {
     const slot = k > 1 ? (ms - 0) / k : ms, base = i * slot, t = base + rng() * Math.max(0, slot - gap * 0.6);
