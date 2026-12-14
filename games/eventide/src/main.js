@@ -1,3 +1,4 @@
+import { dressHistoricalChild } from '../../../engine/child-looks.js';
 import { autoLook } from "../../../engine/auto-look.js";
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { sunShadow } from '../../../engine/sunshadow.js';
@@ -196,6 +197,7 @@ function makeBody(s) {
     o.material = mat.clone(); const t = nm === 'Hair' ? undefined : s.tint && s.tint[nm];
     if (t !== undefined) { o.material.vertexColors = false; o.material.color.setHex(t); o.material.needsUpdate = true; } else if (nm === 'Skin' || nm === 'Hair') o.material.color.setScalar((s.skin || 1) * SKIN_LIGHT);
     o.castShadow = true; o.receiveShadow = !o.isSkinnedMesh; });
+  dressHistoricalChild(m, s, 'eventide');
   m.scale.setScalar(s.scale || 1); m.position.set(s.x, s.ground || 0, s.z); m.rotation.y = s.ry || 0; m.userData.ground = s.ground || 0;
   const b = new THREE.Mesh(BLOB_GEO, BLOB_MAT); b.rotation.x = -PI / 2; b.position.y = 0.05; b.renderOrder = 1; m.add(b);
   const ctl = animate(m, s.anim || 'Idle'); m.userData.anim = ctl; m.userData.held = []; ctl.mx.update(0);

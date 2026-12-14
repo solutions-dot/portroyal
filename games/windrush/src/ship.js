@@ -1,3 +1,4 @@
+import { linerTrim } from '../../../engine/ship-trim.js';
 import { flutter } from "../../../engine/cloth-wind.js";
 /* HMT Empire Windrush as she looked in June 1948, reconstructed in code (no archive image is used as a texture).
    Built 1930 by Blohm & Voss as the motor ship Monte Rosa: 152.5 m long, 20 m beam, 8 m draught, 14,414 tons after her 1947 refit.
@@ -227,6 +228,7 @@ export function windrush() {
   const { L, B } = SHIP,
     X = (s) => -L / 2 + s * L;
   g.add(hull());
+  linerTrim(g,X,hullW,sheer);
   // decks: the main deck (well decks fore and aft), the raised forecastle and poop
   g.add(deckPlate(0.0, 1.0, SHIP.deck + 0.02, deckWood, 0.3));
   g.add(deckPlate(0.8, 0.985, sheer(0.9) - 0.1, deckWood, 0.35));

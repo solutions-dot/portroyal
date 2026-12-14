@@ -1,3 +1,4 @@
+import { dressHistoricalChild } from '../../../engine/child-looks.js';
 import { autoLook } from "../../../engine/auto-look.js";
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { sunShadow } from '../../../engine/sunshadow.js';
@@ -148,6 +149,7 @@ function makeBody(s) {
     if (t !== undefined) { o.material.vertexColors = false; o.material.color.setHex(t); o.material.needsUpdate = true; }
     else if (nm === 'Skin') lightSkin(o.material, { skin: s.skin || 1, pale: !!s.pale, owner: o });   /* engine/skin.js: lightened, with a glow that follows the light */ else if (nm === 'Hair') o.material.color.setScalar(1); });   /* hair keeps its own painted colour; only skin is lightened */
   SH.prepare(m);
+  dressHistoricalChild(m, s, 'nanny');
   m.scale.setScalar(s.scale || 1); m.position.set(s.x, s.ground || 0, s.z); m.rotation.y = s.ry || 0; m.userData.ground = s.ground || 0;
   const b = new THREE.Mesh(BLOB_GEO, BLOB_MAT); b.rotation.x = -PI / 2; b.position.y = 0.06; b.renderOrder = 1; m.add(b);
   const ctl = animate(m, s.life?.idle === 'CarryHeadIdle' ? 'CarryHeadIdle' : s.anim || 'Idle'); m.userData.anim = ctl; m.userData.held = []; if (s.id === 'nanny') m.userData.silent = true;   /* Nanny never speaks (docs/games/nanny.md): the dialogue model never gives her a talking gesture */ ctl.mx.update(0);   /* pose the body once, so the grips below are measured on the real hand */

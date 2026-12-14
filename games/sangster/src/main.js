@@ -1,3 +1,4 @@
+import { dressHistoricalChild } from '../../../engine/child-looks.js';
 import { autoLook } from "../../../engine/auto-look.js";
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { touchFirst } from '../../../engine/device.js';
@@ -160,6 +161,7 @@ function body(spec) {
     const tint = spec.tint?.[mn] ?? (mn === "Collar" || mn === "Placket" ? spec.tint?.Shirt : undefined);
     if (tint !== undefined) { o.material.vertexColors = false; o.material.color.set(tint); o.material.needsUpdate = true; }
   });
+  dressHistoricalChild(m, spec, 'sangster');
   m.scale.setScalar(spec.scale || 1);
   m.position.set(spec.x, spec.ground || 0, spec.z);
   m.rotation.y = spec.ry || 0;

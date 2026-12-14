@@ -1,3 +1,4 @@
+import { dressChild } from '../../../engine/child-looks.js';
 import { autoLook } from "../../../engine/auto-look.js";
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { touchFirst } from '../../../engine/device.js';
@@ -280,11 +281,12 @@ function recolour(o, colors) {
 }
 function body(spec) {
   const m = cloneBody(bases[spec.bodyId || spec.base].scene);
+  if (spec.look != null) dressChild(m, spec.bodyId || spec.base, spec.look);
   m.traverse((o) => {
     if (!o.isMesh) return;
     if (o.userData.measureOnly || /^SkirtSeat/.test(o.name)) o.visible = false;
     o.frustumCulled = true;
-    if (spec.colors && o.material.name === "Crowd") recolour(o, spec.colors);
+    if ((m.userData.childLook == null || m.userData.childLook === 0 || m.userData.childLook === 3) && spec.colors && o.material.name === "Crowd") recolour(o, spec.colors);
     o.material = o.material.clone();
     o.material.forceSinglePass = true;
     const nm = o.material.name;

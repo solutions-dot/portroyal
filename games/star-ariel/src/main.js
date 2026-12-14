@@ -1,3 +1,4 @@
+import { dressHistoricalChild } from '../../../engine/child-looks.js';
 import { autoLook } from "../../../engine/auto-look.js";
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { touchFirst } from '../../../engine/device.js';
@@ -158,6 +159,7 @@ function body(spec) {
     else if (nm === "Skin") o.material.color.setScalar(1.55);   /* owner rule 9: skin reads in every light (Hair stays at 1) */
     else if (nm === "Hair") o.material.color.setScalar(1);
   });
+  dressHistoricalChild(m, spec, 'star-ariel');
   m.scale.setScalar(spec.scale || 1);
   m.position.set(spec.x, spec.ground || 0, spec.z);
   m.rotation.y = spec.ry || 0;

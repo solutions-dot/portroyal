@@ -315,7 +315,7 @@ export function caravel({ aground = true, sails = !aground, seed = 1, shores = [
   /* L, B: length and beam (La Capitana the larger, the Santiago smaller: no plan of either exists); band: a colour for a painted band below the rail (the two
      ships told apart at a glance); torn: a strip of old sail left on the main yard */
   const F = lines({ L, B, fb: 1.8 * L / 21, bul: 0.75, sheerF: 1.0 * L / 21, sheerA: 1.6 * L / 21, stern: 0.86, bowAt: 0.62, bluff: 2.2 });
-  const g = hull(F, { stripe: band ? 0.28 : 0, stripeColor: band || undefined, N: 26, deck: M.shipDeck(), inner: 0x4c3a28, bands: [[-0.5 - (band ? 0.3 : 0), 0.12, 0x3a2a1c], [-1.2, 0.1, 0x3a2a1c]] });
+  const g = hull(F, { stripe: 0.28, stripeColor: band || 0x993f29, N: 26, deck: M.shipDeck(), inner: 0x4c3a28, bands: [[-0.5 - (band ? 0.3 : 0), 0.12, 0x3a2a1c], [-1.2, 0.1, 0xb88843]] });
   const deckY = (s) => F.sheer(s);
   /* the sterncastle and forecastle: decks raised over the stern and the bow, with rails */
   const sc0 = F.z(0.0), sc1 = F.z(0.28), fc0 = F.z(0.84), fc1 = F.z(1.0);

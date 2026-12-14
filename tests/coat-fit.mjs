@@ -1,3 +1,5 @@
+import { portrait } from '../engine/portrait.js';
+import { createFaces } from '../engine/face.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -14,13 +16,17 @@ function asset(name) {
   return loader.parseAsync(Uint8Array.from(Buffer.from(data,'base64')).buffer,'');
 }
 
-test('fitted collars stay near the neck, with unchanged head shading and a single shoulder adjustment', async (t) => {
+function mockImages(t) {
   // Skip browser image decoding during this geometry-only test.
   for (const [key, value] of Object.entries({self:globalThis, createImageBitmap:async () => ({})})) {
     if (key in globalThis) continue;
     globalThis[key] = value;
     t.after(() => { delete globalThis[key]; });
   }
+}
+
+test('fitted collars stay near the neck, with unchanged head shading and a single shoulder adjustment', async (t) => {
+  mockImages(t);
   const { animations } = await asset('anims');
   for (const name of ['soldier','heath']) {
     const { scene } = await asset(name);
@@ -54,4 +60,26 @@ test('fitted collars stay near the neck, with unchanged head shading and a singl
       action.stop();
     }
   }
+});
+
+test('portrait fitting preserves the animated eyelids and gaze', async (t) => {
+  mockImages(t);
+  const { scene } = await asset('soldier');
+  const face = scene.getObjectByName('Face_2').geometry;
+  const rest = face.attributes.position.array.slice();
+  portrait(scene, 'soldier');
+  assert.notDeepEqual(face.attributes.position.array, rest);
+  const fitted = face.attributes.position.array.slice();
+  portrait(scene, 'soldier');
+  assert.deepEqual(face.attributes.position.array, fitted);
+  const faces = createFaces({raf:null, rnd:()=>.75});
+  faces.listen(scene);
+  let blink=0, gaze=0;
+  for(let i=0;i<240;i++) {
+    faces.tick(1/60);
+    const s=faces.state(scene);
+    blink=Math.max(blink,s.Blink);
+    gaze=Math.max(gaze,Math.abs(s.LookX));
+  }
+  assert.ok(blink>.98 && gaze>.02 && faces.state(scene).Blink===0);
 });

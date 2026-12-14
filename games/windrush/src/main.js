@@ -1,3 +1,4 @@
+import { dressHistoricalChild } from '../../../engine/child-looks.js';
 import { createLookRequest } from "../../../engine/auto-look.js";
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { touchFirst } from '../../../engine/device.js';
@@ -231,6 +232,7 @@ function body(spec) {
     if (o.material.name === "Skin") o.material.color.setScalar(1.55);
     if (o.material.name === "Hair") o.material.color.setScalar(1);
   });
+  dressHistoricalChild(m, spec, 'windrush');
   m.scale.setScalar(spec.scale || 1);
   m.position.set(spec.x, spec.ground || 0, spec.z);
   m.rotation.y = spec.ry || 0;

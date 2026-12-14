@@ -18,6 +18,7 @@ export function dressPeriodCast({scene}, name) {
   const fit = fits[family][style];
   if (!fit) return;
   scene.updateMatrixWorld(true);
+  if (family !== 'crowdman') tuckWaist(scene, family === 'girl');
   let body;
   scene.traverse(o => {if (o.isSkinnedMesh && !body) body = o;});
   if (!body) return;
@@ -114,12 +115,30 @@ export function dressPeriodCast({scene}, name) {
       oval(0,165,133,101,9,65,0x293e55,.08,16);
       oval(0,245,28,10,7,10,0x243752);
     } else {
-      const high=style===1;
-      oval(0,high?195:207,37,high?116:97,high?88:42,high?129:114,0x201a17,0,16);
-      for(let j=0;j<18;j++){
-        const a=j*Math.PI/9,r=high?86:76;
-        oval(r*Math.cos(a), (high?186:196)+(high?16:8)*Math.sin(a)+5*Math.sin(j*4), 40+(r+12)*Math.sin(a),
-          high?34:24, high?41:22, high?37:27,0x221c19,a,6);
+      if(style===1){
+        // One rounded Afro, with the front hairline swept above the brow.
+        const start=pos.length/3, rings=16, segments=32;
+        for(let row=0;row<=rings;row++){
+          const b=row*Math.PI/rings, radial=Math.sin(b);
+          for(let i=0;i<segments;i++){
+            const a=2*Math.PI*i/segments;
+            const curl=radial*Math.cos(11*a+row*3)*Math.sin(5*a-row*2);
+            const r=radial*(1+.014*curl), front=r*Math.sin(a);
+            vertex(h.x+141*r*Math.cos(a),h.y+178+114*Math.cos(b)+34*front,
+              h.z+21+146*front, curl>.23?0x29201b:curl<-.25?0x191311:0x211a16, head);
+            if(row){
+              const k=start+row*segments+i,next=start+row*segments+(i+1)%segments;
+              if(row>1) idx.push(k-segments,next-segments,k);
+              if(row<rings) idx.push(k,next-segments,next);
+            }
+          }
+        }
+      } else {
+        oval(0,207,37,97,42,114,0x201a17,0,16);
+        for(let j=0;j<18;j++){
+          const a=j*Math.PI/9;
+          oval(76*Math.cos(a),196+8*Math.sin(a)+5*Math.sin(j*4),40+88*Math.sin(a),24,22,27,0x221c19,a,6);
+        }
       }
     }
   }
@@ -130,4 +149,72 @@ export function dressPeriodCast({scene}, name) {
   const extra=new T.SkinnedMesh(g,fabric);
   extra.name='PeriodTrim';extra.bind(sk,new T.Matrix4());
   scene.add(extra);scene.userData.tailored=true;
+}
+
+// Keep the overlap inside the belt through the waist bend. The exported
+// belt spans 82–114 mm above the hips on boys and 70–95 mm on girls.
+function tuckWaist(scene, girl) {
+  const v=new T.Vector3(), hips=scene.getObjectByName('mixamorigHips');
+  if (!hips) return;
+  const y=hips.getWorldPosition(v).y, mid=girl ? .083 : .098;
+  scene.traverse(o=>{
+    if (!o.isSkinnedMesh || !/^(base|Shirt|Breeches|Skirt|Placket)$/.test(o.name)) return;
+    const g=o.geometry, {position:p,_tint:mask}=g.attributes;
+    if (!mask && o.name==='base') return;
+    const sk=o.skeleton;
+    const world=new T.Matrix4().multiplyMatrices(sk.bones[0].matrixWorld,sk.boneInverses[0]);
+    const local=world.clone().invert();
+    for(let i=0;i<p.count;i++){
+      const region=mask ? mask.getX(i) : /^(Shirt|Placket)$/.test(o.name)?1:.5;
+      if(region<.25) continue;
+      v.fromBufferAttribute(p,i).applyMatrix4(world);
+      const dy=v.y-y;
+      if(Math.abs(dy-mid)>.065 || Math.abs(v.x)>.21) continue;
+      if(region<.75) {
+        if(girl) v.y+=.007*T.MathUtils.smoothstep(dy,.05,.082);
+        else if(dy>.084) v.y=y+.084+(dy-.084)*.43;
+      }
+      const tuck=1-.018*(1-T.MathUtils.smoothstep(Math.abs(v.y-y-mid),.009,.042));
+      v.x*=tuck; v.z*=tuck;
+      v.applyMatrix4(local);
+      p.setXYZ(i,v.x,v.y,v.z);
+    }
+    p.needsUpdate=true;
+    g.boundingBox=g.boundingSphere=null;
+  });
+}
+
+// Grade the sleeve cap in bind space, including the arm beneath the cloth.
+// Follow the sloping upper arm and fade out before the elbow and neckline.
+export function fitBoyShoulders(scene,name){
+  if(!/^(?:boy(?:1980)?|wr_[kb]boy(?:48|62)|hs_boy|maroon_boy|sel_boy66)(?:_[bc])?(?:_lo|_phone|_crowd|_focus)?$/.test(name))return;
+  scene.updateMatrixWorld(true);
+  const arm=scene.getObjectByName('mixamorigLeftArm');
+  if(!arm)return;
+  const pivot=arm.getWorldPosition(new T.Vector3()), scale=Math.abs(pivot.x)/.186;
+  if(!(scale>.5&&scale<1.5))return;
+  const smooth=T.MathUtils.smoothstep,v=new T.Vector3();
+  scene.traverse(o=>{
+    if(!o.isSkinnedMesh||o.geometry.userData.fittedSleeves)return;
+    const sk=o.skeleton,geo=o.geometry,p=geo.attributes.position;
+    const world=new T.Matrix4().multiplyMatrices(sk.bones[0].matrixWorld,sk.boneInverses[0]);
+    const local=world.clone().invert();
+    let changed=false;
+    for(let i=0;i<p.count;i++){
+      v.fromBufferAttribute(p,i).applyMatrix4(world);
+      const x=Math.abs(v.x)/scale,y=(v.y-pivot.y)/scale;
+      if(x<.06||y<-.235||y>.13)continue;
+      const fade=smooth(y,-.13,.049)*(1-smooth(y,.107,.13));
+      const cap=fade*smooth(x,.06,.228);
+      if(!cap&&x<.293)continue;
+      v.y-=scale*.047*cap;
+      v.x-=Math.sign(v.x)*scale*(.006*fade*smooth(x,.16,.26)+.021*smooth(x,.293,.37)*smooth(y,-.235,-.16));
+      v.z+=(pivot.z-v.z)*.12*cap;
+      v.applyMatrix4(local);
+      p.setXYZ(i,v.x,v.y,v.z);
+      changed=true;
+    }
+    geo.userData.fittedSleeves=true;
+    if(changed){p.needsUpdate=true;geo.computeBoundingSphere();geo.computeBoundingBox();}
+  });
 }

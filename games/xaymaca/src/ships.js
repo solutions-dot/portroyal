@@ -1,3 +1,4 @@
+import { timberRails, runningRig } from '../../../engine/ship-trim.js';
 import { rigSail } from "../../../engine/cloth-wind.js";
 /* Ships, their gear and the shark: the builders the three places share. Everything here is drawn in code.
    A hull is a set of lines (how wide she is and how high her rail stands, from stern to bow); the planking, the deck, the bulwarks and the
@@ -279,6 +280,7 @@ export function hull(F, o = {}) {
   box(0.09, F.fb + 1.2 + F.sheer(0), 0.5, SM.woodDark, 0, (F.sheer(0) - F.fb - 1.2) / 2, F.z(0) + 0.26, g);
   g.userData.lines = F;
   g.userData.wAt = wAt;
+  timberRails(g,F,wAt);
   return g;
 }
 
@@ -286,6 +288,7 @@ export function hull(F, o = {}) {
 /* shrouds on both sides of a mast: from the hounds down to the rail, with ratlines to climb and deadeyes at the foot.
    at(z) -> half the ship's width at the rail there; y0: the rail's height */
 export function shrouds(g, { z, hounds, n = 3, gap = 0.42, first = 0.25, at, y0, rat = 0.4, r = 0.014, aft = 1 }) {
+  const rig = runningRig(g);
   for (const side of [1, -1]) {
     const feet = [],
       heads = [];
@@ -300,6 +303,7 @@ export function shrouds(g, { z, hounds, n = 3, gap = 0.42, first = 0.25, at, y0,
       rope([x, y0 + 0.06, zz], [x, y0 + 0.22, zz], 0.02, SM.hemp, g, 4);
       box(0.03, 0.34, 0.035, SM.iron, x, y0 - 0.14, zz, g);
     }
+    rig.side(feet, heads);
     if (n > 1) {
       box(0.1, 0.03, (n - 1) * gap + 0.3, SM.woodDark, side * (at(z + aft * (first + ((n - 1) * gap) / 2)) + 0.07), y0 + 0.01, z + aft * (first + ((n - 1) * gap) / 2), g);   /* the channel the deadeyes stand on */
       const A = V(feet[0]),
@@ -313,6 +317,7 @@ export function shrouds(g, { z, hounds, n = 3, gap = 0.42, first = 0.25, at, y0,
       }
     }
   }
+  rig.build();
 }
 /* a fore-and-aft mast with its gaff sail: the lower mast, a topmast above the cap, a boom (or none) and a gaff.
    o: z, h (hounds), top (topmast length), r (radius at the deck), boom (length), gaffL, boomY, swing (how far the boom is off the centre line),
