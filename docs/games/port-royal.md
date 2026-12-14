@@ -358,3 +358,35 @@ The sea was far over the shared range: up to 0.77 at the shore and 0.88 in the w
 - **The tombstone** is a letterboxed look: the camera stands at the foot of the slab and the real inscription is read one caption at a time with the voice, then the story ends (no page to read afterwards).
 - **The pier at sea**: crates and rope coils left on the pier bob on the water once the town has sunk (`PIER_FLOAT`). The pier cargo was moved clear of the rail beams (audit 0), and the warehouse start no longer sits inside a stale blocker.
 - Audit, held and layout all report 0.
+
+## 13 December 2026: Watch mode, the first game with it
+
+Owner: "play through videos that persons can just watch .. with an intro and an ending .. featuring the entire story". Port Royal is the first game that can be watched as well as played (`engine/watch.js`, `docs/ENGINE.md`, "Watch mode"; `docs/PLATFORM.md`, "Watch mode and the YouTube films").
+
+- `games/port-royal/site/?watch` plays the whole story by itself with a Pause bar. `?watch=film` is the film cut, with a title card and an ending card. `?watch=3` and `?watch=film&from=3` start at chapter 3.
+- The whole film is about 18 and a half minutes: every talk, every look, Ned's story, the warehouse, the earthquake, the camp and the tombstone.
+- **The adapter** is the "Watch mode" block in `main.js`, just above the autoplayer. It has no story of its own: `watchTarget()` reads the same `NUDGE_MAP` the gold arrow uses, and `actionsFor()` reads `ACTIONS`. So a change to a goal or an action changes the film too.
+- **People met on the way** (`watchExtras`), each once: the dockworker, the sailor and the pewterer on the way up to Abba; the two old sailors in the tavern; the ship's doctor in Ned's story; the market seller, the turtler, the merchant and the constable on the way to the fort; Sam, Kofi, Symon Benning and the minister in the camp.
+- **Where the film stands.** An action can name a spot with `view: [x, z]`. The two old sailors face each other along the tavern, so from either end of the room one hides the other; the film stands by the counter and sees both (`view` on "Talk to the sailors"). The check reports any line whose speaker is hidden behind someone. In the camp the big tent has one too (`view` on "Look at the big tent"): coming from Kofi the film stopped a step short of the tent and bumped along its side, so it now stands before the open end.
+- **The way to the fort** (`FORT_WAY`, `watchRoute`): out of the street's mouth, along the quay and down the sand spit. Everywhere else the watcher uses `nudgeStep` and, when something is in the way, finds a way round with `clampPos`.
+- **Choices the film makes.** Quiz questions get the right answer (a wrong one only shows the right one and goes on). Morgan is asked every question, then thanked. Ned's story is heard. **On the slave-ship captain's letter the film says yes** (owner, 13 December 2026), as the real Lewis Galdy did, and the card then says so: it made him rich, and the people who were sold had no choice at all. It said no before, the gentler telling; a player can still say no, and that card ends with the same truth. The answer is `cardButton` in the adapter. The card after it has no voice yet (`docs/TODO.md`).
+- **A Watch run never touches a player's save**: it keeps its own key (`portroyal-watch-v1`), cleared at the start of each run, and starts from nothing.
+- **Chapter marks** for YouTube come from `chapter` in the adapter: each chapter's year and name, and "1690: Back in The Turtle" after Ned's story.
+
+Faults in the live game that the first Watch runs found, all fixed:
+
+- **Ned's story had no ship's doctor when it was begun from Ned's table**, which is how most players reach it. Exquemelin is a copy of Galdy's body, and only the Chapters list loaded that body first. "Hear the story" now waits for the story's people (`fbWant`, `fbHear`), with a short "Getting Ned's story ready." note, and talking to Ned starts the loading early.
+- **"Next chapter" into 1691 showed two titles with the fort flashing between them.** The warehouse is now put in place behind the black and the one title is read (`wareIntro`, `beginWareNow`).
+- **After two talks close together the view stayed looking down.** In the camp the minister and Kofi are a step apart, and the walk after them looked at the sand. That was the shared talk camera (`engine/talk-cam.js`, `docs/ENGINE.md`, "Watch mode"), fixed there for every game.
+- **A three.js warning ("Computed radius is NaN") at the first talk**, 21 times, in ordinary play too: two engine files asked the town's one-draw batch of houses for bounds it no longer keeps (`engine/lens-check.js`, `engine/sunshadow.js`). Nothing looked wrong on screen; both now leave the batch alone.
+
+Two more that a review of the pull request found the same day, both in the shared engine and fixed there for every game (`docs/ENGINE.md`, "Watch mode"):
+
+- **With the sound off, "What happened next" (the card that ends Ned's story) was pressed with its last sentence still hidden.** The card writes its 47 words at a reading pace, about 17 s, and the watcher waited only 11.6 s. It now waits for the card's last word. Checked with `sound=off`: the card stays 18.1 s and all three paragraphs are up before "Back to the tavern" is pressed; the letter, "You said no", "Swallowed" and "Saved" were looked at the same way.
+- **Pause did not stop the earthquake, a close look or a voice.** It stopped only the watcher. Pause now stops the whole story, picture and sound, and "Carry on" goes on from the same moment. Checked in a real browser on the earthquake chapter: in the walk before it, in the shaking, and on "Swallowed" half read.
+
+And one seen by eye in the checks that followed: **on a small phone on its side the viewer's bar covered the heading of the last card, "The End".** The bar now keeps only its Pause button while a card or a talk has words up on a small screen, and the Watch check reports a bar that covers words (it found this one: 1 fault before, 0 after).
+
+And one that came in only one whole-story run in about ten: **at the corner from the quay into the market street the watcher went to and fro and had to be moved.** The way in is between the brick building's corner and the net frame by the water, and the game's collision leaves the middle of a body only 0.2 m to spare there (`map=15,0,22.5,9.6` on the recorder draws it). A player slides round the corner; the watcher's planned line could miss the gap by a few centimetres, and its new plan turned it back. The watcher now mends its way with a finer look (`docs/ENGINE.md`, "Watch mode", point 6). The net frame was not moved: the corner is as it is in the live game.
+
+Checked with `node tools/film/watch.mjs port-royal check`: the whole story, 0 faults, and every contact sheet looked at.

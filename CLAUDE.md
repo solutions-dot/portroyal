@@ -64,6 +64,7 @@ Audience: **children aged 6 and up, plus adults**. Every choice follows from tha
 | Working on The Shark Papers | `docs/games/shark-papers.md` |
 | Working on the menu, the intro, or the platform name and idea | `docs/PLATFORM.md` |
 | Making a game's short trailer (the Trailer button on its menu card, and the YouTube film) | `docs/PLATFORM.md`, "Trailers on the cards" |
+| Making a story watchable as well as playable (Watch mode, `?watch`), or recording a game's full YouTube film | `docs/ENGINE.md`, "Watch mode", then `docs/PLATFORM.md`, "Watch mode and the YouTube films" |
 | Working on Hurricane Melissa | `docs/games/melissa.md` |
 | Working on Tivoli | `docs/games/tivoli.md` |
 | Working on Morant Bay, 1865 | `docs/games/morant-bay.md` and `docs/games/morant-bay/README.md` |

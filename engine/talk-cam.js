@@ -162,7 +162,11 @@ export function createTalkCam({ cameraOf, rate = 6, drop = 0.42, minDist = 0.35,
      normal view must be observed as well"): the pitch the first step found is kept, and for RELAX seconds after end() eye() eases the same state
      back to it, unless something else moves the view (you drag, a cut scene) */
   const RELAX = 1.8;
-  T.begin = () => { T.direction = T.probe = T.lens = T.sight = null; T.back = 0; T.on = true; T.held = false; FOCUS = null; EYE = null; T.pitch0 = null; T.relax = 0; want.side = want.push = want.roll = 0; };
+  /* A talk begun while the view is still easing back from the last one keeps the pitch that ease was going to. Taken afresh, the half-eased pitch
+     became "where you were looking" and the view never came level again: two talks 1.2 s apart (the minister, then Kofi, in Port Royal's camp) left
+     the walk after them looking at the sand (found by Watch mode, where nobody drags the view; 13 December 2026). */
+  T.begin = () => { const easing = T.relax > 0 && T.state && typeof T.pitch0 === 'number' && Math.abs(T.state.pitch - T.set) <= 1e-4, keep = easing ? T.pitch0 : null;
+    T.direction = T.probe = T.lens = T.sight = null; T.back = 0; T.on = true; T.held = false; FOCUS = null; EYE = null; T.pitch0 = keep; T.relax = 0; want.side = want.push = want.roll = 0; };
   T.end = () => { const held = T.held; T.on = false; T.held = false; FOCUS = null; if (!held && T.state && T.pitch0 !== null && T.pitch0 !== undefined) { T.relax = RELAX; T.set = T.p1 = T.state.pitch; } };   /* you looked away yourself during the talk: your view stays where you put it */
   T.cancel = () => { if (T.on) T.held = true; };
   T.step = (state, eye, head, dt) => {
@@ -171,7 +175,7 @@ export function createTalkCam({ cameraOf, rate = 6, drop = 0.42, minDist = 0.35,
     if (T.on && T.held) release(dt);
     if (!T.on || T.held || !state || !eye || !head) return false;
     if (Number.isFinite(eye.x) && Number.isFinite(eye.z)) EYE = { x: eye.x, z: eye.z };
-    if (T.pitch0 === null || T.pitch0 === undefined) { T.pitch0 = typeof state.pitch === 'number' ? state.pitch : null; T.state = state; }
+    if (T.pitch0 === null || T.pitch0 === undefined || T.state !== state) { T.pitch0 = typeof state.pitch === 'number' ? state.pitch : null; T.state = state; }
     const a = talkAim(eye, head, { drop }); if (a.d < minDist) return false;
     const camera = cameraOf?.();
     if (camera && Number.isFinite(head.y) && Number.isFinite(eye.y)) {

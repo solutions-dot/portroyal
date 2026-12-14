@@ -24,6 +24,25 @@ test('after a talk the view eases back to its pitch, unless you looked away your
   assert.equal(run(true), 0.5);
 });
 
+test('a second talk begun before the view has eased back still ends on the pitch you had before the first (found by Watch mode, 13 December 2026)', async () => {
+  const { createTalkCam } = await import('../engine/talk-cam.js');
+  const T = createTalkCam(), st = { yaw: 0, pitch: 0.1 }, eye = { x: 0, y: 1.6, z: 0 }, low = { x: 0, y: 0.9, z: -1.2 };
+  T.begin(); for (let i = 0; i < 90; i++) T.step(st, eye, low, 1 / 60);
+  const down = st.pitch; assert.ok(down < -0.2, 'the first talk looks down at a kneeling speaker');
+  T.end(); for (let i = 0; i < 60; i++) T.eye(1.6, null, 1 / 60);   /* one second of the 1.8 s ease back, then the next person is tapped */
+  assert.ok(st.pitch < 0.05 && st.pitch > down, 'the view is part of the way back');
+  T.begin(); for (let i = 0; i < 90; i++) T.step(st, eye, low, 1 / 60);
+  T.end(); for (let i = 0; i < 180; i++) T.eye(1.6, null, 1 / 60);
+  assert.ok(Math.abs(st.pitch - 0.1) < 0.01, 'level again after the second talk, not left looking down: ' + st.pitch.toFixed(3));
+  /* a view you moved yourself between two talks is yours: the second talk eases back to it */
+  T.begin(); for (let i = 0; i < 60; i++) T.step(st, eye, low, 1 / 60);
+  T.end(); for (let i = 0; i < 30; i++) T.eye(1.6, null, 1 / 60);
+  st.pitch = 0.4; T.eye(1.6, null, 1 / 60);
+  T.begin(); for (let i = 0; i < 60; i++) T.step(st, eye, low, 1 / 60);
+  T.end(); for (let i = 0; i < 180; i++) T.eye(1.6, null, 1 / 60);
+  assert.ok(Math.abs(st.pitch - 0.4) < 0.01, 'back to the view you chose: ' + st.pitch.toFixed(3));
+});
+
 test('close up, the head stays in the frame (owner, 1 December 2026: "the camera position needs work")', async () => {
   const { talkAim } = await import('../engine/talk-cam.js');
   const vfov = 68 * Math.PI / 180, eye = { x: 0, y: 1.6, z: 0 }, head = { x: 0, y: 1.5, z: -0.7 };

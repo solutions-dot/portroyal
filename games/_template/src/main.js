@@ -28,6 +28,7 @@ const DC = createDialogueCast({ voiceBusy: SV.busy, moods: LINE_MOOD });
 import { tunePixels } from '../../../engine/perf.js';
 import { wireChecks } from '../../../engine/checks.js';   /* dev builds only: the shared checks adapter (bottom of this file) */
 import { standSpot } from '../../../engine/placement.js';
+import { createWatch } from '../../../engine/watch.js';   /* Watch mode: the story plays itself (?watch, ?watch=film). The adapter is near the bottom of this file */
 
 const $ = (id) => document.getElementById(id);
 soundPref('template-sound');   // change the key for your game so each game remembers its own sound setting
@@ -58,6 +59,7 @@ building(-6, -8, 5, 4, 4, 0xb86a4a); building(1, -8, 5, 4, 5, 0xe0d4b8); buildin
 /* ---------- player state and movement ---------- */
 const state = { x: 0, z: 4, yaw: 0, pitch: 0, started: false };   // yaw 0 looks toward -z
 const keys = new Set(); let busy = false;   // busy: a talk is open, so do not move
+let walkTo = null;   // Watch mode (engine/watch.js) walks the player to [x, z] with the game's own movement; null in ordinary play
 addEventListener('keydown', (e) => { const k = e.key.toLowerCase(); keys.add(k); if (k === 'escape') leaveTalk(); useInteractionKey(e, () => { if (!$('dialogue').hidden) { $('next').click(); return; } if (state.started && !busy && near) { startTalk(); return; } return false; }); });
 addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
 function clampPos(x, z) {   // keep inside the map and out of buildings (slide along walls)
@@ -113,6 +115,26 @@ Promise.all([model('anims'), model('sailor')]).then(([anims, sailor]) => {
 $('start').onclick = () => { audioInit(); $('title').hidden = true; $('hud').hidden = false; state.started = true; setGoal('Walk to the sailor and talk to him.'); canvas.focus(); };
 $('sound').onclick = () => { setSound(!AU.on); $('sound').textContent = AU.on ? 'Sound on' : 'Sound off'; };
 
+/* ---------- Watch mode (engine/watch.js, docs/ENGINE.md "Watch mode"): open the game with ?watch and the story plays itself at true speed, every
+   line heard; ?watch=film is the cut for a recording (tools/film/watch.mjs). The engine does the watching; the game only says what the story
+   needs next. Grow it with your game: target() follows your goals, extras() are people worth meeting on the way, choice() answers a question,
+   holding() is true while a look or a cinematic plays by itself. If your game saves, a Watch run keeps its own key and starts clean:
+   const SAVE_KEY = WATCHING ? 'mygame-watch-v1' : 'mygame-save-v1'  (tests/watch.mjs checks it). ---------- */
+const WATCH = createWatch({
+  title: 'My new game', years: 'A place, a year',
+  ready: () => !!person && !$('start').disabled,
+  begin: () => $('start').click(),
+  pos: () => [state.x, state.z],
+  walk: (to) => { walkTo = to && !busy ? to : null; },
+  step: (from, to) => clampPos(to[0], to[1]),   /* the game's own walls: the watcher finds its way round them */
+  target: () => (goalDone || !person ? null : { key: 'talk sailor', at: [PERSON.x, PERSON.z], r: 2.6, go: startTalk }),
+  holding: () => false,
+  ended: () => goalDone,
+  speaker: () => null,   /* with more than one person: { eye: [x, y, z], head: [x, y, z], others: [[x, z, top], ...] } for the line now spoken, so the check finds a speaker hidden behind someone (see Port Royal's) */
+  chapter: () => (state.started ? 'The harbour' : ''),   /* the name of the chapter now playing: the film's chapter marks come from it */
+  voiceBusy: () => SV.busy(),
+});
+
 /* ---------- the frame loop ---------- */
 let last = performance.now(), stepT = 0;
 function frame(t) {
@@ -122,6 +144,7 @@ function frame(t) {
     if (keys.has('arrowleft')) state.yaw += 1.8 * dt; if (keys.has('arrowright')) state.yaw -= 1.8 * dt;
     let f = stick.id !== null ? -stick.dy : 0, r = stick.id !== null ? stick.dx : 0;
     if (keys.has('w') || keys.has('arrowup')) f += 1; if (keys.has('s') || keys.has('arrowdown')) f -= 1; if (keys.has('d')) r += 1; if (keys.has('a')) r -= 1;
+    if (walkTo) { const want = Math.atan2(state.x - walkTo[0], state.z - walkTo[1]); let e = want - state.yaw; e = Math.atan2(Math.sin(e), Math.cos(e)); state.yaw += e * Math.min(1, dt * 5); f = Math.max(0, Math.cos(e)); r = 0; }   // turn toward the spot and walk, as a player would
     const len = Math.hypot(f, r);
     if (len > 0.05) { const sp = (keys.has('shift') ? 4.2 : 2.6) * Math.min(1, len), fx = -Math.sin(state.yaw), fz = -Math.cos(state.yaw);
       [state.x, state.z] = clampPos(state.x + (fx * f - fz * r) / Math.max(1, len) * sp * dt, state.z + (fz * f + fx * r) / Math.max(1, len) * sp * dt);
@@ -130,6 +153,7 @@ function frame(t) {
   near = state.started && !busy && Math.hypot(state.x - PERSON.x, state.z - PERSON.z) < 2.6; $('talk').hidden = !near;
   if (person) { const want = Math.atan2(state.x - PERSON.x, state.z - PERSON.z); let e = want - person.rotation.y; e = Math.atan2(Math.sin(e), Math.cos(e)); if (near || busy) person.rotation.y += e * Math.min(1, dt * 5); }   // turn to face you
   for (const mx of mixers) mx.update(dt); if (person && person.userData.anim) person.userData.anim.tick(dt);
+  WATCH.tick(dt);   /* does nothing in ordinary play */
   camera.position.set(state.x, 1.6, state.z); camera.rotation.set(state.pitch, state.yaw, 0, 'YXZ');
   renderer.render(scene, camera);
 }
