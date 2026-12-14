@@ -26,6 +26,7 @@ import { createLookShot } from '../../../engine/lookshot.js';
 import { cineBars } from '../../../engine/cinebars.js';
 import { lookSound } from '../../../engine/look-sounds.js';
 import { sfx } from '../../../engine/sfx.js';
+import { addRecap } from '../../../engine/recap.js';
 import { addExit } from '../../../engine/exit.js';
 import { tunePixels } from '../../../engine/perf.js';
 import { makeSky } from '../../../engine/sky.js';
@@ -602,7 +603,8 @@ $('reset').onclick = () => card('Start again?', ['This wipes everything, even yo
 function syncSound() { $('snd').setAttribute('aria-pressed', AU.on); $('snd').setAttribute('aria-label', AU.on ? 'Sound on. Tap to turn off.' : 'Sound off. Tap to turn on.'); $('sndon').hidden = !AU.on; $('sndoff').hidden = AU.on; }
 $('snd').onclick = () => { setSound(!AU.on); syncSound(); };
 goalSetup({ started: () => state.started && !busy, tap: null });
-addExit({ url: '../../../menu/', save });   /* Exit, right of the Journal button, with an "are you sure" (engine/exit.js) */
+addExit({ url: '../../../menu/', save, key: SAVE });   /* Exit, right of the Journal button, with an "are you sure" (engine/exit.js) */
+addRecap({ restart: erase, items: [{ icon: '🕛', label: 'Midnight, 6 August 1962', page: 'midnight' }, { icon: '🏳️', label: 'How the flag was chosen', page: 'flag' }, { icon: '📖', label: 'After independence', page: 'after' }], open: () => { closeAll(); showJournal(); }, title: 'Chapter 8 is finished!' });   /* the shared end screen, as in every game (engine/recap.js): three journal pages, Read your journey, Chapters, Start The Story Over, Exit */
 
 /* ---------- loading: the first place's bodies and clips first; chapters 4 to 8's people, clips and places later, in quiet moments (docs/ENGINE.md, "Loading in turn") ---------- */
 const LATE_BG = new Set(['sel_police66_lo', 'girl_small', 'girl_small_b_lo', 'girl_small_c_lo', 'girl_b_lo', 'sel_boy66_c_crowd', 'sg_mp63a_crowd', 'sg_mp63b_crowd']);   /* the 2027 school's girls; the two suited men at the stadium (chapter 4) */

@@ -935,6 +935,6 @@ const DEV = __DEV__ ? { THREE, q, $, S, N, T, PL, hand, keys, camera, scene, ren
   auditPlace, auditHeld, auditSeated, snapMeshes, placeFaces, groundFeet, LANE, ZM, ZMIN, ZMAX, R, SAND, ENV, audioState: () => (AU.ctx ? AU.ctx.state : 'none'), wantsTalk, get modelsReady() { return modelsReady; }, ON, noticeTex } : null;
 hudTidy();   /* the toast keeps clear of the action button and wraps its words (engine/hud.js) */
 addRecap({ restart: eraseAll, items: [{ icon: '\uD83D\uDE8B', label: 'The first electric trams', page: 'trams', img: 'recap/trams.jpg' }, { icon: '\uD83D\uDCA7', label: 'The Tube', page: 'tube', img: 'recap/tube.jpg' }, { icon: '\uD83D\uDCF0', label: 'What the newspaper said', page: 'paper', img: 'recap/paper.jpg' }], open: (pg) => { hideCard(); openJournal(pg); }, title: 'The End', unlocked: () => unlocked });   /* three tappable journal pages on the last card (engine/recap.js) */
-addExit({ url: '../../../menu/', save: () => saveGame() });   /* Exit, right of the Journal button, with an "are you sure" (engine/exit.js) */
+addExit({ url: '../../../menu/', save: () => saveGame(), key: SAVE_KEY });   /* Exit, right of the Journal button, with an "are you sure" (engine/exit.js) */
 
 if (!__DEV__) window.PastPortProgress = () => ({ chapter: chapterOf(stage) + 1, step: stage });

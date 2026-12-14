@@ -85,6 +85,33 @@ export function staff() {
   cyl(0.016, 0.02, 1.35, WOOD, 0, 0.675, 0, g, 6);
   return g;
 }
+/* a newspaper of the 1820s, opened out and lying flat: one large sheet folded down the middle (the two halves rise a little at the fold),
+   printed in columns. Only the heading is words (engine/page.js): the record does not name the paper, so no masthead is made up. */
+export function newspaper(title = "", w = 0.46, d = 0.32) {
+  const g = grp();
+  const face = new THREE.MeshStandardMaterial({ map: writtenPage(title, { w, d, seed: 27, paper: "#e8dfc8", ink: "#2a2420", cols: 4 }), roughness: 0.95 });
+  for (const side of [-1, 1]) {   /* the two halves, each tipped up 3 degrees at the fold */
+    const half = new THREE.Mesh(new THREE.PlaneGeometry(w / 2, d), face.clone());
+    half.material.map = face.map.clone(); half.material.map.needsUpdate = true;
+    half.material.map.repeat.set(0.5, 1); half.material.map.offset.set(side < 0 ? 0 : 0.5, 0);
+    half.rotation.set(-Math.PI / 2, side * -0.05, 0);
+    half.position.set((side * w) / 4, 0.004 + 0.0055, 0);
+    g.add(half);
+  }
+  box(w * 0.99, 0.003, d * 0.99, PAPER, 0, 0.0015, 0, g);   /* the sheet under the printed face */
+  return dynamic(g);
+}
+/* a deed of 1830: one large sheet of parchment written in an ink hand, with a red wax seal and its ribbon at the foot */
+export function deed(title = "", w = 0.34, d = 0.42) {
+  const g = grp();
+  box(w, 0.004, d, solid(0xd9c9a4, 0.9), 0, 0.002, 0, g);
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.98, d * 0.98), new THREE.MeshStandardMaterial({ map: writtenPage(title, { w, d, seed: 31, paper: "#dccba2", ink: "#3a2618" }), roughness: 0.95 }));
+  p.rotation.x = -Math.PI / 2; p.position.y = 0.0045; g.add(p);
+  for (const z of [-d / 6, d / 6]) { const crease = box(w * 0.97, 0.0006, 0.004, solid(0xbfae86, 1), 0, 0.0048, z, g); crease.userData.rests = true; }   /* where it was folded in three */
+  const ribbon = box(0.025, 0.002, 0.09, solid(0x8a2a24, 0.7), w * 0.3, 0.0055, d * 0.5 - 0.02, g); ribbon.rotation.y = 0.3; ribbon.userData.rests = true;
+  const seal = cyl(0.022, 0.024, 0.006, solid(0x9a2018, 0.45), w * 0.3, 0.008, d * 0.5 - 0.06, g, 18); seal.userData.rests = true;
+  return dynamic(g);
+}
 export function ledger() {
   const g = grp();
   box(0.3, 0.05, 0.22, solid(0x4a2f24, 0.8), 0, 0.025, 0, g);

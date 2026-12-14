@@ -578,7 +578,7 @@ function house({ phone } = {}) {
   const stage = staging(
     Q,
     {
-      guide: { 10: [-1.9, -1.2, 0, -3.3], 13: [5.6, 2.1, 7, 0.4], 15: [-12.4, 1.9, -9, 0], 20: [-6.9, 2.3, -9.5, -1] },
+      guide: { 10: [-1.9, -1.2, 0, -3.3], 13: [6.9, 1.9, 9, 0.4], 15: [-12.4, 1.9, -9, 0], 20: [-6.9, 2.3, -9.5, -1] },
       cousin: { 10: [1.3, -2.6, 0, 1], 20: [-10.9, -0.6, -9.5, 4.8] },
     },
     { cousin: [10, 16] },
@@ -778,15 +778,19 @@ function archive() {
     pamphlet: [4.4, 0xb9a57a, "LEGEND OF|ROSE HALL|1868", "LEGEND"],
     novel: [5.6, 0x7a2f2a, "THE WHITE|WITCH OF|ROSEHALL|1929", "LEGEND"],
   };
+  /* the newspaper of 1827 and the deed of 1830 lie flat on the table, as a paper and a parchment (14 December 2026: all six had been drawn as the same open book) */
+  const flat = { obituary: () => P.newspaper("DIED|November 1827"), deed: () => P.deed("DEED|1830") };
   for (const [id, [x, cover, title, kind]] of Object.entries(papers)) {
-    add(Q, R.bookRest(cover, title), x, -0.6, 0.765, Math.PI);
-    const tissue = box(0.5, 0.012, 0.36, solid(0xf8f6ee, 1), x, 0.9, -0.6, G);
+    if (flat[id]) add(Q, flat[id](), x, -0.62, 0.762, Math.PI);
+    else add(Q, R.bookRest(cover, title), x, -0.6, 0.765, Math.PI);
+    const tissue = box(0.5, 0.003, flat[id] ? 0.46 : 0.36, solid(0xf8f6ee, 1), x, flat[id] ? 0.775 : 0.9, -0.6, G);   /* a sheet of tissue, 3 mm (it was a 12 mm slab) */
+    const ty = tissue.position.y;
     tissue.userData.noBatch = true;
     const t = tagAt(Q, kind, x, 0.765, -0.28, Math.PI);
     Q.reveal[id] = (v) => {   /* the tissue is drawn back off the paper */
       const k = kOf(v);
       tissue.visible = k < 1;
-      tissue.position.set(x + smooth(k) * 0.42, 0.9 + Math.sin(k * Math.PI) * 0.05, -0.6 + smooth(k) * 0.1);
+      tissue.position.set(x + smooth(k) * 0.42, ty + Math.sin(k * Math.PI) * 0.05, -0.6 + smooth(k) * 0.1);
       drop(t, v);
     };
   }
@@ -911,7 +915,7 @@ function estate() {
         z = pos.getZ(i),
         y = hillH(x, z),
         v = 0.82 + 0.16 * Math.sin(x * 0.21 + Math.cos(z * 0.17) * 2) * Math.cos(z * 0.13 - x * 0.05) + (y / 11) * 0.1;
-      pos.setY(i, y - 0.03);
+      pos.setY(i, y - 0.03 - 0.3 * Math.max(0, 1 - y / 0.3));   /* where the hill is flat it sinks well under the lawn (at -0.025): 5 mm apart, the two fought (flicker check, 14 December 2026) */
       col.set([v, v, v * 0.96], i * 3);
     }
     hg.setAttribute("color", new THREE.BufferAttribute(col, 3));

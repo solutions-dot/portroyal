@@ -123,18 +123,16 @@ export function enrichYard(Q) {
   put(Q, banana(8), 4.7, -12.8, 0, 0.9, 0.9);
   put(Q, bench(1.8), 2.0, -12.9, 0, 1.9, 0.45);
   put(Q, bucket(0x8a9490), 3.4, -11.7, 0, 0.35, 0.35);
+  /* two talking by the shop house, two by the standpipe, two children playing, two at the back fence: the three lone watchers went, as the yard felt crowded (owner, 14 December 2026) */
   Q.ambient.push(
     chat("yardA0", "yardA", 12.4, -2.8, 21),
     chat("yardA1", "yardA", 13.3, -2.1, 22),
-    watcher("yardA2", 12.3, -1.5, 23, [0, 0]),
     chat("yardB0", "yardB", -6.4, 13.4, 24),
     chat("yardB1", "yardB", -5.6, 14.1, 25),
     play("yardK0", 2.6, 6.2, 26, [1.6, 5.2, 7.4, 7.6], true, "yardK1"),
     play("yardK1", 6.8, 6.6, 39, [1.6, 5.2, 7.4, 7.6], false, "yardK0"),
-    watcher("yardW0", -15.0, 12.0, 27, [0, 0]),
     chat("yardC0", "yardC", -2.2, -10.6, 28),
     chat("yardC1", "yardC", -1.3, -11.2, 29),
-    watcher("yardC2", -2.8, -11.9, 30, [0, 0]),
   );
 }
 export function enrichMemory(Q) {

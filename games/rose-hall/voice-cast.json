@@ -1,27 +1,5 @@
 [
  {
-  "key": "Miss Bryan|Welcome to Rose Hall. Mind the candle.",
-  "who": "Miss Bryan",
-  "text": "Welcome to Rose Hall. Mind the candle.",
-  "spoken": "Welcome to Rose Hall. Mind the candle.",
-  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
-  "voiceName": "bryan",
-  "emotion": "content",
-  "speed": 0.97,
-  "stem": "c-8ce3f312"
- },
- {
-  "key": "Miss Bryan|Tonight you hear the story they tell here.",
-  "who": "Miss Bryan",
-  "text": "Tonight you hear the story they tell here.",
-  "spoken": "Tonight you hear the story they tell here.",
-  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
-  "voiceName": "bryan",
-  "emotion": "content",
-  "speed": 0.97,
-  "stem": "c-3246a08a"
- },
- {
   "key": "Miss Bryan|They say Annie Palmer ruled this house.",
   "who": "Miss Bryan",
   "text": "They say Annie Palmer ruled this house.",
@@ -55,17 +33,6 @@
   "stem": "c-37059b75"
  },
  {
-  "key": "Miss Bryan|This is the eating-room, left of the hall.",
-  "who": "Miss Bryan",
-  "text": "This is the eating-room, left of the hall.",
-  "spoken": "This is the eating-room, left of the hall.",
-  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
-  "voiceName": "bryan",
-  "emotion": "content",
-  "speed": 0.97,
-  "stem": "c-64920274"
- },
- {
   "key": "Miss Bryan|The tour says a husband died at this table.",
   "who": "Miss Bryan",
   "text": "The tour says a husband died at this table.",
@@ -77,28 +44,6 @@
   "stem": "c-8f004ffe"
  },
  {
-  "key": "Miss Bryan|Look at the cup, and read the card.",
-  "who": "Miss Bryan",
-  "text": "Look at the cup, and read the card.",
-  "spoken": "Look at the cup, and read the card.",
-  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
-  "voiceName": "bryan",
-  "emotion": "content",
-  "speed": 0.97,
-  "stem": "c-94cf2699"
- },
- {
-  "key": "Miss Bryan|The drawing-room, on the right of the hall.",
-  "who": "Miss Bryan",
-  "text": "The drawing-room, on the right of the hall.",
-  "spoken": "The drawing-room, on the right of the hall.",
-  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
-  "voiceName": "bryan",
-  "emotion": "content",
-  "speed": 0.97,
-  "stem": "c-51889be7"
- },
- {
   "key": "Miss Bryan|The tour calls these paintings her husbands.",
   "who": "Miss Bryan",
   "text": "The tour calls these paintings her husbands.",
@@ -108,17 +53,6 @@
   "emotion": "content",
   "speed": 0.97,
   "stem": "c-3a5702d4"
- },
- {
-  "key": "Miss Bryan|Hold the candle up. Look closely.",
-  "who": "Miss Bryan",
-  "text": "Hold the candle up. Look closely.",
-  "spoken": "Hold the candle up. Look closely.",
-  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
-  "voiceName": "bryan",
-  "emotion": "content",
-  "speed": 0.97,
-  "stem": "c-4483f062"
  },
  {
   "key": "Tia|Three husbands! Poison, and then worse...",
@@ -152,17 +86,6 @@
   "emotion": "sad",
   "speed": 0.97,
   "stem": "c-0c0aa919"
- },
- {
-  "key": "Miss Bryan|Now the old way to tell it. With shadows.",
-  "who": "Miss Bryan",
-  "text": "Now the old way to tell it. With shadows.",
-  "spoken": "Now the old way to tell it. With shadows.",
-  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
-  "voiceName": "bryan",
-  "emotion": "content",
-  "speed": 0.97,
-  "stem": "c-592e4170"
  },
  {
   "key": "Miss Bryan|Every shape you see is only a shadow.",
@@ -218,17 +141,6 @@
   "emotion": "content",
   "speed": 1.03,
   "stem": "c-a1a87c49"
- },
- {
-  "key": "Miss Bryan|That is the legend, as the tour tells it.",
-  "who": "Miss Bryan",
-  "text": "That is the legend, as the tour tells it.",
-  "spoken": "That is the legend, as the tour tells it.",
-  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
-  "voiceName": "bryan",
-  "emotion": "content",
-  "speed": 0.97,
-  "stem": "c-ada938f0"
  },
  {
   "key": "Miss Bryan|Every guide adds a bit. Some add poison.",
@@ -330,28 +242,6 @@
   "stem": "c-2ba62245"
  },
  {
-  "key": "Sister Reid|Read the stone and judge for yourself.",
-  "who": "Sister Reid",
-  "text": "Read the stone and judge for yourself.",
-  "spoken": "Read the stone and judge for yourself.",
-  "voice": "aa188bb9-72e0-47ab-9fc8-6b927aaf45cd",
-  "voiceName": "reid",
-  "emotion": "neutral",
-  "speed": 0.95,
-  "stem": "c-76d34ffe"
- },
- {
-  "key": "Tia|Four husbands, and her stone praises her!",
-  "who": "Tia",
-  "text": "Four husbands, and her stone praises her!",
-  "spoken": "Four husbands, and her stone praises her!",
-  "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
-  "voiceName": "tia",
-  "emotion": "excited",
-  "speed": 1.03,
-  "stem": "c-8edbada2"
- },
- {
   "key": "Tia|So the story mixed up two Mrs Palmers?",
   "who": "Tia",
   "text": "So the story mixed up two Mrs Palmers?",
@@ -361,50 +251,6 @@
   "emotion": "content",
   "speed": 1.03,
   "stem": "c-93f12ea9"
- },
- {
-  "key": "Tia|Then we need Annie's own papers.",
-  "who": "Tia",
-  "text": "Then we need Annie's own papers.",
-  "spoken": "Then we need Annie's own papers.",
-  "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
-  "voiceName": "tia",
-  "emotion": "content",
-  "speed": 1.03,
-  "stem": "c-3b3f7129"
- },
- {
-  "key": "Sister Reid|Did the stone answer you?",
-  "who": "Sister Reid",
-  "text": "Did the stone answer you?",
-  "spoken": "Did the stone answer you?",
-  "voice": "aa188bb9-72e0-47ab-9fc8-6b927aaf45cd",
-  "voiceName": "reid",
-  "emotion": "neutral",
-  "speed": 0.95,
-  "stem": "c-d657c4b6"
- },
- {
-  "key": "Sister Reid|Annie was buried in Montego Bay, in July 1846.",
-  "who": "Sister Reid",
-  "text": "Annie was buried in Montego Bay, in July 1846.",
-  "spoken": "Annie was buried in Montego Bay, in July eighteen forty-six.",
-  "voice": "aa188bb9-72e0-47ab-9fc8-6b927aaf45cd",
-  "voiceName": "reid",
-  "emotion": "neutral",
-  "speed": 0.95,
-  "stem": "c-01d2b4c7"
- },
- {
-  "key": "Sister Reid|No tombstone of hers has survived.",
-  "who": "Sister Reid",
-  "text": "No tombstone of hers has survived.",
-  "spoken": "No tombstone of hers has survived.",
-  "voice": "aa188bb9-72e0-47ab-9fc8-6b927aaf45cd",
-  "voiceName": "reid",
-  "emotion": "neutral",
-  "speed": 0.95,
-  "stem": "c-e62a04ca"
  },
  {
   "key": "Sister Reid|Her papers are in the archives in Spanish Town.",
@@ -429,17 +275,6 @@
   "stem": "c-20da29fb"
  },
  {
-  "key": "Mrs Lindo|Born 1802. Married John Rose Palmer in 1820.",
-  "who": "Mrs Lindo",
-  "text": "Born 1802. Married John Rose Palmer in 1820.",
-  "spoken": "Born eighteen oh two. Married John Rose Palmer in eighteen twenty.",
-  "voice": "74a89262-c877-4580-af34-28b50a665413",
-  "voiceName": "lindo",
-  "emotion": "neutral",
-  "speed": 0.97,
-  "stem": "c-cc1a314e"
- },
- {
   "key": "Mrs Lindo|There were none. One husband.",
   "who": "Mrs Lindo",
   "text": "There were none. One husband.",
@@ -449,28 +284,6 @@
   "emotion": "neutral",
   "speed": 0.97,
   "stem": "c-da298ef2"
- },
- {
-  "key": "Mrs Lindo|Four papers are on the long table. Read them in order.",
-  "who": "Mrs Lindo",
-  "text": "Four papers are on the long table. Read them in order.",
-  "spoken": "Four papers are on the long table. Read them in order.",
-  "voice": "74a89262-c877-4580-af34-28b50a665413",
-  "voiceName": "lindo",
-  "emotion": "neutral",
-  "speed": 0.97,
-  "stem": "c-0801efea"
- },
- {
-  "key": "Tia|One husband. He died in 1827. Then she sold up.",
-  "who": "Tia",
-  "text": "One husband. He died in 1827. Then she sold up.",
-  "spoken": "One husband. He died in eighteen twenty-seven. Then she sold up.",
-  "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
-  "voiceName": "tia",
-  "emotion": "content",
-  "speed": 1.03,
-  "stem": "c-431cceb2"
  },
  {
   "key": "Tia|So who wrote down the murders?",
@@ -561,28 +374,6 @@
   "stem": "c-8d956954"
  },
  {
-  "key": "Mrs Lindo|Go back to Rose Hall by day. Read their names.",
-  "who": "Mrs Lindo",
-  "text": "Go back to Rose Hall by day. Read their names.",
-  "spoken": "Go back to Rose Hall by day. Read their names.",
-  "voice": "74a89262-c877-4580-af34-28b50a665413",
-  "voiceName": "lindo",
-  "emotion": "neutral",
-  "speed": 0.97,
-  "stem": "c-7acec4d8"
- },
- {
-  "key": "Miss Bryan|You came back. In daylight, too.",
-  "who": "Miss Bryan",
-  "text": "You came back. In daylight, too.",
-  "spoken": "You came back. In daylight, too.",
-  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
-  "voiceName": "bryan",
-  "emotion": "content",
-  "speed": 0.97,
-  "stem": "c-c31e3030"
- },
- {
   "key": "Miss Bryan|No. But real cruelty did happen on this land.",
   "who": "Miss Bryan",
   "text": "No. But real cruelty did happen on this land.",
@@ -594,17 +385,6 @@
   "stem": "c-fbffa969"
  },
  {
-  "key": "Miss Bryan|The estate book names everyone held here.",
-  "who": "Miss Bryan",
-  "text": "The estate book names everyone held here.",
-  "spoken": "The estate book names everyone held here.",
-  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
-  "voiceName": "bryan",
-  "emotion": "sad",
-  "speed": 0.93,
-  "stem": "c-0a6f2039"
- },
- {
   "key": "Miss Bryan|Some names are on that board, and on the stones.",
   "who": "Miss Bryan",
   "text": "Some names are on that board, and on the stones.",
@@ -614,17 +394,6 @@
   "emotion": "sad",
   "speed": 0.93,
   "stem": "c-42a5cd33"
- },
- {
-  "key": "Miss Bryan|Now you have met some of them.",
-  "who": "Miss Bryan",
-  "text": "Now you have met some of them.",
-  "spoken": "Now you have met some of them.",
-  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
-  "voiceName": "bryan",
-  "emotion": "content",
-  "speed": 0.97,
-  "stem": "c-7e712fa0"
  },
  {
   "key": "Miss Bryan|Yes. Written by the men who held them.",
@@ -649,28 +418,6 @@
   "stem": "c-f7b8efd8"
  },
  {
-  "key": "Miss Bryan|It does. Hercules never stopped trying.",
-  "who": "Miss Bryan",
-  "text": "It does. Hercules never stopped trying.",
-  "spoken": "It does. Hercules never stopped trying.",
-  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
-  "voiceName": "bryan",
-  "emotion": "content",
-  "speed": 0.97,
-  "stem": "c-bb4f1857"
- },
- {
-  "key": "Tia|So there is no witch.",
-  "who": "Tia",
-  "text": "So there is no witch.",
-  "spoken": "So there is no witch.",
-  "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
-  "voiceName": "tia",
-  "emotion": "content",
-  "speed": 1.03,
-  "stem": "c-787cd4c4"
- },
- {
   "key": "Tia|The night tour never said their names.",
   "who": "Tia",
   "text": "The night tour never said their names.",
@@ -693,17 +440,6 @@
   "stem": "c-9f270cff"
  },
  {
-  "key": "Miss Bryan|One last stop. The tour always ends here.",
-  "who": "Miss Bryan",
-  "text": "One last stop. The tour always ends here.",
-  "spoken": "One last stop. The tour always ends here.",
-  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
-  "voiceName": "bryan",
-  "emotion": "content",
-  "speed": 0.97,
-  "stem": "c-4c905745"
- },
- {
   "key": "Miss Bryan|They call this Annie Palmer's tomb.",
   "who": "Miss Bryan",
   "text": "They call this Annie Palmer's tomb.",
@@ -713,17 +449,6 @@
   "emotion": "content",
   "speed": 0.97,
   "stem": "c-1bdb467c"
- },
- {
-  "key": "Miss Bryan|Read the card, then decide for yourself.",
-  "who": "Miss Bryan",
-  "text": "Read the card, then decide for yourself.",
-  "spoken": "Read the card, then decide for yourself.",
-  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
-  "voiceName": "bryan",
-  "emotion": "content",
-  "speed": 0.97,
-  "stem": "c-332b8d8f"
  },
  {
   "key": "Miss Bryan|So. Legend or record?",
@@ -737,47 +462,14 @@
   "stem": "c-7750ae56"
  },
  {
-  "key": "Miss Bryan|You can still enjoy a ghost story.",
-  "who": "Miss Bryan",
-  "text": "You can still enjoy a ghost story.",
-  "spoken": "You can still enjoy a ghost story.",
-  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
-  "voiceName": "bryan",
-  "emotion": "content",
-  "speed": 0.97,
-  "stem": "c-02b51e19"
- },
- {
-  "key": "Miss Bryan|Just know which part is which.",
-  "who": "Miss Bryan",
-  "text": "Just know which part is which.",
-  "spoken": "Just know which part is which.",
-  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
-  "voiceName": "bryan",
-  "emotion": "content",
-  "speed": 0.97,
-  "stem": "c-6fed0752"
- },
- {
-  "key": "Tia|My turn. I will test you.",
+  "key": "Tia|I wrote some questions for you. Find them in Activities.",
   "who": "Tia",
-  "text": "My turn. I will test you.",
-  "spoken": "My turn. I will test you.",
+  "text": "I wrote some questions for you. Find them in Activities.",
+  "spoken": "I wrote some questions for you. Find them in Activities.",
   "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
   "voiceName": "tia",
   "emotion": "content",
   "speed": 1.03,
-  "stem": "c-9ffe6afd"
- },
- {
-  "key": "Tia|Legend or record? Answer fast.",
-  "who": "Tia",
-  "text": "Legend or record? Answer fast.",
-  "spoken": "Legend or record? Answer fast.",
-  "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
-  "voiceName": "tia",
-  "emotion": "content",
-  "speed": 1.03,
-  "stem": "c-b5122666"
+  "stem": "c-74c56628"
  }
 ]

@@ -21,6 +21,7 @@ import { createLookShot } from '../../../engine/lookshot.js';
 import { cineBars } from '../../../engine/cinebars.js';
 import { lookSound } from '../../../engine/look-sounds.js';
 import { sfx } from '../../../engine/sfx.js';
+import { addRecap } from '../../../engine/recap.js';
 import { addExit } from '../../../engine/exit.js';
 import { tunePixels } from '../../../engine/perf.js';
 import { makeSky } from '../../../engine/sky.js';
@@ -32,6 +33,8 @@ import { hillRange } from '../../../engine/hills.js';
 import { snapMeshes, auditPlace, auditCloth, auditWalk } from '../../../engine/audit.js';
 import { faceCheck } from '../../../engine/faces.js';
 import { flowTest } from '../../../engine/story.js';
+import { flickerProbe } from '../../../engine/flicker.js';
+import { standSpot } from '../../../engine/placement.js';
 import { skinProbe } from '../../../engine/skinprobe.js';
 import { $, SV, dialogue, card, journal, chapters, closeAll, toast, showCount, newPage, goalSetup, setGoal, showHint, startHint, hintTick, createMarks, openPanel } from './ui.js';
 import { buildYard } from './yard.js';
@@ -499,7 +502,8 @@ $('reset').onclick = () => card('Start again?', ['This wipes everything, even yo
 function syncSound() { $('snd').setAttribute('aria-pressed', AU.on); $('snd').setAttribute('aria-label', AU.on ? 'Sound on. Tap to turn off.' : 'Sound off. Tap to turn on.'); $('sndon').hidden = !AU.on; $('sndoff').hidden = AU.on; }
 $('snd').onclick = () => { setSound(!AU.on); syncSound(); };
 goalSetup({ started: () => state.started && !busy, tap: null });
-addExit({ url: '../../../menu/', save });   /* Exit, right of the Journal button, with an "are you sure" (engine/exit.js) */
+addExit({ url: '../../../menu/', save, key: SAVE });   /* Exit, right of the Journal button, with an "are you sure" (engine/exit.js) */
+addRecap({ restart: erase, items: [{ icon: '📰', label: 'What the record says', page: 'record' }, { icon: '🐦', label: 'John Crows', page: 'crows' }, { icon: '🎵', label: 'The song', page: 'song' }], open: () => { closeAll(); showJournal(); }, title: 'Mr Brown is finished!' });   /* the shared end screen, as in every game (engine/recap.js): three journal pages, Read your journey, Chapters, Start The Story Over, Exit */
 
 /* ---------- loading ---------- */
 const BG_KIDS = ['sel_girl66_crowd', 'sel_boy66_crowd', 'sel_girl66_b_crowd', 'sel_boy66_b_crowd'];   /* the crowd's own children keep Selassie's clothes; only Winnie and the two boys in the school yard wear the school shirt (mb_schoolboy70) */
@@ -546,7 +550,7 @@ Promise.all([model('anims'), model('mb_vulture'), model('mb_coffin'), model('mb_
         let f = 1; { const idx = g.index.array; let a = idx[0], b = idx[1]; const da = Math.hypot(pa.getX(a) - pa.getX(b), pa.getY(a) - pa.getY(b), pa.getZ(a) - pa.getZ(b)), dr = Math.hypot(rest[a * 3] - rest[b * 3], rest[a * 3 + 1] - rest[b * 3 + 1], rest[a * 3 + 2] - rest[b * 3 + 2]); f = dr / da; }
         const nx = na.getX(vi), ny = na.getY(vi), nz = na.getZ(vi), nl = Math.hypot(nx, ny, nz) || 1, k = d / f / nl;
         (out[name] = out[name] || {})[vi] = [+(-nx * k).toFixed(6), +(-ny * k).toFixed(6), +(-nz * k).toFixed(6)]; }
-      return out; }, body: (id) => (P[id] || Object.values(LIFE).flatMap((l) => l.people).find((q) => q.id === id)).m, clothHits: (id, poses, where = false) => { const pp = P[id] || Object.values(LIFE).flatMap((l) => l.people).find((q) => q.id === id), m = pp.m; m.visible = true; const marks = []; const r = auditCloth(id, m, { poses, played: poses.map((q) => q[0]), marks, where }); return { lines: r.lines, marks: marks.map((k) => [k[0], k[1], k[2], k[3], k[4], k[5].name, k[6], k[7], k[8], k[9]]) }; }, renderInfo: () => ({ ...renderer.info.render, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }), state, STORY, P, PAR, Y, scene, renderer, camera, THREE, LIFE, mixers, strideOf, groundFeet, auditWalk, startTalk: (id) => startTalk(P[id]), crowdInfo: () => ({ n: (crowd || []).length, vis: PAR.crowdRoot.visible, p: (crowd || []).slice(0, 4).map((m) => [m.position.x.toFixed(1), m.position.z.toFixed(1), m.visible, m.scale.x.toFixed(2), m.children.length]) }), setStage, setPlace, startChapter2, startChapter3, startChapter4, startChapter5, startChapter6, get stage() { return stage; }, guide, S, autoplay, surgeAt, crowd: () => crowd, LS, LANE, doorFolk: () => doorFolk }; devTests(); if (AUTO) runAuto(); }
+      return out; }, body: (id) => (P[id] || Object.values(LIFE).flatMap((l) => l.people).find((q) => q.id === id)).m, clothHits: (id, poses, where = false) => { const pp = P[id] || Object.values(LIFE).flatMap((l) => l.people).find((q) => q.id === id), m = pp.m; m.visible = true; const marks = []; const r = auditCloth(id, m, { poses, played: poses.map((q) => q[0]), marks, where }); return { lines: r.lines, marks: marks.map((k) => [k[0], k[1], k[2], k[3], k[4], k[5].name, k[6], k[7], k[8], k[9]]) }; }, renderInfo: () => ({ ...renderer.info.render, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }), state, STORY, P, PAR, Y, scene, renderer, camera, THREE, LIFE, mixers, strideOf, groundFeet, auditWalk, startTalk: (id) => startTalk(P[id]), crowdInfo: () => ({ n: (crowd || []).length, vis: PAR.crowdRoot.visible, p: (crowd || []).slice(0, 4).map((m) => [m.position.x.toFixed(1), m.position.z.toFixed(1), m.visible, m.scale.x.toFixed(2), m.children.length]) }), setStage, setPlace, startChapter2, startChapter3, startChapter4, startChapter5, startChapter6, get stage() { return stage; }, guide, S, autoplay, surgeAt, crowd: () => crowd, LS, LANE, doorFolk: () => doorFolk }; devTests(); if (AUTO) runAuto(); if (new URLSearchParams(location.search).has('review')) reviewHooks(); }
 });
 /* leave the title for play: from Start, Continue or a chapter picked on the title screen */
 function begin() { if (state.started) return; if (TITLE.on) { TITLE.on = false; PAR.reveal.tale(0); } audioInit(); $('title').hidden = true; $('hud').hidden = false; state.started = true; syncSound(); startHint(); showCount(S.seen); canvas.focus(); }
@@ -580,6 +584,31 @@ async function autoplay({ first = 1, one = false, log = [] } = {}) {
     else if (ACTS[pk.id]) { [state.x, state.z] = ACTS[pk.id].at; lookAt(pk.id); }
     else if (pk.id === 'parade') { state.x = 27; state.z = 0; }
   }
+}
+/* dev builds only, ?review=1: the shared review hooks for tools/review/story-shots.mjs (chapters, openChapter, step, next, busy, chapterDone, flicker),
+   in real time (docs/TESTING.md, section 7). next() does what the autoplayer does at each need, but the looks play in full: you stand in front of the
+   person (the shared standSpot rule) facing them, or at the look's spot; the tool clicks the cards, the dialogue and the quiz itself. */
+function reviewHooks() {
+  const starts = [startChapter1, startChapter2, startChapter3, startChapter4, startChapter5, startChapter6], last = CHAPTERS.length - 1;
+  let ended = false;
+  const face = (x, z) => { state.yaw = Math.atan2(-(x - state.x), -(z - state.z)); state.pitch = 0; };
+  window.__adapter = {
+    flicker: (o) => flickerProbe(undefined, o),   /* surfaces that flicker in the view now (engine/flicker.js), for story-shots.mjs --flicker */
+    chapters: () => CHAPTERS.map((c) => ({ name: c.name, first: c.first })),
+    openChapter: (i) => { ended = false; begin(); closeAll(); starts[i](); },
+    /* the last chapter ends on the "Mr Brown is finished" card; the others when the next chapter's first step is reached */
+    chapterDone: (i) => { if (i === last && !$('card').hidden && /^Mr Brown is finished/.test($('ctitle').textContent)) ended = true; return i === last ? ended : stage >= CHAPTERS[i + 1].first; },
+    step: () => stage,
+    busy: () => !!(busy || LS.on || ['look-on', 'ls-cine', 'cine'].some((c) => document.body.classList.contains(c))),
+    next: () => {
+      if (busy || LS.on || talking) return '';
+      const pk = STORY.pick(); if (!pk) return '';
+      if (P[pk.id]) { const p = P[pk.id], at = standSpot({ x: p.x, z: p.z, ry: p.m.rotation.y }, () => false) || [p.x + 1.2, p.z]; [state.x, state.z] = at; face(p.x, p.z); startTalk(p); return 'talk ' + pk.id; }
+      if (ACTS[pk.id]) { [state.x, state.z] = ACTS[pk.id].at; lookAt(pk.id); return 'look ' + pk.id; }
+      if (pk.id === 'parade') { state.x = 27; state.z = 0; return 'walk to Parade'; }
+      return '';
+    },
+  };
 }
 async function runAuto() {
   const q = new URLSearchParams(location.search), log = [], t0 = performance.now();

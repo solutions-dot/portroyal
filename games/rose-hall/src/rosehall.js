@@ -1610,9 +1610,9 @@ export function greatHouse() {
       if (o.isMesh && o.material.isMeshBasicMaterial) o.material = winSash;
     });
     sw.rotation.y = ry;
-    /* 2 cm out from the wall: nearer, the room behind would sit within the depth-fight gap (engine/depthfight.js), get a copied
-       material, and no longer light up at night */
-    sw.position.set(x + Math.sin(ry) * 0.02, y, z + Math.cos(ry) * 0.02);
+    /* 6 cm out from the wall: nearer, the room behind would sit within the depth-fight gap (engine/depthfight.js), get a copied
+       material, and no longer light up at night; at 2 cm the lit room still fought the wall seen from the gate, 90 m off (flicker check, 14 December 2026) */
+    sw.position.set(x + Math.sin(ry) * 0.06, y, z + Math.cos(ry) * 0.06);
     g.add(sw);
   };
   box(W, 4.2, D, stone, 0, 2.1, 0, g);

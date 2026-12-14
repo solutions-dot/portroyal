@@ -556,7 +556,7 @@ $('reset').onclick = () => card('Start again?', ['This wipes everything, even yo
 function syncSound() { $('snd').setAttribute('aria-pressed', AU.on); $('snd').setAttribute('aria-label', AU.on ? 'Sound on. Tap to turn off.' : 'Sound off. Tap to turn on.'); $('sndon').hidden = !AU.on; $('sndoff').hidden = AU.on; }
 $('snd').onclick = () => { setSound(!AU.on); syncSound(); };
 goalSetup({ started: () => state.started && !busy, tap: null });
-addExit({ url: '../../../menu/', save });
+addExit({ url: '../../../menu/', save, key: SAVE });
 
 /* ---------- loading ---------- */
 /* Only what chapter 1 shows (the school coach and runner, the school-race boys) loads before Start; the other bodies (runners, the front-row spectators, the later cast)

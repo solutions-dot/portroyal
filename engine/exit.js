@@ -13,7 +13,25 @@ const CSS = `#exitask{position:fixed;inset:0;z-index:9000;display:flex;align-ite
 #exitask .stay{background:transparent;color:var(--paper-ink,#2a2418)}`;
 const COPY = ['backgroundColor', 'color', 'borderTopWidth', 'borderTopStyle', 'borderTopColor', 'borderRadius', 'paddingTop', 'paddingBottom', 'paddingLeft', 'paddingRight', 'fontFamily', 'fontSize', 'fontWeight', 'letterSpacing', 'lineHeight', 'height', 'minHeight', 'textTransform'];
 
-export function addExit({ url = '../../../menu/', save = null } = {}) {
+/* Exit from the end screen starts the story afresh next time (owner, 14 December 2026: "If they exit on that screen.. start the game over and show
+   start on the main game card"). Coming back used to open the end screen again, a few clicks from the story. key is the game's save key (or a list
+   of keys). The story is at its end when the shared end screen, the same in every game (engine/recap.js addRecap, its .endbtns row), is on
+   screen. Then Exit wipes that save instead of saving, as Start The Story Over does, so the title says Start; the Activities stay open (they keep
+   their own record, engine/activities.js). */
+const END = { key: null };
+export function atEnd() {
+  if (typeof document === 'undefined') return false;
+  return [...document.querySelectorAll('.endbtns')].some((r) => r.getClientRects().length > 0 && !r.closest('[hidden]'));
+}
+function leave(save, url) {
+  const keys = [].concat(END.key || []);
+  if (keys.length && atEnd()) { try { for (const k of keys) localStorage.removeItem(k); } catch (err) { /* storage shut: nothing kept anyway */ } }
+  else { try { if (save) save(); } catch (err) { /* leave anyway */ } }
+  location.href = url;
+}
+const SAY = { on: 'Your progress is saved on this device.', end: 'You have finished the story. Next time, it starts from the beginning.' };
+export function addExit({ url = '../../../menu/', save = null, key = null } = {}) {
+  END.key = key;
   const jb = document.getElementById('jbtn'); if (!jb || document.getElementById('exitbtn')) return null;
   const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
   const btn = document.createElement('button'); btn.id = 'exitbtn'; btn.type = 'button'; btn.textContent = 'Exit'; btn.setAttribute('aria-label', 'Exit the game');
@@ -29,9 +47,9 @@ export function addExit({ url = '../../../menu/', save = null } = {}) {
   ask.innerHTML = '<div class="ex"><h2 id="exitq">Exit?</h2><p>Your progress is saved on this device.</p><div class="exb"><button class="stay" type="button">Keep playing</button><button class="go" type="button">Exit</button></div></div>';
   document.body.appendChild(ask);
   const close = () => { ask.hidden = true; btn.focus(); };
-  btn.addEventListener('click', (e) => { e.stopPropagation(); dispatchEvent(new Event('blur')); ask.hidden = false; ask.querySelector('.stay').focus(); });   /* every game lets go of held keys and the joystick on blur, so a walk does not carry on behind the question (Codex review) */
+  btn.addEventListener('click', (e) => { e.stopPropagation(); dispatchEvent(new Event('blur')); say(ask); ask.hidden = false; ask.querySelector('.stay').focus(); });   /* every game lets go of held keys and the joystick on blur, so a walk does not carry on behind the question (Codex review) */
   ask.querySelector('.stay').addEventListener('click', (e) => { e.stopPropagation(); close(); });
-  ask.querySelector('.go').addEventListener('click', (e) => { e.stopPropagation(); try { if (save) save(); } catch (err) { /* leave anyway */ } location.href = url; });
+  ask.querySelector('.go').addEventListener('click', (e) => { e.stopPropagation(); leave(save, url); });
   ask.addEventListener('click', (e) => { if (e.target === ask) close(); });
   ask.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') close(); });   /* the game's own keys stay quiet while the question is up */
   for (const t of ['pointerdown', 'touchstart']) ask.addEventListener(t, (e) => e.stopPropagation(), { passive: true });   /* key releases still reach the game, so nothing stays held */
@@ -41,9 +59,10 @@ export function addExit({ url = '../../../menu/', save = null } = {}) {
 }
 /* the same "are you sure" from anywhere, such as a game's last card (owner, 23 November 2026: "there is no way to exit the game completely and go back
    to the main menu" from the end screen). Every game's end card offers Exit beside Read the journal and Chapters. */
+const say = (ask) => { const p = ask.querySelector('p'); if (p) p.textContent = END.key && atEnd() ? SAY.end : SAY.on; };
 export function askExit(url = '../../../menu/') {
   const ask = document.getElementById('exitask'); if (!ask) { location.href = url; return; }
-  dispatchEvent(new Event('blur')); ask.hidden = false; ask.querySelector('.stay').focus();
+  dispatchEvent(new Event('blur')); say(ask); ask.hidden = false; ask.querySelector('.stay').focus();
 }
 
 /* askStartOver(onYes): the same kind of "are you sure" for starting the whole story again from the end screen (owner, 30 November 2026: "under Read your
