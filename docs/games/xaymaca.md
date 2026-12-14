@@ -73,7 +73,7 @@ Bitter cassava root was grated, the poisonous juice squeezed out, and the meal b
 
 ## The child and the family (fictional)
 
-- **You**: a child of Maima, about ten, first person. Fictional. The view is at the normal walking height of 1.58 m, as in every game: a child's height makes no difference to the view (owner, 12 December 2026; it was 1.25 m until 11 December 2026).
+- **You**: a child of Maima, about ten, first person. Fictional. The view is at the normal walking height of 1.58 m, as in every game: a child's height makes no difference to the view (owner, 12 December 2026; it was 1.25 m until 11 December 2026). The adults are drawn 8 per cent taller (`ADULT = 1.08` in `games/xaymaca/src/main.js`; children keep their own heights), because their body recipe made them short and the view looked down over their heads (owner, 14 December 2026: "we are at a higher height looking over people"). Their heads now sit at about 1.43 to 1.60 m, as adults do in the other games. Checked 14 December 2026: held items 0, the place audit's seat, overlap and canoe checks 0, and the full check shows one night face in the crossing at the brightness line (75, needs 75), listed in `docs/TODO.md`.
 - **Grandmother**: makes casabe at the buren; remembers eclipses before. Fictional.
 - **Cousin**: about seventeen, a strong paddler. He goes with the canoes in July 1503. Fictional. **His fate is left open** (confirmed by the owner, 25 November 2026): the record names no paddler and records none coming home. The game ends with the family still watching the sea.
 - **The cacique of Maima**: real (the village had one), but no source names him. He has a few everyday words, flagged.

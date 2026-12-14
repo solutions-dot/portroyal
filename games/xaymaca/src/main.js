@@ -147,6 +147,10 @@ function loadBase(id) {
             throw e;
           }));
 }
+/* adults stand 8% taller than their recipes build them (owner, 14 December 2026: "we are at a higher height looking over people"): the body
+   maker's mostly Asian proportions gave grown men and women eyes about 1.45 m up, under the view of 1.58 m that every game shares for child and
+   adult alike (owner, 12 December 2026), so the player looked down on the tops of their heads. Children keep their own heights. */
+const ADULT = 1.08;
 function body(spec) {
   const m = skClone(bases[spec.bodyId || spec.base].scene);
   m.traverse((o) => {
@@ -159,7 +163,7 @@ function body(spec) {
     if (o.material.name === "Hair") o.material.color.setScalar(1);
   });
   dressHistoricalChild(m, spec, 'xaymaca');
-  m.scale.setScalar((spec.scale || 1) * (m.userData.childHeight || 1));
+  m.scale.setScalar((spec.scale || 1) * (m.userData.childHeight || 1) * (m.userData.childHeight || (spec.scale || 1) < 1 ? 1 : ADULT));
   m.position.set(spec.x, spec.ground || 0, spec.z);
   m.rotation.y = spec.ry || 0;
   m.userData.ground = spec.ground || 0;

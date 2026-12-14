@@ -19,14 +19,19 @@
      recess     how far the leaf is set back into a real opening in the wall (default 0: the wall is solid, the leaf stands on its face, framed)
      step       height of a step at the foot (default 0: only a sill); open: how far the leaf (or both) is swung: 0 to 1 swings it OUT, towards +z (negative swings it in; Garvey's room doors rely on this)
      rough      material roughness for the leaf (default 0.7)
-   The materials are MeshStandardMaterial, named Door, DoorFrame, DoorGlass, DoorMetal (the audit and tint code can find them by name). */
+   The materials are MeshStandardMaterial, named Door, DoorFrame, DoorGlass, DoorMetal (the audit and tint code can find them by name). The leaf and the
+   frame carry a wood grain (grainMaps in engine/building-tex.js, one tile to each board or panel), so a door is never a flat plain surface. */
 import * as THREE from 'three';
 import { doorSound } from './audio.js';
+import { grainMaps } from './building-tex.js';
 
 const MATS = new Map();
 function mat(name, color, rough = 0.7, metal = 0, extra = {}) {
   const k = name + color + rough + metal + JSON.stringify(extra); if (MATS.has(k)) return MATS.get(k);
-  const m = new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal, ...extra }); m.name = name; MATS.set(k, m); return m;
+  const wood = name === 'Door' || (name === 'DoorFrame' && color !== 0x1c1a18);   /* the leaf and the frame are wood: they carry its grain (the plain-surface audit, 14 December 2026) */
+  const m = new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal, ...(wood ? grainMaps() : {}), ...extra }); m.name = name;
+  if (wood && m.map) m.color.multiplyScalar(1.06);   /* the grain picture is a little below white: keep the door's own colour */
+  MATS.set(k, m); return m;
 }
 const B = (g, m, w, h, d, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
 

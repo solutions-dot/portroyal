@@ -56,6 +56,8 @@ function solid1(Q, o, x, z, w, d, ry = 0, y = 0) {
   add(Q, o, x, z, y, ry);
   const q = Math.abs(Math.round(ry / (Math.PI / 2))) % 2 === 1;
   wall(Q, x, z, q ? d : w, q ? w : d);
+  const top = new THREE.Box3().setFromObject(o).max.y;   /* the wall is as tall as the thing: a camera passing over a low hatch is not inside it (engine/checks.js cameraIssues reads w[4]) */
+  if (isFinite(top)) Q.walls[Q.walls.length - 1].push(top);
   return o;
 }
 /* a story person. life: what they do when not talking (an ambient behaviour). opts: held, hat */
@@ -506,7 +508,7 @@ function deck() {
   });
   /* the shark on the deck, on the port quarter, and the wall round it while it lies there */
   const shark = S.shark(3.4),
-    REST = [-1.2, 0, 6.5, 0.1];
+    REST = [-1.2, 0, 6.15, 0.1];   /* forward of where you stood to haul (-1.2, 8.2), so she never lands on your feet */
   shark.visible = false;
   add(Q, shark, REST[0], REST[2], 0, REST[3]);
   shark.rotation.z = 0.12;
@@ -517,7 +519,7 @@ function deck() {
     shark.userData.wriggle?.(0);
     shark.position.set(REST[0], 0, REST[2]);
     shark.rotation.set(0, REST[3], 0.12);
-    sharkWall.splice(0, 4, ...(on ? [-1.85, 4.75, -0.6, 8.3] : [99, 99, 99, 99]));
+    sharkWall.splice(0, sharkWall.length, ...(on ? [-1.85, 4.4, -0.6, 7.95, 0.7] : [99, 99, 99, 99]));   /* the shark lies on the deck, about 0.7 m high at most: a camera above it is not inside it */
     bigOut = on;
   };
   /* the bundle of papers that was inside: tied round with string, its outer wrapper spoiled, the papers within whole */

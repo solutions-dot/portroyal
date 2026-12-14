@@ -1,3 +1,4 @@
+import { dressSurfaces } from '../../../engine/surfaces.js';
 import { dressHistoricalChild } from '../../../engine/child-looks.js';
 import { autoLook } from "../../../engine/auto-look.js";
 import '../../../engine/textfit.js';   // first: every sign's words fit their board (engine/textfit.js)
@@ -127,6 +128,7 @@ function addFans(P0, pl) {
 function ensure(pl) {
   if (PLACES[pl]) return PLACES[pl];
   const P0 = BUILD[pl](scene); PLACES[pl] = P0; P0.group.visible = false;
+  dressSurfaces(P0.group);   /* big plain surfaces get the engine's pictures (engine/surfaces.js), as engine/batch.js gives every game that batches */
   if (HILLS[pl]) P0.group.add(hillRange(HILLS[pl]));
   addFans(P0, pl); SH.prepare(P0.group); return P0;
 }
