@@ -60,7 +60,7 @@ import { pickPerson } from '../../../engine/tap.js';   /* tap a person to talk t
 import { touchFirst, liveHint } from '../../../engine/device.js';
 import { addExit } from '../../../engine/exit.js';
 import { createWatch, WATCHING } from '../../../engine/watch.js';
-import { AR, arSetup } from '../../../engine/ar.js';   /* the story on a table (?watch&ar, engine/ar.js) */   /* Watch mode: the story plays itself (?watch, ?watch=film) */
+import { AR, arSetup, arMark } from '../../../engine/ar.js';   /* the story on a table (?watch&ar) and play on the table (?ar), engine/ar.js */   /* Watch mode: the story plays itself (?watch, ?watch=film) */
 const SV = createStoryVoice();   /* every spoken line, card and look line goes through one engine module (engine/storyvoice.js, owner rule 17) */
 
 const NARR = SV.narrator;   /* title cards and captions */
@@ -1432,7 +1432,7 @@ function frame(now, step) {
     const want = state.place === 'sea' ? Math.atan2(dx, dz) : d < 9 ? Math.max(-1.1, Math.min(1.1, Math.atan2(dx, dz))) : (state.place === 'in' ? 0 : 0.25); if (!Q.abbaRun) { const ea = want - abba.rotation.y; abba.rotation.y += ea * Math.min(1, dt * 3); const ac = abba.userData.anim; if (ac && CL.TurnLW && Math.abs(ea) > 0.8 && ac.cur === ac.base && abba.visible && !Q.on) ac.play(ea > 0 ? 'TurnLW' : 'TurnRW', true); }
     if (ring && ring.visible) { const s = 1 + (reduceMotion ? 0 : Math.sin(now / 420) * 0.08); ring.scale.set(s, s, s); }
     if (state.started) { current = null; let best = 1e9; if (!busy) for (const a of ACTIONS) { if (!!FB.on !== !!a.fb) continue; const w = a.where(); if (!w) continue; const dd = Math.hypot(state.x - w[0], state.z - w[1]); if (a.exit && !exitReady(a.label, dd, a.r, performance.now() / 1000)) continue;   /* a way out waits until you have walked off its spot (engine/story.js) */ if (dd < a.r) { const rank = dd + (storyWants(a) ? 0 : 100); if (rank < best) { best = rank; current = a; } } }
-      $('talk').hidden = !current || isTalk(current); if (current && !isTalk(current) && $('talk').dataset.label !== current.label) setActionButton(current);
+      $('talk').hidden = !current || (isTalk(current) && !AR.on); if (current && (!isTalk(current) || AR.on) && $('talk').dataset.label !== current.label) setActionButton(current);   /* on a table the bubble over a head is too small to find, so talks use the button too */
       if (current && !isTalk(current) && storyWants(current)) autoLook(state, camera, scene, $('talk'), current, goalText + current.label, current.where());
       if (!state.unlocked.includes('harbour') && state.x < SHORE - 2) { unlock('harbour'); setGoal(); } }
     if (state.place === 'in' && fire && !reduceMotion) { fireLight.intensity = 16 * fire.userData.tick(now / 1000);  }
@@ -1891,9 +1891,31 @@ arSetup({
     if (state.place === 'in') return { at: [(IN.x0 + IN.x1) / 2, 0, 0], radius: 6, cut: IN.h - 0.25 };
     if (state.place === 'ware') return { at: [(WX0 + WX1) / 2, 0, 0], radius: 8, cut: 3.4 };
     const sea = state.place === 'sea', ahead = sea ? 0 : 4;
-    return { at: [state.x - Math.sin(state.yaw) * ahead, 0, state.z - Math.cos(state.yaw) * ahead], radius: sea ? 28 : 22 };
+    return { at: [state.x - Math.sin(state.yaw) * ahead, 0, state.z - Math.cos(state.yaw) * ahead], radius: sea ? 28 : 22, sea: seaLevel };   /* the harbour's water on the table (engine/ar.js) */
+  },
+  /* play on the table (?ar): tap a person to talk (walking over first if they are out of reach), tap a spot to walk there */
+  started: () => state.started,
+  hide: '#stick',
+  tap: (cx, cy, cam) => {
+    if (!state.started || !$('card').hidden) return false;
+    if (!$('dialogue').hidden) { leaveTalk(); return true; }   /* as a tap on the world does on the screen */
+    if (busy) return false;
+    const a = tapTalk(cx, cy, cam, true);
+    if (a) { const w = a.where(); AR_TALK = null;
+      if (Math.hypot(state.x - w[0], state.z - w[1]) < a.r) { MV.tap = null; a.go(); return true; }
+      const dx = state.x - w[0], dz = state.z - w[1], d = Math.hypot(dx, dz) || 1; MV.tap = [w[0] + dx / d * 0.9, w[1] + dz / d * 0.9]; AR_TALK = a; return true; }
+    const rc = new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1), cam);
+    const gy = state.place === 'sea' ? seaLevel : groundY(state.x, state.z), o = rc.ray.origin, d = rc.ray.direction; if (d.y > -0.02) return false;
+    const t = (gy - o.y) / d.y, px = o.x + d.x * t, pz = o.z + d.z * t; if (Math.hypot(px - state.x, pz - state.z) > 30) return false;
+    AR_TALK = null; MV.tap = [px, pz]; tapMark(px, gy, pz); return true;
   },
 });
+if (__DEV__) window.__arPlay = () => ({ x: state.x, z: state.z, busy, talking: !$('dialogue').hidden, walking: !!MV.tap, pending: AR_TALK && AR_TALK.label, place: state.place,
+  talks: ACTIONS.filter((x) => isTalk(x) && !x.fb && x.where()).map((x) => ({ label: x.label, at: x.where(), r: x.r, h: markY(x, x.where()) })) });
+if (__DEV__) window.__arPut = (x, z) => { state.x = x; state.z = z; };
+let AR_TALK = null;   /* a person tapped on the table, out of reach: Galdy walks over, then the talk starts */
+if (AR.play) TICKS.push(() => { const a = AR_TALK; if (!a) return; if (busy || !AR.on) { AR_TALK = null; return; } const w = a.where(); if (!w) { AR_TALK = null; return; }
+  if (Math.hypot(state.x - w[0], state.z - w[1]) < a.r) { AR_TALK = null; MV.tap = null; if (ACTIONS.includes(a)) a.go(); } else if (!MV.tap) AR_TALK = null; });
 if (AR.asked) { wantGaldy(2); TICKS.push(() => { const want = AR.on && !FB.on; if (galdy && third !== want && (want || !VIEW_SWITCH)) { third = want; if (want) galdy.rotation.y = state.yaw + Math.PI; } }); }
 
 /* ---------- test-only autoplayer (?auto=<chapter>): follows what the game offers, logs it, and flags stalls ---------- */
@@ -2415,7 +2437,7 @@ TICKS.push(() => { markN = 0; TB.a = null; const now = performance.now() / 1000;
     if (sp.parent !== home && home) home.add(sp);
     { const who = speakerOf(w); if (who) { who.getWorldPosition(_spk); if (home && home !== scene) home.worldToLocal(_spk); w = [_spk.x, _spk.z]; } }   /* over the person, not the spot */
     const base = state.place === 'sea' ? seaLevel + 1.6 : (state.place === 'out' ? groundYAt(w[0], w[1]) : 0) + markY(a, w);
-    const k = (0.4 + d * 0.035) * (1 + Math.sin(now * 2 + w[0]) * 0.1); sp.position.set(w[0], markAt(base, k) + Math.sin(now * 2.4 + w[0]) * 0.03, w[1]); sp.scale.set(k, k, k); sp.material.opacity = Math.max(0.6, 1 - d / 20); sp.visible = showTalkMark(storyWants(a), near);
+    const k = (0.4 + d * 0.035) * (1 + Math.sin(now * 2 + w[0]) * 0.1) * arMark(); sp.position.set(w[0], markAt(base, k) + Math.sin(now * 2.4 + w[0]) * 0.03, w[1]); sp.scale.set(k, k, k); sp.material.opacity = Math.max(0.6, 1 - d / 20); sp.visible = showTalkMark(storyWants(a), near);
     if (near) { TB.world.set(w[0], base + NEAR_GAP, w[1]); if (home !== scene) TB.world.applyMatrix4(home.matrixWorld); TB.a = a; } }
   for (let i = markN; i < MARKS.length; i++) MARKS[i].visible = false;
   if (!TB.el) { TB.el = document.createElement('button'); TB.el.className = 'tbub'; TB.el.hidden = true; document.body.appendChild(TB.el); TB.el.addEventListener('click', (e) => { e.stopPropagation(); if (TB.a && !busy) TB.a.go(); }); }
@@ -2427,18 +2449,18 @@ TICKS.push(() => { markN = 0; TB.a = null; const now = performance.now() / 1000;
 let tapRing = null;
 function tapMark(x, y, z) {   /* a small ring where you tapped, fading as you walk */
   if (!tapRing) { tapRing = new THREE.Mesh(new THREE.RingGeometry(0.16, 0.22, 24), new THREE.MeshBasicMaterial({ color: 0xffd58a, transparent: true, depthWrite: false })); tapRing.rotation.x = -Math.PI / 2; tapRing.renderOrder = 4;
-    TICKS.push((dt) => { if (!tapRing.parent) return; tapRing.material.opacity = Math.max(0, tapRing.material.opacity - dt * 0.9); const k = 1 + (1 - tapRing.material.opacity) * 0.6; tapRing.scale.set(k, k, 1); if (!MV.tap && tapRing.material.opacity < 0.05) tapRing.parent.remove(tapRing); }); }
+    TICKS.push((dt) => { if (!tapRing.parent) return; tapRing.material.opacity = Math.max(0, tapRing.material.opacity - dt * 0.9); const k = 1 + (1 - tapRing.material.opacity) * 0.6; tapRing.scale.set(k * arMark(), k * arMark(), 1); if (!MV.tap && tapRing.material.opacity < 0.05) tapRing.parent.remove(tapRing); }); }
   const home = state.place === 'in' ? indoor : state.place === 'ware' ? wareG : state.place === 'after' ? afterG : state.place === 'yard' ? yardG : scene; home.add(tapRing); tapRing.position.set(x, y + 0.03, z); tapRing.material.opacity = 0.9; }
 /* tap a person to talk (engine/tap.js pickPerson): only the talks the game offers right now, each within its own reach, with the same go() as the talk button */
-function tapTalk(cx, cy) {
+function tapTalk(cx, cy, cam = camera, far = false) {   /* far: anyone with a talk mark, not only those in reach (play on the table walks you over) */
   if (busy || !state.started || !$('card').hidden || !$('dialogue').hidden) return null;
-  const acts = []; for (const a of ACTIONS) { if (!isTalk(a) || !!FB.on !== !!a.fb) continue; const w = a.where(); if (w && Math.hypot(state.x - w[0], state.z - w[1]) < a.r) acts.push([a, w]); }
+  const acts = []; for (const a of ACTIONS) { if (!isTalk(a) || !!FB.on !== !!a.fb) continue; const w = a.where(); if (w && Math.hypot(state.x - w[0], state.z - w[1]) < (far ? 16 : a.r)) acts.push([a, w]); }
   if (!acts.length) return null;
   const cands = [abba, ...Object.values(people), ...Object.values(survivors), FBG.qm, FBG.exq, FBG.carrier, ...(FBG.d || [])], list = [], p = new THREE.Vector3();
   for (const m of new Set(cands)) { if (!m || !m.parent || !m.visible) continue; m.getWorldPosition(p); let best = null, bd = 1.6;   /* the same 1.6 m markY uses to find whose head the mark sits over */
     for (const [a, w] of acts) { const d = Math.hypot(p.x - w[0], p.z - w[1]); if (d < bd) { bd = d; best = a; } }
     if (best) list.push({ obj: m, data: best, h: Math.max(1.0, markY(best, [p.x, p.z])) });   /* the real head or hat height */ }
-  return pickPerson(camera, list, cx, cy);
+  return pickPerson(cam, list, cx, cy);
 }
 { let t0 = 0, x0 = 0, y0 = 0, onStick = false, wasBusy = false; addEventListener('pointerdown', () => { wasBusy = busy || !$('dialogue').hidden; }, true);   /* before the canvas closes a talk on this same tap, so closing a talk never opens another */
   canvas.addEventListener('pointerdown', (e) => { t0 = performance.now(); x0 = e.clientX; y0 = e.clientY; onStick = e.pointerId === stick.id; });

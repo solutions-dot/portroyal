@@ -31,7 +31,10 @@ Record the result per game in a table here (game, skin: affected or not and what
 
 ## AR: the story on a table (owner, 14 December 2026, a prototype)
 
-Built: `engine/ar.js` (`docs/ENGINE.md`, "AR: the story on a table"), wired into `draw()` and Watch mode for every game, with Port Royal's `arSetup`. Open it with `?watch&ar` on Port Royal's page. It is not on the menu. Still open:
+Built: `engine/ar.js` (`docs/ENGINE.md`, "AR: the story on a table"), wired into `draw()` and Watch mode for every game, with Port Royal's `arSetup`. Open it with `?watch&ar` on Port Royal's page to watch, and `?ar` to play on the table (14 December 2026: tap a spot to walk, tap a person to talk). It is not on the menu. Still open:
+
+- **Play on the table on a phone.** Checked only in desktop Chromium's preview at about one frame a second. On a phone, check that a tap on a 2.5 cm person finds them, that the talk button and dialogue are easy to reach over the camera, and that walking is smooth. Tasks that are not talks (look close-ups, the money sums) use the action button as on the screen; their close-ups still show the whole town (below).
+- **Next AR ideas** (owner chose play first, 14 December 2026): the 1692 earthquake on the table, digging the sunken city (finds checked against sources first), then and now, and life-size people and objects.
 
 - **Try real AR on an Android phone** (Chrome, `?watch&ar=xr`, over https). Never run: the cloud session has no phone. Check that the table is found, a tap puts the town there, the town stays put while you walk round it, the talk box and Watch bar show over the camera, and the story keeps playing (the page's frames are run from the session's, see the doc).
 - **Try the camera window on an iPhone** (Safari, `?watch&ar=window`): the tilt sensor's permission, the town staying in front of you, and how warm the phone gets.

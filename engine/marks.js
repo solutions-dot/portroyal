@@ -7,6 +7,7 @@
    NEAR_GAP for the anchor of the near talk button. */
 import * as THREE from 'three';
 import { WATCHING } from './watch.js';
+import { AR } from './ar.js';   /* play on the table uses the talk button, not the bubble */
 
 export const MARK_GAP = 0.06, NEAR_GAP = 0.08;
 /* the centre of a talk mark sprite of size k (its scale): its bottom always MARK_GAP over the head, near or far */
@@ -51,4 +52,4 @@ export function remeasure(body) { CACHE.delete(body); }
    sign; tapping them still gives a short remark that fits who they are. Every game asks these two, so the rule is the same everywhere. */
 /* Watch mode is a show (owner, 13 December 2026: "We don't need the talk to circle and indicator in this watch mode"): no sign at all. */
 export const showTalkMark = (needed, isNear) => !WATCHING && !!needed && !isNear;
-export const showTalkBubble = (needed) => !WATCHING && !!needed;
+export const showTalkBubble = (needed) => !WATCHING && !AR.on && !!needed;   /* on a table the talk button is used instead (engine/ar.js) */

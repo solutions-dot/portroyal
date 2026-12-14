@@ -73,3 +73,16 @@ test('AR reaches every game through the engine, not a game of its own', () => {
   assert.match(readFileSync('games/_template/src/main.js', 'utf8'), /\bdraw\(renderer, scene, camera\)/, 'a new game draws through draw(), so it has AR from the start');
   for (const g of ['port-royal']) assert.doesNotMatch(readFileSync(`games/${g}/src/main.js`, 'utf8'), /immersive-ar|requestSession|clippingPlanes/, `${g} has no AR code of its own`);
 });
+
+test('play on the table: a tap on the town goes to the game, through the engine', () => {
+  assert.deepEqual(arQuery('?ar'), { mode: 'auto', watch: false }, 'a plain ?ar plays, it is not sent to Watch mode');
+  const ar = readFileSync('engine/ar.js', 'utf8'), pr = readFileSync('games/port-royal/src/main.js', 'utf8'), marks = readFileSync('engine/marks.js', 'utf8');
+  assert.doesNotMatch(ar, /'&watch'/, 'no redirect to Watch mode');
+  assert.match(ar, /HOOKS\.tap\(e\.clientX, e\.clientY, pickCam\(\)\)/, 'a tap is handed to the game with the table camera');
+  assert.match(ar, /HOOKS\.tap && HOOKS\.started && HOOKS\.started\(\)/, 'the card waits until the game can play on the table and has started');
+  assert.match(ar, /card\.hidden = true;/, 'the card starts hidden');
+  assert.match(marks, /!WATCHING && !AR\.on && !!needed/, 'no talk bubble over a tiny head on the table');
+  assert.match(pr, /tap: \(cx, cy, cam\) =>/, 'Port Royal plays on the table');
+  assert.match(pr, /pickPerson\(cam, list, cx, cy\)/, 'and picks people with the camera it is given');
+  assert.doesNotMatch(pr, /immersive-ar|requestSession|clippingPlanes|stopImmediatePropagation/, 'and has no AR code of its own');
+});

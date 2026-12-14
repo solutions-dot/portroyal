@@ -74,14 +74,20 @@ export function phoneTurn(alpha, beta, gamma, screenDeg = 0, out = new THREE.Qua
 }
 
 const ASKED = typeof location !== 'undefined' ? arQuery(location.search) : null;
-/* AR always comes with Watch mode: the story plays itself while you look. A plain ?ar gets &watch added before anything starts. */
-if (ASKED && !ASKED.watch && typeof location !== 'undefined') location.replace(location.pathname + location.search + '&watch' + location.hash);
+/* ?watch&ar watches the story on the table; a plain ?ar plays it there (owner, 14 December 2026: "It has to feel like more than just a way to watch the story"). */
 
-export const AR = { asked: ASKED, on: false, mode: null, started: false, ready: false, declined: false, placed: false, zoom: 1, turn: 0, err: '' };
+export const AR = { asked: ASKED, play: !!(ASKED && !ASKED.watch), on: false, mode: null, started: false, ready: false, declined: false, placed: false, zoom: 1, turn: 0, err: '' };
 export const arHolding = () => !!(ASKED && ASKED.watch && !AR.ready && !AR.declined);   /* engine/watch.js waits while the AR card is up and while the chosen way starts (permission prompts), so no story is missed */
 
-const HOOKS = { focus: null, base: AR_DEFAULT.base };
-export function arSetup(opts = {}) { if (opts.focus) HOOKS.focus = opts.focus; if (typeof opts.base === 'number') HOOKS.base = opts.base; }
+const HOOKS = { focus: null, base: AR_DEFAULT.base, started: null, tap: null, hide: '' };
+/* arSetup also takes, for play on the table (?ar):
+     started: () => true once the player has left the title screen (the AR card waits for it)
+     tap: (x, y, camera) => true   a tap on the town at screen point x, y. camera sees the world as the table shows it, so the game's own
+                                   pickPerson (engine/tap.js) and ground rays work with it: tap a person to talk, a spot to walk there
+     hide: '#stick'                CSS selectors of the game's own controls that make no sense on a table (a joystick), hidden while it is on */
+export function arSetup(opts = {}) { for (const k of ['focus', 'started', 'tap']) if (opts[k]) HOOKS[k] = opts[k]; if (typeof opts.base === 'number') HOOKS.base = opts.base; if (opts.hide) HOOKS.hide = opts.hide; }
+/* how much bigger a game draws its marks (talk marks, the ring where you tapped) while the town is on a table, so a finger can find them */
+export const arMark = () => (AR.on ? 3 : 1);
 
 /* ---------- the page's frames, run from the AR session's frames while one is on ---------- */
 /* Put in at load (before engine/watch.js wraps the clock), and only when the address asks for AR. Off a session it hands frames straight on. */
@@ -109,7 +115,7 @@ function framesToSession(on) {
 
 /* ---------- the view ---------- */
 const V = {
-  rig: null, cam: null, props: null, ref: null, plinth: null, reticle: null, table: null, bg: null, bgCam: null, bgMat: null, video: null,
+  rig: null, cam: null, props: null, wet: null, water: null, sea: null, ref: null, plinth: null, reticle: null, table: null, bg: null, bgCam: null, bgMat: null, video: null,
   focus: null, radius: AR_DEFAULT.radius, cut: null, planes: [], last: 0, hideList: [], hideAt: 0, drew: false, lastArgs: null,
   anchor: [0, -0.35, -0.55], orbit: { yaw: 0, pitch: 0.62, dist: 0.85 }, phone: null, phoneZero: null, hit: null, hitSource: null, session: null,
 };
@@ -136,6 +142,12 @@ function build() {
   /* the wooden base under the cut world: wood on the sides, earth on top (seen through the sea and at the cut edge) */
   const wood = woodTex(), side = new THREE.MeshStandardMaterial({ map: wood, roughness: 0.7 }), top = new THREE.MeshStandardMaterial({ color: 0x5e4a33, roughness: 1 });
   V.plinth = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), [side, side, top, side, side, side]); V.plinth.name = 'ar base'; V.props.add(V.plinth);
+  /* the sea's side: the game's sea is a sheet, so where the box cuts it there is no water under it, only a gap down to the base. The table fills
+     that with a clear blue-green block, like the resin of a model harbour, from the base to just under the sea (focus().sea), so its top never
+     meets the game's sea at one depth (no flicker, owner rule 8) and only its sides show, drawn over the town so hulls show through */
+  V.wet = new THREE.Scene(); V.wet.add(new THREE.HemisphereLight(0xe8f4ff, 0x40566a, 2.4));
+  V.water = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0x2f7d86, roughness: 0.25, metalness: 0.1, transparent: true, opacity: 0.72, depthWrite: false }));
+  V.water.name = 'ar sea'; V.water.renderOrder = 2; V.wet.add(V.water);
   /* room space things ride in V.ref, whose matrix is the rig's: the pretend table and the ring that shows where the town will go */
   V.ref = new THREE.Group(); V.ref.matrixAutoUpdate = false; V.props.add(V.ref);
   const tw = woodTex(); tw.repeat.set(3, 2);
@@ -149,7 +161,7 @@ function build() {
   V.bg = new THREE.Scene(); V.bgCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   V.bgMat = new THREE.MeshBasicMaterial({ map: roomTex(), toneMapped: false, depthTest: false, depthWrite: false });
   V.bg.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), V.bgMat));
-  for (const o of [V.rig, V.cam, V.plinth, V.table, V.reticle]) { o.userData.noAudit = true; o.raycast = () => {}; }
+  for (const o of [V.rig, V.cam, V.plinth, V.water, V.table, V.reticle]) { o.userData.noAudit = true; o.raycast = () => {}; }
 }
 
 /* things the box cannot cut or that belong to the sky: left out of the picture while it is drawn (looked for again once a second) */
@@ -173,15 +185,18 @@ function follow(camera, dt) {
   const s = storyAt(camera);
   if (!V.focus || Math.hypot(s.at[0] - V.focus[0], s.at[2] - V.focus[2]) > Math.max(s.radius, V.radius) * 1.5) { V.focus = s.at.slice(); V.radius = s.radius; }
   else { const k = 1 - Math.exp(-1.2 * dt); for (let i = 0; i < 3; i++) V.focus[i] += (s.at[i] - V.focus[i]) * k; V.radius += (s.radius - V.radius) * (1 - Math.exp(-2.5 * dt)); }
-  V.cut = s.cut;
+  V.cut = s.cut; V.sea = typeof s.sea === 'number' ? s.sea : null;
 }
 function place(dt) {
-  const scale = tableScale(V.radius, AR.zoom);
-  rigMatrix(V.focus, V.anchor, scale, AR.turn, V.rig.matrix); V.rig.matrixWorldNeedsUpdate = true; V.rig.updateMatrixWorld(true);
+  const scale = tableScale(V.radius, AR.zoom), top = HOOKS.base, depth = 0.05 * scale;
+  /* the table's top is the bottom of the base, so the base stands on the table and the town on the base (with the focus's own height the
+     base and the sea sat under the pretend table's top and only the town showed) */
+  rigMatrix([V.focus[0], top - depth, V.focus[2]], V.anchor, scale, AR.turn, V.rig.matrix); V.rig.matrixWorldNeedsUpdate = true; V.rig.updateMatrixWorld(true);
   V.ref.matrix.copy(V.rig.matrix); V.ref.matrixWorldNeedsUpdate = true;
   /* the base: the box's own size, from its top down to a thickness of 5 cm on the table */
-  const top = HOOKS.base, depth = 0.05 * scale, w = V.radius * 2 * 0.999;
+  const w = V.radius * 2 * 0.999;
   V.plinth.scale.set(w, depth, w); V.plinth.position.set(V.focus[0], top - depth / 2, V.focus[2]); V.plinth.updateMatrixWorld();
+  if (V.sea !== null && V.sea - 0.03 > top) { const sy = V.sea - 0.03; V.water.scale.set(w, sy - top, w); V.water.position.set(V.focus[0], (sy + top) / 2, V.focus[2]); V.water.updateMatrixWorld(); }
   boxPlanes(V.focus, V.radius, V.cut, V.planes);
   /* the camera in room space, when this file moves it (in real AR the phone moves it) */
   if (AR.mode === 'xr') return;
@@ -221,11 +236,22 @@ function paint(renderer, scene) {
     if (!xr) renderer.render(V.bg, V.bgCam);
     V.plinth.visible = showWorld; renderer.clippingPlanes = []; renderer.render(V.props, V.cam);
     if (showWorld) { renderer.clippingPlanes = V.planes; renderer.render(scene, V.cam); }
+    if (showWorld && V.sea !== null && V.sea - 0.03 > HOOKS.base) { renderer.clippingPlanes = []; renderer.render(V.wet, V.cam); }
   } finally {
     for (const o of hidden) o.visible = true;
     scene.background = bg; if (fog) { if (fog.isFog) { fog.near = f0[0]; fog.far = f0[1]; } else fog.density = f0[2]; }
     renderer.autoClear = ac; renderer.setClearAlpha(ca); renderer.clippingPlanes = cp;
   }
+}
+
+/* the camera a game uses to read a tap: where the table's camera is in the world, unscaled, with near and far in world metres */
+const PICK = new THREE.PerspectiveCamera(), _pp = new THREE.Vector3(), _pq = new THREE.Quaternion(), _ps = new THREE.Vector3();
+function pickCam() {
+  V.cam.updateMatrixWorld(true); V.cam.matrixWorld.decompose(_pp, _pq, _ps);
+  const el = RENDERER && RENDERER.domElement, w = (el && el.clientWidth) || innerWidth, h = (el && el.clientHeight) || innerHeight;
+  PICK.position.copy(_pp); PICK.quaternion.copy(_pq); PICK.fov = V.cam.fov; PICK.aspect = AR.mode === 'xr' ? innerWidth / innerHeight : w / h;
+  PICK.near = 0.01 * _ps.x; PICK.far = 40 * _ps.x; PICK.updateProjectionMatrix(); PICK.updateMatrixWorld(true);
+  return PICK;
 }
 
 /* ---------- starting and stopping ---------- */
@@ -243,7 +269,7 @@ async function startXR() {
   await r.xr.setSession(session);
   document.body.classList.add('ar-xr'); r.domElement.style.visibility = 'hidden';   /* the overlay is the page: the canvas must not cover the room */
   const viewer = await session.requestReferenceSpace('viewer'); V.hitSource = await session.requestHitTestSource({ space: viewer });
-  session.addEventListener('select', () => { if (!AR.placed && V.hit) { AR.placed = true; V.anchor = V.hit.slice(); hint('The town is on the table. Drag to turn it. Pinch to change its size.'); } });
+  session.addEventListener('select', () => { if (!AR.placed && V.hit) { AR.placed = true; V.placedAt = performance.now(); V.anchor = V.hit.slice(); hint(AR.play ? 'Tap a spot to walk there. Tap a person to talk.' : 'The town is on the table. Drag to turn it. Pinch to change its size.'); } });
   framesToSession(true);
   r.setAnimationLoop((t, frame) => {
     if (frame && V.hitSource && !AR.placed) { const ref = r.xr.getReferenceSpace(), hits = frame.getHitTestResults(V.hitSource); if (hits.length) { const p = hits[0].getPose(ref); if (p) { const q = p.transform.position; V.hit = [q.x, q.y, q.z]; } } else V.hit = null; }
@@ -256,7 +282,7 @@ function stopXR(quiet = false) {
   const r = RENDERER; if (!V.session) return; V.session = null; V.hitSource = null;
   framesToSession(false); if (r) { r.setAnimationLoop(null); r.xr.enabled = false; r.domElement.style.visibility = ''; }
   V.cam.near = 0.01; V.cam.far = 40; V.cam.updateProjectionMatrix(); document.body.classList.remove('ar-xr'); AR.on = false; AR.mode = null; hint('');
-  toolbar(false); if (!quiet) offer('AR has stopped. The story goes on here.');
+  toolbar(false); if (AR.play) back(true); else if (!quiet) offer('AR has stopped. The story goes on here.');
 }
 async function startWindow() {
   /* both asked for inside the tap: Safari wants the tilt sensor asked for from a tap */
@@ -285,7 +311,7 @@ function startPreview(why) {
 }
 function stopAR(quiet = false) { if (V.session) { const s = V.session; stopXR(quiet); s.end().catch(() => {}); return; }   /* tidied here, not left to the session's end event: a session that failed while starting may never send it */
   if (V.video && V.video.srcObject) { for (const t of V.video.srcObject.getTracks()) t.stop(); V.video = null; }
-  AR.on = false; AR.mode = null; toolbar(false); hint(''); }
+  AR.on = false; AR.mode = null; toolbar(false); hint(''); if (AR.play && !quiet) back(true); }
 
 /* the walk-round view starts far enough back for the whole table to fit: further on a screen held upright, which is narrow */
 export function orbitStart(aspect) { return { yaw: 0, pitch: 0.62, dist: aspect >= 1 ? 0.85 : Math.min(1.6, 0.85 / Math.max(0.45, aspect) * 0.8) }; }
@@ -294,7 +320,25 @@ function resetOrbit() { const el = RENDERER && RENDERER.domElement, w = (el && e
 /* ---------- touch: one finger turns the town (or walks round it), two fingers change its size ---------- */
 const PT = new Map(); let pinch0 = 0, zoom0 = 1;
 function onUI(e) { const t = e.target; return !!(t && t.closest && t.closest('button, #arcard, #watchbar, #watchask, a, input')); }
+/* a press on the town itself (the canvas, or the page in real AR, where the canvas is hidden), not on a button or a box of words */
+function onWorld(e) { const t = e.target; return !!t && (t === (RENDERER && RENDERER.domElement) || t === document.body || t === document.documentElement || t.id === 'watchshield'); }
+const TAP = { id: null, x: 0, y: 0, t: 0, moved: false };
 function wireTouch() {
+  /* play on the table: a press on the town belongs to the table, not to the game's look-round drag or its joystick. A short press that hardly
+     moves is a tap, handed to the game with the table's camera (arSetup tap): a person to talk to, or a spot to walk to */
+  if (AR.play) {
+    const mine = (e) => AR.on && onWorld(e);
+    addEventListener('pointerdown', (e) => { if (!mine(e)) return; e.stopImmediatePropagation(); if (TAP.id === null && PT.size === 0) Object.assign(TAP, { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), moved: false }); else TAP.id = null; }, true);
+    addEventListener('pointermove', (e) => { if (e.pointerId === TAP.id && Math.hypot(e.clientX - TAP.x, e.clientY - TAP.y) > 10) TAP.moved = true; if (mine(e)) e.stopImmediatePropagation(); }, true);
+    addEventListener('pointerup', (e) => {
+      if (e.pointerId !== TAP.id) { if (mine(e)) e.stopImmediatePropagation(); return; }
+      TAP.id = null; if (!AR.on) return; if (onWorld(e)) e.stopImmediatePropagation();
+      if (TAP.moved || performance.now() - TAP.t > 400) return;
+      if (AR.mode === 'xr' && (!AR.placed || performance.now() - (V.placedAt || 0) < 600)) return;   /* that tap put the town down */
+      try { if (HOOKS.tap) HOOKS.tap(e.clientX, e.clientY, pickCam()); } catch (er) { AR.err = String(er && er.message || er); }
+    }, true);
+    for (const t of ['click', 'touchstart', 'touchmove', 'mousedown', 'contextmenu']) addEventListener(t, (e) => { if (AR.on && onWorld(e)) e.stopImmediatePropagation(); }, true);
+  }
   addEventListener('pointerdown', (e) => { if (!AR.on || onUI(e)) return; PT.set(e.pointerId, [e.clientX, e.clientY]); if (PT.size === 2) { const [a, b] = [...PT.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); zoom0 = AR.zoom; } }, true);
   addEventListener('pointermove', (e) => { if (!AR.on || !PT.has(e.pointerId)) return; const p = PT.get(e.pointerId), dx = e.clientX - p[0], dy = e.clientY - p[1]; PT.set(e.pointerId, [e.clientX, e.clientY]);
     if (PT.size >= 2) { const [a, b] = [...PT.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch0 > 0) AR.zoom = Math.max(0.35, Math.min(4, zoom0 * d / pinch0)); return; }
@@ -322,13 +366,17 @@ const CSS = `
 #artools button{font-size:.9rem;padding:7px 12px;background:rgba(42,33,25,.85)}
 body.ar-xr,html:has(body.ar-xr){background:transparent!important}
 body.ar-on #arhint{top:calc(max(12px,env(safe-area-inset-top)) + 46px)}
+body.ar-play #artools,#arback{top:38%;flex-direction:column}
+#arback{position:fixed;left:max(10px,env(safe-area-inset-left));z-index:2147483150;font:inherit;font-size:.9rem;border-radius:10px;padding:7px 12px;cursor:pointer;border:1px solid #8a6a43;background:rgba(42,33,25,.85);color:#f6efe2}
+#arback[hidden]{display:none}
+body.ar-play #arhint{top:auto;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 150px)}
 `;
 let EL = null;
 function ui() {
   if (EL) return EL;
   const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
-  const card = document.createElement('div'); card.id = 'arcard'; card.setAttribute('role', 'dialog'); card.setAttribute('aria-modal', 'true'); card.setAttribute('aria-labelledby', 'arcardh');
-  card.innerHTML = '<div class="ac"><h2 id="arcardh">See the story on your table</h2><div class="acw"></div><div class="acb"><button type="button" class="go">Start</button><button type="button" class="no">Watch without AR</button></div></div>';
+  const card = document.createElement('div'); card.id = 'arcard'; card.hidden = true; card.setAttribute('role', 'dialog'); card.setAttribute('aria-modal', 'true'); card.setAttribute('aria-labelledby', 'arcardh');
+  card.innerHTML = '<div class="ac"><h2 id="arcardh">' + (AR.play ? 'Play on your table' : 'See the story on your table') + '</h2><div class="acw"></div><div class="acb"><button type="button" class="go">Start</button><button type="button" class="no">Watch without AR</button></div></div>';
   const hintEl = document.createElement('div'); hintEl.id = 'arhint'; hintEl.hidden = true; hintEl.setAttribute('aria-live', 'polite');
   const tools = document.createElement('div'); tools.id = 'artools'; tools.hidden = true;
   tools.innerHTML = '<button type="button" class="move">Move it</button><button type="button" class="reset">Reset</button><button type="button" class="stop">Stop AR</button>';
@@ -336,13 +384,18 @@ function ui() {
   tools.querySelector('.move').onclick = () => { AR.placed = false; hint('Point your phone at a table. Then tap.'); };
   tools.querySelector('.reset').onclick = () => { AR.zoom = 1; AR.turn = 0; resetOrbit(); V.phoneZero = null; };
   tools.querySelector('.stop').onclick = () => stopAR();
-  document.body.append(card, hintEl, tools);
-  EL = { card, words: card.querySelector('.acw'), go: card.querySelector('.go'), no: card.querySelector('.no'), hint: hintEl, tools };
+  const backEl = document.createElement('button'); backEl.id = 'arback'; backEl.type = 'button'; backEl.hidden = true; backEl.textContent = 'Play on the table';
+  backEl.onclick = () => { backEl.hidden = true; offer(''); };
+  document.body.append(card, hintEl, tools, backEl);
+  EL = { card, words: card.querySelector('.acw'), go: card.querySelector('.go'), no: card.querySelector('.no'), hint: hintEl, tools, back: backEl };
   return EL;
 }
 let hintT = 0;
 function hint(text) { const e = ui(); clearTimeout(hintT); e.hint.textContent = text; e.hint.hidden = !text; e.hint.style.opacity = '1'; if (text) hintT = setTimeout(() => { e.hint.style.opacity = '0'; }, 7000); }
-function toolbar(on) { const e = ui(); e.tools.hidden = !on; e.tools.querySelector('.move').hidden = AR.mode !== 'xr'; document.body.classList.toggle('ar-on', !!on); }
+function toolbar(on) { const e = ui(); e.tools.hidden = !on; e.tools.querySelector('.move').hidden = AR.mode !== 'xr'; document.body.classList.toggle('ar-on', !!on); document.body.classList.toggle('ar-play', !!on && AR.play);
+  if (HOOKS.hide) for (const el of document.querySelectorAll(HOOKS.hide)) el.style.visibility = on ? 'hidden' : ''; }
+function back(on) { const e = ui(); e.back.hidden = !on; }
+const PLAY = 'Then tap a spot to walk there. Tap a person to talk.';
 const WORDS = {
   xr: ['Point your phone at a table or the floor.', 'Tap the screen to put the town there.', 'Keep a clear space around you.'],
   window: ['Your camera shows the room behind the town.', 'Hold your phone up and look down to find it.', 'Stay in one place while you watch.'],
@@ -350,26 +403,31 @@ const WORDS = {
 };
 function offer(note) {
   const e = ui(); e.card.hidden = false;
-  e.words.innerHTML = (note ? `<p>${note}</p>` : '') + WORDS[AR.want].map((t) => `<p>${t}</p>`).join('');
-  e.no.textContent = AR.started ? 'Not now' : 'Watch without AR';
+  const words = AR.play ? [...WORDS[AR.want].slice(0, 2), AR.want === 'xr' ? PLAY : PLAY.replace(/^Then t/, 'T'), ...WORDS[AR.want].slice(2)] : WORDS[AR.want];
+  e.words.innerHTML = (note ? `<p>${note}</p>` : '') + words.map((t) => `<p>${AR.play ? t.replace('while you watch', 'while you play') : t}</p>`).join('');
+  e.no.textContent = AR.play ? 'Play on the screen' : AR.started ? 'Not now' : 'Watch without AR';
   e.go.focus();
 }
 
 async function arInit() {
-  if (!ASKED || !ASKED.watch || typeof document === 'undefined') return;
+  if (!ASKED || typeof document === 'undefined') return;
   const touch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
   AR.want = ASKED.mode !== 'auto' ? ASKED.mode : (await canXR()) ? 'xr' : (touch && navigator.mediaDevices) ? 'window' : 'preview';
   if (AR.want === 'xr' && !(await canXR())) AR.want = touch ? 'window' : 'preview';
-  const e = ui(); offer('');
-  wireTouch();
+  const e = ui(); wireTouch();
+  /* play: the card comes once the player has left the title screen (Start or a chapter), so the title's own buttons stay as they are */
+  /* a game that plays on the table gives arSetup both started and tap; until it has, and has started, there is no card */
+  if (AR.play) await new Promise((ok) => { const t = setInterval(() => { let on = false; try { on = !!(HOOKS.tap && HOOKS.started && HOOKS.started()); } catch (er) { on = false; } if (on) { clearInterval(t); ok(); } }, 300); });
+  offer('');
   e.go.onclick = async () => {
     try { audioInit(); AU.ctx && AU.ctx.resume(); } catch (er) { /* the story plays without sound */ }
     e.card.hidden = true; AR.started = true; AR.zoom = 1; AR.turn = 0; resetOrbit();
-    try { if (AR.want === 'xr') await startXR(); else if (AR.want === 'window') await startWindow(); else startPreview(); toolbar(true); }
+    back(false);
+    try { if (AR.want === 'xr') await startXR(); else if (AR.want === 'window') await startWindow(); else startPreview(); toolbar(true); if (AR.play && AR.want !== 'xr') hint('Tap a spot to walk there. Tap a person to talk.'); }
     catch (er) { AR.err = String(er && er.message || er); stopAR(true); startPreview('AR would not start here, so the town sits on a pretend table.'); toolbar(true); }
     finally { AR.ready = true; }   /* the story starts once the town can be seen */
   };
-  e.no.onclick = () => { try { audioInit(); AU.ctx && AU.ctx.resume(); } catch (er) { /* no sound */ } e.card.hidden = true; AR.declined = true; AR.started = true; };
+  e.no.onclick = () => { try { audioInit(); AU.ctx && AU.ctx.resume(); } catch (er) { /* no sound */ } e.card.hidden = true; AR.declined = true; AR.started = true; if (AR.play) back(true); };
 }
 if (ASKED && typeof document !== 'undefined') { if (document.readyState === 'loading') addEventListener('DOMContentLoaded', arInit); else arInit(); }
-if (typeof window !== 'undefined' && ASKED) window.__ar = { AR, V };   /* for the checks (tests/ar-view.mjs) */
+if (typeof window !== 'undefined' && ASKED) window.__ar = { AR, V, pick: pickCam };   /* for the checks (tests/ar-view.mjs) */
