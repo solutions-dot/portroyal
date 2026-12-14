@@ -459,7 +459,10 @@ Still open, seen by eye:
 - **The night film's road shots:** a hut still fills the right third of the frame; the line is clear of it.
 - **Chapter 3, steps 34 and 35** are at dawn by design.
 
-**Automated checks.** Place audit, layout and held items 0 in every place; `?test=all` and `npm test` as reported in the PR.
+**Automated checks.** Place audit, layout and held items 0 in every place. `?test=all` (716 s, so run it with `--secs 1800`): every check 0 except `steps`, which lists the expected resume items. A save made on a film's card comes back on that film: stages 8, 30, 40, 50 and 60, as in Morant Bay. And at step 55, the valley film's card, Tacky is in the film's first frame before the save but not yet after the reload. Two faults this pass found are fixed:
+- The flicker check crashed. `engine/flicker.js` cloned the camera, and three copies `userData` through JSON. Fourteen games' dev builds keep the place in `camera.userData.checkPlace`, so the clone tried to copy every body's mixer. It now clones without `userData`. Any other game whose flicker check crashed this way was hiding a flicker.
+- The flicker behind it: Kingston's four dirt patches lay 6 mm over the Parade ground. They are lifted to 2.2 cm.
+- The journal check wanted Tacky listed as real (`real: ["Tacky"]`). His page already says his words are imagined.
 
 ## Remaining review
 
