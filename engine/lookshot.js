@@ -120,7 +120,10 @@ export function createLookShot({ scene, camera, fov, setFov, read = null, bars =
     _d.subVectors(look, p); const len = _d.length(); if (len < 0.2) return out; _d.divideScalar(len);
     _r.crossVectors(_d, UP); if (_r.lengthSq() < 1e-6) _r.set(1, 0, 0); _r.normalize(); _u.crossVectors(_r, _d);
     const tv = Math.tan((lensFor(o.view || {}) * Math.PI) / 360) * 1.05, th = tv * (camera.aspect || 1);   /* the half-height and half-width of the shot, a metre out */
-    const inShot = (q) => { const t = _a.subVectors(q, p).dot(_d); if (t < 0.15 || t > Math.min(len * 0.6, len - 0.25)) return false; return Math.abs(_a.dot(_u)) < t * tv && Math.abs(_a.dot(_r)) < t * th; };
+    /* in the nearer part of the way, anywhere in the shot; or anywhere in front of the thing, in the middle third of the shot (14 December 2026: Tia
+       stood at the foot of Rosa Palmer's monument, over its words, and was beyond the nearer part, so she stayed) */
+    const inShot = (q) => { const t = _a.subVectors(q, p).dot(_d); if (t < 0.15 || t > len - 0.1) return false; const x = Math.abs(_a.dot(_r)), y = Math.abs(_a.dot(_u));
+      if (t <= Math.min(len * 0.6, len - 0.25)) return y < t * tv && x < t * th; return y < t * tv / 3 && x < t * th / 3; };
     const bodies = []; scene.traverseVisible((m) => { if (m.userData && m.userData.anim && !keep.has(m)) bodies.push(m); });
     for (const m of bodies) {
       m.getWorldPosition(_q); const k = m.getWorldScale(_a).y || 1, y0 = _q.y;
@@ -155,7 +158,7 @@ export function createLookShot({ scene, camera, fov, setFov, read = null, bars =
         F, share: F ? F.share : 0, main: { p, q: aim(p, look), f: lensFor(o.view) },
         c0: 0, cLen: 0, lt: 0, ci: 0, cuts: (o.cuts || []).filter((c) => c && c.p && c.look).map((c) => ({ ...c, line: c.line | 0, after: c.after || 0 })).sort((a, b) => a.line - b.line || a.after - b.after),
       };
-      S.hid = clearFrame(o, p, look);
+      S.hid = clearFrame(o, p, look); for (const c of S.cuts) for (const m of clearFrame({ ...o, view: c }, new THREE.Vector3(...c.p), new THREE.Vector3(...c.look))) if (!S.hid.includes(m)) S.hid.push(m);   /* the cut views are cleared too */
       if (F) F.cut ||= obstructed(F.p, p);
       if (F) Object.assign(S, { p: F.p, q: aim(F.p, F.look), f1: F.fov });   /* ease in to the close shot of the thing first */
       L.on = true;

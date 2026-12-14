@@ -3,6 +3,7 @@
    Candles: a fixture marks where each flame burns (flameAt); the place gathers the marks of a room into one set of points (flameSet), so a
    room full of candles is one draw call that can be put out and lit again. */
 import * as THREE from "three";
+import { flowerBunch } from "../../../engine/plants.js";
 import { vessel } from "../../../engine/vessel.js";
 import { sashWindow as engineSash } from "../../../engine/house-detail.js";
 import { candleSet } from "../../../engine/flame.js";
@@ -1135,8 +1136,12 @@ export function rosaMonument() {
   F.add(vase);
   const medal = mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.03, 18), solid(0xf6f4ef, 0.5), 0.2, 0.88, 0.172, F);
   medal.rotation.x = Math.PI / 2;
-  const face = mesh(new THREE.SphereGeometry(0.055, 10, 8), MARBLE, 0.2, 0.89, 0.185, F);
-  face.scale.set(0.85, 1.1, 0.45);
+  /* the head on the medallion: a woman's head seen from the side, carved in low relief, hair gathered at the back, as Bacon's medallion is
+     (it had been a squashed ball, which read as a cartoon face: 14 December 2026) */
+  { const h = new THREE.Shape(), P = [[0.012, -0.072], [0.016, -0.036], [0.03, -0.03], [0.037, -0.02], [0.034, -0.012], [0.038, -0.007], [0.034, -0.003], [0.039, 0.001], [0.038, 0.007], [0.052, 0.014], [0.041, 0.03], [0.043, 0.038], [0.039, 0.053], [0.022, 0.066], [-0.008, 0.071], [-0.03, 0.063], [-0.046, 0.052], [-0.06, 0.041], [-0.06, 0.023], [-0.047, 0.015], [-0.03, 0.008], [-0.022, -0.012], [-0.012, -0.036], [-0.016, -0.072]];
+    h.moveTo(...P[0]); for (const q of P.slice(1)) h.lineTo(...q); h.closePath();
+    const face = mesh(new THREE.ExtrudeGeometry(h, { depth: 0.012, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 2, curveSegments: 4 }), MARBLE, 0.2, 0.885, 0.183, F);
+    face.userData.rests = true; }
   for (const s of [-1, 1]) {
     const fest = mesh(new THREE.TorusGeometry(0.11, 0.022, 5, 10, Math.PI), solid(0xeceae2, 0.6), 0.2 + s * 0.12, 1.0, 0.13, F);
     fest.rotation.z = Math.PI;
@@ -1240,11 +1245,9 @@ export function flowerStand(seed = 1) {
     r = rng(seed);
   g.add(lathe([[0.16, 0], [0.17, 0.04], [0.04, 0.1], [0.03, 0.9], [0.12, 1.0]], BRASS, 10));
   g.add(at(lathe([[0.06, 0], [0.12, 0.1], [0.1, 0.24], [0.13, 0.28]], MARBLE, 10), 0, 1.0, 0));
-  for (let i = 0; i < 14; i++) {
-    const a = r() * 6.28,
-      k = r() * 0.2;
-    mesh(new THREE.IcosahedronGeometry(0.07 + r() * 0.04, 0), flat([0xf2f0ea, 0xe8c040, 0xd94a6a, 0x4f8a48, 0x3f7a40][i % 5]), Math.cos(a) * k, 1.3 + r() * 0.3, Math.sin(a) * k, g);
-  }
+  /* cut flowers in the bowl: the shared bunch (engine/plants.js), white, yellow and pink, in place of faceted balls (14 December 2026) */
+  const b = flowerBunch(seed, 15, [0xf2f0ea, 0xe8c040, 0xd94a6a, 0xf2f0ea]);
+  b.position.y = 1.2; b.scale.setScalar(1.7); b.rotation.y = r() * 6.28; g.add(b);
   return g;
 }
 /* a roof truss of dark timber spanning `span`, its tie beam at y = 0 */
