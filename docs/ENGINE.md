@@ -1576,3 +1576,22 @@ And one the first film sample showed, which became a check (rule 8): in the tave
 **Checking a game's Watch run** (`tools/film/watch.mjs`, `docs/TESTING.md`, section 3b): `node tools/film/watch.mjs <game> check` plays the whole run on a stepped clock in a few minutes, prints what the watcher did and every fault, and draws contact sheets to look over. `engine/perf.js` skips the drawing on the frames the check does not keep (`globalThis.__noDraw`, set only by that tool).
 
 **Only Port Royal and the template have an adapter so far.** The other games are listed in `docs/TODO.md`.
+
+## Statues from game bodies (`engine/statue.js`, 14 December 2026)
+
+A carved figure (a mourner on a wall monument, a statue in a square) is made from a game body, not built from balls and tubes.
+`statueHolder(parent, name, { pose, material, height, fit })` loads the body `name`, poses it, bakes the pose into one still mesh in the given
+material (marble, bronze), and adds it to `parent` (marked `noBatch`, so the place merge never keeps a stand-in). `bakePose(scene, pose, material,
+height, { part })` does the baking on its own; with `part: "Head"` it keeps only that bone's piece (the head and its hair), for a carved head or a relief.
+
+- A pose is `{ BoneName: [x, y, z] }` (radians added to the rest pose) or `{ BoneName: { to: [x, y, z] } }`, which aims the bone at a point in the
+  body's own space (feet at 0, facing +z, the body's left is +x). Aiming is the easy way to put a hand on something.
+- The baked mesh carries `userData.anchors` (where the hips, chest, neck, head, hands, forearms, shoulders and knees ended up) and `userData.turns`
+  (how the head, neck, chest, hips and hands are turned), so a veil or a held thing can be fitted to it in `fit`.
+- It is scaled by the body's rest height, so a bent pose is not shrunk, and stands on its hips, so reaching arms do not shift it.
+- A body file is unpacked once (`engine/loader.js` deletes it after the first use), so a statue needs its own copy under its own name
+  (Rose Hall: `rh_statue.js`, a copy of `rh_woman_crowd.js`).
+- Dev: `window.__STATUE_POSE` overrides the pose and `window.__STATUE_BONES` prints the bone names.
+
+First use: Rosa Palmer's monument in Rose Hall's church. The overlap audit now judges a lathe (a vase, a bell) by its own profile at each height,
+not as a cylinder as wide as its widest part, which reported garlands lying on a vase's narrow neck as cut deep into it.
