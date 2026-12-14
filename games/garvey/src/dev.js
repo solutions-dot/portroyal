@@ -102,7 +102,7 @@ export function devRun(A) {
     const Q = P(), n = (A.TALK_TARGETS[A.stage] || []).map((id) => A.byId(id)).find((p) => p && p.m && p.m.visible && A.wantsTalk(p));
     if (n) { [A.state.x, A.state.z] = A.talkSpot(n); A.update(0.016); A.startTalk(n); return 'talk ' + n.id; }
     const a = (Q.actions || []).find((x) => x.on() && !used.has(A.stage + '/' + A.place + '/' + x.id));
-    if (a) { used.add(A.stage + '/' + A.place + '/' + a.id); A.state.x = a.x; A.state.z = a.z; A.update(0.016); a.go(); return 'use ' + a.label; }
+    if (a) { used.add(A.stage + '/' + A.place + '/' + a.id); [A.state.x, A.state.z] = A.actionSpot(a); A.update(0.016); a.go(); return 'use ' + a.label; }
     return null; };
   wireChecks(adapter, TABLES, adapter.ready);   /* window.__adapter, and ?test=all runs checkAll (engine/checks.js) */
 

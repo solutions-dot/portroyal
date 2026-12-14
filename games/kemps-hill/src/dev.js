@@ -6,6 +6,7 @@ import { auditCourse } from "../../../engine/audit-course.js";
 import { auditPassage, passageSpots } from "../../../engine/audit-passage.js";
 import { createStory, checkFlow, needList } from "../../../engine/story.js";
 import { checkAll, reachIssues, CHECKS } from "../../../engine/checks.js";
+import { storyNext } from "../../../engine/story-next.js";
 import ANIM_CLIPS from "../anim-clips.json";
 import { clipNames } from "../../../engine/laterclips.js";
 import {
@@ -18,7 +19,7 @@ import { ambientCheck } from "../../../engine/ambient.js";
 import { faceCheck } from "../../../engine/faces.js";
 import { gripTick } from "../../../engine/grip.js";
 import { CL } from "../../../engine/anim.js";
-import { deriveFiringClips, musketThrough, armMusket, disarmMusket } from "../../../engine/firing.js";
+import { musketCheck } from "../../../engine/firing.js";
 import { skinProbe } from "../../../engine/skinprobe.js";
 import { walkRoute, routeIssues, standSpot } from "../../../engine/placement.js";
 import { CAST, BASES, CROWD } from "./cast.js";
@@ -37,6 +38,7 @@ export async function dev(A) {
   window.__gripTick = gripTick;
   A.checkAdapter = makeAdapter(A);
   A.checkTables = CHECK_TABLES;
+  Object.assign(A.checkAdapter, storyNext(A, STEPS));   /* next() and busy() for review tools (engine/story-next.js) */
   window.__adapter = A.checkAdapter;
   window.__tables = CHECK_TABLES;
   const emit = (lines) => {
@@ -479,19 +481,7 @@ export async function dev(A) {
         results.push(...auditHeld(base, m, m.userData.held || []));
       if (test === "held" && MUSKET_BASES.includes(base)) {
         /* the musket the soldiers carry: does it go through the body in any clip they play? (engine/firing.js musketThrough) */
-        deriveFiringClips();
-        const lines = [];
-        for (const kind of base === "tk_militia" ? ["english", "french"] : ["english"]) {   /* tk_militia is Colonel Sutton (English) and the French line (the long fusil boucanier) */
-        disarmMusket(m); armMusket(m, { kind });
-        for (const clip of ["RifleIdle", "RifleWalk", "FireStand", "Run", "Talk1", "IdleM"]) {
-          if (!CL[clip]) { lines.push(base + ": musket clip " + clip + " is not loaded, so it was not checked"); continue; }
-          ctl.snap(clip);
-          const found = new Set();
-          for (let k = 0; k < 12; k++) { ctl.cur.time = (ctl.cur.getClip().duration * k) / 12; ctl.mx.update(0); gripTick(m); for (const l of musketThrough(m)) found.add(l); }
-          lines.push(...[...found].map((l) => base + " " + kind + " musket " + l + " (in " + clip + ")"));
-        }
-        }
-        disarmMusket(m);
+        const lines = musketCheck(m, ctl, base === "tk_militia" ? ["english", "french"] : ["english"], gripTick).map((l) => base + " " + l);   /* tk_militia is Colonel Sutton (English) and the French line (the long fusil boucanier) */
         results.push("MUSKET " + base + " " + lines.length, ...lines);
       }
       A.scene.remove(m);

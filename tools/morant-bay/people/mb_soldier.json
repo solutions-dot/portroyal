@@ -18,7 +18,7 @@
   "legwidth": 1.3,
   "jacket": false,
   "waistcoat": true,
-  "vwaist": true,
+  "vwaist": true, "trousersin": true, "legsmooth": true,
   "buttons": true,
   "shoes": true,
   "socks": 0.42,

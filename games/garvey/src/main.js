@@ -7,7 +7,7 @@ import { draw } from '../../../engine/look.js';   /* light from the sky and soft
 import { addRecap } from '../../../engine/recap.js';   /* three things you learned, on the last card */
 import { offerNextChapter } from '../../../engine/chapter-end.js';
 import '../../../engine/textfit.js';   // first: every sign's words fit their board (engine/textfit.js)
-import { anchorSeat, routeIssues, furnitureRouteIssues, slideWalls } from '../../../engine/placement.js';
+import { anchorSeat, routeIssues, furnitureRouteIssues, slideWalls, standSpot, useSpot } from '../../../engine/placement.js';
 import { hudTidy, onceWhenClear, afterYou } from '../../../engine/hud.js';
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';
 import { showRight, showingRight } from '../../../engine/quiz.js';   /* a wrong pick shows the right one, then carries on */   /* the view turns to the person talking */
@@ -597,8 +597,11 @@ function npcTick(n, dt) {
   const m = n.m; if (!m) return; if (m.userData.amb) return;   /* engine/ambient.js moves this person (life.js) */
   if (POSTER) { m.rotation.y = n.ry; return; }   /* the menu poster: everyone keeps the pose they were given */
   const ac = m.userData.anim, d = Math.hypot(state.x - n.x, state.z - n.z), isNear = (d < 3.2 && !DEV_NOSTOP) || talkWith === n;
-  if (n.delay > 0) { n.delay -= dt; if (n.delay <= 0) { n.hidden = false; m.visible = place === 'hall'; const L = n.legs; if (L && L.length) goTo(n, L[L.length - 1][0], L[L.length - 1][1], { route: L, speed: n.walkSpeed || 1.25, done: arrive }); } return; }
-  if (n.fol) { followTick(n, dt, { px: state.x, pz: state.z, talking: talkWith,
+  /* while you greet one neighbour at the door, the others wait where they are (review, 13 December 2026: the market seller walked through the shot of
+     the older man's talk). They use the follow code's own "being talked to" wait, so they stop and look at you, then walk on when the talk ends */
+  const holdArrival = !!talkWith && talkWith !== n && !!(talkWith.fol || talkWith.delay > 0);
+  if (n.delay > 0) { if (holdArrival) return; n.delay -= dt; if (n.delay <= 0) { n.hidden = false; m.visible = place === 'hall'; const L = n.legs; if (L && L.length) goTo(n, L[L.length - 1][0], L[L.length - 1][1], { route: L, speed: n.walkSpeed || 1.25, done: arrive }); } return; }
+  if (n.fol) { followTick(n, dt, { px: state.x, pz: state.z, talking: holdArrival ? n : talkWith,
     ...(n.fol.approach ? { walls: curWalls, bounds: curBounds, others: PEOPLE,
       blocked: (x, z, r) => curWalls.some(([x0, z0, x1, z1]) => x > x0 - r && x < x1 + r && z > z0 - r && z < z1 + r) } : {}),
     place: (p) => { if (!p.seated) p.m.position.set(p.x, 0, p.z); } }); return; }   /* walking to a seat along a checked route (engine/follow.js goTo); they wait and look at you while you talk to them */
@@ -823,7 +826,8 @@ function startTalk(n) {
 }
 function showLine() {
   const s = lines[step], me = s.who === 'You' || !!s.choices; if (s.unlock) unlock(s.unlock); if (s.unlock === 'unia') sfx('applause', { vol: 0.45 });   /* the hall claps when his short speech ends */
-  $('who').textContent = s.who; $('who').hidden = !s.who; $('line').textContent = s.text; if (s.sourced) { NARR.speak(s.text); if (s.record) { NARR.bed('record'); sfx('needle_drop', { vol: 0.8 }); } else NARR.endBed(); } else { SV.line(s.who, s.text, s.who === 'You'); NARR.endBed(); }   /* a story-told line is the Narrator's, a person's line is theirs (engine/storyvoice.js); his real, sourced words play in a recreated voice (owner, 26 November 2026), and so do his imagined everyday words (owner, 29 November 2026) */ $('dialogue').classList.toggle('me', me); $('dialogue').classList.toggle('narr', !s.who);   /* a line told by the story has no name and is set in italics */
+  $('who').textContent = s.who; $('who').hidden = !s.who; $('line').textContent = s.text; if (s.sourced) { NARR.speak(s.text); if (s.record) { NARR.bed('record'); sfx('needle_drop', { vol: 0.8 }); } else NARR.endBed(); } else { SV.line(s.who, s.text, s.who === 'You'); NARR.endBed(); }
+  GRAMO_SPIN.on = !!s.record && !!talkWith; if (GRAMO_SPIN.on && !GRAMO_SPIN.rec) GRAMO_SPIN.rec = offG.getObjectByName('Record');   /* a story-told line is the Narrator's, a person's line is theirs (engine/storyvoice.js); his real, sourced words play in a recreated voice (owner, 26 November 2026), and so do his imagined everyday words (owner, 29 November 2026) */ $('dialogue').classList.toggle('me', me); $('dialogue').classList.toggle('narr', !s.who);   /* a line told by the story has no name and is set in italics */
   const box = $('choices'); box.replaceChildren(); $('next').hidden = !!s.choices;
   if (s.choices) { s.choices.forEach((c) => { const b = document.createElement('button'); b.className = 'btn ghost'; b.textContent = c.t; b.onclick = () => choose(s, c); box.appendChild(b); }); box.firstChild.focus(); } else $('next').focus();
   if (talkWith) DC.line(s, { body: talkWith.m, isMe: me, walls: curWalls, speakers: (who) => (who === talkWith.who ? talkWith.m : PEOPLE.find((p) => p.who === who && p.m && p.m.visible)?.m ?? null), seated: !!talkWith.seated });   /* the one dialogue model (engine/gesture.js): fits the line's mood, lasts as long as its voice; they react to yours */
@@ -833,7 +837,7 @@ function choose(s, c) {   /* a choice: remember it, add the lines that answer it
   step++; if (step >= lines.length) endTalk(true); else showLine();
 }
 function nextLine() { uiSound('tap'); step++; if (step >= lines.length) { endTalk(true); return; } showLine(); }
-function endTalk(finished) {
+function endTalk(finished) { GRAMO_SPIN.on = false;
   DC.end();
   const n = talkWith; talkWith = null; NARR.stop(); NARR.endBed(); TC.end(); $('dialogue').hidden = true; document.body.classList.remove('talking'); busy = panelsOpen(); if (n && n.m) n.m.userData.anim.play(n.seated ? sitClip(false) : null); if (n && n.amb && n.m && n.m.userData.amb) lifeFor(PLACES[place], LIFE_OPTS).hold(n, false);
   if (finished && n && talkFull) { n.talked = true; saveGame(); onTalked(); }
@@ -975,7 +979,7 @@ const HALL_PEOPLE = [
     lines: () => [{ who: NAR, text: 'This is Amy Ashwood. She is one of the first members.', unlock: 'amy' }, { who: 'You', text: 'What is starting here?' }, { who: NAR, text: 'She is helping to start a new association.' }],
     later: () => ({ 10: [{ who: 'Amy Ashwood', imagined: true, text: 'I am writing the names of the new members.' }], 11: [{ who: 'Amy Ashwood', imagined: true, text: 'I am sorting the papers for the meeting.' }], 12: [{ who: 'Amy Ashwood', imagined: true, text: 'Look, the neighbours are coming!' }], 13: [{ who: 'Amy Ashwood', imagined: true, text: 'The meeting will begin soon.' }], 14: [{ who: 'Amy Ashwood', imagined: true, text: 'We have begun. I am so glad.' }] })[stage] || [{ who: 'Amy Ashwood', imagined: true, text: 'There is so much to do for the meeting.' }] },
   { id: 'garvey', model: 'garvey1914', real: true, who: 'Marcus Garvey', label: 'Talk to Marcus Garvey', x: 0, z: -2.32, ry: 0, base: 'Idle', ground: 0.25,
-    lines: () => stage === 13 ? [{ who: NAR, text: 'Marcus Garvey stands up to speak to the room.', act: 'Speech' }, { who: 'Marcus Garvey', imagined: true, text: 'Friends, we will help each other. We will be proud.' }, { who: NAR, text: 'This is the Universal Negro Improvement Association.', unlock: 'unia' }, { who: NAR, text: 'Amy Ashwood welcomes everyone who wants to join.' }]
+    lines: () => stage === 13 ? [{ who: NAR, text: 'Marcus Garvey speaks to the whole room.', act: 'Speech' }, { who: 'Marcus Garvey', imagined: true, text: 'Friends, we will help each other. We will be proud.' }, { who: NAR, text: 'This is the Universal Negro Improvement Association.', unlock: 'unia' }, { who: NAR, text: 'Amy Ashwood welcomes everyone who wants to join.' }]
       : [{ who: NAR, text: 'This is Marcus Garvey. He has just come home from London.', unlock: 'garvey-home' }, { who: 'You', text: 'What will happen here?' }, { who: 'Marcus Garvey', imagined: true, text: 'We will start an association, to help people in need.' }, { who: 'Marcus Garvey', imagined: true, text: 'It will build pride. One day, a trade school too.' },
         { who: NAR, text: 'The first poster needs one big word. Which word?', choices: [word('LEARN'), word('WORK'), word('UNITY')] }],
     later: () => ({ 10: [{ who: 'Marcus Garvey', imagined: true, text: 'Let me read my notes once more.' }], 11: [{ who: 'Marcus Garvey', imagined: true, text: 'Let me read my notes once more.' }], 12: [{ who: 'Marcus Garvey', imagined: true, text: 'Look. People are coming in.' }], 14: [{ who: 'Marcus Garvey', imagined: true, text: 'Welcome, neighbours. Thank you for coming.', act: 'Handshake' }] })[stage] || [{ who: 'Marcus Garvey', imagined: true, text: 'There is much to do before we begin.' }] },
@@ -1269,7 +1273,52 @@ $('inclose').onclick = () => closeInspect(false); $('indone').onclick = () => cl
    your feet with its covered walk. The ship lies as she does at the dock: bow at +x, the dock on the -z side, 2.9 m below this deck. The three things you find (rust under fresh paint, an
    old engine, worn planks and loose rails) are the same fictional inspection as before, told in the journal as fiction. ---------- */
 const deckG = new THREE.Group(); deckG.visible = false; scene.add(deckG);
-const DECK_WALLS = [], DECK_BOUNDS = { x0: -9.2, x1: 17.4, z0: -3.05, z1: 3.05 }, DECK = { wheel: null, bell: null, puff: null, spin: 0, ring: 0, steam: 0 };
+/* a horn gramophone of the 1910s and 1920s (review, 13 December 2026, owner: "that gramophone needs to look more realistic"; it was a box, a disc and a
+   cone). Built from the common table-top pattern of the time (Victor and HMV horn machines): a moulded oak case on a plinth with a winding crank on the
+   right, a turntable with green felt and a 10-inch shellac record with its paper label, a brass soundbox on a swan-neck tone arm, and a flared brass horn
+   carried on a bent elbow from the back. A general machine of the type, not a copy of one model. Every part is in one group (audit rule 8). */
+function buildGramophone() {
+  const k = new THREE.Group(); k.name = 'Gramophone';
+  const oak = std(plankTex([118, 76, 42], 2, [1, 1]), 0.55), oakDark = solid(0x4a2e18, 0.5), felt = solid(0x2f4a30, 0.95), shellac = solid(0x0d0d0e, 0.28, 0.1),
+    gilt = new THREE.MeshStandardMaterial({ color: 0xc8a050, roughness: 0.32, metalness: 0.85 }), nickel = new THREE.MeshStandardMaterial({ color: 0xc9c9c4, roughness: 0.25, metalness: 0.9 }),
+    hornM = new THREE.MeshStandardMaterial({ color: 0xc39a4a, roughness: 0.3, metalness: 0.8, side: THREE.DoubleSide });
+  box(0.34, 0.025, 0.34, oakDark, 0, 0.0125, 0, k);   /* the plinth */
+  box(0.31, 0.11, 0.31, oak, 0, 0.08, 0, k);   /* the case */
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) cyl(0.012, 0.012, 0.11, oakDark, sx * 0.152, 0.08, sz * 0.152, k, 8);   /* rounded corner posts */
+  box(0.33, 0.016, 0.33, oakDark, 0, 0.143, 0, k);   /* the top moulding */
+  box(0.2, 0.06, 0.004, oakDark, 0, 0.08, 0.157, k);   /* a sunk panel on the front */
+  { const lab = new THREE.CanvasTexture((() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#0d0d0e'; x.fillRect(0, 0, 128, 128);
+      x.fillStyle = '#8a1c1c'; x.beginPath(); x.arc(64, 64, 26, 0, 7); x.fill(); x.fillStyle = '#e8d9a8'; x.font = 'bold 7px Georgia'; x.textAlign = 'center'; x.fillText('U.N.I.A.', 64, 56); x.fillText('1921', 64, 76);
+      x.strokeStyle = 'rgba(255,255,255,.06)'; for (let r = 30; r < 63; r += 1.6) { x.beginPath(); x.arc(64, 64, r, 0, 7); x.stroke(); } x.fillStyle = '#ccc'; x.beginPath(); x.arc(64, 64, 1.5, 0, 7); x.fill(); return c; })());
+    lab.colorSpace = THREE.SRGBColorSpace;
+    cyl(0.122, 0.122, 0.012, oakDark, 0, 0.157, 0, k, 32);   /* the turntable */
+    cyl(0.12, 0.12, 0.003, felt, 0, 0.1645, 0, k, 32);
+    const rec = mesh(new THREE.CircleGeometry(0.127, 48), new THREE.MeshStandardMaterial({ map: lab, roughness: 0.3, metalness: 0.1 }), 0, 0.1675, 0, k); rec.rotation.x = -Math.PI / 2; rec.userData.rests = true; rec.name = 'Record';
+    cyl(0.003, 0.003, 0.02, nickel, 0, 0.175, 0, k, 8); }   /* the spindle */
+  { const crank = new THREE.Group(); crank.position.set(0.17, 0.085, 0.03); k.add(crank);   /* the winding crank */
+    const sh = cyl(0.006, 0.006, 0.05, nickel, 0.025, 0, 0, crank, 8); sh.rotation.z = Math.PI / 2;
+    const arm = box(0.01, 0.07, 0.012, nickel, 0.05, -0.03, 0, crank); arm.rotation.z = 0.15; const knob = cyl(0.009, 0.009, 0.03, oakDark, 0.065, -0.065, 0, crank, 10); knob.rotation.z = Math.PI / 2; }
+  /* the tone arm: a pillar at the back right, a tapered swan neck over the record, the soundbox resting at the record's edge */
+  cyl(0.016, 0.02, 0.03, gilt, 0.11, 0.165, -0.11, k, 14);
+  { const path = new THREE.CatmullRomCurve3([new THREE.Vector3(0.11, 0.185, -0.11), new THREE.Vector3(0.1, 0.205, -0.05), new THREE.Vector3(0.07, 0.205, 0.01), new THREE.Vector3(0.045, 0.19, 0.05)]);
+    mesh(new THREE.TubeGeometry(path, 16, 0.008, 10, false), gilt, 0, 0, 0, k);
+    const sb = cyl(0.026, 0.026, 0.012, nickel, 0.04, 0.188, 0.06, k, 24); sb.rotation.x = Math.PI / 2; sb.rotation.z = 0.5;   /* the soundbox face */
+    cyl(0.018, 0.018, 0.013, solid(0xe8e2cf, 0.6), 0.04, 0.188, 0.06, k, 20).rotation.set(Math.PI / 2, 0, 0.5);   /* its mica diaphragm */
+    cyl(0.0015, 0.0008, 0.02, nickel, 0.04, 0.174, 0.064, k, 6); }   /* the needle */
+  /* the horn: a bent brass elbow up from the back, then a long flare opening forward and up */
+  { const elbow = new THREE.CatmullRomCurve3([new THREE.Vector3(0.11, 0.2, -0.11), new THREE.Vector3(0.11, 0.26, -0.15), new THREE.Vector3(0.07, 0.32, -0.15), new THREE.Vector3(0.02, 0.35, -0.11)]);
+    mesh(new THREE.TubeGeometry(elbow, 16, 0.014, 12, false), gilt, 0, 0, 0, k);
+    cyl(0.012, 0.016, 0.16, gilt, 0.12, 0.08 + 0.16 / 2 - 0.01, -0.16, k, 10);   /* the horn bracket up the back of the case */
+    const L = 0.42, pts = []; for (let t = 0; t <= 1.0001; t += 1 / 24) pts.push(new THREE.Vector2(0.015 + 0.19 * Math.pow(t, 3.2) + 0.012 * t, t * L));
+    pts.push(new THREE.Vector2(0.222, L + 0.006));   /* the rolled rim */
+    const horn = mesh(new THREE.LatheGeometry(pts, 40), hornM, 0.02, 0.35, -0.11, k);
+    horn.rotation.x = 1.05;   /* opens forward and up, as the horn machines stood */
+    const rim = mesh(new THREE.TorusGeometry(0.218, 0.005, 6, 40), gilt, 0, L, 0, horn); rim.rotation.x = Math.PI / 2;
+    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; const seam = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.filter((_, n) => n % 4 === 0).map((v) => new THREE.Vector3(Math.cos(a) * (v.x + 0.0012), v.y, Math.sin(a) * (v.x + 0.0012)))), 12, 0.0016, 4, false), gilt, 0, 0, 0, horn); }   /* the petal seams */
+  }
+  return k;
+}
+const GRAMO_SPIN = { on: false, rec: null }, GRAMOPHONE = { x: 3.48, y: 1.0, z: 0.82 }, DECK_WALLS = [], DECK_BOUNDS = { x0: -9.2, x1: 17.4, z0: -3.05, z1: 3.05 }, LOOSE_RAILS = [], DECK = { wheel: null, bell: null, puff: null, spin: 0, ring: 0, steam: 0 };
 let deckBuilt = false;
 function buildDeck() {
   if (deckBuilt) return; deckBuilt = true; const g = deckG, W = (a, b, c, d, top) => DECK_WALLS.push(top == null ? [a, b, c, d] : [a, b, c, d, top]);
@@ -1309,7 +1358,7 @@ function buildDeck() {
   /* rails round the boat deck: slim iron stanchions with a ball on top and two round rails, painted white (as planked square posts they looked like fence boards: owner, 17 November 2026); one length on the sea side hangs loose */
   for (const sd of [1, -1]) for (let k = 0; k <= 26; k++) { const x = -29 + k * 1.555; if (sd < 0 && Math.abs(x - 5) < 0.9) continue; const post = cyl(0.016, 0.02, 1.0, paint, x, 0.5, sd * 3.38, g, 8); mesh(new THREE.SphereGeometry(0.03, 8, 6), paint, x, 1.0, sd * 3.38, g); cyl(0.045, 0.045, 0.02, paint, x, 0.01, sd * 3.38, g, 8); if (sd > 0 && Math.abs(x - 9.4) < 1.1) post.rotation.x = 0.22; }
   { const rail = (len, x, y, z) => { const r = cyl(0.012, 0.012, len, paint, x, y, z, g, 6); r.rotation.z = Math.PI / 2; return r; };
-    for (const y of [0.55, 0.98]) { rail(37.4, -10.3, y, 3.38); rail(1.9, 11.35 - 0.95 - 0.02, y, 3.38); const loose = rail(2.05, 9.4, y - 0.12, 3.45); loose.rotation.y = 0.2; loose.rotation.z = Math.PI / 2 + 0.1; rail(33.1, -12.45, y, -3.38); rail(5.5, 8.65, y, -3.38); } }
+    for (const y of [0.55, 0.98]) { rail(37.4, -10.3, y, 3.38); rail(1.9, 11.35 - 0.95 - 0.02, y, 3.38); const loose = rail(2.05, 9.4, y - 0.12, 3.45); loose.rotation.y = 0.2; loose.rotation.z = Math.PI / 2 + 0.1; LOOSE_RAILS.push(loose); rail(33.1, -12.45, y, -3.38); rail(5.5, 8.65, y, -3.38); } }
   W(-31, -3.6, 31, -3.22, 1.05); W(-31, 3.22, 31, 3.6, 1.05);   /* the rails are 1 m high: the camera may look over them (audit F-26) */
   /* the wheelhouse on the forecastle deck: a door on each side, the wheel inside */
   { const wx = 15.95, wl = 2.7, wb = 1.45, hh = 2.3; box(wl, 0.12, wb * 2 + 0.5, deckM, wx, hh + 0.06, 0, g); box(0.08, hh, wb * 2, white, wx + wl / 2, hh / 2, 0, g); box(0.08, hh, wb * 2, white, wx - wl / 2, hh / 2, 0, g); win(0.06, 0.75, wb * 1.9, wx + wl / 2 + 0.03, 1.55, 0);
@@ -1364,7 +1413,7 @@ function buildDeck() {
   cyl(0.16, 0.13, 0.28, wood, -5.2, 0.14, 1.75, g, 12); W(-5.4, 1.55, -5.0, 1.95);
   still(g, [DECK.wheel, DECK.bell, DECK.puff]);   /* the still scenery drawn merged (engine/batch.js): the wheel turns, the bell swings, the whistle puffs */
 }
-const DECK_VIEW = { hull: [8.2, 0.2, -8.6, Math.PI, -0.3], engine: [-6.2, 1.15, -0.62, Math.PI, -1.12], deck: [9.0, 0.75, 1.0, Math.PI, -0.5] };   /* where your eyes go for each close look: x, height, z, yaw, pitch */
+const DECK_VIEW = { hull: [8.2, 0.2, -8.6, Math.PI, -0.3], engine: [-6.2, 1.15, -0.62, Math.PI, -1.12], deck: [8.7, 1.2, 1.3, Math.PI - 0.3, -0.3] };   /* the deck look takes in the worn planks and the loose rail beyond them, which the words name (review, 13 December 2026: it showed planks only) */   /* where your eyes go for each close look: x, height, z, yaw, pitch */
 const deckGoal = () => { const n = Object.keys(INSPECT).filter((k) => inspectSeen[k]).length; return n < 3 ? 'Look at the hull, the engine and the deck. (' + n + ' of 3)' : 'You have seen the ship. Go back down to the dock.'; };
 /* close-ups (owner rule 13, engine/lookshot.js): the bars come in, the eye glides to the thing, it does something with a sound, the words show in the
    lower bar one sentence at a time, and the eye glides back. The deck looks were an instant jump and a panel. */
@@ -1381,9 +1430,9 @@ function lookShot() {
 if (__DEV__) window.__gv = { st: () => ({ busy, fading, ls: !!LS, on: !!(LS && LS.on) }), board: () => boardShip(), look: (k, at = 1.6) => { SEE_LOOK = true; lookPart(k); setTimeout(() => { if (LS) LS.paused = true; document.title = 'LOOK ' + k; }, at * 1000); } };   /* dev: board the Yarmouth, play a deck look and hold it */
 const sentences = (t) => t.split(/(?<=[.!?])\s+/);
 async function closeUp(view, { lines = [], sound = 'wood', reveal, act = 2.2 } = {}) { const L = lookShot(); await L.play({ view, lines, sound, reveal, act }); await L.back(); }
-const DECK_LOOK = { hull: { sound: 'water' }, engine: { sound: 'creak', reveal: (k) => { if (k > 0.2 && DECK.steam <= 0.01) { DECK.steam = 1.8; sfx('steam_hiss', { vol: 0.7, pan: -0.2 }); } } }, deck: { sound: 'wood' } };   /* the hull creaks in the swell, steam puffs from the engine room, the old planks */
+const DECK_LOOK = { hull: { sound: 'water' }, engine: { sound: 'creak', reveal: (k) => { if (k > 0.2 && DECK.steam <= 0.01) { DECK.steam = 1.8; sfx('steam_hiss', { vol: 0.7, pan: -0.2 }); } } }, deck: { sound: 'wood', reveal: (k) => { const t = Math.max(0, k - 0.15); for (const r of LOOSE_RAILS) { r.userData.z0 ??= r.rotation.z; r.rotation.z = r.userData.z0 + Math.sin(t * 9) * 0.05 * Math.max(0, 1 - t); } if (k > 0.15 && !DECK.rattled) { DECK.rattled = true; sfx('creak', { vol: 0.6 }); } } } };   /* the loose rail rattles as you look */   /* the hull creaks in the swell, steam puffs from the engine room, the old planks */
 async function lookPart(k) {
-  if (busy) return; uiSound('tap'); const v = DECK_VIEW[k], p = [v[0], v[1], v[2]], D = DECK_LOOK[k];
+  if (busy) return; uiSound('tap'); DECK.rattled = false; const v = DECK_VIEW[k], p = [v[0], v[1], v[2]], D = DECK_LOOK[k];
   await closeUp({ p, look: lookFrom(p, v[3], v[4], 3), fov: 46 }, { lines: sentences(INSPECT[k][1]), sound: D.sound, reveal: D.reveal });
   const first = !inspectSeen[k]; inspectSeen[k] = true; setGoal(); if (first && Object.keys(INSPECT).every((x) => inspectSeen[x])) { uiSound('goal'); toast('You have looked at everything. The ship is old.'); }
 }
@@ -1472,6 +1521,12 @@ function buildLiberty() {
   LIB_WALLS.push([-6.5, -2.7, -1.45, 2.95], [1.45, -2.7, 6.5, 2.95]);
   /* a table for the Declaration, near the door */
   box(1.6, 0.74, 0.8, woodDark, 4.8, 0.37, 4.0, g); box(1.7, 0.06, 0.9, wood, 4.8, 0.77, 4.0, g); box(0.6, 0.02, 0.8, paper, 4.8, 0.81, 4.0, g); LIB_WALLS.push([3.95, 3.55, 5.65, 4.45]);
+  { const c = document.createElement('canvas'); c.width = 384; c.height = 512; const x = c.getContext('2d'); x.fillStyle = '#ece4cc'; x.fillRect(0, 0, 384, 512); x.fillStyle = '#2a2420'; x.textAlign = 'center';
+    x.font = 'bold 30px Georgia, serif'; x.fillText('DECLARATION', 192, 62); x.font = 'bold 20px Georgia, serif'; x.fillText('OF RIGHTS OF THE NEGRO', 192, 94); x.fillText('PEOPLES OF THE WORLD', 192, 120);
+    x.font = 'italic 15px Georgia, serif'; x.fillText('New York, August 1920', 192, 148); x.fillStyle = 'rgba(42,36,32,.55)';
+    for (let y = 182; y < 480; y += 15) x.fillRect(36, y, 312 - ((y * 37) % 90), 3);   /* the printed lines, too small to read here: the words are on the panel that opens */
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    const sheet = mesh(new THREE.PlaneGeometry(0.58, 0.78), new THREE.MeshStandardMaterial({ map: t, roughness: 0.95 }), 4.8, 0.8215, 4.0, g); sheet.rotation.x = -Math.PI / 2; sheet.rotation.z = Math.PI; sheet.userData.rests = true; }   /* the sheet reads from the front of the table, where you stand */
   for (const lx of [-3.5, 0, 3.5]) { cyl(0.008, 0.008, H2 - 4.2, solid(0x222222), lx, (H2 + 4.2) / 2, 0, g, 6);   /* the cord runs from the ceiling to the brass cap */ cyl(0.07, 0.2, 0.14, brass, lx, 4.15, 0, g); cyl(0.13, 0.13, 0.3, new THREE.MeshStandardMaterial({ color: 0xfff1c9, emissive: 0xffc46a, emissiveIntensity: 0.8, transparent: true, opacity: 0.75 }), lx, 3.95, 0, g); }
   still(g, [bannerMesh]);   /* the still scenery drawn merged (engine/batch.js): the banner gets its colours */
 }
@@ -1490,7 +1545,7 @@ function pickColour(b) {
 for (const b of $('dccolors').children) b.onclick = () => pickColour(b);
 function closeDecl(done) { if ($('decl').hidden) return; $('decl').hidden = true; busy = panelsOpen(); if (done && declDone) { const f = declDone; declDone = null; f(); } }
 $('dcx').onclick = () => closeDecl(false); $('dcdone').onclick = () => closeDecl(true);
-const LIB_ACTIONS = [{ id: 'declaration', label: 'Read the Declaration', x: 4.8, z: 3.0, r: 1.3, on: () => stage === 52, go: () => closeUp(frameOf([state.x, state.z], [4.8, 0.95, 3.0], { dist: 1.0, lift: 0.6, fov: 40 }), { lines: ['The Declaration of Rights of the Negro Peoples of the World.', 'It was agreed here in August 1920.'], sound: 'paper' }).then(() => openDecl(() => { story.banner = true; showBanner(); setStage(53); uiSound('goal'); })) }];
+const LIB_ACTIONS = [{ id: 'declaration', label: 'Read the Declaration', x: 4.8, z: 3.0, r: 1.3, on: () => stage === 52, go: () => closeUp({ p: [4.8, 1.55, 3.05], look: [4.8, 0.81, 3.95], fov: 40 }   /* the Declaration on its table, from the front (review, 13 December 2026: the look aimed at the floor a metre short of it) */, { lines: ['The Declaration of Rights of the Negro Peoples of the World.', 'It was agreed here in August 1920.'], sound: 'paper' }).then(() => openDecl(() => { story.banner = true; showBanner(); setStage(53); uiSound('goal'); })) }];
 const help = (id, t, reply) => ({ t, set: { helped: id }, then: [{ who: 'Steward', text: reply }] });
 const thanks = (id, other) => () => stage >= 52 ? [story.helped === id ? 'Thank you for helping me first!' : other] : null;
 const LIB_PEOPLE = [
@@ -1580,7 +1635,14 @@ function buildOffice() {
   }
   box(0.5, 0.5, 0.5, woodDark, -0.5, 0.25, -2.3, g); OFF_WALLS.push([-1.7, -2.1, 0.7, -0.85]);
   /* a side table with the letters, and a notice board */
-  box(1.1, 0.745, 0.7, woodDark, 3.2, 0.3725, 0.8, g); box(1.2, 0.05, 0.8, wood, 3.2, 0.77, 0.8, g); for (const [dx, dz] of [[-0.38, -0.21], [-0.31, 0.2], [-0.08, -0.03]]) box(0.26, 0.015, 0.18, paper, 3.2 + dx, 0.8025, 0.8 + dz, g).name = 'Loose paper'; OFF_WALLS.push([2.55, 0.4, 3.85, 1.2]);
+  box(1.1, 0.745, 0.7, woodDark, 3.2, 0.3725, 0.8, g); box(1.2, 0.05, 0.8, wood, 3.2, 0.77, 0.8, g); for (const [i, [dx, dz]] of [[-0.4, -0.18], [-0.4, 0.2], [-0.16, -0.3]].entries()) {   /* clear of the gramophone's horn; each sheet is written on, the first is the letter */
+    const pg = new THREE.Group(); pg.position.set(3.2 + dx, 0.8025, 0.8 + dz); pg.rotation.y = [0.12, -0.2, 0.3][i]; g.add(pg); pg.name = 'Loose paper';
+    box(0.26, 0.015, 0.18, paper, 0, 0, 0, pg);
+    const c = document.createElement('canvas'); c.width = 256; c.height = 178; const x = c.getContext('2d'); x.fillStyle = '#efe8d4'; x.fillRect(0, 0, 256, 178); x.strokeStyle = 'rgba(30,34,70,.75)'; x.lineWidth = 1.6;
+    if (i === 0) { x.fillStyle = 'rgba(30,34,70,.85)'; x.font = 'italic 16px Georgia, serif'; x.fillText('Dear friend,', 16, 26); }
+    for (let y = i === 0 ? 46 : 22; y < 165; y += 14) { x.beginPath(); x.moveTo(16, y); for (let px = 16; px < 236 - ((y * 13) % 60); px += 6) x.lineTo(px, y + Math.sin(px * 0.7 + y) * 1.6); x.stroke(); }   /* a hand, too small to read: the words open on the panel */
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    const ink = mesh(new THREE.PlaneGeometry(0.25, 0.17), new THREE.MeshStandardMaterial({ map: t, roughness: 0.95 }), 0, 0.0081, 0, pg); ink.rotation.x = -Math.PI / 2; ink.rotation.z = Math.PI; ink.userData.rests = true;   /* reads the right way up from the front of the table */ } OFF_WALLS.push([2.55, 0.4, 3.85, 1.2]);
   box(0.06, 1.2, 1.6, woodDark, OFF.x1 - 0.05, 1.7, -1.4, g); for (const [dz, dy] of [[-0.45, 0.3], [0, 0.3], [0.45, 0.3], [-0.3, -0.25], [0.25, -0.25]]) mesh(new THREE.PlaneGeometry(0.34, 0.26), new THREE.MeshStandardMaterial({ map: sheetTex('NEWS'), roughness: 1 }), OFF.x1 - 0.09, 1.7 + dy, -1.4 + dz, g).rotation.y = -Math.PI / 2;
   cyl(0.008, 0.008, 0.7, solid(0x222222), 0, H2 - 0.5, 0, g, 6); cyl(0.05, 0.14, 0.12, brass, 0, 2.95, 0, g); cyl(0.1, 0.1, 0.24, new THREE.MeshStandardMaterial({ color: 0xfff1c9, emissive: 0xffc46a, emissiveIntensity: 0.8, transparent: true, opacity: 0.75 }), 0, 2.78, 0, g);
   still(g);   /* the still scenery drawn merged (engine/batch.js) */
@@ -1609,12 +1671,12 @@ function openLetter(done) {
 function closeLetter(done) { if ($('letp').hidden) return; $('letp').hidden = true; busy = panelsOpen(); if (done && letDone) { const f = letDone; letDone = null; f(); } }
 $('lex').onclick = () => closeLetter(false); $('ledone').onclick = () => closeLetter(true);
 const OFF_ACTIONS = [{ id: 'sort', label: 'Sort the news cards', x: -0.5, z: -0.5, r: 1.3, on: () => stage === 61, go: () => openSort(() => { setStage(62); uiSound('goal'); }) },
-  { id: 'letter', label: 'Read the letter', x: 3.2, z: 0.0, r: 1.3, on: () => stage === 63, go: () => closeUp(frameOf([state.x, state.z], [3.2, 0.85, 0.0], { dist: 0.9, lift: 0.55, fov: 40 }), { lines: ['A letter from your friend lies open.'], sound: 'paper' }).then(() => openLetter(() => { setStage(64); uiSound('goal'); })) }];
+  { id: 'letter', label: 'Read the letter', x: 3.2, z: 0.0, r: 1.3, on: () => stage === 63, go: () => closeUp(frameOf([state.x, state.z], [2.92, 0.8, 0.72], { dist: 0.9, lift: 0.55, fov: 40 })   /* the letter among the loose papers on the side table (it aimed 0.8 m short) */, { lines: ['A letter from your friend lies open.'], sound: 'paper' }).then(() => openLetter(() => { setStage(64); uiSound('goal'); })) }];
 const fair = (id, t, reply) => ({ t, set: { question: id }, then: [{ who: NAR, text: reply }] });
 const OFF_PEOPLE = [
   { id: 'amyj', model: 'amyj1925', real: true, who: 'Amy Jacques Garvey', label: 'Talk to Amy Jacques Garvey', x: 1.5, z: -1.5, ry: faceToward(1.5, -1.5, 0, 1.5), base: 'Idle',
     lines: () => stage === 62 ? [{ who: NAR, text: 'The cards are sorted. One rumour says the paper is closing.' }, { who: NAR, text: 'A reader has written in about it.' }, { who: NAR, text: 'What should be asked before it is printed?', choices: [fair('who', 'Who said it, and how do they know?', 'Good. Always ask who said it, and how they know.'), fair('check', 'Check it with the office first', 'Good. Checking with the printers first is fair.'), fair('print', 'Print it quickly so readers know', 'If it is wrong, many people would worry for nothing.')] }]
-      : [{ who: NAR, text: 'This is Amy Jacques Garvey.', unlock: 'amyj' }, { who: NAR, text: 'She helps to edit the Negro World.' }, { who: NAR, text: 'Marcus Garvey is in prison in Atlanta. She keeps the work going.', unlock: 'trial' }, { who: NAR, text: 'His old letters still fill the Negro World.' }, { who: 'Marcus Garvey', sourced: true, text: '“I repeat, you men of the world,' }, { who: 'Marcus Garvey', sourced: true, text: 'there can be no turning back.”' }, { who: NAR, text: 'A gramophone plays a record of his voice.', unlock: 'record' }, { who: NAR, text: 'He made it in New York in July 1921.' }, { who: 'Marcus Garvey', sourced: true, record: true, text: '“If anything praiseworthy is to be done,' }, { who: 'Marcus Garvey', sourced: true, record: true, text: 'it must be done through unity ...”' }, { who: 'Marcus Garvey', sourced: true, record: true, text: '“... what other men have done, Negroes can do.”' }, { who: 'You', text: 'How can I help?' }, { who: NAR, text: 'Some are facts. Some are only rumours.' }],
+      : [{ who: NAR, text: 'This is Amy Jacques Garvey.', unlock: 'amyj' }, { who: NAR, text: 'She helps to edit the Negro World.' }, { who: NAR, text: 'Marcus Garvey is in prison in Atlanta. She keeps the work going.', unlock: 'trial' }, { who: NAR, text: 'His old letters still fill the Negro World.' }, { who: 'Marcus Garvey', sourced: true, text: '“I repeat, you men of the world,' }, { who: 'Marcus Garvey', sourced: true, text: 'there can be no turning back.”' }, { who: NAR, text: 'A gramophone plays a record of his voice.', unlock: 'record', at: GRAMOPHONE }, { who: NAR, text: 'He made it in New York in July 1921.', at: GRAMOPHONE }, { who: 'Marcus Garvey', sourced: true, record: true, text: '“If anything praiseworthy is to be done,', at: GRAMOPHONE }, { who: 'Marcus Garvey', sourced: true, record: true, text: 'it must be done through unity ...”', at: GRAMOPHONE }, { who: 'Marcus Garvey', sourced: true, record: true, text: '“... what other men have done, Negroes can do.”', at: GRAMOPHONE }, { who: 'You', text: 'How can I help?' }, { who: NAR, text: 'Some are facts. Some are only rumours.' }],
     later: () => ({ 61: [{ who: 'Amy Jacques Garvey', imagined: true, text: 'I am reading the letters that came today.' }], 63: [{ who: 'Amy Jacques Garvey', imagined: true, text: 'I am writing my page for the paper.' }] })[stage] || [{ who: 'Amy Jacques Garvey', imagined: true, text: 'There is always more work for the paper.' }] },
 ];
 for (const n of OFF_PEOPLE) initPerson(n);
@@ -1694,7 +1756,7 @@ function refreshJourney() {
   if (story.final) L2.push('Asked if the dream has come true, you said: "' + story.final + '"');
   pg.simple = L2.length ? L2 : ['You finished the story.'];
 }
-const PARK_ACTIONS = [{ id: 'timeline', label: 'Read the timeline board', x: -5.0, z: 1.4, r: 1.4, on: () => stage === 71, go: () => closeUp(frameOf([state.x, state.z], [-5.0, 1.5, 1.4], { dist: 1.8, lift: 0.1, fov: 44 }), { lines: ['A board tells the story of his life.'], sound: 'wood' }).then(() => openTime(() => { setStage(72); uiSound('goal'); })) },
+const PARK_ACTIONS = [{ id: 'timeline', label: 'Read the timeline board', x: -5.0, z: 1.4, r: 1.4, on: () => stage === 71, go: () => closeUp({ p: [-5.0, 1.65, 2.1], look: [-5.0, 1.6, 0.0], fov: 44 }   /* the board's face, square on (it aimed at the grass in front of it) */, { lines: ['A board tells the story of his life.'], sound: 'wood' }).then(() => openTime(() => { setStage(72); uiSound('goal'); })) },
   { id: 'answer', label: 'Answer at the shrine', x: 0, z: -0.3, r: 1.7, on: () => stage === 73, go: () => openAnswer(() => { story.final = ansText(); unlock('shrine'); unlock('pardon'); refreshJourney(); unlock('journey'); setStage(74); uiSound('goal'); endCard(); }) }];
 function endCard() { cue('end'); card('The End', ['Marcus Garvey, Amy Ashwood and Amy Jacques Garvey were real people. Their words here are fictional. Check the facts in the Journal against books and archives, and ask your own questions.', 'Thank you for walking through this story. You can read your journey in the Journal.'], [{ t: 'Read my journey', go: () => { hideCard(); openJournal('journey'); } }, { t: 'Keep exploring', go: hideCard }]); }
 const PARK_PEOPLE = [
@@ -1822,8 +1884,7 @@ function dShip(g, x, z, len, ry = 0, kind = 'steamer') { const k = new THREE.Gro
     { const h = new THREE.Group(); h.position.set(-3.0, 0, 2.8); g.add(h); cyl(0.03, 0.03, 1.7, woodDark, 0, 0.85, 0, h, 8); cyl(0.2, 0.22, 0.05, woodDark, 0, 0.03, 0, h, 12); for (let i = 0; i < 4; i++) { const a = box(0.22, 0.03, 0.03, woodDark, Math.cos(i * 1.57) * 0.1, 1.68, Math.sin(i * 1.57) * 0.1, h); a.rotation.y = -i * 1.57; } h.children[0].userData.peg = true; { const b1 = cyl(0.11, 0.11, 0.012, solid(0x2c2a2a, 0.9), 0, 1.706, 0, h, 14), c1 = cyl(0.07, 0.08, 0.08, solid(0x2c2a2a, 0.9), 0, 1.752, 0, h, 12); b1.userData.hung = 'hat'; }   /* the hat sits on the top of the pole (it floated 4 cm above it) */ OFF_WALLS.push([-3.3, 2.5, -2.7, 3.1]); }   /* a hat stand */
     dClock(g, 0, 2.7, OFF.z0 + 0.03, 0); dPlant(g, -3.2, -2.9, 1.2); OFF_WALLS.push([-3.5, -3.2, -2.9, -2.6]);
     cyl(0.14, 0.11, 0.3, TIN, -1.7, 0.15, -2.3, g, 12); dWallLamp(g, OFF.x0 + 0.02, 2.4, 2.3, Math.PI / 2);
-    { const k = new THREE.Group(); k.name = 'Gramophone'; k.position.set(3.54, 0.795, 0.84); k.rotation.y = -0.6; g.add(k); box(0.32, 0.13, 0.32, woodDark, 0, 0.065, 0, k); cyl(0.13, 0.13, 0.012, solid(0x1a1a1a, 0.4), 0, 0.136, 0, k, 20); cyl(0.012, 0.012, 0.22, brass, 0.12, 0.25, -0.12, k, 6);
-      const horn = mesh(new THREE.ConeGeometry(0.16, 0.3, 16, 1, true), brass, 0.12, 0.42, -0.06, k); horn.rotation.x = -Math.PI / 2 + 0.5; }   /* the gramophone that plays his 1921 record (chapter 7) */
+    { const k = buildGramophone(); k.position.set(3.5, 0.795, 0.86); k.rotation.y = -1.35; g.add(k); }   /* the horn opens toward the room */   /* the gramophone that plays his 1921 record (chapter 7) */
   }; }
 { const b = buildPark; buildPark = () => { const first = !parkBuilt; b(); if (!first) return; const g = parkG;
     for (const [x, z, h, r] of [[-10.5, -5.5, 4.6, 1.9], [10.5, -6, 5.0, 2.1], [-12.5, 1.5, 4.2, 1.7], [12.5, 3, 4.4, 1.8], [-14.5, -8, 5.2, 2.2], [15, -9, 4.8, 2.0], [-7, -9, 5.4, 2.1], [7, -10, 5.0, 2.0]]) dTree(g, x, z, h, r);
@@ -1939,6 +2000,7 @@ function update(dt, now) {
   for (const mx of mixers) { const r = mx.getRoot(); if (r.visible && !r.userData.amb) mx.update(dt); } for (const n of PEOPLE) if (n.m && n.m.userData.anim && !n.m.userData.amb) { n.m.userData.anim.tick(dt); if (n.m.userData.grips) gripTick(n.m); }
   for (const m of grounded) if (m.visible && !m.userData.amb) groundFeet(m);
   if (place === 'deck') deckTick(dt);
+  if (GRAMO_SPIN.on && GRAMO_SPIN.rec) GRAMO_SPIN.rec.rotation.z -= dt * (78 / 60) * Math.PI * 2;   /* the record turns at 78 while his voice plays */
   const PL = PLACES[place]; if (PL && PL.life) PL.life.tick(dt, { px: state.x, pz: state.z, talking: talkWith, view: { x: state.x, z: state.z, yaw: state.yaw } });   /* everyone else: engine/ambient.js (life.js) */
   if (now !== undefined) { audioTick(now / 1000); bubbleTick(now / 1000); stickUI(); nudgeTick(now); }
 }
@@ -1975,9 +2037,13 @@ requestAnimationFrame(frame);
 
 /* ---------- test views and scripted playthroughs: dev builds only (node tools/build.mjs garvey --dev) ---------- */
 /* where a player would stand to talk to n: in front of them if that is free floor, else the nearest free spot round them (dev: autoplayer and checks) */
-function talkSpot(n) { const ry = n.m ? n.m.rotation.y : 0, B = curBounds, free = (x, z) => x > B.x0 && x < B.x1 && z > B.z0 && z < B.z1 && !curWalls.some((w) => x > w[0] - 0.3 && x < w[2] + 0.3 && z > w[1] - 0.3 && z < w[3] + 0.3);
-  for (const d of [1.4, 1.8, 1.1, 2.3]) for (const a of [0, 0.6, -0.6, 1.2, -1.2, 1.9, -1.9, Math.PI]) { const x = n.x + Math.sin(ry + a) * d, z = n.z + Math.cos(ry + a) * d; if (free(x, z)) return [x, z]; }
-  return [Math.max(B.x0, Math.min(B.x1, n.x + Math.sin(ry) * 1.4)), Math.max(B.z0, Math.min(B.z1, n.z + Math.cos(ry) * 1.4))]; }
+/* where review scripts stand you to talk or to use a thing: the shared rules (engine/placement.js standSpot, useSpot), clear of walls and of other people */
+const blockedHere = (x, z, r = 0.3) => { const B = curBounds; return !(x > B.x0 + r && x < B.x1 - r && z > B.z0 + r && z < B.z1 - r) || curWalls.some((w) => x > w[0] - r && x < w[2] + r && z > w[1] - r && z < w[3] + r); };
+function talkSpot(n) {
+  const others = allPeople().filter((o) => o !== n && o.m && o.m.visible).map((o) => ({ x: o.m.position.x, z: o.m.position.z }));
+  return standSpot({ x: n.x, z: n.z, ry: n.m ? n.m.rotation.y : 0 }, blockedHere, others) || [n.x + Math.sin(n.m ? n.m.rotation.y : 0) * 1.4, n.z + Math.cos(n.m ? n.m.rotation.y : 0) * 1.4];
+}
+const actionSpot = (a) => useSpot(a, { x: state.x, z: state.z }, blockedHere);
 let solveOpen = null;   /* solves the open puzzle panel (dev builds), for review tools */
 let runAuto = null;   /* the scripted playthrough of one chapter (dev builds), set up in devViews */
 function devViews() {
@@ -2222,7 +2288,7 @@ function devChecks(q) {
   devRun({ q, PLACES, PLACE_ORDER, ENSURE, RESET, enterPlace, update, state, scene, camera, renderer, hemi, sun, $, story, unlocked, JOURNAL, GOALS, TALK_TARGETS, CHAPTERS, SAVE_KEY,  CL, model, mixers,
     get stage() { return stage; }, set stage(v) { stage = v; }, get best() { return best; }, set best(v) { best = v; }, get place() { return place; }, get talkWith() { return talkWith; }, get busy() { return busy; },
     setStage, setGoal, refreshLife, startTalk, endTalk, leaveTalk, allPeople, byId, wantsTalk, clampPos, startGame, showGoal, showHint, toast, showPlace, openJournal, closeJournal, openChapters, closeChapters, openCredits, closeCredits,
-    card, hideCard, nextCard, fitPace, talkSpot, saveGame, loadGame, applySave, runAuto, solveOpen: () => solveOpen && solveOpen(), get fading() { return fading; }, AU, setSound, nudge: NUDGE, frame: (dt) => { update(dt); camera.position.set(state.x, EYE, state.z); camera.rotation.set(state.pitch, state.yaw, 0, 'YXZ'); renderer.render(scene, camera); }, EYE });
+    card, hideCard, nextCard, fitPace, talkSpot, actionSpot, saveGame, loadGame, applySave, runAuto, solveOpen: () => solveOpen && solveOpen(), get fading() { return fading; }, AU, setSound, nudge: NUDGE, frame: (dt) => { update(dt); camera.position.set(state.x, EYE, state.z); camera.rotation.set(state.pitch, state.yaw, 0, 'YXZ'); renderer.render(scene, camera); }, EYE });
 }
 hudTidy();   /* the toast keeps clear of the action button and wraps its words (engine/hud.js) */
 addRecap({ restart: eraseAll, items: [{ icon: '\uD83D\uDCF0', label: 'The Negro World', page: 'negro-world', img: 'recap/negro-world.jpg' }, { icon: '\uD83D\uDEA2', label: 'The Black Star Line', page: 'bsl', img: 'recap/bsl.jpg' }, { icon: '\uD83D\uDCDC', label: 'The Declaration of Rights', page: 'declaration', img: 'recap/declaration.jpg' }], open: (pg) => { hideCard(); openJournal(pg); }, title: 'The End', unlocked: () => unlocked });   /* three tappable journal pages on the last card (engine/recap.js) */

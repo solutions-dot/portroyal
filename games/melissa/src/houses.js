@@ -2,7 +2,8 @@
    Each builder returns a THREE.Group standing on y = 0 at its own origin. A house faces +z (its door and veranda are on the +z side).
    Roofs are made of separate zinc sheets on rafters, so the storm can lift them one by one and the "after" places can leave some missing. */
 import * as THREE from 'three';
-import { T, std, solid, flat, mesh, box, cyl, plane, grp, rng } from './gfx.js';
+import { T, std, solid, flat, mesh, box, cyl, plane, grp, rng, cv } from './gfx.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { candleFlame } from '../../../engine/flame.js';
 import { PM, pole } from './props.js';
 import { saloonCar, lorry } from '../../../engine/roadcars.js';
@@ -124,12 +125,50 @@ export function standpipeTap() { const g = grp(); cyl(0.06, 0.07, 0.95, solid(0x
 /* ---------- ready-to-go things ---------- */
 export function plywood(w = 1.2, h = 2.4) { return box(w, h, 0.02, RAW, 0, h / 2, 0); }
 export function goBag(c = 0x3a5a8a) { const g = grp(); box(0.3, 0.38, 0.16, solid(c, 0.8), 0, 0.19, 0, g); box(0.26, 0.12, 0.04, solid(0x2a2e3a, 0.8), 0, 0.28, 0.1, g); box(0.04, 0.2, 0.02, solid(0xd8d0b8, 0.8), 0, 0.14, 0.09, g); return g; }
-export function radio() {   /* a small battery radio: grille, tuning knob with its dial window, and an aerial that pulls up (userData.knob, dial, aerial: the radio look in main.js uses them) */
-  const g = grp(); box(0.34, 0.2, 0.1, solid(0x2a2a2e, 0.6), 0, 0.1, 0, g); box(0.18, 0.12, 0.02, solid(0x8a8a82, 0.8), -0.05, 0.1, 0.055, g);
-  const knob = cyl(0.045, 0.045, 0.02, solid(0xc8c0a8, 0.7), 0.11, 0.1, 0.06, g, 10); knob.rotation.x = PI / 2; box(0.006, 0.03, 0.004, solid(0x2a2a2e, 0.6), 0, 0.012, 0.012, knob);
-  const dial = new THREE.MeshStandardMaterial({ color: 0x3a3428, emissive: 0xffb050, emissiveIntensity: 0, roughness: 0.4 }); box(0.07, 0.025, 0.006, dial, 0.11, 0.17, 0.052, g);
-  const aerial = grp(g, 0.14, 0.2, 0); cyl(0.008, 0.008, 0.38, solid(0xb8b8b8, 0.4, 0.6), 0, 0.19, 0, aerial, 4); aerial.scale.y = 0.35; aerial.userData.noBatch = true;
-  g.userData = { knob, dial, aerial }; g.userData.noBatch = true; return g; }
+/* a portable battery radio, the kind still on a yard table in 2025 and on a kitchen table in 1988 (13 December 2026: it was a box with a grey
+   panel and a disc; the owner asked for the detail of the radios in other games). A rounded case, a perforated speaker grille, a printed tuning
+   dial with its needle behind glass, a ridged tuning knob and a volume knob, band buttons, a maker's badge, a carry handle and a telescopic aerial
+   in four sections with a ball tip. userData.knob, dial and aerial are what the radio look turns, lights and pulls up. All one group (rule 8). */
+let RADIO_TEX = null;
+function radioTex() {
+  if (RADIO_TEX) return RADIO_TEX;
+  const grille = cv(256, 256, (x, w, h) => { x.fillStyle = '#5c5e60'; x.fillRect(0, 0, w, h); x.fillStyle = '#16171a';
+    for (let r = 0; r < 18; r++) for (let c = 0; c < 18; c++) { const cx = 10 + c * 13.2 + (r % 2) * 6.6, cy = 10 + r * 13.2; if (Math.hypot(cx - w / 2, cy - h / 2) < 122) { x.beginPath(); x.arc(cx, cy, 3.6, 0, Math.PI * 2); x.fill(); } }
+    x.strokeStyle = '#8a8c8e'; x.lineWidth = 4; x.beginPath(); x.arc(w / 2, h / 2, 124, 0, Math.PI * 2); x.stroke(); });
+  const dial = cv(256, 96, (x, w, h) => { x.fillStyle = '#e8dcb8'; x.fillRect(0, 0, w, h); x.fillStyle = '#2a2622'; x.strokeStyle = '#2a2622'; x.lineWidth = 2;
+    x.font = 'bold 13px sans-serif'; x.fillText('FM', 6, 26); x.fillText('AM', 6, 70);
+    for (let i = 0; i <= 20; i++) { const X = 34 + i * 10.5; x.beginPath(); x.moveTo(X, 32); x.lineTo(X, i % 5 ? 38 : 44); x.stroke(); x.beginPath(); x.moveTo(X, 76); x.lineTo(X, i % 5 ? 82 : 88); x.stroke(); }
+    x.font = '10px sans-serif'; ['88', '92', '96', '100', '108'].forEach((t, i) => x.fillText(t, 30 + i * 52, 18)); ['53', '70', '90', '120', '160'].forEach((t, i) => x.fillText(t, 30 + i * 52, 62));
+    x.fillStyle = '#b02a20'; x.fillRect(0, 46, w, 2); }, null);
+  RADIO_TEX = { grille, dial }; return RADIO_TEX;
+}
+export function radio() {
+  const g = grp(), tx = radioTex(), rest = (m) => { m.userData.rests = true; return m; };
+  const caseM = solid(0x26272b, 0.45), trim = solid(0xb8bcc0, 0.3, 0.7), black = solid(0x111214, 0.6);
+  const body = new THREE.Mesh(new RoundedBoxGeometry(0.34, 0.2, 0.1, 3, 0.025), caseM); body.position.y = 0.1; body.castShadow = true; g.add(body);
+  rest(box(0.33, 0.006, 0.096, trim, 0, 0.003, 0, g));   /* a chrome band round the foot */
+  for (const x of [-0.13, 0.13]) for (const z of [-0.03, 0.03]) rest(cyl(0.012, 0.012, 0.006, black, x, -0.001, z, g, 10));   /* rubber feet */
+  const gr = rest(new THREE.Mesh(new THREE.CircleGeometry(0.068, 32), new THREE.MeshStandardMaterial({ map: tx.grille, roughness: 0.55, metalness: 0.3 }))); gr.position.set(-0.075, 0.098, 0.0505); g.add(gr);
+  const ring = rest(new THREE.Mesh(new THREE.TorusGeometry(0.069, 0.004, 6, 32), trim)); ring.position.set(-0.075, 0.098, 0.051); g.add(ring);
+  const dial = new THREE.MeshStandardMaterial({ map: tx.dial, emissive: 0xffb050, emissiveMap: tx.dial, emissiveIntensity: 0, roughness: 0.3 });
+  const win = rest(new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.045), dial)); win.position.set(0.09, 0.148, 0.0518); g.add(win);
+  for (const [w, h, x, y] of [[0.128, 0.004, 0.09, 0.1725], [0.128, 0.004, 0.09, 0.1235], [0.004, 0.053, 0.026, 0.148], [0.004, 0.053, 0.154, 0.148]]) rest(box(w, h, 0.004, trim, x, y, 0.0515, g));   /* the window's chrome frame */
+  const needle = rest(box(0.002, 0.04, 0.002, solid(0xc02a1e, 0.4), 0.06, 0.148, 0.0527, g)); needle.userData.fixed = true;
+  const knob = cyl(0.026, 0.028, 0.022, solid(0xc8c4b8, 0.35, 0.4), 0.115, 0.075, 0.06, g, 24); knob.rotation.x = PI / 2; rest(knob);
+  for (let i = 0; i < 16; i++) { const a = (i / 16) * PI * 2; rest(box(0.004, 0.022, 0.004, solid(0x9a968c, 0.4, 0.4), Math.cos(a) * 0.027, 0, Math.sin(a) * 0.027, knob)); }   /* the ridges you grip */
+  rest(box(0.004, 0.006, 0.02, black, 0, 0.012, 0.014, knob));   /* the pointer line on its face */
+  const vol = cyl(0.016, 0.017, 0.016, solid(0xc8c4b8, 0.35, 0.4), 0.045, 0.075, 0.057, g, 18); vol.rotation.x = PI / 2; rest(vol);
+  for (let i = 0; i < 3; i++) { const bt = rest(new THREE.Mesh(new RoundedBoxGeometry(0.02, 0.012, 0.01, 1, 0.003), i === 0 ? solid(0xd84a2a, 0.5) : solid(0x3a3c40, 0.5))); bt.position.set(0.04 + i * 0.026, 0.202, 0.02); g.add(bt); }   /* band buttons on top */
+  rest(box(0.05, 0.012, 0.003, trim, -0.075, 0.18, 0.0505, g));   /* the maker's badge */
+  for (const x of [-0.14, 0.14]) rest(cyl(0.008, 0.008, 0.03, trim, x, 0.212, 0, g, 8));   /* the handle's two posts */
+  const handle = rest(new THREE.Mesh(new RoundedBoxGeometry(0.3, 0.014, 0.022, 2, 0.006), black)); handle.position.set(0, 0.232, 0); g.add(handle);
+  const aerial = grp(g, 0.145, 0.205, -0.035); aerial.userData.noBatch = true;
+  rest(cyl(0.009, 0.009, 0.012, trim, 0, 0.006, 0, aerial, 8));   /* the swivel */
+  [0.0055, 0.0045, 0.0037, 0.003].forEach((r0, i) => rest(cyl(r0, r0, 0.1, trim, 0, 0.06 + i * 0.095, 0, aerial, 8)));
+  { const tip = rest(new THREE.Mesh(new THREE.SphereGeometry(0.006, 10, 8), trim)); tip.position.set(0, 0.395, 0); aerial.add(tip); }
+  aerial.scale.y = 0.35;
+  g.userData = { knob, dial, aerial, needle }; g.userData.noBatch = true; return g;
+}
 export function tins(n = 6, seed = 3) { const g = grp(), r = rng(seed), cols = [0xc84a3a, 0x3a7a4a, 0xd8b030, 0x4a6aa8]; for (let i = 0; i < n; i++) cyl(0.045, 0.045, 0.1, solid(cols[i % 4], 0.5, 0.3), (i % 3) * 0.1 - 0.1, 0.05 + Math.floor(i / 3) * 0.1, (r() - 0.5) * 0.04, g, 8); return g; }
 export function bread() { const g = grp(); for (let i = 0; i < 3; i++) box(0.26, 0.14, 0.14, solid(0xd0a060, 0.95), 0, 0.07 + i * 0.145, 0, g).rotation.y = i * 0.2; return g; }
 export function candle() { const g = grp(); cyl(0.02, 0.02, 0.14, solid(0xf0e8d0, 0.9), 0, 0.07, 0, g, 6); const f = candleFlame({ seed: 3 }); f.position.y = 0.14; g.add(f); return g; }   /* a real flame (engine/flame.js); it was a yellow ball */
@@ -173,10 +212,41 @@ export function fallenTree({ len = 7.5, seed = 1 } = {}) {   /* a big tree on it
   const r = rng(seed), g = grp(), bark = barkMat();
   /* the engine's tree laid on its side: a real trunk and limbs, its crown torn thin (it was a plain log with sticks and green balls) */
   const t = makeTree({ kind: 'broad', h: len * 1.25, seed: seed + 11, bare: true, spread: 0.75 }); t.rotation.z = -PI / 2; t.position.set(-len / 2, 0.55, 0); g.add(t);
-  const root = cyl(1.5, 1.4, 0.45, solid(0x5e4630, 1), -len / 2 - 0.2, 1.5, 0, g, 14); root.rotation.z = PI / 2; mesh(new THREE.SphereGeometry(1.2, 10, 8), solid(0x533a26, 1), -len / 2 - 0.5, 1.4, 0, g).scale.set(0.35, 1, 1);
-  for (let i = 0; i < 11; i++) { const a = r() * PI * 2, rr = cyl(0.05, 0.12, 1.2 + r() * 0.5, bark, -len / 2 - 0.5, 1.5 + Math.cos(a) * 1.0, Math.sin(a) * 1.0, g, 6); rr.rotation.set(Math.sin(a) * 1.2, 0, PI / 2 + Math.cos(a) * 0.6); }
-  /* clods of wet earth still clinging to the root plate: the tree look shakes them loose and they drop to the ground (userData.clods; each has its .top and .bottom height) */
-  const soil = solid(0x4a3422, 1); g.userData.clods = [[-0.35, 0.5], [0.2, -0.6], [-0.1, 0.9], [0.4, 0.2]].map(([dy, dz]) => { const c = mesh(new THREE.IcosahedronGeometry(0.11, 0), soil, -len / 2 - 0.47, 1.45 + dy, dz, g); c.userData.top = c.position.y; c.userData.bottom = 0.08; return c; });
+  /* the root plate (review, 13 December 2026: it was a flat brown disc with a few sticks): a torn, lumpy mass of wet earth standing on edge, thicker at
+     the bottom, with roots of every size coming out of its face and rim, and the dark pit it was pulled from beside it */
+  const RX = -len / 2 - 0.35, RY = 1.42;
+  const pg = new THREE.IcosahedronGeometry(1.45, 4), pp = pg.attributes.position, v = new THREE.Vector3(), cols = [], cA = new THREE.Color(0x3e2b1c), cB = new THREE.Color(0x6a4a30), cC = new THREE.Color(0x7d5232);
+  for (let i = 0; i < pp.count; i++) {
+    v.fromBufferAttribute(pp, i); const u = v.clone().normalize();
+    const n = 0.86 + 0.1 * Math.sin(u.y * 5.3 + seed) * Math.cos(u.z * 4.1) + 0.06 * Math.sin(u.z * 11.7 + u.y * 7.3) + 0.04 * Math.cos(u.y * 17.1 - u.z * 13.3);
+    v.copy(u).multiplyScalar(1.45 * n); v.x *= 0.3 + 0.12 * Math.max(0, -u.y); if (v.y < -1.38) v.y = -1.38;   /* a plate, thicker low down, flat where it meets the lane */
+    pp.setXYZ(i, v.x, v.y, v.z);
+    const m = 0.5 + 0.5 * Math.sin(u.y * 9.1 + u.z * 6.7); cols.push(...cA.clone().lerp(m > 0.8 ? cC : cB, m * 0.8).toArray());
+  }
+  pg.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3)); pg.computeVertexNormals();
+  const plate = new THREE.Mesh(pg, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true })); plate.position.set(RX, RY, 0); g.add(plate); plate.castShadow = true;
+  const rootMat = new THREE.MeshStandardMaterial({ color: 0x5a4330, roughness: 0.95 });
+  const rootOut = (len0, r0, from, dir) => { const L = len0, c = new THREE.Mesh(new THREE.CylinderGeometry(r0 * 0.25, r0, L, 6, 3), rootMat); const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize()); c.quaternion.copy(q); c.position.copy(from).addScaledVector(dir.clone().normalize(), L / 2); g.add(c); };
+  /* roots (13 December 2026: long straight spikes all round made it a sea urchin): most of a root plate's roots are torn off short at its face and
+     rim; a few thick ones trail from the bottom edge back into the pit, and thin ones hang down from the rim */
+  const bent = (pts, r0) => { const c = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 10, r0, 6, false), rootMat); g.add(c); return c; };
+  for (let i = 0; i < 16; i++) {   /* thin roots from the rim, curling back towards the trunk and drooping */
+    const a = (i / 16) * PI * 2 + r() * 0.3; if (Math.sin(a) < -0.6) continue;
+    const rr = 1.1 + r() * 0.1, y0 = RY + Math.sin(a) * rr, z0 = Math.cos(a) * rr, L = 0.25 + r() * 0.35;
+    bent([new THREE.Vector3(RX + 0.05, y0, z0), new THREE.Vector3(RX + 0.1 + L * 0.3, y0 + Math.sin(a) * L * 0.35 - L * 0.2, z0 + Math.cos(a) * L * 0.35), new THREE.Vector3(RX + 0.15 + L * 0.6, y0 + Math.sin(a) * L * 0.4 - L * 0.55, z0 + Math.cos(a) * L * 0.45)], 0.012 + r() * 0.012);
+  }
+  for (let i = 0; i < 4; i++) {   /* thick main roots torn from the bottom edge, running down into the pit */
+    const z0 = (i - 1.5) * 0.45 + (r() - 0.5) * 0.15, y0 = RY - 1.05 - r() * 0.15;
+    bent([new THREE.Vector3(RX - 0.15, y0 + 0.1, z0), new THREE.Vector3(RX - 0.5, y0 - 0.15, z0 * 1.1), new THREE.Vector3(RX - 0.85 - r() * 0.3, 0.06, z0 * 1.2)], 0.05 + r() * 0.03);
+  }
+  for (let i = 0; i < 18; i++) {   /* broken root ends in the face, short and pointing a little down */
+    const a = r() * PI * 2, rr = Math.sqrt(r()) * 1.0, from = new THREE.Vector3(RX - 0.3, RY + Math.sin(a) * rr * 0.9, Math.cos(a) * rr);
+    rootOut(0.06 + r() * 0.16, 0.015 + r() * 0.03, from, new THREE.Vector3(-1, -0.25 + (r() - 0.5) * 0.4, (r() - 0.5) * 0.4));
+  }
+  for (let i = 0; i < 6; i++) { const st = new THREE.Mesh(new THREE.DodecahedronGeometry(0.06 + r() * 0.07, 0), solid(0x8a8478, 0.9)); st.position.set(RX - 0.32 - r() * 0.1, RY - 0.4 + r() * 1.2, (r() - 0.5) * 1.8); g.add(st); }   /* stones in the earth */
+  const pit = new THREE.Mesh(new THREE.CircleGeometry(1.0, 20), solid(0x2e2016, 1)); pit.rotation.x = -PI / 2; pit.scale.set(0.75, 1.35, 1); pit.position.set(RX - 0.95, 0.025, 0); g.add(pit);   /* the hole it came out of */
+  /* clods of wet earth still clinging to the root face: the tree look shakes them loose and they drop to the ground (userData.clods; each has its .top and .bottom height) */
+  const soil = solid(0x4a3422, 1); g.userData.clods = [[-0.35, 0.5], [0.2, -0.6], [-0.1, 0.9], [0.4, 0.2]].map(([dy, dz]) => { const c = mesh(new THREE.IcosahedronGeometry(0.12, 0), soil, RX - 0.36, RY + dy, dz, g); c.userData.top = c.position.y; c.userData.x0 = c.position.x; c.userData.bottom = 0.08; return c; });
   return g;
 }
 export function cutLogs({ seed = 1 } = {}) { const r = rng(seed), g = grp(), M = solid(0x6a4c33, 1), E = solid(0xc8a070, 1); for (let i = 0; i < 6; i++) { const L = 0.7 + r() * 0.5, c = cyl(0.5 - i * 0.03, 0.52 - i * 0.03, L, M, (r() - 0.5) * 2, 0.45, i * 0.8 - 2, g, 10); c.rotation.z = PI / 2; c.rotation.y = r() * 0.6; mesh(new THREE.CircleGeometry(0.48, 10), E, c.position.x + L / 2 + 0.01, 0.45, c.position.z, g).rotation.y = PI / 2; } return g; }

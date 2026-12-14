@@ -6,7 +6,9 @@
                                     within `gap` metres of it (default 12 mm: a rug laid 8 mm over a floor), and overlap by at least 30 cm²
      settleFights(root)          gives the smaller face of each pair (the rug, the frame, the patch of light) a polygon offset, so it is always
                                     drawn over the other; its material is copied first, so nothing else that shares it changes
-   Only faces square to the world's axes are compared (floors, rugs, walls, door frames, boards), which is where this happens. Skinned people,
+   Faces at any angle are compared (owner, 13 December 2026: "check your model or scene for z-fighting"): until then only faces square to the
+   world's axes were, so a rug, a building or a roof patch set at an angle was never checked. Faces count as one plane when their normals agree
+   to about half a degree. engine/flicker.js finds what this cannot (people, films, anything drawn at run time) from real renders. Skinned people,
    glows (additive), sprites and anything marked userData.noAudit are left out; a face already given a polygon offset counts as settled. */
 import * as THREE from 'three';
 
@@ -19,31 +21,38 @@ const skip = (o) => {
   return !m || m.isSpriteMaterial || m.blending === THREE.AdditiveBlending || m.colorWrite === false;
 };
 const offset = (o) => { const m = Array.isArray(o.material) ? o.material[0] : o.material; return m && m.polygonOffset ? m.polygonOffsetUnits : 0; };   /* the step a face is drawn at: two faces at different steps are settled */
-/* the flat, axis-square faces of one mesh, as rectangles in their plane: [{ k (axis), s (+1/-1), c (plane), u0, u1, v0, v1, area }] */
-function facesOf(o) {
+/* the flat faces of one mesh, grouped by plane, as rectangles in that plane: [{ k (normal key), n (unit normal), c (plane: n . p), u0, u1, v0, v1, area }]
+   The normal is rounded (1/120 per component) so faces of one rotated object, and of two objects turned alike, share a key; each key has one fixed u, v basis. */
+const BASIS = new Map();
+function basisOf(key, n) {
+  let b = BASIS.get(key); if (b) return b;
+  const up = Math.abs(n.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
+  const u = new THREE.Vector3().crossVectors(up, n).normalize(), v = new THREE.Vector3().crossVectors(n, u);
+  BASIS.set(key, (b = { n: n.clone(), u, v })); return b;
+}
+function facesOf(o, minArea = 0.003) {
   const g = o.geometry, pos = g && g.attributes.position;
   if (!pos) return [];
   const idx = g.index, n = idx ? idx.count : pos.count;
   if (n / 3 > 6000) return [];
-  const map = new Map(), mw = o.matrixWorld;
+  const map = new Map(), mw = o.matrixWorld, Q = 120;
   for (let t = 0; t < n; t += 3) {
     const i0 = idx ? idx.getX(t) : t, i1 = idx ? idx.getX(t + 1) : t + 1, i2 = idx ? idx.getX(t + 2) : t + 2;
     _a.fromBufferAttribute(pos, i0).applyMatrix4(mw); _b.fromBufferAttribute(pos, i1).applyMatrix4(mw); _c.fromBufferAttribute(pos, i2).applyMatrix4(mw);
     _n.crossVectors(_e1.subVectors(_b, _a), _e2.subVectors(_c, _a));
     const L = _n.length(); if (L < 1e-7) continue; _n.divideScalar(L);
-    let k = -1; for (let j = 0; j < 3; j++) if (Math.abs(_n.getComponent(j)) > 0.999) k = j;
-    if (k < 0) continue;
-    const s = Math.sign(_n.getComponent(k)), c = (_a.getComponent(k) + _b.getComponent(k) + _c.getComponent(k)) / 3, u = (k + 1) % 3, v = (k + 2) % 3;
-    const key = k + ':' + s + ':' + Math.round(c * 2000);
+    const k = Math.round(_n.x * Q) + ',' + Math.round(_n.y * Q) + ',' + Math.round(_n.z * Q);
+    const B = basisOf(k, _n), c = (_a.dot(B.n) + _b.dot(B.n) + _c.dot(B.n)) / 3;
+    const key = k + ':' + Math.round(c * 2000);
     let r = map.get(key);
-    if (!r) map.set(key, (r = { k, s, c, u0: Infinity, u1: -Infinity, v0: Infinity, v1: -Infinity, area: 0 }));
-    for (const p of [_a, _b, _c]) { const pu = p.getComponent(u), pv = p.getComponent(v); r.u0 = Math.min(r.u0, pu); r.u1 = Math.max(r.u1, pu); r.v0 = Math.min(r.v0, pv); r.v1 = Math.max(r.v1, pv); }
+    if (!r) map.set(key, (r = { k, n: B.n, B, c, u0: Infinity, u1: -Infinity, v0: Infinity, v1: -Infinity, area: 0 }));
+    for (const p of [_a, _b, _c]) { const pu = p.dot(B.u), pv = p.dot(B.v); r.u0 = Math.min(r.u0, pu); r.u1 = Math.max(r.u1, pu); r.v0 = Math.min(r.v0, pv); r.v1 = Math.max(r.v1, pv); }
     r.area += L / 2;
   }
-  return [...map.values()];
+  return [...map.values()].filter((r) => r.area >= minArea);   /* a curved surface makes one group per triangle, each too small to matter */
 }
 const nameOf = (o) => { for (let p = o; p; p = p.parent) if (p.name && !/^(Scene|Group|Object3D)$/.test(p.name)) return p.name; return o.geometry.type; };
-function collect(root) {   /* every flat, axis-square face of the place, measured once */
+function collect(root) {   /* every flat face of the place, measured once */
   root.updateMatrixWorld(true);
   const all = [];
   root.traverse((o) => { if (skip(o)) return; for (const f of facesOf(o)) all.push({ ...f, o }); });
@@ -51,7 +60,7 @@ function collect(root) {   /* every flat, axis-square face of the place, measure
 }
 export function findFights(root, { gap = 0.012, minArea = 0.003 } = {}, all = collect(root)) {
   const groups = new Map();
-  for (const f of all) { const key = f.k + ':' + f.s; (groups.get(key) || groups.set(key, []).get(key)).push(f); }
+  for (const f of all) { const key = f.k; (groups.get(key) || groups.set(key, []).get(key)).push(f); }
   const out = [], seen = new Set();
   for (const list of groups.values()) {
     list.sort((p, q) => p.c - q.c);
@@ -62,8 +71,9 @@ export function findFights(root, { gap = 0.012, minArea = 0.003 } = {}, all = co
       if (du <= 0.01 || dv <= 0.01 || du * dv < minArea) continue;
       const key = A.o.uuid < B.o.uuid ? A.o.uuid + B.o.uuid : B.o.uuid + A.o.uuid;
       if (seen.has(key)) continue; seen.add(key);
-      const at = [0, 0, 0]; at[A.k] = A.c; at[(A.k + 1) % 3] = (Math.max(A.u0, B.u0) + Math.min(A.u1, B.u1)) / 2; at[(A.k + 2) % 3] = (Math.max(A.v0, B.v0) + Math.min(A.v1, B.v1)) / 2;
-      out.push({ a: A, b: B, gap: B.c - A.c, area: du * dv, axis: AX[A.k], at });
+      const P = A.B.n.clone().multiplyScalar(A.c).addScaledVector(A.B.u, (Math.max(A.u0, B.u0) + Math.min(A.u1, B.u1)) / 2).addScaledVector(A.B.v, (Math.max(A.v0, B.v0) + Math.min(A.v1, B.v1)) / 2);
+      const ax = AX.find((x, i) => Math.abs(A.n.getComponent(i)) > 0.999);
+      out.push({ a: A, b: B, gap: B.c - A.c, area: du * dv, axis: ax ? ax + ' = ' + (P[ax]).toFixed(3) : 'facing ' + A.n.toArray().map((v) => v.toFixed(2)).join(', '), at: P.toArray() });
     }
   }
   return out;
@@ -83,7 +93,7 @@ export function settleFights(root, opts) {
     if (!fights.length) break;
     const under = new Map();   /* outer mesh -> the inner meshes it must sit over */
     for (const f of fights) {
-      const A = f.a, B = f.b, outerB = B.c * B.s > A.c * A.s + 1e-6 || (Math.abs(B.c * B.s - A.c * A.s) <= 1e-6 && B.area < A.area);
+      const A = f.a, B = f.b, outerB = B.c > A.c + 1e-6 || (Math.abs(B.c - A.c) <= 1e-6 && B.area < A.area);   /* c is measured along the way the faces look */
       const [inner, outer] = outerB ? [A.o, B.o] : [B.o, A.o];
       (under.get(outer) || under.set(outer, new Set()).get(outer)).add(inner);
     }
@@ -113,5 +123,5 @@ export function settleFights(root, opts) {
 }
 /* for the place audit: one line per pair still fighting */
 export function fightLines(root, opts) {
-  return findFights(root, opts).map((f) => `depth fight: ${nameOf(f.a.o)} and ${nameOf(f.b.o)} lie ${(f.gap * 1000).toFixed(1)} mm apart in one plane (${f.axis} = ${f.a.c.toFixed(3)}), overlapping ${(f.area * 10000).toFixed(0)} cm² at (${f.at.map((v) => v.toFixed(2)).join(', ')}): they flicker as the camera moves`);
+  return findFights(root, opts).map((f) => `depth fight: ${nameOf(f.a.o)} and ${nameOf(f.b.o)} lie ${(f.gap * 1000).toFixed(1)} mm apart in one plane (${f.axis}), overlapping ${(f.area * 10000).toFixed(0)} cm² at (${f.at.map((v) => v.toFixed(2)).join(', ')}): they flicker as the camera moves`);
 }

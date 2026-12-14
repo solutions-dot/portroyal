@@ -21,6 +21,8 @@
      watch    stand and look toward spec.at with small shifts of weight and stance, and an odd reaction (spec.react: ['Clap', 'Point']).
      errand   walk from spec.from to spec.to carrying something (spec.walk, e.g. 'CarryBagWalk'), wait, and walk back. With spec.drop they put it
               down at spec.to and fetch another at spec.from; spec.put(n) lets the game leave what they put down on the ground.
+              spec.arc (metres): they turn round by walking a half circle of that radius, to the free side (spec.arcToward [x, z]: a point on the side
+              to try first), not on the spot (a pushed barrow).
               spec.hand ({ start, step, land, end }, from engine/carryload.js) moves the load with the bend itself: it goes down between the hands and stays on the
               ground, or is lifted from the ground between the hands, so a load is never switched on or off in mid-air (owner, 28 November 2026).
      play     a child running, stopping for joy and chasing (spec.chase: another child) in spec.area, slower near the player.
@@ -238,8 +240,20 @@ export function createAmbient(opts = {}) {
     const a = n.amb; a.goal = g; a.route = route || routeTo(n, g); if (!a.route) { a.goal = null; return false; }
     { let L = 0, px = n.x, pz = n.z; for (const [x, z] of a.route) { L += Math.hypot(x - px, z - pz); px = x; pz = z; } if (L < 0.4) { a.route = null; a.goal = null; return false; } }   /* a trip of a step or less is not a walk: no walking clip for it (a girl in New Nanny Town walked in place, sent to where she stood, 30 November 2026) */
     a.running = run; a.st = 'walk'; a.blockedT = 0; a.waitT = 0;
-    const want = Math.atan2(a.route[0][0] - n.x, a.route[0][1] - n.z); if (n.m && Math.abs(wrap(want - n.m.rotation.y)) > 2.0 && !onKeepOff(keepOff(), n.x, n.z, a.r)) { const r0 = a.route, g0 = a.goal; stand(n); a.route = r0; a.goal = g0; a.st = 'turn'; a.turnTo = want; a.turnT = 0; a.glance = { yaw: want, t: 1.4 };   /* stand() clears the route, so it is kept across it (the walk after the turn had nowhere to go); the head leads the turn */ return true; }   /* turn round on the spot first: no backwards walk */
+    const want = Math.atan2(a.route[0][0] - n.x, a.route[0][1] - n.z);
+    if (n.m && a.spec.arc && Math.abs(wrap(want - n.m.rotation.y)) > 2.0) { const arc = arcRound(n, a.spec.arc, a.route[a.route.length - 1], a.spec.arcToward); if (arc) { a.route = arc; a.turnTo = undefined; a.walking = true; play(n, walkClip(n)); return true; } }   /* spec.arc (metres): someone pushing a thing (a barrow) walks round in a half circle, never turning it on the spot (owner, 13 December 2026: "the turn he does to turn around with it is awkward") */
+    if (n.m && Math.abs(wrap(want - n.m.rotation.y)) > 2.0 && !onKeepOff(keepOff(), n.x, n.z, a.r)) { const r0 = a.route, g0 = a.goal; stand(n); a.route = r0; a.goal = g0; a.st = 'turn'; a.turnTo = want; a.turnT = 0; a.glance = { yaw: want, t: 1.4 };   /* stand() clears the route, so it is kept across it (the walk after the turn had nowhere to go); the head leads the turn */ return true; }   /* turn round on the spot first: no backwards walk */
     a.turnTo = undefined; a.walking = true; play(n, walkClip(n)); return true;
+  }
+  /* a half circle of radius R from where n stands, turning to whichever side is free, then straight on to g: [[x, z], ...], or null (no room) */
+  function arcRound(n, R, g, toward) {   /* toward [x, z]: a point on the side to turn to first (ground the walls do not cover, such as a bank's step) */
+    const ry = n.m.rotation.y, fx = Math.sin(ry), fz = Math.cos(ry), first = toward && ((toward[0] - n.x) * fz - (toward[1] - n.z) * fx) < 0 ? -1 : 1;
+    for (const RR of [R, R * 0.7]) for (const sd of [first, -first]) { const R = RR, sx = fz * sd, sz = -fx * sd, cx = n.x + sx * R, cz = n.z + sz * R, pts = [];   /* the wide half circle, else a tighter one */
+      for (let k = 1; k <= 6; k++) { const t = (k / 6) * Math.PI; pts.push([cx - sx * R * Math.cos(t) + fx * R * Math.sin(t), cz - sz * R * Math.cos(t) + fz * R * Math.sin(t)]); }
+      const all = [[n.x, n.z], ...pts]; let ok = pts.every(([x, z]) => solidFree(x, z, n.amb.r * 0.8));
+      for (let i = 1; ok && i < all.length; i++) ok = lineFree(all[i - 1], all[i], n.amb.r * 0.8 - 0.04);
+      if (ok && lineFree(pts[pts.length - 1], g, n.amb.r * 0.8 - 0.04)) return [...pts, g.slice()]; }
+    return null;
   }
   /* one frame of walking along the route: slow on sharp turns, yield to the right, wait, then find another way */
   function walkStep(n, dt) {
@@ -397,7 +411,10 @@ export function createAmbient(opts = {}) {
   function lookWant(n) {
     const a = n.amb, m = n.m; if (!m) return [0, 0]; const ry = m.rotation.y, rel = (x, z) => wrap(Math.atan2(x - n.x, z - n.z) - ry);
     if (a.spec.carrying && /^CarryHead/.test(a.spec.idle || '')) return [0, 0];
-    if (W.watchTarget && a.kind === 'watch' && a.spec.at) return [rel(...a.spec.at), 0];
+    if (W.watchTarget && a.kind === 'watch' && a.spec.at) return [rel(...a.spec.at), -(W.watchUp || 0)];
+    /* W.watchUp (radians, up): everyone watching looks up into the sky together, for a sound overhead (13 December 2026, Star Ariel's empty sky:
+       "Everyone looks up at every engine sound" showed nobody looking up). A turn of the head about its side axis; negative is up. */
+    if (W.watchUp && a.kind === 'watch') return [a.spec.at ? rel(...a.spec.at) : 0, -W.watchUp];
     const dp = Math.hypot(W.px - n.x, W.pz - n.z);
     if (W.talking === n) return [rel(W.px, W.pz), -0.05];
     if (dp < O.look && Math.abs(rel(W.px, W.pz)) < 1.9 && ((a.pT + a.pOff) % 9 < 3.5 || !a.g)) return [rel(W.px, W.pz), -0.05];   /* the player who comes near; in a group, a look now and then, then back to the talk */
@@ -421,7 +438,7 @@ export function createAmbient(opts = {}) {
   function headTick(n, dt, tracking) {
     const a = n.amb, b = bonesOf(n.m); if (!b.neck && !b.head) return; a.pT = tracking && Math.hypot(W.px - n.x, W.pz - n.z) < O.look ? a.pT + dt : 0; let [yaw, pitch] = tracking ? lookWant(n) : [0, 0];
     if (!Number.isFinite(yaw)) yaw = 0; if (!Number.isFinite(pitch)) pitch = 0; if (!Number.isFinite(a.look)) a.look = 0; if (!Number.isFinite(a.lookP)) a.lookP = 0;   /* a look at a point that is not there (the player before the game sets them, a lone sitter with no mate) once gave NaN and the head vanished (Windrush) */
-    if (Math.abs(yaw) > 1.9) yaw = 0; yaw = Math.max(-O.lookYaw, Math.min(O.lookYaw, yaw)); pitch = Math.max(-O.lookPitch, Math.min(O.lookPitch, pitch));
+    if (Math.abs(yaw) > 1.9) yaw = 0; yaw = Math.max(-O.lookYaw, Math.min(O.lookYaw, yaw)); pitch = Math.max(-Math.max(O.lookPitch, Math.min(0.6, W.watchUp || 0)), Math.min(O.lookPitch, pitch));
     const k = Math.min(1, dt * 3), lim = dt * 3.5; a.look += Math.max(-lim, Math.min(lim, (yaw - a.look) * k)); a.lookP += (pitch - a.lookP) * k;   /* at most 200 degrees a second: a look that swaps sides (the player passing behind) turned the head faster than a person does */
     let nod = 0; if (a.nod > 0) { a.nod = Math.max(0, a.nod - dt); nod = Math.sin((0.7 - a.nod) / 0.7 * Math.PI * 2) * 0.12 * (a.nod > 0 ? 1 : 0); }
     const ry = n.m.rotation.y; _ax.set(Math.cos(ry), 0, -Math.sin(ry));   /* the body's side axis: a turn about it nods */
@@ -443,9 +460,10 @@ export function createAmbient(opts = {}) {
   /* ---------- detail by distance (phones) ---------- */
   function levels() {
     const list = people.map((n) => [Math.hypot(W.px - n.x, W.pz - n.z), n]).sort((p, q) => p[0] - q[0]); let full = 0;
-    for (const [d, n] of list) { const a = n.amb; if (a.pin) { a.level = 0; a.dist = d; if (n.lo) n.lo.visible = false; continue; }   /* pinned: the game choreographs this person (a title or film walker): always full detail, every frame, never swapped for the light copy, and the game alone says when they show */
+    for (const [d, n] of list) { const a = n.amb; if (a.pin) { a.level = 0; a.dist = d; if (n.lo) n.lo.visible = false; const w = n.m && n.m.userData && n.m.userData.musket; if (w && w.mesh) w.mesh.visible = !!n.m.visible; continue; }   /* pinned: the game choreographs this person (a title or film walker): always full detail, every frame, never swapped for the light copy, and the game alone says when they show */
       let lv = d < O.full && full < O.maxFull ? 0 : d < O.mid ? 1 : d < O.cull ? 2 : 3; if (lv === 0) full++; a.level = lv; a.dist = d;
-      const lo = n.lo && lv >= 2 && d >= O.far; if (n.lo) { n.lo.visible = lo && lv < 3 && !a.gone; } if (n.m && (a.ownVis || lv === 3 || a.gone || n.lo)) { a.ownVis = true; n.m.visible = lv < 3 && !lo && !a.gone; } }
+      const lo = n.lo && lv >= 2 && d >= O.far; if (n.lo) { n.lo.visible = lo && lv < 3 && !a.gone; } if (n.m && (a.ownVis || lv === 3 || a.gone || n.lo)) { a.ownVis = true; n.m.visible = lv < 3 && !lo && !a.gone; }
+        for (const b of [n.m, n.lo]) { const w = b && b.userData && b.userData.musket; if (w && w.mesh) w.mesh.visible = !!b.visible; } }   /* a musket is its own object in the scene, not a child of the body: it goes and comes with the body that holds it (Kemp's Hill, 13 December 2026: far French columns showed as muskets standing on the road with no men) */
   }
   /* in a sad scene, some lively people go away, only while nobody can see them go */
   function seen(n) { const v = W.view; if (!v) return Math.hypot(W.px - n.x, W.pz - n.z) < 30; const dx = n.x - v.x, dz = n.z - v.z, L = Math.hypot(dx, dz) || 1; return L < 40 && (dx * -Math.sin(v.yaw) + dz * -Math.cos(v.yaw)) / L > 0.2; }

@@ -166,6 +166,44 @@ test('Rose Hall window uses world Z for facing and world Y for obstruction', t =
   assert.equal(clicks, 1);
 });
 
+test('while Automatic Look is on, the Look button keeps out of sight until the look has had time to start by itself', t => {
+  let now = 0;
+  t.mock.method(performance, 'now', () => now);
+  const old = globalThis.document;
+  t.after(() => { if (old === undefined) delete globalThis.document; else globalThis.document = old; });
+  globalThis.document = { querySelectorAll: () => [], body: { matches: () => false } };
+  const camera = new PerspectiveCamera(), scene = new Scene();
+  camera.position.set(6.8, 1.58, -5.2);
+  const cls = new Set(), classList = { toggle: (c, on) => { if (on) cls.add(c); else cls.delete(c); }, remove: (c) => cls.delete(c) };
+  const zemi = { at: [6.8, -5.2], view: { p: [7.3, 1.05, -5.6], look: [10.3, 0.42, -4.2] } };
+  const player = { x: 6.8, z: -5.2, yaw: Math.PI / 2, pitch: 0 };   // facing away, so it cannot start by itself
+  const button = { textContent: 'Look inside', getClientRects: () => [1], click: () => {}, classList };
+  for (; now <= 1500; now += 100) autoLook(player, camera, scene, button, zemi, 'zemi-wait', zemi.at);
+  assert.ok(cls.has('auto-wait'), 'hidden at first: the goal says what to look at');
+  for (; now <= 2600; now += 100) autoLook(player, camera, scene, button, zemi, 'zemi-wait', zemi.at);
+  assert.ok(!cls.has('auto-wait'), 'it comes back as the manual way when the look has not started');
+  button.textContent = 'Pick up the hat';
+  autoLook(player, camera, scene, button, zemi, 'hat', zemi.at);
+  assert.ok(!cls.has('auto-wait'), 'a button that is not a Look always shows');
+});
+
+test('a Look button reused for something else without another autoLook call loses its hidden class when its words change', t => {
+  let now = 0;
+  t.mock.method(performance, 'now', () => now);
+  const old = globalThis.document, oldMO = globalThis.MutationObserver;
+  t.after(() => { if (old === undefined) delete globalThis.document; else globalThis.document = old; globalThis.MutationObserver = oldMO; });
+  globalThis.document = { querySelectorAll: () => [], body: { matches: () => false } };
+  let fire = null; globalThis.MutationObserver = class { constructor(cb) { fire = cb; } observe() {} };
+  const camera = new PerspectiveCamera(), scene = new Scene(); camera.position.set(6.8, 1.58, -5.2);
+  const cls = new Set(), classList = { toggle: (c, on) => { if (on) cls.add(c); else cls.delete(c); }, remove: (c) => cls.delete(c) };
+  const zemi = { at: [6.8, -5.2], view: { p: [7.3, 1.05, -5.6], look: [10.3, 0.42, -4.2] } };
+  const button = { textContent: 'Look inside', getClientRects: () => [1], click: () => {}, classList };
+  autoLook({ x: 6.8, z: -5.2, yaw: Math.PI / 2, pitch: 0 }, camera, scene, button, zemi, 'zemi-reuse', zemi.at);
+  assert.ok(cls.has('auto-wait'));
+  button.textContent = 'Go back to the street'; fire();   /* the game repurposes the button and never calls autoLook for it */
+  assert.ok(!cls.has('auto-wait'), 'an exit never inherits the hidden Look class');
+});
+
 test('a Look with only a stand spot aims at its close-up, so facing away does not fire it', t => {
   let now = 0, clicks = 0;
   t.mock.method(performance, 'now', () => now);
@@ -296,6 +334,33 @@ test('the triangle grid for big meshes finds the same hits as three.js, much fas
   const t0 = performance.now();
   for (let i = 0; i < 90; i++) firstHit(new Vector3(i * .1 - 4, 1.5, 0), new Vector3(0, 0, 1), 2.5, scene, [ground]);
   assert.ok(performance.now() - t0 < 60, 'ninety short rays in ' + (performance.now() - t0).toFixed(1) + ' ms');
+});
+
+test('the talk camera steps aside from a person standing between you and the speaker, and never into a body', async () => {
+  const { SkinnedMesh, Skeleton, Bone, BufferGeometry, Vector3 } = await import('three');
+  const { sightSpot } = await import('../engine/composition.js');
+  const scene = new Scene(), root = new Bone(), top = new Bone();
+  root.position.set(0, 0, -1.2); top.position.set(0, 1.7, 0); root.add(top);   // a bystander 1.2 m in front of you, on the line to the speaker
+  const body = new SkinnedMesh(new BufferGeometry(), new MeshStandardMaterial()); body.add(root); body.bind(new Skeleton([root, top]));
+  scene.add(body); scene.updateMatrixWorld(true);
+  const eye = new Vector3(0, 1.6, 0), head = { x: 0, y: 1.6, z: -2.6 };
+  const off = sightSpot(scene, eye, head);
+  assert.ok(off.length() > .2, 'the camera steps to see past the bystander');
+  scene.remove(body);
+  assert.equal(sightSpot(scene, eye, head).length(), 0, 'with nobody in the way the camera stays at your eye');
+});
+
+test('a second speaker standing right beside you is not swung to: the view stays on the person you tapped', async () => {
+  const { setTalkFocus, FOCUS_NEAR } = await import('../engine/talk-cam.js');
+  const T = createTalkCam(), state = { yaw: 0, pitch: 0 }, eye = { x: 0, y: 1.6, z: 0 }, tapped = { x: 0, y: 1.6, z: -2 };
+  T.begin(); setTalkFocus({ x: .5, y: 0, z: -.2, rotation: { y: Math.PI } });
+  assert.ok(Math.hypot(.5, .2) < FOCUS_NEAR);
+  for (let i = 0; i < 120; i++) T.step(state, eye, tapped, 1 / 60);
+  assert.ok(Math.abs(state.yaw) < .05, 'the view holds the person you tapped, not the side of the near head');
+  setTalkFocus({ x: 1.5, y: 0, z: -1.5, rotation: { y: 0 } });   // facing you
+  for (let i = 0; i < 120; i++) T.step(state, eye, tapped, 1 / 60);
+  assert.ok(Math.abs(state.yaw) > .2, 'a speaker at talking distance is still turned to');
+  setTalkFocus(null); T.end();
 });
 
 test('the ray helper leaves a one-draw batch alone: its points are freed once drawn (found by Watch mode, 13 December 2026)', async () => {

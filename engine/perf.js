@@ -12,7 +12,7 @@ import { JOIN_STATS } from './joinbody.js';
 import { lodTick, LOD_STATS } from './lod.js';
 
 /* the camera each game draws with (engine/preload.js runs heavy work only while it is still) */
-export const VIEW = { camera: null };
+export const VIEW = { camera: null, scene: null, renderer: null };   /* the last whole scene drawn and its camera (engine/flicker.js draws it again) */
 export const PERF = { pr: 1, ms: 16, fps: 60, calls: 0, tris: 0, drops: 0, rises: 0 };
 export const isPhone = () => (typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches) || Math.min(innerWidth, innerHeight) < 600;
 
@@ -20,7 +20,7 @@ export function tunePixels(renderer, { phone = isPhone(), phoneMax = 1.5, max = 
   const dpr = devicePixelRatio || 1, top = Math.min(dpr, phone ? phoneMax : max), low = Math.min(top, floor);
   let pr = top, avg = 16, last = 0, t0 = 0, since = 0, good = 0, dropAt = -1e9; renderer.setPixelRatio(pr); PERF.pr = pr;
   const set = (v) => { pr = Math.round(v * 100) / 100; renderer.setPixelRatio(pr); PERF.pr = pr; };
-  { const r0 = renderer.render.bind(renderer); renderer.render = (sc, c) => { if (globalThis.__noDraw) { if (sc && sc.isScene) VIEW.camera = c; return; }   /* the Watch run checker (tools/film/watch.mjs) keeps one picture in many and asks for the frames between not to be drawn; never set in play */ if (sc && sc.isScene) lodTick(c, renderer.info.render.frame); r0(sc, c); if (sc && sc.isScene) VIEW.camera = c; }; }   /* lodTick: far bodies drawn from fewer triangles (engine/lod.js), once a frame */
+  { const r0 = renderer.render.bind(renderer); renderer.render = (sc, c) => { if (globalThis.__noDraw) { if (sc && sc.isScene) VIEW.camera = c; return; }   /* the Watch run checker (tools/film/watch.mjs) keeps one picture in many and asks for the frames between not to be drawn; never set in play */ if (sc && sc.isScene) lodTick(c, renderer.info.render.frame); r0(sc, c); if (sc && sc.isScene) { VIEW.camera = c; VIEW.scene = sc; VIEW.renderer = renderer; } }; }   /* lodTick: far bodies drawn from fewer triangles (engine/lod.js), once a frame */
   const hud = typeof location !== 'undefined' && /[?&]perf\b/.test(location.search) ? readout(renderer) : null;
   function step(now) {
     requestAnimationFrame(step);

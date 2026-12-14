@@ -15,6 +15,7 @@ import * as W from "./world.js";
 import { TASKS } from "./steps.js";
 import { createStream } from "../../../engine/sea.js";
 import { rowBoat } from "../../../engine/boats.js";
+import { JAMAICA } from "../../../engine/jamaica-outline.js";
 import { groundTex } from "../../../engine/ground.js";
 import { mangoTree, cottonTree, tree, bush, palm } from "../../../engine/flora.js";
 import { bamboo, ackee, breadfruit, flowerField } from "../../../engine/plants.js";
@@ -339,6 +340,7 @@ function river() {
   const deep = glowDisc(Q.group, { x: POOL[0], y: WATER + 0.02, z: POOL[1], r: 2.2 });
   air(Q, { n: 70, min: [-12, 0.3, -2.5], max: [12, 2.6, 8], rise: 0.6, size: 0.05, color: 0xfff2c8, speed: 0.05, seed: 31 }, 0.45);   /* pollen and dust drifting in the sun */
   const table = goldTable(1.25);
+  const TABLE_H = 0.87 * 1.25, TABLE_UNDER = WATER + 0.02 - TABLE_H, TABLE_DEEP = TABLE_UNDER - 1.2;   /* its height; at most its round top breaks the surface, a gold disc among the glints, the rest under the water */
   table.position.set(POOL[0], WATER - 1.4, POOL[1]);
   table.visible = false;
   Q.group.add(table);
@@ -353,21 +355,32 @@ function river() {
     table.visible = glintK > 0.02;
     table.userData.mat.emissiveIntensity = 0.3 + glintK * 0.6;
   });
-  Q.reveal.pool = (k) => noon(0.35 + span(k, 0, 0.7) * 0.65, span(k, 0.4, 1) * 0.5);
+  Q.reveal.pool = (k) => { table.position.y = TABLE_UNDER - 0.25; noon(0.35 + span(k, 0, 0.7) * 0.65, span(k, 0.4, 1) * 0.5); };   /* "something deep gives back a glint": deeper than in the film */
   /* the river maid of the tale: glimpsed in the shallows behind the rock with her back to you, then gone ("vanish when seen", Beckwith's informants, 1920s) */
-  Q.reveal.maidrock = (k) => { for (const n of taleFolk(Q, ["gt_maid"])) fadeBody(n, +k < 1 ? span(k, 0.18, 0.36) * (1 - span(k, 0.55, 0.72)) : 0); };
+  /* she comes with the words that name her ("Some people say the Fair Maids comb their hair at midday.") and fades on "vanish when seen" (review,
+     13 December 2026: she came and went during the first line, out of the shot, so the look showed only the washing) */
+  let maidWant = 0, maidK = 0;
+  Q.reveal.maidrock = (k) => { if (+k <= 0) maidWant = 0; };
+  Q.lookLine = { maidrock: (i) => { maidWant = i === 1 ? 1 : 0; } };
+  Q.tickers.push((t, dt = 0.016) => {
+    if (maidK === maidWant && maidK === 0) return;
+    maidK += (maidWant - maidK) * Math.min(1, dt * 2.5);
+    if (Math.abs(maidK - maidWant) < 0.01) maidK = maidWant;
+    for (const n of taleFolk(Q, ["gt_maid"])) fadeBody(n, maidK);
+  });
   /* the films: the hook at noon, and noon again at the end */
   const film = (peak) => (t) => {
     if (t < 0) { noon(0.35, 0); lightBeat(null); return; }
     noon(span(t, 3, 9), span(t, 10, 14) * peak * (1 - span(t, 19, 23)));
-    table.position.y = WATER - 1.6 + span(t, 10, 18) * 1.25 * peak;   /* up to just under the surface, where the gold shows through */
+    table.position.y = TABLE_DEEP + span(t, 10, 18) * (TABLE_UNDER - TABLE_DEEP) * peak;   /* up until its round top just breaks the surface
+      (review, 13 December 2026: it rose 0.7 m out of the water, its whole height forgotten, and the looks after it showed a table, not a glint) */
     table.rotation.y = t * 0.05;
     if (t > 10 && t < 10.2) lightBeat("sunbreak", 3);
     if (t > 21 && t < 21.2) lightBeat(null);
   };
   Q.films.noon = film(1);
-  Q.films.end = film(0.6);
-  Q.enter = (stage) => { if (stage === 11 || stage === 13) noon(0.35, 0); for (const n of taleFolk(Q, ["gt_maid"])) fadeBody(n, 0); };
+  Q.films.end = film(1);
+  Q.enter = (stage) => { if (stage === 11 || stage === 13) noon(0.35, 0); maidWant = maidK = 0; for (const n of taleFolk(Q, ["gt_maid"])) fadeBody(n, 0); };
   /* people: Mass Clarence by his boat, Shanice on the beach, a woman washing at the far rock, a boy fishing from the rocks */
   person(Q, "clarence", "clarence", -2.0, 0.9, face(-2.0, 0.9, -8, 5), { kind: "watch", at: [POOL[0], POOL[1]], idles: ["OldIdle"], react: ["HeadTurn", "Nod"], every: [5, 9] }, { held: "paddle" });
   person(Q, "shanice", "shanice", -6.4, 3.4, face(-6.4, 3.4, -11, 6), { kind: "watch", at: [POOL[0], POOL[1]], idles: ["Idle"], react: ["LookAround", "HeadTurn"], every: [4, 8] });
@@ -909,7 +922,7 @@ function bookcase(L = 2.4, h = 2.2, dep = 0.36) {
   return g;
 }
 function jamaicaMap() {
-  const pts = [[-78.37, 18.27], [-78.33, 18.42], [-78.17, 18.45], [-77.92, 18.5], [-77.65, 18.5], [-77.4, 18.47], [-77.1, 18.42], [-76.89, 18.38], [-76.77, 18.29], [-76.45, 18.19], [-76.25, 18.08], [-76.18, 17.95], [-76.4, 17.88], [-76.56, 17.87], [-76.79, 17.96], [-76.88, 17.92], [-77.1, 17.88], [-77.18, 17.72], [-77.36, 17.84], [-77.56, 17.86], [-77.85, 18.03], [-78.13, 18.2], [-78.37, 18.27]];
+  const pts = JAMAICA;   /* the true coastline, shared (engine/jamaica-outline.js) */
   const PINS = [["Lucea", -78.17, 18.45], ["Rio Cobre", -76.97, 18.02], ["Flat Bridge", -77.01, 18.11], ["Copper Hole", -76.5, 17.93]];
   const Wd = 1024, H = 520, X = (lon) => ((lon + 78.5) / 2.45) * Wd, Y = (lat) => H - ((lat - 17.6) / 1.05) * H;
   const tex = cv(Wd, H, (x) => {

@@ -72,7 +72,7 @@ export const SOURCES = {
   knox: { name: "Bruce Knox, The Queen's Letter of 1865 (Historical Journal)", url: "https://www.cambridge.org/core/journals/historical-journal" },
 };
 export const JOURNAL = [
-  { id: "you", title: "Hannah", simple: ["You are Hannah, fifteen, of Stony Gut in the hills of St Thomas.", "You can read. Many people around you cannot.", "Gran was born enslaved. You were born free."], deeper: ["Hannah in this game is fictional. So are Mama, Papa, Gran, Sammy, Miss Ada and Deacon Clarke.", "Slavery ended in Jamaica in 1834, with full freedom in 1838. In 1865 many people still remembered it."] },
+  { id: "you", title: "Hannah", simple: ["You are Hannah, fifteen, of Stony Gut in the hills of St Thomas.", "You can read. Many people around you cannot.", "Gran was born enslaved. You were born free."], deeper: ["Hannah in this game is fictional. Mama, Papa, Gran, Sammy, Miss Ada and Deacon Clarke are fictional too.", "Slavery ended in Jamaica in 1834, with full freedom in 1838. In 1865 many people still remembered it."] },
   { id: "drought", title: "A dry year", simple: ["In 1865 there had been too little rain for two years.", "Food was short and dear. Wages were low."], deeper: ["People were hungry, and many had no work. The Commission heard about low wages and the price of labour (Report p.32)."], source: "commission" },
   { id: "land", title: "Land and rent", simple: ["Most people had little land of their own.", "Some said the back lands were the Queen's, and so free to use.", "Courts settled land quarrels. Poor people felt the courts were against them."], deeper: ["The Commission found that land free of rent was a main aim of the rising (Report p.40)."], source: "commission" },
   { id: "vote", title: "The vote", simple: ["Only people who paid a tax could vote.", "In 1862 Stony Gut asked George William Gordon for help to pay it."], deeper: ["The people of Stony Gut asked him for 150 pounds, to pay the tax that would let them vote (Report p.29)."], source: "commission" },
@@ -119,11 +119,12 @@ export const FILMS = {
     read: ["Stony Gut was a village in the hills of St Thomas, about five or six miles from Morant Bay.", "In 1865 there had been too little rain for two years. Food was short."],
     captions: [[6, "Stony Gut, in the hills above Morant Bay."], [12, "No rain for two years. The yams are small."], [18, "Paul Bogle's yard. He is a deacon here."], [24, "The chapel, thatched, where the village meets."]],
     shots: [
-      { t: 0, p: [18, 9, 18], look: [0, 1, -4] },
-      { t: 6, p: [9, 4.5, 14], look: [-2, 1.4, 0] },
+      { t: 0, p: [4, 10.5, 23], look: [0, 1, -4] },   /* over the village from the south, clear of the palm at (11.4, 12) and the banana at (5.8, 12.8): the old start looked out through their leaves (review, 13 December 2026) */
+      { t: 6, p: [2.4, 5.6, 16], look: [-2, 1.4, 0] },
       { t: 9, p: [-3, 3.4, 0.6], look: [-10, 0.8, -3] },   /* round the south end of the house, not through it (?test=lens) */
       { t: 12, p: [-9.6, 1.6, -0.6], look: [-14, 0.4, -4] },
-      { t: 18, p: [6, 2.0, 2.8], look: [14, 1.4, -3] },
+      { t: 17.9, p: [-10.2, 1.55, -1.2], look: [-14, 0.4, -4.4] },
+      { t: 18, p: [6, 2.0, 2.8], look: [14, 1.4, -3], cut: true },   /* a cut to Bogle's yard: the glide from the yams ran along a house wall for three seconds (review, 13 December 2026) */
       { t: 24, p: [2.4, 1.8, 2], look: [6, 2.2, -8] },
       { t: 28.5, p: [-1, 1.8, 9.6], look: [-6, 1.4, 4] },
       { t: 32, p: [0.6, 1.5, 12.6], look: [-3, 1.4, 6] },
@@ -140,8 +141,9 @@ export const FILMS = {
     shots: [
       { t: 0, p: [-18, 6, -14], look: [-24, 2, 6] },
       { t: 7, p: [-14, 2.2, -6], look: [-28, 3.4, 2] },
-      { t: 14, p: [-17, 1.8, 9], look: [-21, 1.4, 4] },
-      { t: 17, p: [-15.5, 1.7, 6], look: [-26, 2, 1] },
+      { t: 13.9, p: [-15.4, 2.1, -6.8], look: [-28, 3.2, 1.4] },   /* stays south of the railed green (world x -16.6 to -2.6, z -4.8 to 4.8): the glide ran through its piers and then through the men (review, 13 December 2026) */
+      { t: 14, p: [-18.4, 1.75, 15], look: [-20, 1.4, 4], cut: true },   /* the men side-on, King's House's portico to the right, not from 0.7 m behind one of them */
+      { t: 17, p: [-18.6, 1.7, 14.2], look: [-20.4, 1.4, 4] },
       { t: 21, p: [-18, 2, 12], look: [-22, 1.5, 3] },
     ],
     fov: [[0, 50], [7, 44], [14, 40], [17, 38], [21, 50]],
@@ -154,8 +156,9 @@ export const FILMS = {
     read: ["The Governor did not see them. They walked home.", "In St Thomas, people grew angrier."],
     captions: [[7, "In St Thomas, people talk of nothing else.", "home-12"]],
     shots: [
-      { t: 0, p: [-21.6, 1.8, 3], look: [-27.2, 2.2, 0] },
-      { t: 3.5, p: [-14, 2.4, 10], look: [-4, 1.6, 16] },
+      { t: 0, p: [-24.6, 1.6, 4.4], look: [-21.4, 1.5, 3.2] },   /* Papa face-on at the shut door (the old first shot stood where he stands, inside his hat) */
+      { t: 3.4, p: [-24.2, 1.65, 4.8], look: [-21, 1.45, 4.4] },
+      { t: 3.5, p: [-11, 2.4, 13], look: [-19, 1.4, 6.6], cut: true },   /* they come along the north side of the square toward you, the light going */
       { t: 7, p: [-6, 6, 16], look: [-14, 2, 0] },
     ],
     fov: [[0, 40], [3.5, 46], [7, 50]],
@@ -169,9 +172,10 @@ export const FILMS = {
     captions: [[6, "One by one, men come up the path to the chapel."], [13, "A lantern inside. The men speak low."], [18, "Deacon Clarke has sent for you. You can write."]],
     shots: [
       { t: 0, p: [-2, 5, 10], look: [6, 1.6, -6] },
-      { t: 6, p: [2.6, 1.6, 0.4], look: [6, 1.4, -4] },
-      { t: 13, p: [2.6, 1.7, -1.0], look: [6, 1.3, -6] },
-      { t: 18, p: [3.4, 1.7, -2.6], look: [6.2, 1.2, -6] },
+      { t: 6, p: [-1.8, 1.55, -3.0], look: [0.8, 1.35, 6], cut: true },   /* low by the track, the men coming up it toward you (review, 13 December 2026: the old shot sat behind the chapel wall, with the placard's edge in it) */
+      { t: 12.9, p: [-1.6, 1.6, -3.4], look: [3.6, 1.3, -1.6] },
+      { t: 13, p: [3.4, 2.5, -2.4], look: [6.2, 1.1, -7.0], cut: true },   /* over the low wall into the chapel and its lantern */
+      { t: 18, p: [3.6, 2.3, -2.9], look: [6.2, 1.1, -7.4] },
     ],
     fov: [[0, 50], [6, 44], [13, 40], [18, 44]],
     acts: [],
@@ -187,7 +191,7 @@ export const FILMS = {
       { t: 5, p: [3.4, 1.8, 3.0], look: [0.4, 1.4, 13] },
       { t: 9, p: [3.6, 1.8, 2.6], look: [2.6, 1.4, 7] },
       { t: 12, p: [6, 1.7, 2.4], look: [13, 1.6, -2.6] },
-      { t: 16, p: [3, 2.2, -1], look: [6, 2, -9] },
+      { t: 16, p: [4.6, 2.3, -1.2], look: [6.4, 1.8, -9] },   /* clear of the placard post at (2.4, -2.6), whose edge cut in at the left (review, 13 December 2026) */
       { t: 21, p: [2, 2.4, 6], look: [10, 1.4, -3] },
       { t: 27, p: [-2.6, 1.4, 5.4], look: [4.4, 1.4, 3] },
     ],
@@ -243,12 +247,14 @@ export const FILMS = {
     shots: [
       { t: 0, p: [1.4, 3.4, 22], look: [0.4, 1.4, 10] },
       { t: 5, p: [-3.6, 1.4, 6.6], look: [0.2, 1.5, 12] },
-      { t: 11, p: [-3.6, 1.4, 6.6], look: [0.4, 1.6, 3] },
-      { t: 11.4, cut: true, p: [-4.4, 1.4, 0.5], look: [0.6, 1.4, 8.5] },   /* you, peeking out past the corner of the house (wall behind you), the soldiers on the track */
+      { t: 10, p: [-3.6, 1.4, 6.6], look: [0.4, 1.5, 7.4] },
+      { t: 12, p: [-3.6, 1.5, 6.6], look: [0.6, 1.6, -2.4] },   /* the soldiers pass; up the track, people run for the hills (review, 13 December 2026: nobody ran) */
+      { t: 14.3, p: [-3.6, 1.5, 6.6], look: [-2.4, 1.6, -4.4] },
+      { t: 14.4, cut: true, p: [-4.4, 1.4, 0.5], look: [0.6, 1.4, 8.5] },   /* you, peeking out past the corner of the house (wall behind you), the soldiers on the track */
       { t: 17, p: [-4.4, 1.4, 0.5], look: [1.2, 1.4, 9.0] },
       { t: 19, p: [-3.9, 1.5, 1.5], look: [-5.4, 1.25, 0.5] },   /* Gran beside you, her hand on your arm, pulling you back */
     ],
-    fov: [[0, 48], [5, 40], [11, 44], [11.39, 44], [11.4, 50], [17, 46], [19, 38]],
+    fov: [[0, 48], [5, 40], [10, 44], [14.39, 46], [14.4, 50], [17, 46], [19, 38]],
     acts: [],
     sounds: [[1, "drum"], [2, "drum"], [5, "steps"], [8, "steps"], [12, "crowd"]],
     duration: 21,
@@ -290,11 +296,12 @@ export const FILMS = {
       { t: 0, p: [-2, 6, 18], look: [4, 2, -4] },
       { t: 6, p: [-4, 2, 2], look: [0, 3, -11] },
       { t: 13, p: [6, 1.7, 9.6], look: [11, 1.4, 3] },
-      { t: 19, p: [6.2, 1.6, 9.2], look: [16, 1.6, -1] },
-      { t: 21.6, p: [-12.0, 1.6, 7.2], look: [-12.6, 1.5, 5.6] },
+      { t: 19, p: [20.6, 1.8, 6.4], look: [18.8, 1.25, 1.2], cut: true },
+      { t: 21.5, p: [20.4, 1.8, 6.0], look: [18.8, 1.25, 1.2] },   /* the post behind the shed's east end, the man's back to us (review, 13 December 2026: the old shot showed no post) */
+      { t: 21.6, p: [-12.0, 1.6, 7.2], look: [-12.6, 1.5, 5.6], cut: true },
       { t: 27, p: [-11.4, 1.8, 8.4], look: [-13, 1.4, 5] },
     ],
-    fov: [[0, 48], [6, 42], [13, 38], [19, 32], [21.6, 30], [27, 40]],
+    fov: [[0, 48], [6, 42], [13, 38], [18.99, 38], [19, 36], [21.59, 34], [21.6, 30], [27, 40]],
     acts: [[21.6, "mother", "ComfortChild"]],
     sounds: [[1, "drum"], [3, "drum"], [22.4, "lash"], [24, "sad"]],
     duration: 29,

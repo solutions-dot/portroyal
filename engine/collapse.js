@@ -16,7 +16,15 @@
    5. If opts.char is true (the default), the wood darkens to char as it falls, with a faint glow of embers.
    Everything lower than opts.keepBelow (1.6 m) above the floor stays where it is: foundations, steps, low beds of plants.
    All of it is worked out in the building group's own space, so the group may be placed and turned anywhere.
-   Nothing here shows a person: it is only the building (owner rule 4). */
+   Nothing here shows a person: it is only the building (owner rule 4).
+
+   In a film, whose clock can jump (skip, replay, a test frame), drive it by the film's own time instead (13 December 2026, owner: "ensure the
+   collapse of the fire building is like in eventide ... not just drop as a flat plane"):
+     const fc = filmCollapse(house, { seg: 1.6 });
+     fc.at(t, 12);                  // every frame of the film: before 12 s it stands; from 12 s it falls, caught up to t if the clock jumped
+     fc.reset();                    // the film has ended or is put back
+   A house built as one group wrapped in another (a holder) is opened down to the group that holds its walls and roof, so the walls fall one by one
+   rather than the whole house tipping as one card. */
 import * as THREE from 'three';
 import { sfx } from './sfx.js';
 const _w = new THREE.Vector3();
@@ -177,4 +185,45 @@ export function collapse(group, opts = {}) {
       saved.length = made.length = pieces.length = deb.length = 0; mats.clear(); fx = null; built = false;
     },
   };
+}
+
+/* the film-time driver (see the header) */
+export function filmCollapse(group, opts = {}) {
+  let g = group; while (g.children.length === 1 && !g.children[0].isMesh && g.children[0].children.length) g = g.children[0];
+  const fall = collapse(g, opts); let on = false, last = 0, t0 = 0;
+  const run = (d) => { d = Math.min(d, 25); while (d > 1e-4) { const s = Math.min(0.05, d); fall.tick(s); d -= s; } };
+  return {
+    fall,
+    at(t, at) {
+      if (t < at) { if (on) { fall.reset(); on = false; } return false; }
+      if (on && (at !== t0 || t < last)) { fall.reset(); on = false; }   /* put back: the film was replayed or scrubbed back */
+      if (!on) { fall.start(); on = true; last = t0 = at; }
+      run(t - last); last = t; return true;
+    },
+    reset() { if (on) fall.reset(); on = false; },
+  };
+}
+
+/* Burnt ground round a building that has burnt: a dark patch of ash and char that lies on the land, following its rise and fall, and fades out at its
+   edge in blotches of char and pale ash. groundAt(x, z) is the place's ground height in world space; the patch is centred on (x, z), rx by rz metres across its two half-widths.
+     Q.group.add(scorch(Q.groundAt, 46, -9, 8, 6));
+   First used for the burnt sugar works in Kemp's Hill's count film (13 December 2026). */
+let _scorchTex = null;
+export function scorch(groundAt, x, z, rx, rz, opts = {}) {
+  if (!_scorchTex) {
+    const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), r = rand(11);
+    for (let k = 0; k < 900; k++) {   /* blotches of char, soot and pale ash, thicker toward the middle */
+      const a = r() * Math.PI * 2, d = Math.pow(r(), 0.8) * 118, s = 5 + r() * 16, v = r(), edge = 1 - d / 128;
+      const [cr, cg, cb] = v < 0.55 ? [30, 26, 23] : v < 0.85 ? [58, 52, 47] : [128, 122, 114];
+      g.fillStyle = `rgba(${cr},${cg},${cb},${(0.22 + 0.4 * r()) * Math.min(1, edge * 1.8)})`; g.beginPath(); g.arc(128 + Math.cos(a) * d, 128 + Math.sin(a) * d, s, 0, Math.PI * 2); g.fill();
+    }
+    _scorchTex = new THREE.CanvasTexture(c); _scorchTex.colorSpace = THREE.SRGBColorSpace;
+  }
+  const n = opts.cells || 16, geo = new THREE.PlaneGeometry(rx * 2, rz * 2, n, n); geo.rotateX(-Math.PI / 2);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) pos.setY(i, groundAt(x + pos.getX(i), z + pos.getZ(i)) + (opts.lift ?? 0.04));
+  geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: opts.color ?? 0xffffff, roughness: 1, map: _scorchTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+  m.position.set(x, 0, z); m.renderOrder = 1; m.userData.noAudit = true;
+  return m;
 }

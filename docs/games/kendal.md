@@ -301,3 +301,19 @@ The owner, with photographs of the real Kendal Train Crash Monument (Kendal, Man
 - Tapping and the Talk key use `engine/tap.js` (`pickPerson`, `nearPerson`): the person aimed at, the story's person first.
 - The lamp in your hand draws in from walls, bench backs and passengers every frame (`engine/viewmodel.js`, `P.heldWalls`); the bounds keep you 45 cm from the end doors.
 - New audit lines: seated neighbours whose bodies cut into each other (`auditBodyPairs`) and a floor prop you can walk into in a narrow place (`auditInTheWay`; `&inway` judges open ground too: the open places' props were sorted the same day: every crate, barrel, bush, stump, milestone, carrier's banana pile and bag now has a wall from `propWall` in `engine/placement.js`, the three mule loads lose theirs as they are lifted, and `?test=audit&inway` reports 0 in every place).
+
+## Visual review (13 December 2026)
+
+Part of the game-by-game review in `docs/reviews/visual-guidance-20261212.md` (what was seen and what was fixed is listed there). Changes in this game:
+
+- **The 1845 ride starts at the Kingston terminus** (`places1.js` `buildRide45`): a plank platform with the terminus arcade (`terminus45`, shared with the station place), a cheering 1845 crowd and the Governor seated in the carriage behind. The platform rides in the scenery rig and slides away as the train pulls out; its people (`strip: true`, `noSpread: true`) move with it in `rideTick`. The arcade and clothes are the same guesses as the station place.
+- **Gran reaches across** (`granReach` in `main.js`, Gran's `SitComfortGive`) for "Gran squeezes your hand" and "Gran takes your hand".
+- **Talks to seated people on the rides are face-on:** the player is stood in the aisle in front of the speaker (`frontOf`, `engine/placement.js`).
+- **The lamp scene's helpers** (`places2.js` party extras, `lampParty` and `partyTick` in `main.js`): a man carrying a small girl and a woman helping a hurt passenger walk up the path while you hold the lamp high. The girl is a hidden seated body placed in the man's arms each frame; the place audit skips hidden seated bodies.
+- **Dawn:** the view lifts to the sky before the wreck is shown; the lamp is put down.
+- **Memorial look:** the cuts follow the words (upper panel, its foot, the name walls).
+- **Sandcastle:** the beach's sand grain, tinted.
+- **Review adapter:** Kendal hands out the shared adapter (`wireChecks`), so `tools/review/story-shots.mjs` plays it.
+- **The navvy's barrow** (owner, 13 December 2026): the bought model (see the barrow notes above) is replaced by `navvyBarrow` (`engine/barrow.js`), a wooden barrow built in code with a spoked, iron-tyred wheel, legs, straps and a boarded tray. The earth heap in it is a lumpy mound with clods and stones (`earthHeap`, `props.js`). He now turns round at each end in a half circle (`arc: 0.9` in `life.js`, `spec.arc` in `engine/ambient.js`) instead of spinning on the spot, and the tip-out never stands the barrow on end (`maxTip`, `engine/pushload.js`). The two chatting navvies stand a little further off so the turn is clear.
+- **Ride scenery** (owner, 13 December 2026: "boring and blank"; `common.js` `stripSide`, `moreLife`, `makeRig`): the marsh has pools with reeds and egrets on low ground below a raised bank; the plains have roadside towns behind fences with a church, and banana groves; the hills have wooded hills, bamboo and rock cuttings (layered stone, scrub on the ledges, fallen stones at the foot); the coast has a beach, the sea (`engine/sea.js`), fishing canoes and palms. **Stand-in:** the 1845 ride's water stop now stands on a lattice girder bridge over the Rio Cobre (`riverBridge`); the look of the 1845 bridge has not been found yet, so this is a general bridge of the period, to be checked against a source.
+- **"Gran squeezes your hand":** the camera is in the facing seat, so Gran is seen face-on with no seat back across the shot (also checked on a phone held upright).

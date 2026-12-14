@@ -262,6 +262,28 @@ elif OUTFIT_PHASE == 'finish':
             sd = (v.co - loc).dot(nrm)
             if sd < gap: v.co += nrm * (gap - sd); _n += 1
         _bb.free(); _new['Jacket'].data.update(); print('OUTFIT jacket clear of the trousers', _n)
+    # "seatin": true (14 December 2026, Morant Bay's townman and vestryman): under the jacket the trousers are drawn in to 5 mm off the body. With 8 to 20 mm of room
+    # over the seat the walking thigh still carried the trousers 2 cm out through the jacket at the back vent and the front opening below the last button. Where the
+    # jacket covers them (a ray outward from the point, and from 1 to 4 cm below it, and 1.5 and 3 cm to each side, meets the jacket within 8 cm) nobody sees the trousers, so they need not stand
+    # out; the pull fades out over the last 4 cm above the jacket's edge, so the trousers below the hem and in the front opening keep their own line. Opt-in.
+    if 'Jacket' in _new and 'Breeches' in _new and _OF.get('seatin'):
+        from mathutils.bvhtree import BVHTree as _BVH3
+        _jb3 = bmesh.new(); _jb3.from_mesh(_new['Jacket'].data); _jt3 = _BVH3.FromBMesh(_jb3); _jb3.free()
+        _st3 = tree      # the body as it was when the build began (by now the skin under the clothes has been cut away); it holds MakeHuman's helper shapes too, so a point is only ever moved inward
+        _hy3, _hz3 = J('Hips').y, J('Hips').z; _n = 0
+        _clr3 = 0.005 if _OF.get('seatin') is True else -float(_OF['seatin'])      # "seatin": a number instead of true lets the covered trousers lie that far inside where the skin was (it is cut away under the clothes, so nothing shows): Morant Bay's vestryman, whose trousers were already skin-tight, still had his lifting thigh 2 cm through the panel under the hip-pocket flap
+        for v in _new['Breeches'].data.vertices:
+            if not (_hz3 - 0.30 * s < v.co.z < _hz3 + 0.14 * s): continue
+            out = Vector((v.co.x, v.co.y - _hy3, 0)); out = out.normalized() if out.length > 1e-6 else Vector((0, 1, 0))
+            k = sum(1 for dz in (0.0, 0.01, 0.02, 0.03, 0.04) if any(_jt3.ray_cast(v.co + Vector((dx * s, 0, -dz * s)), out, 0.08)[0] is not None for dx in (0.0, -0.015, 0.015, -0.03, 0.03))) / 5.0      # (and 1.5 and 3 cm to each side: at the closed back vent a ray slipped through the slit between its overlapping edges, and beside the front opening a walking thigh lifts the trousers in under the panel edge)
+            if k <= 0: continue
+            loc, nrm, _i, d = _st3.find_nearest(v.co, 0.06)
+            if loc is None or d <= _clr3: continue
+            _dir3 = (v.co - loc).normalized() if d > 0.003 else (nrm if nrm.dot(out) > 0 else -nrm)      # (a point on the skin has no direction of its own: the skin's outward normal)
+            tgt = loc + _dir3 * _clr3
+            if (tgt - v.co).dot(out) >= 0: continue      # a helper shape outside the trousers: never pull them out
+            v.co = v.co.lerp(tgt, k * k); _n += 1
+        _new['Breeches'].data.update(); print('OUTFIT trousers drawn in under the jacket', _n)
     # the back vent closes: the two edges of the slit at the back of the jacket are drawn together to overlap by a few millimetres, as a real vent's
     # underlap does, so the trousers no longer show through it (the cloth check found them there by up to 24 mm in every pose, in every game with this suit)
     if 'Jacket' in _new and _OF.get('closevent', True):

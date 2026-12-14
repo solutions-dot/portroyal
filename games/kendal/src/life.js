@@ -50,10 +50,10 @@ const PLACES = {
     for (const k of [0, 1]) if (w[k]) w[k].hat = false;   /* a basket rides on a bare head, not on a straw hat (owner, 28 November 2026) */
     if (w[0]) at(w[0], 'work', { between: [[19.2, -3.0], [35.2, -2.9]], walk: 'CarryHeadWalk', idle: 'CarryHeadIdle', back: 'WalkM2', load: 'basket', wait: [2, 4] });
     if (w[1]) { w[1].x = 18.6; w[1].z = -2.7; at(w[1], 'work', { between: [[18.6, -2.7], [34.8, -2.4]], walk: 'CarryHeadWalk', idle: 'CarryHeadIdle', back: 'WalkM2', load: 'basket', wait: [3, 6] }); }   /* baskets of earth carried on the head, from the cutting to the spoil heap */
-    if (w[2]) { w[2].x = 41; w[2].z = -4.3; at(w[2], 'chat', { group: 'navvies', talks: ['TalkM1', 'TalkM2'], idles: ['IdleM', 'Idle'] }); }
-    if (w[3]) { w[3].x = 42.1; w[3].z = -4.9; w[3].ground = 0; at(w[3], 'chat', { group: 'navvies', talks: ['TalkM1', 'TalkM2'], idles: ['IdleM', 'Idle'] }); }
+    if (w[2]) { w[2].x = 42.7; w[2].z = -4.0; at(w[2], 'chat', { group: 'navvies', talks: ['TalkM1', 'TalkM2'], idles: ['IdleM', 'Idle'] }); }
+    if (w[3]) { w[3].x = 43.7; w[3].z = -4.6; w[3].ground = 0; at(w[3], 'chat', { group: 'navvies', talks: ['TalkM1', 'TalkM2'], idles: ['IdleM', 'Idle'] }); }
     extras.push(at({ ...LOOKS.worker45, x: 40.2, z: -2.4, ry: PI, anim: 'Idle', skin: 1.05 }, 'work', { clip: 'PickUp', once: true, work: [4, 6], rest: [2, 4], idles: ['IdleM'] }));
-    extras.push(at({ ...LOOKS.worker45, x: 31.6, z: -5.15, ry: PI / 2, anim: 'BarrowIdle', skin: 0.98 }, 'work', { between: [[31.6, -5.15], [40.0, -5.15]], walk: 'BarrowWalk', back: 'BarrowWalk', idle: 'BarrowIdle', idles: ['BarrowIdle'], fixedIdle: true, pick: 'BarrowDump', takeUp: false, push: 'barrow', prop: 'barrow', wait: [4, 7] }));   /* a navvy wheels earth from the digging along the bank and tips it out at the far end (owner, 29 November 2026), engine/pushload.js */
+    extras.push(at({ ...LOOKS.worker45, x: 31.6, z: -5.15, ry: PI / 2, anim: 'BarrowIdle', skin: 0.98 }, 'work', { between: [[31.6, -5.15], [40.0, -5.15]], walk: 'BarrowWalk', back: 'BarrowWalk', idle: 'BarrowIdle', idles: ['BarrowIdle'], fixedIdle: true, pick: 'BarrowDump', takeUp: false, push: 'barrow', prop: 'barrow', wait: [4, 7], arc: 0.9, arcToward: [36, -2] }));   /* turns round in a half circle towards the road, not on the spot */   /* a navvy wheels earth from the digging along the bank and tips it out at the far end (owner, 29 November 2026), engine/pushload.js */
     const cleo = people.find((p) => p.id === 'cleo'); if (cleo) cleo.anim = 'CarryHeadIdle';   /* her basket rests on her head; her hand steadies it */
   },
   station45(P, people, extras) {   /* the first train: the town watches the engine, cheering now and then, not without end */
@@ -62,8 +62,8 @@ const PLACES = {
     gov.forEach((e) => at(e, 'chat', { group: 'governor', talks: ['TalkM1', 'TalkM2'], idles: ['IdleM', 'Idle'] }));
     crowd(ex, { id: 's45', seed: 45, area: [-20, 2.4, 30, 11.5], playArea: [0, 9.4, 26, 11.8], watch: (e) => [clampTo(e.x, -12, 18), -3], react: ['Cheer', 'Clap', 'WaveSlow', 'Nod'], chat: 0.35, wander: 0.25, errand: (e) => [clampTo(e.x + 9, -18, 28), e.z] });
   },
-  ride45(P, people, extras) {   /* the open carriage: two on one bench talk in turn; the lady looks out */
-    for (const e of extras) { const row = e.z < 0 ? 'back' : 'front'; at(e, 'sit', { group: row === 'back' ? 'bench1' : undefined, clips: e.base === 'man_work' ? ['SitIdle', 'SitPoseM'] : ['SitIdle', 'SitPoseF'] }); }
+  ride45(P, people, extras) {   /* the open carriage: two on one bench talk in turn; the lady looks out. The opening-day crowd on the platform (strip) keeps its own cheering clips */
+    for (const e of extras) { if (e.strip) continue; const row = e.z < 0 ? 'back' : 'front'; at(e, 'sit', { group: row === 'back' ? 'bench1' : undefined, clips: e.base === 'man_work' ? ['SitIdle', 'SitPoseM'] : ['SitIdle', 'SitPoseF'] }); }
   },
   hill(P, people, extras) {   /* the banana harvest: two carriers walk bunches on their heads from the field gate to the far wagon */
     const c = [[{ ...LOOKS.worker45, skin: 1.08 }, [-4.2, 12.6], [-21.6, 0.9], [-17.9, 7.9]], [{ ...LOOKS.woman45, skin: 0.96 }, [8.2, 12.9], [-18.8, 0.8], [-17.3, 8.5]], [{ ...LOOKS.worker45, skin: 0.92, hat: false }, [-10.5, 12.2], [-20.2, 0.7], [-18.5, 7.3]]];   /* the last pair is a point they walk round by, clear of the mat of bunches */
@@ -93,12 +93,12 @@ const PLACES = {
   crash(P, people, extras) {   /* the long night (a sad scene): helpers with lamps fetch and carry, others watch over the wreck, survivors rest by the fire */
     const lloyd = extras.find((e) => e.base === 'boy'); if (lloyd) lloyd.anim = 'ComfortTake';   /* Gran's hand on his shoulder (ComfortChild and ComfortTake are a pair) */
     for (const e of extras) {
-      if (e.life || e === lloyd || e.tended) continue;
+      if (e.life || e === lloyd || e.tended || e.party) continue;   /* party: the lamp scene's helpers, walked by main.js lampParty */
       if (e.fire) { at(e, e.seat !== undefined ? 'sit' : 'watch', e.seat !== undefined ? { sadClips: ['SitIdle', 'SitDisbelief'], clips: ['SitIdle'], stay: true } : { at: [-3, 6], idles: ['Sad1', 'Sad2'], sadIdles: e.hurt ? ['HurtIdle', 'Sad1'] : ['Sad1', 'Sad2', 'Cry'], stay: true, every: [6, 10] }); continue; }
       if (e.call) { at(e, 'chat', { group: e.call, talks: talksOf(e), idles: idlesOf(e), stay: true }); continue; }
       if (e.gully) { at(e, 'watch', { at: [-20, -12], idles: ['TorchIdle', 'Idle'], sadIdles: ['TorchIdle', 'Sad1'], stay: true }); continue; }
     }
-    const vil = extras.filter((e) => !e.life && e !== lloyd && !e.tended);
+    const vil = extras.filter((e) => !e.life && e !== lloyd && !e.tended && !e.party);
     vil.forEach((e, i) => {
       if (e.lamp && i % 3 === 0) at(e, 'errand', { from: [e.x, e.z], to: [clampTo(e.x - 6 + (i % 5) * 3, -12, 20), 20.5], walk: 'Walk', back: 'Walk', idle: 'TorchIdle', wait: [4, 9], speed: 0.8, stay: true });
       else if (!e.lamp && i % 4 === 1 && e.base !== 'girl_small') at(e, 'watch', { at: [e.x - 2, e.z - 6], idles: ['Kneel', 'Kneel', 'Sad1'], sadIdles: ['Kneel', 'Kneel', 'Sad1'], every: [8, 14], stay: true });   /* kneeling at the edge of the gully, looking for people (not the smallest girl: her skirt took her fingers when she knelt, cloth audit, 6 December 2026) */

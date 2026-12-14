@@ -70,12 +70,31 @@ export function flowers() {
     const r = i === 0 ? 0 : 0.07;
     const x = Math.cos(a) * r,
       z = Math.sin(a) * r;
-    cyl(0.006, 0.006, 0.2, stem, x * 0.7, 0.4, z * 0.7, g, 4);
-    const bloom = mesh(new THREE.SphereGeometry(0.052, 10, 8), solid(c, 0.7), x, 0.52 + (i % 2) * 0.02, z, g);
+    const st = grp(g, x * 0.7, 0.3, z * 0.7);   /* each stem turns at the wrap's mouth, so the bunch can droop (drooping below) */
+    st.name = "stem";
+    st.userData.out = [x, z];
+    cyl(0.006, 0.006, 0.2, stem, 0, 0.1, 0, st, 4);
+    const bloom = mesh(new THREE.SphereGeometry(0.052, 10, 8), solid(c, 0.7), x * 0.3, 0.22 + (i % 2) * 0.02, z * 0.3, st);
     bloom.scale.y = 0.62;
   });
   g.userData.handleY = 0.12;
   return dynamic(g);
+}
+/* drooping(bunch, k): the flowers wilt in the afternoon heat, k from 0 (fresh) to 1 (heads hanging over the wrap). Mum says "Look. The flowers are
+   drooping already." at ten past two (step 30), so from then on the bunch on the bench droops (review, 13 December 2026: they stood fresh). */
+export function drooping(g, k = 1) {
+  g.traverse((o) => {
+    if (o.name !== "stem") return;
+    const [x, z] = o.userData.out, a = Math.atan2(z, x) || 0, tilt = (x || z ? 1.95 : 1.3) * k;   /* the heads hang down over the rim of the wrap */
+    o.rotation.set(Math.sin(a) * tilt, 0, -Math.cos(a) * tilt);
+    for (const c of o.children) {
+      if (!c.material || c.geometry?.type !== "SphereGeometry") continue;
+      c.userData.fresh ??= c.material.color.clone();   /* the petals fade and brown a little in the heat */
+      if (!c.userData.own) { c.material = c.material.clone(); c.userData.own = true; }
+      c.material.color.copy(c.userData.fresh).lerp(new THREE.Color(0x8a6a3a), 0.35 * k);
+      c.scale.set(1 - 0.15 * k, 0.62 * (1 - 0.25 * k), 1 - 0.15 * k);
+    }
+  });
 }
 /* what a person holds in the right hand (main.js holdThing): the thing, where its handle is, and how the arm carries it */
 export function held(kind) {

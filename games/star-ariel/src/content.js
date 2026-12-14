@@ -41,7 +41,7 @@ export const TALK = {
   23: { dad: [L("Dad", "Soon she will change to our own radio."), L("Dad", "Ours is called M R X. Listen.")] },
   26: { lawson: [L("Mr Lawson", "Nothing on M R X. Nothing at all."), L("You", "Is something wrong?"), L("Mr Lawson", "Radios crackle and fade. It happens."), L("Mr Lawson", "We will keep listening.")] },
   27: { dad: [L("Dad", "Go and wait with Mum. I will call you."), L("You", "She will come, Dad. Won't she?"), L("Dad", "Airliners are late sometimes. Go on, now.")] },
-  30: { mum: [L("Mum", "Ten past two, and no airliner."), L("You", "Maybe the wind is against her."), L("Mum", "Yes. That must be it."), L("Mum", "Look. The flowers are drooping already.")] },
+  30: { mum: [L("Mum", "Ten past two, and no airliner."), L("You", "Maybe the wind is against her."), L("Mum", "Yes. That must be it."), { ...L("Mum", "Look. The flowers are drooping already."), at: { x: 8.0, y: 0.6, z: 13.9 } }] },
   33: { sinclair: [L("Mr Sinclair", "Bermuda says she changed to our radio."), L("Mr Sinclair", "We never heard her. Each of us thought the other had her."), L("You", "Will they find her?"), L("Mr Sinclair", "We hope so. I am sorry, Daphne.")] },
   34: { dad: [L("Dad", "It is getting late. Mum will stay a while."), L("Dad", "Come. We will go and ask Mr Lawson.")] },
   40: { lawson: [L("Mr Lawson", "It is late, and still nothing. Now I call her."), L("Mr Lawson", "Star Ariel, Star Ariel. Kingston calling."), L("Mr Lawson", "I try every frequency I have."), L("You", "Will she hear you?"), L("Mr Lawson", "I hope so, Daphne. I hope so.")] },

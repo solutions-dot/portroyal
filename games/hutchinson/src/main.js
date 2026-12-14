@@ -1,4 +1,5 @@
 import { autoLook } from "../../../engine/auto-look.js";
+import { lightSkin } from "../../../engine/skin.js";
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { touchFirst } from '../../../engine/device.js';
 import { LOOK_SOUNDS } from "../../../engine/look-sounds.js";   /* the engine's look sounds fill any name this game's own table lacks (10 December 2026) */
@@ -161,7 +162,7 @@ function body(spec) {
     o.frustumCulled = true;
     o.material = o.material.clone();
     o.material.forceSinglePass = true;
-    if (o.material.name === "Skin") o.material.color.setScalar(1.55);   /* owner rule 9: skin reads in every light (Hair stays at 1) */
+    if (o.material.name === "Skin") lightSkin(o.material, { owner: o });   /* owner rule 9: skin reads in every light, the shared way (engine/skin.js: the 1.55 lightening and a glow that follows the light) */
     if (o.material.name === "Hair") o.material.color.setScalar(1);
   });
   m.scale.setScalar(spec.scale || 1);
@@ -714,7 +715,7 @@ async function lookAt(id) {
     };
   /* the story line, then what it means, one at a time in the lower bar over the close shot, each read aloud and held until it is finished;
      no pop-up card covers the thing (owner, 27 November 2026) */
-  await LS.play({ view: lk.view, act: lk.act, line: 1.6, sound: lk.sound, lines: SV.lookLines(lk), reveal: (k) => { Q.reveal[id]?.(k); if (lk.letter) letterIn(lk.letter, k >= 0.999); } });
+  await LS.play({ view: lk.view, act: lk.act, line: 1.6, sound: lk.sound, lines: SV.lookLines(lk), cuts: lk.cuts, reveal: (k) => { Q.reveal[id]?.(k); if (lk.letter) letterIn(lk.letter, k >= 0.999); } });
   if (lk.letter) letterIn(lk.letter, false);
   if (S.stage !== st) return;
   if (openPanel()) {

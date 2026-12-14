@@ -28,11 +28,32 @@ export function panelTop() {
   return rect.height ? Math.max(.25, Math.min(1, rect.top / innerHeight)) : 1;
 }
 
-export function composition(distance, top, aspect, base) {
-  const eyes = Math.min(.33, top * .39);
+/* the bottom of the top button row (restart, sound, Journal, Exit), as a share of the screen's height, when it reaches over the middle of the screen where
+   the speaker's head is framed; 0 when it does not (a wide screen, where the row sits off to the right). On a narrow landscape screen (640 by 360) the
+   row runs to the middle and the head sat right under it (Kemp's Hill review, 13 December 2026: Ama's head close to the buttons). Any visible button in
+   the HUD's top third counts, so every game's own row (#topr, Bog Walk's #topright) is found without naming it. */
+let _hud = { at: -1e9, lo: 0 };
+export function hudTop() {
+  if (typeof document === 'undefined' || typeof innerHeight === 'undefined') return 0;
+  const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  if (now - _hud.at < 250) return _hud.lo;   /* read a few times a second, not on every frame's three framings */
+  const W = innerWidth, H = innerHeight; let lo = 0;
+  for (const b of document.querySelectorAll('#hud button')) {
+    if (b.closest('#dialogue')) continue;
+    const r = b.getBoundingClientRect();
+    if (!r.width || !r.height || r.top > H * .3 || r.left > W * .6 || r.right < W * .4) continue;
+    lo = Math.max(lo, r.bottom / H);
+  }
+  _hud = { at: now, lo: Math.min(.3, lo) };
+  return _hud.lo;
+}
+
+export function composition(distance, top, aspect, base, lo = hudTop()) {
+  let eyes = Math.min(.33, top * .39);
+  if (lo) eyes = Math.min(top * .46, Math.max(eyes, lo + .13));   /* the eyes come down far enough that the hair clears the buttons, never so far that the hands meet the panel */
   const target = aspect < .85 ? Math.max(60, base - 6) : 52;
   // Leave room below the eyes for gestures and above them for hair.
-  const half = Math.max(.62 / Math.max(.1, top - eyes - .05), .22 / Math.max(.08, eyes - .07)) / 2;
+  const half = Math.max(.62 / Math.max(.1, top - eyes - .05), .22 / Math.max(.08, eyes - .07), lo ? .16 / Math.max(.07, eyes - lo - .03) : 0) / 2;
   const fov = Math.min(88, Math.max(target, 2 * Math.atan2(half, distance) * 180 / Math.PI));
   return { eyes, fov, distance: Math.max(1.7, Math.min(2.3, half / Math.tan(target * Math.PI / 360))) };
 }
@@ -83,11 +104,39 @@ export function clearance(scene, origin, direction, length) {
    in view"; the lens stood inside the open door leaf). The talk camera is your eye, wherever you stood when you tapped. If scenery stands between the lens
    and the speaker's face, or crowds the sides of the shot close by (within 0.9 m at 17 degrees off the line to the face, 0.6 m at 34 degrees: a door leaf, a post, a partition's edge), the camera steps to the nearest
    spot that sees the face clearly: sideways up to 0.9 m and in up to 0.8 m, never through a wall to get there, never nearer than COVER_NEAR to the speaker,
-   and the view turns with it so the face stays where the framing put it. It eases there and back like the rest of the talk move. People are not counted
-   here: a bystander walking through is handled by peopleRoom. */
+   and the view turns with it so the face stays where the framing put it. It eases there and back like the rest of the talk move. A person standing
+   between you and the speaker counts as well (13 December 2026, Garvey: the pressman stood between you and Marcus Garvey, and the whole talk was the
+   back of his head): each body is a box round its bones, the speaker's own box (the one round the face) is left out, and the camera is never put inside
+   a body. A bystander walking through the camera's way back is handled by peopleRoom. */
 export const SIGHT_NEAR = 0.45;
 const SIDES = [0, .3, -.3, .6, -.6, .9, -.9], INS = [0, .4, .8];
-function seesFace(scene, c, head, scenery) {
+function bodiesAround(scene, head) {   /* boxes round the bones of every body in sight but the speaker's (and the camera's own, if it has one) */
+  const out = [], skeletons = new Set(), at = new Vector3(head.x, head.y, head.z);
+  scene.traverseVisible(o => {
+    if (!o.isSkinnedMesh || !o.skeleton || skeletons.has(o.skeleton)) return;
+    for (let parent = o; parent; parent = parent.parent) if (parent.isCamera || parent.userData.noAudit) return;
+    skeletons.add(o.skeleton);
+    const box = new Box3();
+    for (const bone of o.skeleton.bones) if (!bone.parent?.isBone) bone.updateWorldMatrix(true, true);
+    for (const bone of o.skeleton.bones) box.expandByPoint(_v.setFromMatrixPosition(bone.matrixWorld));
+    box.expandByScalar(.12);
+    if (!box.isEmpty() && !box.containsPoint(at)) out.push(box);
+  });
+  return out;
+}
+function bodyInWay(bodies, c, head) {   /* the face, and the chest below it where the hands talk (rule 19), must both be clear */
+  if (!bodies?.length) return false;
+  const hit = new Vector3();
+  for (const box of bodies) if (box.containsPoint(c)) return true;
+  for (const dy of [0, -.4]) {
+    const to = new Vector3(head.x - c.x, head.y + dy - c.y, head.z - c.z), L = to.length(); if (L < .4) continue;
+    const ray = new Ray(c, to.normalize());
+    for (const box of bodies) if (ray.intersectBox(box, hit) && hit.distanceTo(c) < L - .3) return true;
+  }
+  return false;
+}
+function seesFace(scene, c, head, scenery, bodies) {
+  if (bodyInWay(bodies, c, head)) return false;
   for (const dy of [0, -.2]) {
     _v.set(head.x - c.x, head.y + dy - c.y, head.z - c.z); const L = _v.length(); if (L < .4) continue;
     if (firstHit(c, _v.clone().normalize(), L - .3, scene, scenery)) return false;
@@ -97,7 +146,9 @@ function seesFace(scene, c, head, scenery) {
   return true;
 }
 export function sightSpot(scene, p, head, scenery = sceneSolids(scene)) {
-  if (!head || !Number.isFinite(head.y) || seesFace(scene, p, head, scenery)) return new Vector3();
+  if (!head || !Number.isFinite(head.y)) return new Vector3();
+  const bodies = bodiesAround(scene, head);
+  if (seesFace(scene, p, head, scenery, bodies)) return new Vector3();
   const to = new Vector3(head.x - p.x, 0, head.z - p.z), d = to.length(); if (d < .3) return new Vector3();
   to.normalize(); const side = new Vector3(to.z, 0, -to.x);
   for (const f of INS) for (const sx of SIDES) {
@@ -105,7 +156,7 @@ export function sightSpot(scene, p, head, scenery = sceneSolids(scene)) {
     if (d - f < 1.25) continue;   /* COVER_NEAR in engine/talk-cam.js */
     const off = new Vector3().addScaledVector(side, sx).addScaledVector(to, f), L = off.length(), c = p.clone().add(off);
     if (firstHit(p, off.clone().normalize(), L + .2, scene, scenery)) continue;   /* the way there is open */
-    if (seesFace(scene, c, head, scenery)) return off;
+    if (seesFace(scene, c, head, scenery, bodies)) return off;
   }
   return new Vector3();
 }

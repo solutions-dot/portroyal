@@ -442,7 +442,7 @@ function skyGlow(scene, camera, st) {
   const moon = sun.color.b > sun.color.r + 0.02;   /* a blue light is the game's moonlight: no sun disc, no glow on the horizon (it drew a second moon) */
   const night = moon ? 1 : 1 - Math.min(1, sun.intensity / 1.2), warm = Math.max(0, sun.color.r - sun.color.b);
   u.sunCol.value.copy(sun.color).multiplyScalar(Math.min(1.5, sun.intensity / 2));
-  u.disc.value = (1 - night) * (d.y > -0.02 ? 1 : 0);
+  u.disc.value = sun.userData.noDisc ? 0 : (1 - night) * (d.y > -0.02 ? 1 : 0);   /* noDisc: the game's key light stands for something else (a burning town's glow at night), so no sun is drawn for it */
   u.halo.value = moon ? 0 : 1 - 0.6 * night;
   u.low.value = (1 - night) * Math.min(1, Math.max(0, (0.45 - d.y) / 0.35)) * Math.min(1, warm / 0.3 + 0.2);
   /* where the sun stands in the picture, for its shafts: strongest when it is low, a little by day, none at night or when it is out of view */

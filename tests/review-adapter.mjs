@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { standSpot } from '../engine/placement.js';
 
-const NOT_YET = ['bog-walk', 'helsinki-1952', 'independence', 'kendal', 'melissa', 'mr-brown', 'nanny', 'tivoli'];
+const NOT_YET = ['bog-walk', 'helsinki-1952', 'independence', 'mr-brown', 'nanny', 'tivoli'];
 
 test('standSpot: in front of the person, clear of walls and other people', () => {
   const n = { x: 0, z: 0, ry: 0 }, open = () => false;
@@ -28,4 +28,23 @@ test('every game hands out the shared checks adapter (window.__adapter)', () => 
     assert.ok(wired(src(g)), `${g} does not hand out the checks adapter (engine/checks.js wireChecks)`);
   }
   assert.ok(!/window\.__EV\b/.test(src('eventide')), 'Eventide drives its review tools through the shared adapter, not a handle of its own');
+});
+
+test('every game built on the shared step tables gives review tools next() and busy() through engine/story-next.js', () => {
+  const games = readdirSync('games').filter((g) => existsSync(`games/${g}/src/dev.js`));
+  let n = 0;
+  for (const g of games) {
+    const s = readFileSync(`games/${g}/src/dev.js`, 'utf8');
+    if (!/needList\(row\)\.find/.test(s)) continue;   /* the step-table autoplayer */
+    n++; assert.ok(/storyNext\(A, STEPS\)/.test(s), `${g}: add Object.assign(A.checkAdapter, storyNext(A, STEPS)) in dev.js (engine/story-next.js)`);
+  }
+  assert.ok(n >= 14, 'the step-table games are found');
+});
+
+test('useSpot stands you back from a thing, toward where you came from, never in a wall', async () => {
+  const { useSpot } = await import('../engine/placement.js');
+  const [x, z] = useSpot({ x: 0, z: 0, r: 1.3 }, { x: 0, z: 5 });
+  assert.ok(Math.abs(x) < 1e-9 && z > 0.6 && z < 1.3, 'back from it, on the side you came from');
+  const s = useSpot({ x: 0, z: 0, r: 1.3 }, { x: 0, z: 5 }, (px, pz) => pz > 0);
+  assert.ok(s[1] <= 0, 'round to a free side when the near side is a wall');
 });

@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import { hangLine, clothesLine } from '../../../engine/laundry.js';   /* washing that looks like washing, one builder for every game */
 import { makeDoor } from '../../../engine/door.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { createSea } from '../../../engine/sea.js';
 import { T, std, solid, mesh, box, cyl, plane, grp, rng } from './gfx.js';
 import { palm, tree, banana, bush, hillRing, scatter, pole, lantern, bucket, crate, barrel, sack } from './props.js';
@@ -18,6 +19,22 @@ import { bougainvillea, breadfruit } from '../../../engine/plants.js';
 import { cv } from './gfx.js';
 import { mangoTree, flameTree, hibiscus, croton, stump, grassField, flowerField, rockField, blotches, fence, bamboo, dugOut } from './detail.js';
 import { swayable } from './storm.js';
+/* the room's printed things: a framed picture (a landscape, flowers, a family photograph), the calendar for the storm's month, the woven mat */
+const PIC = {};
+function picTex(year, k) { const key = year + '|' + k; return PIC[key] || (PIC[key] = cv(128, 160, (x, w, h) => {
+  if (k === 0) { const sk = x.createLinearGradient(0, 0, 0, h); sk.addColorStop(0, '#9ac0d8'); sk.addColorStop(0.55, '#e8e0c0'); sk.addColorStop(0.56, '#5a8a4a'); sk.addColorStop(1, '#3a5a2a'); x.fillStyle = sk; x.fillRect(0, 0, w, h); x.fillStyle = '#4a6a7a'; x.beginPath(); x.moveTo(0, 90); x.lineTo(40, 60); x.lineTo(80, 82); x.lineTo(128, 55); x.lineTo(128, 92); x.fill(); x.fillStyle = '#2a4a1a'; for (let i = 0; i < 5; i++) { x.beginPath(); x.arc(20 + i * 24, 112, 10, 0, Math.PI * 2); x.fill(); } }
+  else if (k === 1) { x.fillStyle = '#efe6cc'; x.fillRect(0, 0, w, h); for (let i = 0; i < 9; i++) { x.fillStyle = ['#c83a3a', '#e8a020', '#d86a9a'][i % 3]; x.beginPath(); x.arc(30 + (i % 3) * 34, 40 + Math.floor(i / 3) * 34, 13, 0, Math.PI * 2); x.fill(); } x.fillStyle = '#3a6a2a'; x.fillRect(60, 110, 8, 40); }
+  else { x.fillStyle = year === 51 ? '#8a7a64' : '#9a8a78'; x.fillRect(0, 0, w, h); x.fillStyle = year === 51 ? '#3a3026' : '#4a3a30'; for (const [cx, r] of [[44, 22], [86, 20]]) { x.beginPath(); x.arc(cx, 62, r * 0.6, 0, Math.PI * 2); x.fill(); x.fillRect(cx - r * 0.8, 80, r * 1.6, 80); } }
+  if (year === 51) { x.fillStyle = 'rgba(120,90,40,0.18)'; x.fillRect(0, 0, w, h); } }, null)); }
+function calTex(year) { return PIC['cal' + year] || (PIC['cal' + year] = cv(128, 180, (x, w, h) => { x.fillStyle = '#f4f0e4'; x.fillRect(0, 0, w, h); x.fillStyle = year === 51 ? '#7a3a2a' : '#2a5a8a'; x.fillRect(0, 0, w, 64);
+  x.fillStyle = '#f4f0e4'; x.font = 'bold 16px serif'; x.textAlign = 'center'; x.fillText(year === 51 ? 'AUGUST 1951' : 'SEPTEMBER 1988', w / 2, 40); x.fillStyle = '#2a2622'; x.font = '9px sans-serif';
+  const first = year === 51 ? 3 : 4, days = year === 51 ? 31 : 30; ['S', 'M', 'T', 'W', 'T', 'F', 'S'].forEach((d, i) => x.fillText(d, 12 + i * 17, 80));
+  for (let d = 1; d <= days; d++) { const c = (first + d - 1) % 7, r = Math.floor((first + d - 1) / 7); x.fillText(String(d), 12 + c * 17, 96 + r * 16); } }, null)); }
+function matTex(year) { return PIC['mat' + year] || (PIC['mat' + year] = cv(128, 80, (x, w, h) => { const cs = year === 51 ? ['#b8964a', '#8a6a32', '#c8a860'] : ['#c84a3a', '#3a6a9a', '#e8c050', '#5a8a4a']; for (let i = 0; i < 16; i++) { x.fillStyle = cs[i % cs.length]; x.fillRect(0, i * 5, w, 5); } x.strokeStyle = 'rgba(0,0,0,0.12)'; for (let i = 0; i < w; i += 3) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, h); x.stroke(); } }, null)); }
+/* a folded newspaper page: a masthead bar, a headline, columns of grey lines and a photo block */
+let NEWS = null;
+function newsprint() { return NEWS || (NEWS = cv(128, 176, (x, w, h) => { x.fillStyle = '#e4dfd0'; x.fillRect(0, 0, w, h); x.fillStyle = '#1e1e1e'; x.fillRect(6, 6, w - 12, 14); x.fillRect(6, 26, w - 12, 8);
+  x.fillStyle = '#8a8680'; x.fillRect(8, 40, 52, 40); for (let c = 0; c < 3; c++) for (let r = 0; r < 26; r++) { const X = 6 + c * 40, Y = (c === 0 && r < 8) ? -1 : 42 + r * 5; if (Y > 0 && Y < h - 6) x.fillRect(X, Y, 34 - (r % 7 === 6 ? 14 : 0), 2); } }, null)); }
 import { ENV, groundPlane } from './common.js';
 import { person, extra, folk, walkers } from './cast.js';
 
@@ -204,12 +221,20 @@ function village({ id, year, phase }) {
     const ladder = grp(g, SPOT.raymond[0] - 1.3, 0, SPOT.raymond[1] + 2.3); for (const s of [-0.22, 0.22]) { const rl = box(0.05, 3.4, 0.05, WOOD, s, 1.55, 0.7, ladder); rl.rotation.x = -0.28; } for (let k = 0; k < 7; k++) box(0.44, 0.04, 0.04, WOOD, 0, 0.35 + k * 0.42, 0.7 - (0.35 + k * 0.42) * 0.28 + 0.06, ladder);
     wall(SPOT.raymond[0] - 1.6, SPOT.raymond[1] + 2.4, SPOT.raymond[0] - 1.0, SPOT.raymond[1] + 3.1);
     const bag = goBag(); bag.userData.noBatch = true; put(bag, -22.7, -4.35); g.userData.bag = bag;
-    const radioStand = grp(g, 34, 0, -3.25);
-    box(0.85, 0.07, 0.52, WOOD, 0, 0.86, 0, radioStand);
-    for (const x of [-0.34, 0.34]) for (const z of [-0.2, 0.2]) box(0.06, 0.85, 0.06, WOODD, x, 0.425, z, radioStand);
+    /* the little yard table the radio stands on (13 December 2026: it was a slab on four sticks): a painted top with a lip, an apron under it,
+       turned legs with a stretcher, and an enamel mug and the folded newspaper beside the radio */
+    const radioStand = grp(g, 34, 0, -3.25), paint = solid(0x3e7a76, 0.8), paintD = solid(0x2e5e5a, 0.85);
+    box(0.85, 0.035, 0.52, paint, 0, 0.8825, 0, radioStand); box(0.87, 0.012, 0.54, paintD, 0, 0.859, 0, radioStand);
+    for (const [w, d, x, z] of [[0.74, 0.02, 0, -0.21], [0.74, 0.02, 0, 0.21], [0.02, 0.4, -0.36, 0], [0.02, 0.4, 0.36, 0]]) box(w, 0.08, d, paintD, x, 0.81, z, radioStand);   /* the apron */
+    for (const x of [-0.36, 0.36]) for (const z of [-0.21, 0.21]) { cyl(0.022, 0.016, 0.62, paintD, x, 0.31, z, radioStand, 10); cyl(0.028, 0.028, 0.1, paintD, x, 0.7, z, radioStand, 10); cyl(0.026, 0.02, 0.05, paintD, x, 0.635, z, radioStand, 10); }
+    box(0.7, 0.02, 0.02, paintD, 0, 0.16, 0, radioStand); box(0.02, 0.02, 0.4, paintD, -0.36, 0.16, 0, radioStand); box(0.02, 0.02, 0.4, paintD, 0.36, 0.16, 0, radioStand);   /* the stretcher */
+    { const mug = grp(radioStand, -0.3, 0.9, 0.12), en = solid(0xf2f0e8, 0.35, 0.1), rim = solid(0x1e3a6a, 0.4);
+      const cup = cyl(0.04, 0.036, 0.085, en, 0, 0.0425, 0, mug, 18); cup.userData.rests = true; { const r0 = new THREE.Mesh(new THREE.TorusGeometry(0.039, 0.0035, 6, 24), rim); r0.rotation.x = PI / 2; r0.position.y = 0.085; r0.userData.rests = true; mug.add(r0); } cyl(0.034, 0.034, 0.002, solid(0x5a3a1e, 0.2), 0, 0.075, 0, mug, 16).userData.rests = true;
+      const h = new THREE.Mesh(new THREE.TorusGeometry(0.024, 0.006, 6, 12, PI), en); h.rotation.z = -PI / 2; h.position.set(0.045, 0.045, 0); h.userData.rests = true; mug.add(h); }
+    { const ppr = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.012, 0.3), new THREE.MeshStandardMaterial({ map: newsprint(), roughness: 0.95 })); ppr.position.set(0.27, 0.906, 0.04); ppr.rotation.y = 0.25; ppr.userData.rests = true; radioStand.add(ppr); }
     wall(33.53, -3.57, 34.47, -2.94);
     const rd = radio();
-    rd.position.set(0, 0.9, 0);
+    rd.position.set(-0.03, 0.9, -0.08);
     radioStand.add(rd);
     g.userData.radio = rd;
 
@@ -301,7 +326,10 @@ function village({ id, year, phase }) {
     put(tarpOnGround(), 24.5, -6.7, 0.3);
     { const tm = tarpMesh(6.4, 4.4, 2.7, 1.25); tm.position.set(SPOT.home[0], 0, SPOT.home[1]); tm.visible = false; tm.userData.noBatch = true; g.add(tm); g.userData.tarpHome = tm; }
     { const hang = grp(g, SPOT.home[0] + 1.6, 2.74, SPOT.home[1] + 2.42); hang.userData.noBatch = true; const zs = zincSheet({ len: 1.1, curl: 0.12, seed: 7 }); zs.rotation.x = PI / 2; zs.position.set(0, -0.62, 0.02); hang.add(zs); hang.rotation.x = 0.12; g.userData.hang = hang; }   /* a sheet of zinc torn loose, hanging from the front eave by its last nail: it swings when you look at the house */
-    { const hl = new THREE.PointLight(0xffd08a, 0, 9, 1.7); hl.position.set(SPOT.home[0], 2.0, SPOT.home[1] + 3.6); hl.visible = false; g.add(hl); g.userData.homeLamp = hl; }
+    { const hl = new THREE.PointLight(0xffd08a, 0, 9, 1.7); hl.position.set(SPOT.home[0], 2.0, SPOT.home[1] + 3.6); hl.visible = false; g.add(hl); g.userData.homeLamp = hl;
+      /* the porch bulb the light-switch close-up turns on (review, 13 December 2026: the light came on with nothing to see) */
+      const bulb = mesh(new THREE.SphereGeometry(0.065, 14, 10), new THREE.MeshStandardMaterial({ color: 0xf4efe0, emissive: 0xffd08a, emissiveIntensity: 0, roughness: 0.3 }), SPOT.home[0], 2.06, SPOT.home[1] + 3.6, g); bulb.scale.y = 1.25; bulb.userData.noBatch = true;
+      cyl(0.008, 0.008, 0.3, solid(0x1a1a1a, 0.6), SPOT.home[0], 2.27, SPOT.home[1] + 3.6, g, 6); g.userData.homeBulb = bulb; }
     // Root and trunk footprints interrupt the south-side detour around the fallen tree.
     wall(0.22, -5.68, 2.78, -3.58);
     trunk(-7.3, -7.3, 0.65);
@@ -414,12 +442,75 @@ export function buildRoom88(year = 88) {
   walls.push([-W / 2 - 0.1, -D / 2 - 0.2, W / 2 + 0.1, -D / 2 + 0.1], [-W / 2 - 0.1, -D / 2, -W / 2 + 0.1, D / 2], [W / 2 - 0.1, -D / 2, W / 2 + 0.1, D / 2], [-W / 2, D / 2 - 0.1, W / 2, D / 2 + 0.2]);
   /* a back window with its shutters closed and a plank across */
   box(0.9, 1.0, 0.04, dark, -1.2, 1.5, -D / 2 + t / 2 + 0.01, g); for (const s of [-0.22, 0.22]) box(0.44, 1.0, 0.05, solid(0x3a5a8a, 0.9), -1.2 + s, 1.5, -D / 2 + t / 2 + 0.05, g); box(1.1, 0.1, 0.05, WOOD, -1.2, 1.5, -D / 2 + t / 2 + 0.1, g);
-  /* a table with a kerosene lamp and a radio, chairs, a bed with a mattress and a blanket, a cupboard */
-  const table = grp(g, 1.0, 0, -0.6); box(1.5, 0.07, 0.9, WOOD, 0, 0.74, 0, table); for (const [x, z] of [[-0.65, -0.38], [0.65, -0.38], [-0.65, 0.38], [0.65, 0.38]]) box(0.07, 0.72, 0.07, WOODD, x, 0.36, z, table); const lamp = kerosene(); lamp.position.set(0.3, 0.775, 0); table.add(lamp); if (year === 88) { const rd = radio(); rd.position.set(-0.35, 0.775, 0.05); table.add(rd); } walls.push([0.1, -1.1, 1.9, -0.1]);
-  for (const [x, z, ry] of [[-0.2, 0.3, 0.8], [2.0, 0.4, -0.7]]) { const c = grp(g, x, 0, z); c.rotation.y = ry; box(0.45, 0.05, 0.45, WOOD, 0, 0.45, 0, c); box(0.45, 0.5, 0.05, WOOD, 0, 0.72, -0.2, c); for (const [a, b] of [[-0.19, -0.19], [0.19, -0.19], [-0.19, 0.19], [0.19, 0.19]]) box(0.05, 0.43, 0.05, WOODD, a, 0.21, b, c); }
-  const bed = grp(g, -2.15, 0, -0.5); box(1.1, 0.34, 2.0, WOODD, 0, 0.17, 0, bed); box(1.0, 0.16, 1.9, solid(0xd8c8a0, 1), 0, 0.42, 0, bed); box(0.95, 0.08, 1.0, solid(0x3ba0a0, 1), 0, 0.54, 0.4, bed); box(0.5, 0.1, 0.3, solid(0xf0ece0, 1), 0, 0.55, -0.8, bed); walls.push([-2.75, -1.55, -1.55, 0.55]);
-  const cup = grp(g, -2.3, 0, -D / 2 + 0.4); box(0.9, 1.7, 0.45, WOOD, 0, 0.85, 0, cup); walls.push([-2.8, -D / 2 + 0.05, -1.85, -D / 2 + 0.7]);
-  for (const x of [-2.2, 2.2]) { const lm = lantern(); lm.position.set(x, 0, D / 2 - 0.5); }
+  /* the furniture of a two-room board house (13 December 2026: it was a table, two chairs, a box bed and a box cupboard; the owner asked for the room
+     to look lived in, with nothing cutting into anything). Each piece is one group with its parts inside it (rule 8); things resting on a piece are
+     marked rests. The front left corner is kept clear: in 1988 the mattress is leaned against the wall there in the storm. */
+  const paintW = solid(year === 51 ? 0x5e7f6a : 0x8a5a3a, 0.8), cloth = (c) => solid(c, 0.95), R = (m) => { m.userData.rests = true; return m; };
+  /* the table, 0.80 m high, its lamp and (1988) its radio */
+  const TH = 0.8, table = grp(g, 1.0, 0, -0.6); box(1.5, 0.05, 0.9, WOOD, 0, TH - 0.025, 0, table); box(1.38, 0.08, 0.78, WOODD, 0, TH - 0.09, 0, table);
+  for (const [x, z] of [[-0.65, -0.38], [0.65, -0.38], [-0.65, 0.38], [0.65, 0.38]]) { box(0.06, TH - 0.05, 0.06, WOODD, x, (TH - 0.05) / 2, z, table); }
+  if (year === 51) { const tc = R(box(0.7, 0.004, 0.5, cloth(0xf2ecdc), 0.25, TH + 0.002, 0, table)); tc.userData.still = 'a crocheted runner lying flat'; }
+  const lamp = kerosene(); lamp.position.set(0.3, TH + 0.004, 0); table.add(lamp); lamp.traverse((o) => { if (o.isMesh) o.userData.rests = true; });
+  if (year === 88) { const rd = radio(); rd.position.set(-0.35, TH, 0.05); table.add(rd); rd.traverse((o) => { if (o.isMesh) o.userData.rests = true; }); }
+  walls.push([0.1, -1.1, 1.9, -0.1]);
+  /* two chairs with turned legs and a rail back */
+  for (const [x, z, ry] of [[-0.2, 0.3, 0.8], [2.3, -0.9, -1.6]]) { const c = grp(g, x, 0, z); c.rotation.y = ry; box(0.44, 0.04, 0.42, WOOD, 0, 0.45, 0, c);
+    for (const [a, b2] of [[-0.19, -0.18], [0.19, -0.18], [-0.19, 0.18], [0.19, 0.18]]) cyl(0.022, 0.018, 0.43, WOODD, a, 0.215, b2, c, 8);
+    for (const a of [-0.19, 0.19]) cyl(0.02, 0.02, 0.5, WOODD, a, 0.72, -0.18, c, 8); for (const y of [0.62, 0.8, 0.95]) box(0.4, 0.05, 0.025, WOOD, 0, y, -0.18, c);
+    box(0.36, 0.02, 0.02, WOODD, 0, 0.16, 0.18, c); box(0.36, 0.02, 0.02, WOODD, 0, 0.16, -0.18, c); }
+  /* the bed: a painted iron bedstead, posts with brass knobs, a rail head and foot with bars, a spring base; the mattress, sheet, blanket and pillow
+     are the bed top, which lifts out (bedTop) */
+  const bed = grp(g, -2.15, 0, -0.5), iron = solid(year === 51 ? 0x2e3a34 : 0xe8e4dc, 0.5, 0.4), brass = solid(0xc8a040, 0.35, 0.8);
+  for (const [x, z, h] of [[-0.52, -0.97, 1.05], [0.52, -0.97, 1.05], [-0.52, 0.97, 0.8], [0.52, 0.97, 0.8]]) { cyl(0.022, 0.022, h, iron, x, h / 2, z, bed, 10); { const _m = R(new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 8), brass)); _m.position.set(x, h + 0.027, z); bed.add(_m); } }
+  for (const [z, h] of [[-0.97, 1.0], [0.97, 0.75]]) { box(1.04, 0.03, 0.03, iron, 0, h, z, bed); box(1.04, 0.03, 0.03, iron, 0, 0.45, z, bed); for (let i = 1; i < 8; i++) cyl(0.009, 0.009, h - 0.45, iron, -0.52 + i * 0.13, (h + 0.45) / 2, z, bed, 6); }
+  for (const x of [-0.52, 0.52]) box(0.03, 0.05, 1.94, iron, x, 0.32, 0, bed); box(1.0, 0.02, 1.9, solid(0x6a6a66, 0.6, 0.5), 0, 0.33, 0, bed);   /* side rails and the spring base */
+  const bedTop = grp(bed, 0, 0, 0); box(1.0, 0.16, 1.88, cloth(0xd8c8a0), 0, 0.42, 0, bedTop);
+  for (let i = 0; i < 5; i++) R(box(0.004, 0.161, 1.88, cloth(0xb8a880), -0.4 + i * 0.2, 0.42, 0, bedTop));   /* ticking stripes */
+  R(box(1.02, 0.02, 1.3, cloth(0xf4f0e4), 0, 0.51, 0.25, bedTop)); R(box(1.04, 0.05, 1.0, cloth(year === 51 ? 0x9a3a3a : 0x3ba0a0), 0, 0.54, 0.4, bedTop));
+  { const pil = R(new THREE.Mesh(new RoundedBoxGeometry(0.62, 0.11, 0.34, 3, 0.05), cloth(0xf4f2ea))); pil.position.set(0, 0.565, -0.72); bedTop.add(pil); }
+  g.userData.bedTop = bedTop; g.userData.table = table; table.userData.noBatch = true; bedTop.userData.noBatch = true;
+  walls.push([-2.75, -1.55, -1.55, 0.55]);
+  /* the press (a cupboard) with two panelled doors, knobs, a cornice and short legs */
+  const cup = grp(g, -2.3, 0, -D / 2 + 0.36); box(0.9, 1.6, 0.42, paintW, 0, 0.9, 0, cup); box(0.98, 0.06, 0.48, paintW, 0, 1.73, 0, cup); box(0.94, 0.04, 0.46, WOODD, 0, 1.68, 0, cup);
+  for (const x of [-0.42, 0.42]) for (const z of [-0.18, 0.18]) box(0.05, 0.1, 0.05, WOODD, x, 0.05, z, cup);
+  for (const x of [-0.215, 0.215]) { box(0.41, 1.4, 0.015, paintW, x, 0.92, 0.215, cup); box(0.3, 1.2, 0.01, solid(year === 51 ? 0x4e6e5a : 0x7a4a2e, 0.85), x, 0.92, 0.225, cup); { const _m = R(new THREE.Mesh(new THREE.SphereGeometry(0.016, 8, 6), brass)); _m.position.set(x > 0 ? 0.03 : -0.03, 0.95, 0.235); cup.add(_m); } }
+  walls.push([-2.8, -D / 2 + 0.05, -1.8, -D / 2 + 0.62]);
+  /* a wooden trunk under the back window, a folded cloth on it */
+  const tr = grp(g, -1.2, 0, -D / 2 + 0.33); box(0.9, 0.42, 0.42, solid(0x6a4a2e, 0.85), 0, 0.21, 0, tr); for (const x of [-0.3, 0.3]) box(0.04, 0.43, 0.43, solid(0x3a3028, 0.5, 0.5), x, 0.21, 0, tr); R(box(0.5, 0.04, 0.3, cloth(0xd8b070), 0.1, 0.44, 0, tr));
+  walls.push([-1.7, -D / 2 + 0.05, -0.7, -D / 2 + 0.6]);
+  /* curtains either side of the closed back window, on a rod */
+  { const cr = grp(g, -1.2, 0, -D / 2 + t / 2 + 0.12); box(1.4, 0.02, 0.02, solid(0x3a2a1e, 0.5, 0.4), 0, 2.08, 0, cr); for (const x of [-0.6, 0.6]) { const cu = R(new THREE.Mesh(new THREE.PlaneGeometry(0.3, 1.18, 6, 1), new THREE.MeshStandardMaterial({ color: year === 51 ? 0xe8d8a8 : 0xd8907a, roughness: 0.95, side: THREE.DoubleSide }))); cu.position.set(x, 1.48, 0); const pp = cu.geometry.attributes.position; for (let i = 0; i < pp.count; i++) pp.setZ(i, Math.sin(pp.getX(i) * 31) * 0.018); cu.geometry.computeVertexNormals(); cu.userData.still = 'a curtain inside a closed room'; cr.add(cu); } }
+  /* the sideboard on the back wall: drawers, an enamel jug and basin, a Bible, and a vase of flowers */
+  const sb = grp(g, 2.0, 0, -D / 2 + 0.32); box(1.2, 0.86, 0.4, paintW, 0, 0.45, 0, sb); box(1.26, 0.04, 0.44, WOODD, 0, 0.9, 0, sb);
+  for (const x of [-0.3, 0.3]) { box(0.56, 0.22, 0.012, solid(year === 51 ? 0x4e6e5a : 0x7a4a2e, 0.85), x, 0.72, 0.2, sb); { const _m = R(new THREE.Mesh(new THREE.SphereGeometry(0.014, 8, 6), brass)); _m.position.set(x, 0.72, 0.212); sb.add(_m); } }
+  for (const x of [-0.42, 0.42]) for (const z of [-0.15, 0.15]) box(0.05, 0.1, 0.05, WOODD, x, 0.05, z, sb);
+  { const en = solid(0xf2f0e8, 0.35, 0.1), rim = solid(0x1e3a6a, 0.4); const bas = R(new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.11, 0.09, 24, 1, true), en)); bas.material = en.clone(); bas.material.side = THREE.DoubleSide; bas.position.set(-0.32, 0.965, 0); sb.add(bas); R(cyl(0.11, 0.11, 0.006, en, -0.32, 0.923, 0, sb, 20));
+    const jg = R(new THREE.Mesh(new THREE.LatheGeometry([[0.06, 0], [0.075, 0.06], [0.07, 0.14], [0.05, 0.2], [0.055, 0.24], [0.06, 0.25]].map(([r, y]) => new THREE.Vector2(r, y)), 18), en)); jg.position.set(-0.32, 0.93, 0); sb.add(jg);
+    { const _m = R(new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.004, 6, 18), rim)); _m.position.set(-0.32, 1.18, 0); _m.rotation.x = PI / 2; sb.add(_m); }
+    R(box(0.16, 0.05, 0.22, solid(0x2a1e18, 0.7), 0.1, 0.945, 0.02, sb)); R(box(0.15, 0.04, 0.21, solid(0xe8e0c8, 0.9), 0.1, 0.945, 0.02, sb)).scale.set(1, 1, 0.98);   /* the Bible */
+    const vase = R(new THREE.Mesh(new THREE.LatheGeometry([[0.03, 0], [0.05, 0.05], [0.035, 0.14], [0.03, 0.16], [0.04, 0.18]].map(([r, y]) => new THREE.Vector2(r, y)), 16), solid(year === 51 ? 0x3a6a8a : 0xc8d8e8, 0.3, 0.2))); vase.position.set(0.42, 0.92, 0); sb.add(vase);
+    for (let i = 0; i < 6; i++) { const a = (i / 6) * PI * 2, st = R(cyl(0.004, 0.004, 0.22, solid(0x3a6a2a, 0.8), 0.42 + Math.cos(a) * 0.02, 1.18, Math.sin(a) * 0.02, sb, 4)); st.rotation.set(Math.sin(a) * 0.2, 0, -Math.cos(a) * 0.2); { const _m = R(new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 6), solid([0xd83a4a, 0xf0c040, 0xe86aa0][i % 3], 0.8))); _m.position.set(0.42 + Math.cos(a) * 0.065, 1.29, Math.sin(a) * 0.065); sb.add(_m); } } }
+  walls.push([1.35, -D / 2 + 0.05, 2.65, -D / 2 + 0.6]);
+  /* a wash stand on the right wall with a towel */
+  const ws = grp(g, W / 2 - 0.36, 0, 0.1); box(0.42, 0.04, 0.5, WOOD, 0, 0.78, 0, ws); for (const x of [-0.17, 0.17]) for (const z of [-0.21, 0.21]) box(0.04, 0.76, 0.04, WOODD, x, 0.38, z, ws); box(0.36, 0.03, 0.44, WOOD, 0, 0.2, 0, ws);
+  box(0.04, 0.03, 0.5, WOODD, 0.17, 0.95, 0, ws); R(box(0.02, 0.3, 0.3, cloth(0xf0e8d8), 0.19, 0.82, 0, ws));   /* towel rail and towel */
+  R(cyl(0.12, 0.09, 0.08, solid(0xf2f0e8, 0.35, 0.1), 0, 0.84, 0, ws, 20)); R(cyl(0.1, 0.1, 0.004, solid(0x8ab0c8, 0.2), 0, 0.875, 0, ws, 20));
+  walls.push([W / 2 - 0.62, -0.2, W / 2 - 0.05, 0.4]);
+  /* a small table by the door with a crocheted mat and a plant in a tin */
+  const st2 = grp(g, 1.7, 0, D / 2 - 0.35); box(0.6, 0.03, 0.36, WOOD, 0, 0.72, 0, st2); for (const x of [-0.26, 0.26]) for (const z of [-0.14, 0.14]) box(0.035, 0.7, 0.035, WOODD, x, 0.35, z, st2);
+  R(cyl(0.12, 0.12, 0.004, cloth(0xf4f0e2), 0, 0.737, 0, st2, 20)); R(cyl(0.07, 0.06, 0.12, solid(0xb8a040, 0.4, 0.5), 0, 0.8, 0, st2, 14));
+  for (let i = 0; i < 7; i++) { const a = (i / 7) * PI * 2, lf = R(new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), solid(0x3a7a3a, 0.8))); lf.scale.set(0.4, 0.12, 1); lf.position.set(Math.cos(a) * 0.06, 0.92 + (i % 2) * 0.04, Math.sin(a) * 0.06); lf.rotation.set(0.5, -a, 0); st2.add(lf); }
+  walls.push([1.35, D / 2 - 0.6, 2.05, D / 2 - 0.1]);
+  /* clothes on nails on the right wall: a shirt and a hat */
+  { const hk = grp(g, W / 2 - t / 2 - 0.04, 0, 1.25); R(box(0.04, 0.6, 0.42, cloth(year === 51 ? 0xd8d0b8 : 0x6a8ab0), 0, 1.45, 0, hk)); R(box(0.045, 0.06, 0.06, cloth(year === 51 ? 0xd8d0b8 : 0x6a8ab0), 0, 1.72, 0, hk));
+    const hat = R(new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.012, 20), solid(0xc8b07a, 0.9))); hat.rotation.z = PI / 2; hat.position.set(-0.02, 1.62, -0.42); hk.add(hat); const crown = R(new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.1, 16), solid(0xc8b07a, 0.9))); crown.rotation.z = PI / 2; crown.position.set(-0.07, 1.62, -0.42); hk.add(crown); }
+  /* pictures on the walls, a calendar for the month of the storm, and a woven mat on the floor */
+  const frame = (w, h, tex, x, y, z, ry) => { const f = grp(g, x, y, z); f.rotation.y = ry; box(w + 0.06, h + 0.06, 0.02, solid(0x4a3020, 0.6), 0, 0, 0, f); R(box(w, h, 0.004, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 }), 0, 0, 0.012, f)); return f; };
+  frame(0.34, 0.44, picTex(year, 0), -W / 2 + t / 2 + 0.02, 1.55, -0.5, PI / 2);
+  frame(0.4, 0.3, picTex(year, 1), 2.0, 1.55, -D / 2 + t / 2 + 0.02, 0);
+  frame(0.26, 0.34, picTex(year, 2), W / 2 - t / 2 - 0.02, 1.6, -0.85, -PI / 2);
+  { const cal = grp(g, 0.5, 1.5, -D / 2 + t / 2 + 0.012); R(box(0.3, 0.42, 0.006, new THREE.MeshStandardMaterial({ map: calTex(year), roughness: 0.9 }), 0, 0, 0, cal)); }
+  { const mat = R(box(1.6, 0.008, 1.0, new THREE.MeshStandardMaterial({ map: matTex(year), roughness: 1 }), 0.5, 0.004, 0.9, g)); mat.userData.still = 'a mat on the floor'; }
   const lampL = new THREE.PointLight(0xffc878, 5, 9, 1.6); lampL.position.set(1.3, 1.2, -0.6); g.add(lampL);
   const inside = [[-2.4, 0.5, 0.6, 'dad'], [0, 0.3, 0.8, 'mama']];
   if (year === 51) people.push(person('papaR51', 'papa51', 'Papa', -1.7, 1.1, PI * 0.5, { h: 1.8 }), person('mamaR51', 'mama51', 'Mama', -0.8, 0.1, -0.5, { h: 1.7 }), person('ivyR51', 'ivy51', 'Miss Ivy', 2.2, 0.9, -1.2, { h: 1.6 }));
@@ -483,6 +574,16 @@ export function buildHall() {
   rows.forEach(([x, z]) => { pew(x, z, 3); walls.push([x - 0.4, z - 1.3, x + 0.4, z + 1.3]); for (let k = 0; k < 3; k++) seats.push({ x: x + .095, z: z - (k - 1) * 0.78, taken: false }); });
   /* mattresses, blankets and bags on the floor between the rows */
   for (const [x, z, c] of [[-5.9, -2.7, 0xd8c8a0], [-5.9, 2.7, 0xc8d8d0], [-5.9, 1.5, 0xd8c0b0]]) { const m = mattress(c); m.position.set(x, 0, z); m.rotation.y = PI / 2; g.add(m); }
+  /* sleepers for the night film (ON[42]: "the hall is full of sleeping people"; review, 13 December 2026, the film showed only the supply table): a body
+     under a blanket and a head on a folded cloth on each floor mattress. Hidden until the night; the storm wakes everyone. */
+  const sleepers = grp(g); sleepers.visible = false; sleepers.userData.noBatch = true; g.userData.sleepers = sleepers;
+  [[-5.9, -2.7, 0x7a4a3a, 1], [-5.9, 2.7, 0x3a5a7a, -1], [-5.9, 1.5, 0x5a6a3a, 1]].forEach(([x, z, c, d], i) => {
+    const s1 = grp(sleepers, x, 0, z); s1.rotation.y = d > 0 ? 0 : PI;
+    const body = mesh(new THREE.CapsuleGeometry(0.17, 1.0, 6, 12), solid(c, 1), 0.06 * (i % 2 ? 1 : -1), 0.33, -0.08, s1); body.rotation.x = PI / 2; body.scale.set(1.15, 1, 0.62); body.userData.rests = true;
+    const cloth = box(0.42, 0.07, 0.28, solid(0xece4d0, 1), 0, 0.25, 0.68, s1); cloth.userData.rests = true;
+    const head = mesh(new THREE.SphereGeometry(0.105, 14, 10), solid(new THREE.Color().setRGB(0.6, 0.42, 0.31).getHex(), 0.7), 0, 0.36, 0.62, s1); head.scale.set(0.9, 0.85, 1.05); head.userData.rests = true;
+    const hair = mesh(new THREE.SphereGeometry(0.11, 14, 10, 0, PI * 2, 0, PI / 2), solid(0x1a1410, 0.9), 0, 0.37, 0.64, s1); hair.rotation.x = -0.9; hair.userData.rests = true;
+  });
   for (const [x, z] of [[-5.2, -1.8], [-1.6, 1.8], [2.8, -0.4], [3.4, 2.4], [-5.6, 2.6]]) { const b = goBag([0x3a5a8a, 0x8a3a3a, 0x3a6a4a, 0x6a5a3a, 0x4a4a6a][(Math.abs(x * 3 | 0)) % 5]); b.position.set(x, 0, z); b.rotation.y = x; g.add(b); }
   /* lamps: two real lights, a few glowing bulbs */
   const lights = []; for (const x of [-3.5, 3.5]) { const l = new THREE.PointLight(0xffd8a0, 7, 13, 1.5); l.position.set(x, 2.8, 0); g.add(l); lights.push(l); box(0.18, 0.18, 0.18, new THREE.MeshBasicMaterial({ color: 0xffeac0 }), x, 3.0, 0, g); cyl(0.01, 0.01, 0.3, dark, x, 3.2, 0, g, 4); box(0.05, 0.5, 0.05, dark, x, 3.35, 0, g); box(0.5, 0.06, 0.06, WOODD, x, 3.4, 0, g); }

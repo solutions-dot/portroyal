@@ -6,6 +6,7 @@ import { auditCourse } from "../../../engine/audit-course.js";
 import { auditPassage, passageSpots } from "../../../engine/audit-passage.js";
 import { createStory, checkFlow, needList } from "../../../engine/story.js";
 import { checkAll, reachIssues, CHECKS } from "../../../engine/checks.js";
+import { storyNext } from "../../../engine/story-next.js";
 import ANIM_CLIPS from "../anim-clips.json";
 import { clipNames } from "../../../engine/laterclips.js";
 import {
@@ -17,6 +18,7 @@ import {
 import { ambientCheck } from "../../../engine/ambient.js";
 import { faceCheck } from "../../../engine/faces.js";
 import { gripTick } from "../../../engine/grip.js";
+import { musketCheck } from "../../../engine/firing.js";
 import { skinProbe } from "../../../engine/skinprobe.js";
 import { walkRoute, routeIssues, standSpot } from "../../../engine/placement.js";
 import { CAST, BASES, CROWD } from "./cast.js";
@@ -33,6 +35,7 @@ export async function dev(A) {
   window.__GAME = A;
   A.checkAdapter = makeAdapter(A);
   A.checkTables = CHECK_TABLES;
+  Object.assign(A.checkAdapter, storyNext(A, STEPS));   /* next() and busy() for review tools (engine/story-next.js) */
   window.__adapter = A.checkAdapter;
   window.__tables = CHECK_TABLES;
   const emit = (lines) => {
@@ -375,6 +378,8 @@ export async function dev(A) {
       });
       results.push("AMBIENT " + Q.id + " " + a.lines.length, ...a.lines);
     }
+  /* who carries a long thing shouldered (places.js: the soldiers, the Volunteers, the drill and the march to the Vestry Hall) */
+  const MUSKET_BASES = { mb_soldier: ["enfield"], mb_vestryman: ["enfield"], mb_townman: ["enfield", "stick"], mb_man: ["stick"], mb_man2: ["stick"], mb_oldman: ["stick"], mb_woman: ["stick"], mb_woman2: ["stick"] };
   if (["cloth", "walkers", "skin", "held"].includes(test)) {
     const ids = q.has("b") ? q.get("b").split(",") : BASES;
     for (const base of ids) {
@@ -414,6 +419,12 @@ export async function dev(A) {
         );
       if (test === "held")
         results.push(...auditHeld(base, m, m.userData.held || []));
+      if (test === "held" && MUSKET_BASES[base]) {
+        /* the rifle-musket the soldiers and Volunteers carry, and the sticks shouldered in the drill and the march: through the body in any clip? (engine/firing.js) */
+        const guns = MUSKET_BASES[base].filter((k) => k !== "stick"), sticks = MUSKET_BASES[base].includes("stick");
+        const lines = [...(guns.length ? musketCheck(m, ctl, guns, gripTick) : []), ...(sticks ? musketCheck(m, ctl, ["stick"], gripTick, ["RifleIdle", "RifleWalk", "Talk1", "IdleM"]) : [])].map((l) => base + " " + l);   /* a stick carrier only stands and walks (the drill, the march): no one with a stick runs */
+        results.push("MUSKET " + base + " " + lines.length, ...lines);
+      }
       A.scene.remove(m);
       await wait(0);
     }

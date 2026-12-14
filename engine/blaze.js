@@ -30,6 +30,11 @@ export function blaze({ w = 10, d = 6, eave = 3.5, ridge = 5.5, seed = 7, flames
   const pos = new Float32Array(sparks * 3), sd = []; for (let i = 0; i < sparks; i++) sd.push({ x: (r() - 0.5) * w, z: (r() - 0.5) * d * 0.6, t: r() * 5, sp: 1.5 + r() * 2.5, dx: (r() - 0.5) * 2 });
   const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   const sp = new THREE.Points(sg, new THREE.PointsMaterial({ map: roundDot(), color: 0xffc070, size: 0.16, transparent: true, depthWrite: false, fog: false })); sp.frustumCulled = false; g.add(sp);
+  /* the clock: an empty mesh that is always drawn while the fire is, never culled and never hidden by the tick. The fire used to run from its first
+     flame's draw, but the tick hides that flame while the fire is low, so once hidden it was never drawn again and the fire never grew past smoke
+     (review, 13 December 2026: Stony Gut's chapel and houses burned with no flames in play; only a posed test frame, which never ticks, showed them) */
+  const clockG = new THREE.BufferGeometry(); clockG.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3));
+  const clock = new THREE.Mesh(clockG, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, depthTest: false })); clock.frustumCulled = false; g.add(clock);
   g.traverse((o) => { o.userData.noBatch = true; o.userData.noAudit = true; });   /* light, glow and smoke: nothing to stand on or bump into */
   let level = 0, last = -1; const snd = fireCrackle(), wp = new THREE.Vector3(), still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const tick = (t, dt) => {
@@ -43,7 +48,7 @@ export function blaze({ w = 10, d = 6, eave = 3.5, ridge = 5.5, seed = 7, flames
   g.userData.tick = (t, dt = 1 / 60) => tick(t, dt);
   g.visible = false;
   /* it runs itself while drawn, as engine/flame.js does */
-  fl[0].onBeforeRender = (rd, sc, cam) => {
+  clock.onBeforeRender = (rd, sc, cam) => {
     const t = performance.now() / 1000; if (t === last) return; const dt = last < 0 ? 1 / 60 : Math.min(0.1, t - last); last = t;
     if (!still) tick(t, dt); g.getWorldPosition(wp); if (cam && cam.position.distanceTo(wp) < 25 + w) snd.tick(t, true);
   };

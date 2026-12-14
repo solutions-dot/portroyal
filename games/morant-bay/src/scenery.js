@@ -3,7 +3,7 @@
    picture, is in docs/games/hutchinson.md ("Places"). Everything here is still scenery: it is merged into a few meshes when the place is built. */
 import * as THREE from "three";
 import { firePool } from "../../../engine/flame.js";
-import { daubTex, sashWindow } from "../../../engine/house-detail.js";
+import { daubTex, sashWindow, thatchTex } from "../../../engine/house-detail.js";
 import { woodedHill } from "../../../engine/hills.js";
 import { cottonTree as engineCottonTree } from "../../../engine/flora.js";
 import { vessel } from "../../../engine/vessel.js";
@@ -20,33 +20,8 @@ const noAudit = (o) => (o.traverse((n) => (n.userData.noAudit = true)), o);
 const dynamic = (o) => (o.traverse((n) => (n.userData.noBatch = true)), o);
 
 /* ---------- textures drawn in code ---------- */
-/* thatch: dry Guinea grass or palm laid in courses */
-export const thatchTex = (repeat = [3, 2]) =>
-  keep("thatch" + repeat, () =>
-    cv(
-      128,
-      128,
-      (x, w, h) => {
-        x.fillStyle = "#a08a58";
-        x.fillRect(0, 0, w, h);
-        for (let i = 0; i < 700; i++) {
-          const g = 110 + Math.random() * 90;
-          x.strokeStyle = `rgba(${g | 0},${(g * 0.86) | 0},${(g * 0.52) | 0},0.7)`;
-          const px = Math.random() * w,
-            py = Math.random() * h;
-          x.beginPath();
-          x.moveTo(px, py);
-          x.lineTo(px + (Math.random() - 0.5) * 5, py + 8 + Math.random() * 14);
-          x.stroke();
-        }
-        for (let y = 0; y < h; y += 32) {
-          x.fillStyle = "rgba(50,38,20,0.35)";
-          x.fillRect(0, y, w, 3);
-        }
-      },
-      repeat,
-    ),
-  );
+/* thatch: dry Guinea grass or palm laid in courses (engine/house-detail.js thatchTex; this game's own copy is gone, rule 10) */
+export { thatchTex };
 /* wattle and daub: clay over woven sticks (engine/house-detail.js daubTex; this game's own blotchy copy is gone, rule 10) */
 export { daubTex };
 /* brick in lime mortar, for the public buildings of Spanish Town */

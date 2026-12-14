@@ -405,7 +405,8 @@ if G.get('breeches'):
         # cloth does not cling: below the seat each leg becomes a tube that hangs from the thigh, a little narrower at the hem, with a soft crease and a break over the shoe
         z=v.co.z
         if z>CROTCH+0.07: return
-        k=sstep(CROTCH+0.07,CROTCH-0.05,z); sx=1 if v.co.x>=0 else -1; ax=leg_axis(z,sx); t=max(0.0,min(1.0,(CROTCH-z)/(CROTCH-low)))
+        k=sstep(CROTCH+0.07,CROTCH-(0.18 if G.get('legsmooth') else 0.05),z); sx=1 if v.co.x>=0 else -1;      # ("legsmooth": the tube eased in over 25 cm below the fork, not 12: a wide leg stood 2 cm out past the line of the hips and met it in a corner)
+        ax=leg_axis(z,sx); t=max(0.0,min(1.0,(CROTCH-z)/(CROTCH-low)))
         ax.y-=0.012*s*math.sin(t*math.pi)   # the knee sits forward of the straight line from hip to ankle
         d=Vector((v.co.x-ax.x,v.co.y-ax.y)); r=d.length or 1e-6; a=math.atan2(d.x*sx,-d.y)
         R=(0.083-0.026*t)*s*LEGW*(1+0.04*math.cos(a)*(0.3+t))+0.0012*math.sin(z*60+a*2)*t   # egg shaped: the crease in front; small folds lower down. Fitted: about 8 cm at the top of the thigh narrowing to under 6 at the hem (9 to 7 cm stood off the leg and flared: owner, 21 November 2026)
@@ -416,7 +417,30 @@ if G.get('breeches'):
         rn=r+(max(r+0.007,R)-r)*k; v.co.x=ax.x+d.x/r*rn; v.co.y=ax.y+d.y/r*rn
         if v.co.x*sx<0.004: v.co.x=0.004*sx
         if not SHORTS and t>0.9: v.co.y-=0.012*s*(t-0.9)/0.1   # the hem breaks forward over the shoe
-    parts.append(('breeches',piece('Breeches','helper-tights',lambda c:low-0.03<c.z<HIP+0.13 and side_arm(c) is None,wide,'Breeches',post=((lambda bm:(trim_seat(bm),smooth_edge(bm,8,lambda c:c.z>HIP+0.08))) if OLD else trim_seat),shape=trouser_leg if bk=='trousers' else breech_leg,cuts=[((0,0,low),(0,0,-1),None),((0,0,HIP+0.12),(0,0,1),None)])))
+    def leg_smooth(bm):
+        # ("legsmooth": true, 14 December 2026, Morant Bay's soldier: owner, "these pants edges are too jagged") each leg was shaped point by point, a tube wherever it
+        # stood clear of the body and the body's own line where the body was wider, and with wide legs ("legwidth" 1.3) the outline broke into straight runs with
+        # corners: where the tube met the line of the hips at the top of the thigh, and again at the knee. Here the leg is smoothed across (never up or down), from
+        # just above the fork to just above the hem, by a smoothing that does not shrink it (in, then out again), and every point is then kept 6 mm off the body.
+        # The hem, the inseam and the waistband do not move. Opt-in: no other body changes.
+        vs=[v for v in bm.verts if not v.is_boundary and low+0.03<v.co.z<CROTCH+0.10 and abs(v.co.x)>0.02*s]
+        nb={v:[e.other_vert(v) for e in v.link_edges] for v in vs}
+        for it in range(24):
+            lam=0.5 if it%2==0 else -0.53
+            mv={v:(sum((n.co.x for n in nb[v]))/len(nb[v]),sum((n.co.y for n in nb[v]))/len(nb[v])) for v in vs if nb[v]}
+            for v,(x,y) in mv.items():
+                w=lam*sstep(CROTCH+0.10,CROTCH+0.04,v.co.z)
+                v.co.x+=(x-v.co.x)*w; v.co.y+=(y-v.co.y)*w
+        n=0
+        for v in vs:
+            loc,nrm,_i,d=SKIN_EARLY.find_nearest(v.co,0.05)
+            if loc is None: continue
+            sx=1 if v.co.x>=0 else -1; ax=leg_axis(v.co.z,sx); out=Vector((v.co.x-ax.x,v.co.y-ax.y,0))
+            if nrm.dot(out)<0: nrm=-nrm
+            sd=(v.co-loc).dot(nrm)
+            if sd<0.006: v.co+=nrm*(0.006-sd); n+=1
+        bm.normal_update(); print('TROUSER LEGS smoothed',len(vs),'kept off the body',n)
+    parts.append(('breeches',piece('Breeches','helper-tights',lambda c:low-0.03<c.z<HIP+0.13 and side_arm(c) is None,wide,'Breeches',post=((lambda bm:(trim_seat(bm),smooth_edge(bm,8,lambda c:c.z>HIP+0.08))) if OLD else ((lambda bm:(trim_seat(bm),leg_smooth(bm))) if (bk=='trousers' and G.get('legsmooth')) else trim_seat)),shape=trouser_leg if bk=='trousers' else breech_leg,cuts=[((0,0,low),(0,0,-1),None),((0,0,HIP+0.12),(0,0,1),None)])))
 if G.get('waistcoat'):
     wcol=NECK-(0.075 if FLAT else 0.02)*s      # under a flat collar the waistcoat's neckline lies lower, so the collar's leaf lies over it   Only the front opening: cut straight across at this height, the waistcoat lost both shoulders and looked unfinished (owner, 17 November 2026, approved); its shoulders reach the neck as a real waistcoat's do.
     WCUT=((0,-0.1,NECK-0.10*s),Vector((0,-0.35,1)).normalized()) if G.get('woman') else ((0,-0.1,wcol-0.13*s),Vector((0,-0.6,0.8)))      # the front opening (and a woman's bodice's top follows the slope of her shoulders, above: cut flat at the neck, it stood up beside the blouse over each shoulder in a square block). A woman's bodice covers the bust and opens in a low scoop, the shift showing above it, as bodices of the 1690s to the 1860s did; cut at the bust, the blouse bulged out over its edge (owner, 23 November 2026)
@@ -2434,6 +2458,23 @@ if not OLD and PART.get('waistcoat') and PART.get('shirt') and not P.get('outfit
         if (v.co-loc-nrm*sd).length>0.004 or sd<-0.005: continue
         v.co=v.co-nrm*(sd+0.006); _n+=1
     PART['shirt'].data.update(); print('SHIRT HELD IN under the waistcoat',_n)
+if not OLD and G.get('trousersin') and PART.get('waistcoat') and PART.get('breeches') and not P.get('outfit'):
+    # ("trousersin": true, 14 December 2026, Morant Bay's soldier) the trousers' top is held in under the waistcoat the same way: walking, the lifted thigh carried the
+    # front of the waistband 2 to 3 mm out through the waistcoat's hem beside the point of the V, a navy notch in the red. Only where the waistcoat lies over it
+    # (a ray outward from the point meets it within 3 cm), so the trousers below the hem keep their line. Opt-in: no other body changes.
+    _wb=bmesh.new(); _wb.from_mesh(PART['waistcoat'].data); _wb.normal_update(); _wt=BVHTree.FromBMesh(_wb); _wb.free(); _n=0
+    for v in PART['breeches'].data.vertices:
+        if v.co.z<HIP-0.04: continue
+        loc,nrm,_i,_d=_wt.find_nearest(v.co,0.06)
+        if loc is None: continue
+        sd=(v.co-loc).dot(nrm)
+        if (v.co-loc-nrm*sd).length>0.004 or sd<-0.005: continue
+        d=Vector((v.co.x,v.co.y-(YCz(v.co.z) if 'YCz' in globals() else J('Hips').y),0))
+        if d.length<1e-6: continue
+        d.normalize()
+        if _wt.ray_cast(v.co-d*0.01,d,0.04)[0] is None: continue      # not under the waistcoat
+        v.co=v.co-nrm*(sd+0.006); _n+=1
+    PART['breeches'].data.update(); print('TROUSERS HELD IN under the waistcoat',_n)
 if 'RECUT_V' in globals() and PART.get('waistcoat') and not P.get('outfit'): RECUT_V()      # and once more at the very end: later steps (weights, tucks, clearances) moved the edge's points by a few millimetres and the V came out wavy on one side
 if P.get('outfit'):      # the fitted garment takes the place of the generated pieces it replaces
     OUTFIT_PHASE='finish'; exec(compile(open(_ofp).read(),_ofp,'exec'))

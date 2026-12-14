@@ -173,3 +173,26 @@ export function standSpot(n, blocked, others = [], radii = [1.3, 1.6, 1.0, 2.0])
   }
   return null;
 }
+
+/* frontOf(n, player, d): a seated person cannot turn to face you, so a talk begun from behind them showed only the back of a head or a hat (Kendal's
+   coach, 13 December 2026: Gran in the seat ahead of you, seen from the aisle behind). When the player is not in front of a seated speaker, this gives
+   the place d metres in front of them, on the line they face; the game clamps it into its bounds (an aisle) and stands the player there as the talk
+   opens. null when the player is already in front. */
+export function frontOf(n, player, d = 0.95) {
+  const ry = n.ry ?? n.m?.rotation?.y ?? 0, fx = Math.sin(ry), fz = Math.cos(ry);
+  if ((player.x - n.x) * fx + (player.z - n.z) * fz > 0.3) return null;
+  return [n.x + fx * d, n.z + fz * d];
+}
+
+/* useSpot(a, from, blocked): where a player stands to use a thing at (a.x, a.z) that answers within a.r metres (a table, a hatch, a notice): back from it
+   toward where they came from, about two thirds of the way to the edge of its reach, sweeping round when that is inside a wall. Review scripts and the
+   checks adapter stand the player here before they press the action, as a child walks up, so a close-up framed from the player (frameOf) has a real
+   direction to come from (13 December 2026, Garvey: a review hook stood the player on the Declaration's own spot, and its close-up showed bare wood). */
+export function useSpot(a, from, blocked = () => false) {
+  const r = Math.max(0.7, (a.r || 1.2) * 0.65), a0 = from ? Math.atan2(from.x - a.x, from.z - a.z) : (a.ry ?? 0);
+  for (const d of [r, r * 0.8, r * 1.15]) for (let k = 0; k < 12; k++) {
+    const t = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (Math.PI / 6), x = a.x + Math.sin(t) * d, z = a.z + Math.cos(t) * d;
+    if (!blocked(x, z, 0.3)) return [x, z];
+  }
+  return [a.x, a.z];
+}

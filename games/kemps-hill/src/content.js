@@ -199,12 +199,16 @@ export const FILMS = {
     read: ["On Monday 23 July the French burned the little town of Carlisle, spiked the guns and went back to their ships.", "On Tuesday 24 July the whole fleet sailed."],
     captions: [[0, "Monday 23 July. The French burn the little town of Carlisle."], [7, "They spike the guns, and go back to their ships."], [14, "Smoke drifts over the bay."], [19, "Tuesday 24 July. The fleet is gone."]],
     shots: [
-      { t: 0, p: [10, 5.0, 9], look: [14, 2.0, 80] },
-      { t: 8, p: [12, 8.0, 10], look: [14, 0.0, 90] },
-      { t: 15, p: [12, 10.5, 10], look: [14, -1.0, 96] },
-      { t: 20, p: [13, 11.0, 11], look: [14, -1.0, 104] },
+      /* cuts, not glides, so the camera never passes through the column (13 December 2026) */
+      { t: 0, p: [12, 7.5, 64], look: [14, -2.0, 96] },
+      { t: 6.9, p: [12.6, 7.0, 68], look: [14, -2.5, 96] },
+      { t: 7, p: [20, 2.5, 32], look: [15, 2.5, 60], cut: true },
+      { t: 13.9, p: [19.4, 2.6, 34], look: [15, 2.8, 62] },
+      { t: 14, p: [9, 6.5, 62], look: [14, 6.0, 104], cut: true },
+      { t: 18.9, p: [9.4, 6.6, 63], look: [14, 9.0, 104] },
+      { t: 19, p: [13, 11.0, 11], look: [14, -1.0, 104], cut: true },
     ],
-    fov: [[0, 50], [8, 40], [15, 36], [20, 34]],
+    fov: [[0, 40], [7, 46], [14, 52], [19, 34]],
     acts: [],
     sounds: [[1, "begin"], [4, "fire"], [8, "hearth"], [13, "bell"], [20, "wind"]],
     duration: 24,
@@ -216,6 +220,10 @@ export const FILMS = {
     captions: [[0, "About 1,300 enslaved people carried off."], [6, "50 sugar works destroyed."], [11, "French killed at Carlisle Bay: Beeston said about 550. Père Labat said 150."], [18, "English killed or wounded: 100."], [23, "No count of the enslaved has a name in it."], [29, "£4,000 went to the sufferers. Beeston would not say where it went."], [36, "Major Lloyd said he kept a journal. No copy is known."]],
     shots: [
       { t: 0, p: [15, 1.7, 14], look: [16, 1.6, -10] },
+      { t: 5.9, p: [15.6, 1.68, 11], look: [16, 1.66, -11.6] },
+      { t: 6, p: [33, 4.6, -5], look: [48, -1.6, -9.6], cut: true },   /* "50 sugar works destroyed": a burnt works east of the yard, not Mr Hubbard's own (places.js, setRuin) */
+      { t: 10.9, p: [35, 4.3, -5.8], look: [48, -1.4, -9.6] },
+      { t: 11, p: [16.2, 1.64, 7.6], look: [16, 1.72, -14], cut: true },
       { t: 14, p: [16.9, 1.6, 4], look: [16, 1.8, -16] },
       { t: 28, p: [16.9, 1.5, -2.5], look: [16, 2.4, -22] },
       { t: 40, p: [16.9, 1.5, -7.5], look: [16, 4, -26] },

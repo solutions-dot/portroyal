@@ -1,3 +1,4 @@
+import { makeBaby } from './baby.js';
 import { autoLook } from "../../../engine/auto-look.js";
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { sunShadow } from '../../../engine/sunshadow.js';
@@ -14,7 +15,8 @@ import { renderFramed, playChapterFade, showCinematicSkip, configureCinematicBed
 import { createDialogueCast } from '../../../engine/gesture.js';
 import { createStoryVoice } from '../../../engine/storyvoice.js';
 import { offerNextChapter } from '../../../engine/chapter-end.js';
-import { slideWalls, routeIssues, walkRoute } from '../../../engine/placement.js';
+import { slideWalls, routeIssues, walkRoute, standSpot, useSpot } from '../../../engine/placement.js';
+import { wireChecks } from '../../../engine/checks.js';
 import { hudTidy, onceWhenClear, afterYou } from '../../../engine/hud.js';
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';
 import { goalWithCount } from '../../../engine/story.js';
@@ -239,6 +241,7 @@ const inWallR = (W, x, z, r) => W.some((w) => x > w[0] - r && x < w[2] + r && z 
 function followWorld() { const P = P_(), b = P.bounds; return { px: state.x, pz: state.z, blocked: (x, z, r = 0.22) => x < b.x0 + r || x > b.x1 - r || z < b.z0 + r || z > b.z1 - r || inWallR(P.walls, x, z, r * 0.8) || (P.keepOut || []).some((k) => Math.hypot(k[0] - x, k[1] - z) < k[2] + r * 0.3), walls: P.walls, bounds: b, others: P.npcs.filter((o) => o.m && o.m.visible), talking: talkWith, view: { x: state.x, z: state.z, yaw: state.yaw } }; }
 function npcTick(n, dt) {
   const m = n.m; if (!m || !m.visible) return; if (POSTER) { m.rotation.y = n.ry0; return; }
+  if (n.film) { faceTo(m, n.ry0, dt, 3); m.position.set(n.x, m.userData.ground, n.z); return; }   /* the storm film moves them (stormCast) */
   const ac = n.ctl, d = Math.hypot(state.x - n.x, state.z - n.z), seated = /^Sit/.test(n.anim || ''), isNear = !n.extra && !seated && ((d < 3.2 && !DEV_NOSTOP) || talkWith === n);
   if (n.fol) { followTick(n, dt, followWorld()); return; }   /* someone who comes with you (engine/follow.js): behind you and to one side, never in your way; the height belongs to groundFeet */
   if (!n.path) { if (isNear) faceTo(m, Math.atan2(state.x - n.x, state.z - n.z), dt); else if (!n.extra) faceTo(m, n.ry0, dt, 2); return; }
@@ -335,9 +338,9 @@ if (LOOKDEV) LOOK.pauseAt = +(new URLSearchParams(location.search).get('k') || 0
 const bump = (k) => Math.sin(Math.min(1, Math.max(0, k)) * PI);
 /* what each look moves, from 0 (as found) to 1 (changed): P.reveal[id](k), so ?test=audit checks both states (engine/audit-reveal.js) */
 const REVEALS = {
-  yard25: (P) => { const rd = P.group.userData.radio; if (!rd) return {}; rd.userData.knob.userData.fixed = true; return { radio: (k) => { k = +k; const u = rd.userData; u.aerial.scale.y = 0.35 + 0.65 * Math.min(1, k * 2.5); u.knob.rotation.y = k * 2.6; u.dial.emissiveIntensity = Math.min(1, k * 3) * 0.9; } }; },
+  yard25: (P) => { const rd = P.group.userData.radio; if (!rd) return {}; rd.userData.knob.userData.fixed = true; return { radio: (k) => { k = +k; const u = rd.userData; u.aerial.scale.y = 0.35 + 0.65 * Math.min(1, k * 2.5); u.knob.rotation.y = k * 2.6; u.dial.emissiveIntensity = Math.min(1, k * 3) * 0.9; if (u.needle) u.needle.position.x = 0.06 + 0.07 * Math.min(1, k * 1.4); } }; },
   after: (P) => { const t = P.group.userData.fallen, hang = P.group.userData.hang, R = {}; if (t) { for (const c of t.userData.clods || []) c.userData.fixed = true;   /* clinging to the root plate from the side, then on the ground */
-      R.tree = (k) => { k = +k; t.rotation.z = 0.012 * Math.sin(Math.min(1, k * 2) * PI); for (const [i, c] of (t.userData.clods || []).entries()) { const f = Math.max(0, Math.min(1, (k - 0.3 - i * 0.12) * 3)); c.position.y = c.userData.top - (c.userData.top - c.userData.bottom) * f * f; c.position.x = -4.72 - f * 0.25; } }; }
+      R.tree = (k) => { k = +k; t.rotation.z = 0.012 * Math.sin(Math.min(1, k * 2) * PI); for (const [i, c] of (t.userData.clods || []).entries()) { const f = Math.max(0, Math.min(1, (k - 0.3 - i * 0.12) * 3)); c.position.y = c.userData.top - (c.userData.top - c.userData.bottom) * f * f; c.position.x = (c.userData.x0 ?? -4.72) - f * 0.25; } }; }
     if (hang) { hang.userData.fixed = true; R.house = (k) => { k = +k; hang.rotation.x = 0.12 + 0.5 * Math.sin(k * 14) * (1 - k); }; }   /* nailed to the eave */
     return R; },
 };
@@ -468,11 +471,12 @@ async function beginChapter(i, st, laneCleared = false) {
 }
 function startScene(i, st, laneCleared) {
   const ep = EP, B = bygoneOf(i), id = B && st >= B.base + 4 ? B.room : CH_PLACE[i], P = PL[id], torn = (B && st >= B.base + 5) || (id === 'hall' && st >= 44);
+  if (id === 'hall' && P.group.userData.sleepers) P.group.userData.sleepers.visible = false;
   if ((B && id === B.room) || id === 'hall') { restoreRoof(P, torn); for (const l of id === 'hall' ? P.lights : [P.lampLight]) l.userData.k = torn ? 0 : 1; }
   const JOBS_AT = { yard51: 12, yard88: 22, yard25: 32 };
   if (JOBS_AT[id]) { const done = st >= JOBS_AT[id], ud = P.group.userData; for (const b of ud.boards) b.visible = done; if (ud.washing) ud.washing.visible = !done; if (ud.canoe) ud.canoe.position.z = done ? 11.6 : 13.4; }   /* a chapter started again, or resumed, shows its jobs as done or not done */
   if (id === 'after') { for (const n of P.people) if (n.stage5) n.hidden = i !== 5;   /* chapter 6's people are there from its first stage, even in a saved game resumed half way */
-    P.group.userData.homeLamp.visible = false;
+    { const lit = i === 5 && st >= 65, ud = P.group.userData; ud.homeLamp.visible = lit; ud.homeLamp.intensity = lit ? 7 : 0; if (ud.homeBulb) ud.homeBulb.material.emissiveIntensity = lit ? 2.2 : 0; }   /* the porch light is back on from stage 65 */
     setLane(P, i !== 5 || st === 60 ? 'fallen' : st === 61 && !laneCleared ? 'cut' : 'clear');
     P.tarpHome.visible = i === 5 && st >= 62;
   }
@@ -684,7 +688,7 @@ async function secureRoof(P) {
   let hit = false;
   await LOOK.look({
     id: 'roof',
-    view: { p: [at.x + 0.62, at.y + 1.05, at.z + 1.65], look: [at.x, at.y + 0.12, at.z], fov: 50 },
+    view: { p: [at.x + 0.3, at.y + 0.8, at.z + 0.85], look: [at.x - 0.05, at.y + 0.02, at.z - 0.05], fov: 40 },   /* over the sheet's edge, as from the ladder, near enough to see the nail and the hammer and far enough to see the roof (13 December 2026: closer, it was all zinc); the arms come in from below the frame, so no sleeve ends in mid-air */
     act: 2.45,
     reveal(k) {
       poseRoofRepair(repair, k);
@@ -839,13 +843,14 @@ ON[36] = () => { unlock('shelter'); };
 async function radioCard() {   /* the aerial goes up, the dial lights and the knob turns through the hiss to the news */
   const ep = EP, rd = P_().group.userData.radio; unlock('warnings');
   const at = rd ? rd.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3(state.x, 0.4, state.z - 1);
-  await LOOK.look({ id: 'radio', at: [at.x, at.y + 0.18, at.z], dist: 0.9, lift: 0.22, fov: 40, act: 3.4, sound: 'radio', lines: ['Monday morning. A radio voice reads the news.', 'Melissa is now a Category 5 hurricane, the strongest kind.'],
+  await LOOK.look({ id: 'radio', at: [at.x, at.y + 0.18, at.z], view: { p: [at.x + 0.42, at.y + 0.5, at.z + 0.78], look: [at.x - 0.02, at.y + 0.12, at.z], fov: 42 }, fov: 40,   /* from the lane side, the palm trunk behind and to the right, not across the radio (review, 13 December 2026) */ act: 3.4, sound: 'radio', lines: ['Monday morning. A radio voice reads the news.', 'Melissa is now a Category 5 hurricane, the strongest kind.'],
     reveal: (k) => P_().reveal.radio?.(k) }); if (ep !== EP) return;
   card('The radio', ['It is still moving very slowly. Listen for the warnings, and go to a shelter early if your home is not strong.'], [{ t: 'Go on', go: async () => { hideCard(); await LOOK.back(); if (EP === ep) setStage(35); } }], { col: true });
 }
 async function treeLook(P) {   /* the root plate of the mango tree, standing up out of the lane: the trunk settles and the last clods of earth drop off */
   const ep = EP, t = P.group.userData.fallen; ctr.tree = 1; unlock('trees'); const root = t ? t.localToWorld(new THREE.Vector3(-4.75, 1.4, 0)) : new THREE.Vector3(state.x, 1.4, state.z);
-  await LOOK.look({ id: 'tree', view: { p: [root.x + 3.6, 1.8, root.z + 2.6], look: [root.x - 0.2, 1.1, root.z - 0.8], fov: 50 }, act: 3.0, sound: 'tree', lines: ['A big mango tree fell across the lane.', 'Its roots came right up out of the soil.'],
+  const W = (x, y, z) => (t ? t.localToWorld(new THREE.Vector3(x, y, z)) : new THREE.Vector3(state.x + x + 4.75, y, state.z + z)), cp = W(-8.2, 1.75, 4.4), cl = W(-3.9, 1.15, 0.2);
+  await LOOK.look({ id: 'tree', view: { p: [cp.x, cp.y, cp.z], look: [cl.x, cl.y, cl.z], fov: 50 },   /* three-quarter on the root face, the trunk lying across the lane behind it (review, 13 December 2026: it was framed tight on the plate) */ act: 3.0, sound: 'tree', lines: ['A big mango tree fell across the lane.', 'Its roots came right up out of the soil.'],
     reveal: (k) => P.reveal.tree?.(k) }); if (ep !== EP) return;
   card('A fallen tree', ['After lots of rain, the ground is soft. Strong wind can push a tree right over.'], [{ t: 'Go on', go: async () => { hideCard(); await LOOK.back(); } }]);
 }
@@ -866,9 +871,11 @@ function storyScene(finish, what, music) {   /* what: the scene's caption lines,
 }
 ON[42] = async () => {
   const P = P_(), ep = EP; frozen = true; busy = false; bars(true); goalText = '';
-  const finish = storyScene(() => { $('fade').classList.remove('txt'); fadeBlack(false, 0); setStage(43); }, ['The evening goes by. People talk softly. The wind grows.', 'Night. The hall is full of sleeping people, and a baby cries.'], { noBed: true }); say('The evening goes by. People talk softly. The wind grows.', 4200); await wait(4400); if (!QUICK && ep === EP) await NARR.done(); if (ep !== EP) return;
+  const finish = storyScene(() => { $('fade').classList.remove('txt'); fadeBlack(false, 0); setStage(43); }, ['The evening goes by. People talk softly. The wind grows.', 'Night. The hall is full of sleeping people, and a baby cries.'], { noBed: true }); say('The evening goes by. People talk softly. The wind grows.', 4200); cut([5.6, 2.7, 3.3], [5.2, 2.5, 2.4], [-1.5, 0.9, -0.2], [-2.2, 0.8, -0.6], 4.6); await wait(4400); if (!QUICK && ep === EP) await NARR.done(); if (ep !== EP) return;
+  { const ud = P.group.userData; if (ud.sleepers) ud.sleepers.visible = true; for (const l of P.lights || []) l.userData.k = 0.3; }   /* night: the lamps turned low, people asleep on the floor mattresses */
+  cut([-2.6, 2.3, -0.9], [-3.6, 1.9, 0.0], [-5.9, 0.35, 0.6], [-5.9, 0.35, 1.3], 4.6);
   say('Night. The hall is full of sleeping people, and a baby cries.', 4200); BEDS_BY.room = { wind: 0.7, howl: 0.35, roar: 0.2, rain: 0.35, rattle: 0.2 }; await wait(4400); if (!QUICK && ep === EP) await NARR.done(); if (ep !== EP) return;
-  fadeBlack(true, 1600); await wait(1800); if (ep !== EP) return; $('fadeT').textContent = 'Tuesday morning'; $('fadeS').textContent = '28 October 2025'; $('fade').classList.add('txt'); await wait(3000); if (ep !== EP) return;
+  fadeBlack(true, 1600); await wait(1800); if (ep !== EP) return; endCut(); $('fadeT').textContent = 'Tuesday morning'; $('fadeS').textContent = '28 October 2025'; $('fade').classList.add('txt'); await wait(3000); if (ep !== EP) return;
   $('fade').classList.remove('txt'); fadeBlack(false, 1600); await wait(1500); if (ep !== EP) return; finish();
 };
 ON[44] = () => { };
@@ -920,6 +927,68 @@ async function kingstonCutaway() {
   enterPlace(BYGONE.g88.room, { env: ENV.room }); WIND.k = 0.6; fadeBlack(false, 900); await wait(800); return live();
 }
 let hideStormSkip;
+/* The storm film shows what each line says (review, 13 December 2026: in 1951 only Miss Ivy was in shot while the lines spoke of Mama holding baby
+   Winston and Papa pulling a table over everyone; the 1988 film had the same fault with the mattress). The recorded lines stay as they are; the
+   people and the camera now play them: the host goes to the door, Mama holds the baby (a small bundle at her chest), everyone ducks low and the
+   table (1951) or the mattress (1988) comes over them. stormCast(P, kind) gives the beats; restore() puts the room back for the morning. */
+function stormCast(P, kind) {
+  const c51 = kind === 'c51', N = (id) => P.people.find((p) => p.id === id);
+  const host = N(c51 ? 'ivyR51' : 'cliffordR'), mum = N(c51 ? 'mamaR51' : 'mamaR'), dad = N(c51 ? 'papaR51' : 'dadR'), kid = c51 ? null : N('delroyR');
+  const cast = [host, mum, dad, kid].filter((n) => n && n.m), home = cast.map((n) => [n, n.x, n.z, n.ry0]);
+  const ud = P.group.userData, table = ud.table, top = ud.bedTop, t0 = table && [table.position.clone(), table.rotation.y], b0 = top && [top.position.clone(), top.rotation.clone()];
+  let baby = null;
+  if (c51 && mum) { baby = makeBaby(SKIN_LIGHT); baby.visible = false; scene.add(baby); }   /* baby Winston, swaddled, lying across Mama's arms */
+  const lh = mum && mum.m.getObjectByName('mixamorigLeftHand'), rh = mum && mum.m.getObjectByName('mixamorigRightHand'), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _x = new THREE.Vector3(), _y = new THREE.Vector3(0, 1, 0), _z = new THREE.Vector3(), _m = new THREE.Matrix4();
+  /* each frame the bundle lies between Mama's two hands, its head at her left hand: so it is held in both arms, and when she crouches she bends over it */
+  const sp = mum && mum.m.getObjectByName('mixamorigSpine2'), _c = new THREE.Vector3(), _t = new THREE.Vector3();
+  const babyTick = () => { if (!baby) return true; if (!baby.visible || !lh || !rh) return false; lh.getWorldPosition(_a); rh.getWorldPosition(_b); if (sp) sp.getWorldPosition(_c); else _c.copy(mum.m.position).setY(_a.y + 0.2);
+    const mid = _t.addVectors(_a, _b).multiplyScalar(0.5), toMum = new THREE.Vector3(_c.x - mid.x, 0, _c.z - mid.z); const dist = toMum.length(); toMum.normalize();
+    _x.subVectors(_a, _b); _x.y = 0; _x.normalize(); _x.y = 0.42; _x.normalize();   /* along her arms, his head (at her left hand) raised in the crook of her arm */
+    const up = new THREE.Vector3(0, 1, 0).multiplyScalar(0.8).addScaledVector(toMum, 0.6).normalize();   /* his face turned up towards her */
+    _z.crossVectors(_x, up).normalize(); up.crossVectors(_z, _x).normalize(); _m.makeBasis(_x, up, _z); baby.quaternion.setFromRotationMatrix(_m);
+    baby.position.copy(mid).addScaledVector(toMum, Math.min(0.08, Math.max(0, dist - 0.16))).addScaledVector(up, 0.05); return false; };
+  if (baby) TICKS.push(babyTick);
+  const walk = (n, x, z, sec, clip) => { if (!n) return Promise.resolve(); n.film = true; const x0 = n.x, z0 = n.z; n.ry0 = Math.atan2(x - x0, z - z0); n.ctl.play('Walk'); return tween(sec, (k) => { n.x = x0 + (x - x0) * k; n.z = z0 + (z - z0) * k; if (k >= 1) n.ctl.play(clip || null); }); };
+  /* Duck2 ducks down and straight back up; a person sheltering stays down, so the clip is stopped at its lowest point */
+  const crouch = (n) => { if (!n || !n.ctl) return; n.ctl.play('Duck2', false, 1e6); const a = n.ctl.get && n.ctl.get('Duck2'); if (a) { a.time = DUCK_LOW; a.paused = true; } };
+  const pose = (n, clip, face) => { if (!n) return; n.film = true; if (face !== undefined) n.ry0 = face; n.ctl.play(clip); n.keep = true; };
+  return {
+    door: () => { if (!host) return; walk(host, 0.3, 1.5, 1.6, 'LookAround').then(() => { host.ry0 = 0; }); cut([1.9, 1.5, -1.3], [1.7, 1.45, -1.05], [0.4, 1.3, 1.6], [0.3, 1.2, 1.8], 3.6); },
+    hold: () => { if (!mum) return; pose(mum, c51 ? 'CarryIdle' : 'Scared', Math.atan2(0.5 - mum.x, -0.9 - mum.z)); if (baby) baby.visible = true;
+      if (kid) walk(kid, mum.x + 0.4, mum.z - 0.35, 1.0, 'Scared').then(() => { kid.ry0 = Math.atan2(0.5 - kid.x, -0.9 - kid.z); });
+      cut([0.55, 1.42, -0.95], [0.35, 1.38, -0.8], [mum.x, 1.15, mum.z], [mum.x, 1.1, mum.z], 3.6); },
+    view: () => { endCut(); state.x = 0.7; state.z = 1.4; state.yaw = Math.atan2(-((mum ? mum.x : -0.8) - state.x), -((mum ? mum.z : 0.1) - state.z)); state.pitch = 0; },
+    cover: () => {   /* everyone ducks low; the table (1951) comes over beside them, the mattress (1988) comes down over their backs */
+      const duck = (n, x, z, face, sec = 1.2) => n && (n.keep = true, walk(n, x, z, sec, 'Idle').then(() => { n.ry0 = face; crouch(n); }));
+      if (c51) {
+        /* Papa pulls the table towards you (it is 0.80 m high); Mama, Miss Ivy and Papa crouch along its side with their heads and the baby under its
+           edge. A crouched adult is 0.87 m high at the back, so only the head (0.74 m) and the arms go under the top: nobody cuts through it. */
+        duck(mum, 0.58, 0.68, Math.PI); duck(host, 1.05, 0.68, Math.PI); walk(dad, 1.52, 0.25, 1.0, 'Walk');
+        if (table) tween(2.2, (k) => { const e = k * k * (3 - 2 * k); table.position.set(t0[0].x, 0, t0[0].z + 0.45 * e); if (dad && k > 0.4) { dad.x = 1.52; dad.z = table.position.z + 0.83; dad.ry0 = Math.PI; } if (k >= 1 && dad) crouch(dad); });
+        if (dad) dad.keep = true;
+        cut([2.6, 1.55, 1.7], [2.3, 1.35, 1.5], [1.2, 0.8, 0.2], [1.0, 0.7, 0.3], 2.4).then(() => { if (CAST) cut([1.05, 0.6, -1.5], [1.05, 0.6, -1.35], [1.0, 0.62, 0.5], [1.0, 0.62, 0.5], 2.0); });
+      } else {
+        /* Dad lifts the mattress off the bed and leans it from the left wall (1.3 m up) to the floor 1.4 m out; Mama and Delroy crouch under it,
+           facing the wall, Dad and Mass Clifford crouch at its open side */
+        duck(mum, -2.27, 1.18, -Math.PI / 2, 1.3); duck(kid, -2.4, 1.66, -Math.PI / 2, 1.1); duck(host, -0.75, 1.6, -Math.PI / 2, 1.6); walk(dad, -1.05, 0.3, 1.0, 'Walk');
+        if (top) { const q0 = b0[1] && new THREE.Quaternion().setFromEuler(b0[1]), qy = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -Math.PI / 2), al = Math.atan2(1.3, 1.4), qz = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), -al), q1 = qz.multiply(qy);
+          const W2L = (x, y, z) => new THREE.Vector3(x, y, z).sub(top.parent.position), cW = new THREE.Vector3(-2.82 + 0.7 + Math.sin(al) * 0.09, 0.65 + Math.cos(al) * 0.09, 1.4), off = new THREE.Vector3(0, 0.42, 0).applyQuaternion(q1), p1 = W2L(cW.x - off.x, cW.y - off.y, cW.z - off.z), up = b0[0].clone().add(new THREE.Vector3(0, 0.7, 0));
+          tween(2.8, (k) => { if (k < 0.3) { const e = k / 0.3; top.position.lerpVectors(b0[0], up, e * e * (3 - 2 * e)); } else { const e0 = (k - 0.3) / 0.7, e = e0 * e0 * (3 - 2 * e0); top.position.lerpVectors(up, p1, e); top.quaternion.slerpQuaternions(q0, q1, e); }
+            if (dad && k > 0.3) { dad.x = -1.05; dad.z = 0.95; dad.ry0 = -Math.PI / 2; } if (k >= 1 && dad) crouch(dad); }); }
+        if (dad) dad.keep = true;
+        cut([0.2, 1.7, -0.4], [-0.6, 1.55, -0.1], [-2.0, 0.9, 1.0], [-2.2, 0.8, 1.2], 3.0).then(() => { if (CAST) cut([-2.6, 1.1, 0.0], [-2.66, 1.05, 0.05], [-2.4, 0.5, 1.4], [-2.4, 0.5, 1.4], 2.0); });
+      }
+    },
+    close: () => { if (!mum) return; if (c51) cut([0.75, 0.6, -0.95], [0.7, 0.6, -0.85], [0.5, 0.6, 0.45], [0.5, 0.6, 0.45], 4.0); else cut([-2.66, 1.05, 0.05], [-2.68, 1.02, 0.12], [-2.4, 0.5, 1.4], [-2.42, 0.48, 1.5], 4.0); },
+    restore: () => {
+      for (const [n, x, z, ry] of home) { n.film = false; n.keep = false; { const a = n.ctl.get && n.ctl.get('Duck2'); if (a) a.paused = false; } n.x = x; n.z = z; n.ry0 = ry; n.m.position.set(x, n.m.userData.ground, z); n.m.rotation.y = ry; n.ctl.play(null); }
+      if (table) { table.position.copy(t0[0]); table.rotation.y = t0[1]; } if (top) { top.position.copy(b0[0]); top.rotation.copy(b0[1]); }
+      if (baby) { scene.remove(baby); baby = null; }
+    },
+  };
+}
+let CAST = null;
+const DUCK_LOW = 1.0;   /* seconds into Duck2 where the body is lowest (measured: the head 0.74 m, the back 0.87 m) */
 async function stormRun(kind) {
   const ep = EP, P = P_(), L = LINES[kind], hall = kind === 'm25', live = () => ep === EP && ST.on, lights = hall ? P.lights : [P.lampLight];
   nextCinematicBed('event'); hideStormSkip = showCinematicSkip(() => {
@@ -934,11 +1003,12 @@ async function stormRun(kind) {
   if (kind === 'g88') { await ensurePlace('kingston88'); if (!live() || !(await kingstonCutaway()) || !live()) return; }   /* the storm begins in Kingston */
   SB = { wind: 0.5, howl: 0.2, roar: 0.15, rattle: 0.15 }; WIND.k = 0.6; FX.shake = 0.05;
   say(L.b[0], 4200); await wait(4400); if (!live()) return;
-  if (!(await step(100, () => { say(L.b[1], 4000); SB = SB_GROAN; FX.shake = 0.12; SFX.roofGroan(); }))) return;
-  if (!(await step(3800, () => { say(L.b[2], 3800); lightK(0.2); if (!sceneIsCalm()) setTimeout(() => { if (live()) lightK(1); }, 160); setTimeout(() => { if (live()) lightK(0); }, 420); SFX.zincBang(0.9); FX.shake = 0.25; torch(true); }))) return;
-  if (!(await step(3800, () => { say(L.b[3], 4000); SB = SB_LIGHT; FX.shake = 0.4; SFX.click(); SFX.gust(1, 3); ease2(envNow, ENV.roomStorm, 3); }))) return;
+  CAST?.restore(); CAST = hall ? null : stormCast(P, kind); if (hall && P.group.userData.sleepers) P.group.userData.sleepers.visible = false;   /* the storm wakes the sleepers */
+  if (!(await step(100, () => { say(L.b[1], 4000); SB = SB_GROAN; FX.shake = 0.12; SFX.roofGroan(); CAST?.door(); }))) return;
+  if (!(await step(3800, () => { say(L.b[2], 3800); lightK(0.2); if (!sceneIsCalm()) setTimeout(() => { if (live()) lightK(1); }, 160); setTimeout(() => { if (live()) lightK(0); }, 420); SFX.zincBang(0.9); FX.shake = 0.25; torch(true); CAST?.hold(); }))) return;
+  if (!(await step(3800, () => { CAST?.view(); say(L.b[3], 4000); SB = SB_LIGHT; FX.shake = 0.4; SFX.click(); SFX.gust(1, 3); ease2(envNow, ENV.roomStorm, 3); }))) return;
   /* hold on: press and hold to keep steady while the wind builds */
-  const panic = (clip) => { for (const n of P.npcs) if (n.m.visible && n.ctl && !n.walking) n.ctl.play(clip && n.m.userData.seatAnchor ? 'SitScared' : clip); };   /* people on the pews react in a seated pose */
+  const panic = (clip) => { for (const n of P.npcs) if (n.m.visible && n.ctl && !n.walking && !n.keep) n.ctl.play(clip && n.m.userData.seatAnchor ? 'SitScared' : clip); };   /* people on the pews react in a seated pose */
   $('holdwrap').hidden = false; HOLD.v = 0; goalText = 'Hold on!'; showGoal(); panic('Scared');
   const gust = tween(4.6, (k, dk) => { const held = HOLD.on ? 1 : 0; HOLD.v = clamp01(HOLD.v + (held ? 0.9 : -0.5) * dk * 4); $('holdbar').firstElementChild.style.width = (HOLD.v * 100) + '%'; FX.shake = 0.45 + k * 0.5 - HOLD.v * 0.25; FX.roll = Math.sin(k * 40) * 0.008; if (Math.random() < 0.04) SFX.zincBang(0.4); });
   if (!(await gust)) return; if (!live()) return; $('holdwrap').hidden = true; goalText = ''; $('goal').textContent = '';
@@ -946,14 +1016,14 @@ async function stormRun(kind) {
   SFX.treeCrack(1.2); FX.shake = 0.9; SB = SB_PEAK; flash(0.6, 40, '#ffffff'); setTimeout(() => flash(0, 260, '#ffffff'), 80);
   panic('Terrified'); tearRoof(P, kind === 'm25' ? 6 : 5); WIND.k = 1; skyDebris(kind); STORM.mask(P.group.position.x + 0, P.group.position.z + 0, kind === 'm25' ? 5 : 3); STORM.set({ rain: 0.9, wind: [1.2, 0.5], leaves: 0.9 }); say(L.b[4], 4200);
   const camA = [state.x, EYE, state.z]; cut(camA, camA, [state.x + 1, EYE + 0.3, state.z], [state.x + 0.4, EYE + 5, state.z - 0.4], 2.6).then(() => {});
-  await wait(3600); if (!live()) return; endCut(); FX.shake = 0.5; if (L.b[5]) { say(L.b[5], 4200); if (hall) { SB.hymn = 0.8; } await wait(4400); if (!live()) return; } say(L.b[6], 4200); FX.shake = 0.3; await wait(4400); if (!live()) return;
-  say(L.b[7], 3600); SB = { wind: 0.7, howl: 0.3, roar: 0.4, rain: 0.6, hymn: hall ? 0.6 : 0 }; FX.shake = 0.15; await wait(3800); if (!live()) return;
+  await wait(3600); if (!live()) return; endCut(); FX.shake = 0.5; if (L.b[5]) { say(L.b[5], 4200); if (hall) { SB.hymn = 0.8; } await wait(4400); if (!live()) return; } CAST?.cover(); say(L.b[6], 4200); FX.shake = 0.3; await wait(4400); if (!live()) return;
+  CAST?.close(); say(L.b[7], 3600); SB = { wind: 0.7, howl: 0.3, roar: 0.4, rain: 0.6, hymn: hall ? 0.6 : 0 }; FX.shake = 0.15; await wait(3800); if (!live()) return;
   panic(null); fadeBlack(true, 1800); await wait(2000); if (!live()) return;
   $('fadeT').textContent = L.title; $('fadeS').textContent = L.sub; $('fade').classList.add('txt'); unlock(L.page); unlock(L.page2); await wait(5400); if (!live()) return; $('fade').classList.remove('txt'); await wait(700); if (!live()) return;
   ST.on = false; stormAfter(kind, true);
 }
 function stormAfter(kind, fromRun) { endSceneWarning(); hideStormSkip?.();
-  const P = P_(), hall = kind === 'm25'; ST.on = false; moveLock = false; SB = null; endCut(); FX.shake = 0; FX.roll = 0; $('holdwrap').hidden = true; STORM.mask(0, 0, 1e5); STORM.clear(); weather(0.1, 0, null); setBedsFor('after'); torch(false);
+  const P = P_(), hall = kind === 'm25'; CAST?.restore(); CAST = null; ST.on = false; moveLock = false; SB = null; endCut(); FX.shake = 0; FX.roll = 0; $('holdwrap').hidden = true; STORM.mask(0, 0, 1e5); STORM.clear(); weather(0.1, 0, null); setBedsFor('after'); torch(false);
   for (const l of hall ? P.lights : [P.lampLight]) l.userData.k = 0; restoreRoof(P, true); setEnv(mixEnv(ENV.after, ENV.room, 0.5));
   bars(false); fadeBlack(false, fromRun ? 3200 : 700); frozen = false; busy = false;
   const st = hall ? 44 : BYGONE[kind].base + 5; setStage(st); say(LINES[kind].morning, 5200);
@@ -983,9 +1053,10 @@ ON[51] = () => { const m = byId('pearlA'); if (m) { m.ctl.play(null); follow(m, 
 ON[52] = () => { };
 async function houseLook() {   /* the camera rises over the front of the house to the open roof; a torn sheet of zinc swings from its last nail */
   const P = P_(), ep = EP, hang = P.group.userData.hang; unlock('afterhouse'); ctr.look = 1;
+  { const m = byId('pearlA'); if (m && m.m) { stopFollow(m); m.x = -23.3; m.z = -0.9; m.ry0 = Math.atan2(-26 - m.x, -8.5 - m.z); m.m.position.set(m.x, m.m.userData.ground || 0, m.z); m.m.rotation.y = m.ry0; m.ctl.play(null); } }   /* Mum stands at your shoulder, just out of the shot (review, 13 December 2026: she walked into the close-up) */
   await LOOK.look({ id: 'house', view: { p: [-24.2, 1.5, -1.6], look: [-26, 2.6, -8.5], fov: 52 }, act: 4.2, sound: 'house', lines: ['Half the roof is gone. The sky shows where the zinc used to be.', 'The window boards held, and the walls are standing.'],
     reveal: (k) => P.reveal.house?.(k) }); if (ep !== EP) return;
-  card('Home', ['Mum holds your hand. "Things can be mended," she says. "We are together."'], [{ t: 'Go on', go: async () => { hideCard(); await LOOK.back(); const m = byId('pearlA'); if (m) stopFollow(m); setStage(53); } }], { col: true });
+  card('Home', ['Mum holds your hand. "Things can be mended," she says. "We are together."'], [{ t: 'Go on', go: async () => { hideCard(); await LOOK.back(); setStage(53); } }], { col: true });
 }
 ON[53] = () => { };
 ON[55] = () => { unlock('neighbours'); unlock('afterhouse'); };
@@ -1059,11 +1130,18 @@ ON[63] = async () => {   /* "Listen. Something is coming.": you look up as the h
   const at = (k) => [A.x + (B.x - A.x) * k, A.y + (B.y - A.y) * k, A.z + (B.z - A.z) * k];
   await cut(E, [E[0], E[1], E[2]], at(0.05), at(0.42), 4.5); if (ep !== EP) { R.stop(); return; } say('It is carrying food and water.', 3800);
   await cut(E, [E[0], E[1], E[2]], at(0.42), at(0.85), 4.5); if (ep !== EP) { R.stop(); return; } await fly; if (ep !== EP) { R.stop(); return; }
-  say('The soldiers and the volunteers come from many places.', 4000); H.visible = false; R.stop(); await cut(E, E, at(0.85), [state.x - 6, EYE, state.z + 2], 3.5); if (ep !== EP) { R.stop(); return; }
+  say('The soldiers and the volunteers come from many places.', 4000); H.visible = false; R.stop(); await cut(E, E, at(0.85), [26, 1.3, 1.1], 3.5);   /* down to the water truck that came with the help */ if (ep !== EP) { R.stop(); return; }
   finish();
 };
 async function lightsBack() {
-  const P = P_(), ep = EP; frozen = true; ctr.on = 1; SFX.click(); sfx('applause', { vol: 0.6, delay: 0.5 }); say('Click. The light comes on. Everyone cheers!', 3800); P.homeLamp.intensity = 7; P.homeLamp.visible = true; await wait(3800); if (ep !== EP) return; frozen = false; setStage(65);
+  /* a close-up on the porch (rule 13; review, 13 December 2026: the light came on off screen): the bulb lights, Mum cheers under it */
+  const P = P_(), ep = EP, bulb = P.group.userData.homeBulb, mum = byId('pearlA'); ctr.on = 1;
+  if (mum && mum.m) { stopFollow(mum); mum.x = -25.1; mum.z = -3.7; mum.ry0 = Math.atan2(-24.6 - mum.x, -1.2 - mum.z); mum.m.position.set(mum.x, mum.m.userData.ground || 0, mum.z); mum.m.rotation.y = mum.ry0; mum.film = true; mum.ctl.play(null); }
+  let on = false;
+  await LOOK.look({ id: 'light', view: { p: [-24.4, 1.6, -0.9], look: [-25.7, 1.75, -4.6], fov: 50 }, act: 2.6, lines: ['Click. The light comes on. Everyone cheers!'],
+    reveal: (k) => { const lit = k >= 0.45; if (bulb) bulb.material.emissiveIntensity = lit ? 2.2 : 0; P.homeLamp.visible = lit; P.homeLamp.intensity = lit ? 7 : 0;
+      if (lit && !on && k < 1) { on = true; SFX.click(); sfx('applause', { vol: 0.6, delay: 0.3 }); mum?.ctl?.play('Cheer'); } } });
+  if (ep !== EP) return; await LOOK.back(); if (ep !== EP) return; if (mum) { mum.film = false; mum.ctl.play(null); } setStage(65);
 }
 ON[65] = () => { unlock('recovery'); unlock('help'); unlock('compare'); };
 
@@ -1450,6 +1528,24 @@ function devViews() {
       }
     })();
   }
+}
+if (__DEV__) {   /* the shared checks adapter (engine/checks.js): review tools (tools/review/story-shots.mjs) play the story through next() and busy(), the same moves the ?auto player makes */
+  const face = (x, z) => { state.yaw = Math.atan2(-(x - state.x), -(z - state.z)); state.pitch = 0; };
+  wireChecks({
+    chapters: () => CH_FIRST.map((first) => ({ first })),
+    openChapter: async (ch) => { await waitFor(() => modelsReady); if (!state.started) startGame(true); await beginChapter(ch); },
+    step: () => stage, chapterDone: (ch) => stage >= DONE[ch],
+    busy: () => busy || frozen || DIR.on || fading || ST.on || ['look-on', 'ls-cine', 'cine'].some((c) => document.body.classList.contains(c)),
+    next: () => {
+      if (!$('holdwrap').hidden) { HOLD.on = true; return 'hold'; }
+      const P = P_(); if (!P) return ''; const W = followWorld(), a = nextGoalAction(P);
+      if (a) { [state.x, state.z] = useSpot({ x: a.x, z: a.z, r: a.r || 1.2 }, { x: state.x, z: state.z }, (x, z, r) => W.blocked(x, z, r)); face(a.x, a.z); update(0.016); a.go(); return 'use ' + (a.look || a.id || a.label || 'action'); }
+      const n = P.people.find((p) => wantsTalk(p));
+      if (n) { const sp = standSpot({ x: n.x, z: n.z, ry: n.m ? n.m.rotation.y : 0 }, (x, z) => W.blocked(x, z), W.others.filter((o) => o !== n)) || [n.x + 1.1, n.z + 0.4]; [state.x, state.z] = sp; face(n.x, n.z); update(0.016); startTalk(n); return 'talk ' + n.id; }
+      if (cur === 'after' && stage === 51) { state.x = P.spots.home[0]; state.z = P.spots.home[1]; update(0.016); return 'home'; }
+      return '';
+    },
+  });
 }
 hudTidy();   /* the toast keeps clear of the action button and wraps its words (engine/hud.js) */
 addRecap({ restart: eraseAll, items: [{ icon: '\uD83C\uDF00', label: 'What is a hurricane?', page: 'hurricanes', img: 'recap/hurricanes.jpg' }, { icon: '\uD83C\uDF92', label: 'Getting ready', page: 'ready', img: 'recap/ready.jpg' }, { icon: '\uD83E\uDD1D', label: 'Neighbours', page: 'neighbours', img: 'recap/neighbours.jpg' }], open: (pg) => { hideCard(); openJournal(pg); }, title: 'The End', unlocked: () => unlocked });   /* three tappable journal pages on the last card (engine/recap.js) */

@@ -91,6 +91,8 @@
  "face": "strong",
  "outfit": {
   "garment": "toigo_male_suit_tie_and_jacket",
-  "waistcoat": true
+  "waistcoat": true,
+  "hemfollow": true,
+  "seatin": 0.025
  }
 }

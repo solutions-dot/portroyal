@@ -24,6 +24,7 @@ import { model, modelVariant, onLoadFail } from "../../../engine/loader.js";
 import { hudTidy } from "../../../engine/hud.js";
 import { animate, loadClips, groundFeet } from "../../../engine/anim.js";
 import { spreadArms, grip } from "../../../engine/grip.js";
+import { armMusket, deriveFiringClips } from "../../../engine/firing.js";
 import { createAmbient } from "../../../engine/ambient.js";
 import { stop as stopFollow, tick as followTick, goTo } from "../../../engine/follow.js";
 import { createStory, createCarry, needList } from "../../../engine/story.js";
@@ -175,7 +176,8 @@ function body(spec) {
   ctl.mx.update(0);
   spreadArms(m, spec.sex === "f" ? 0.1 : 0.08);
   groundFeet(m);
-  if (spec.held) holdThing(m, spec.held);
+  if (spec.held === "musket" || spec.held === "stick") armMusket(m, { kind: spec.held === "stick" ? "stick" : "enfield" });   /* the Enfield rifle-musket of 1865, or a stick carried as one, shouldered, trailed or fired (engine/firing.js) */
+  else if (spec.held) holdThing(m, spec.held);
   const hips = m.getObjectByName("mixamorigHips");
   if (hips) {
     m.updateMatrixWorld(true);
@@ -215,6 +217,7 @@ const { nextPlace, prepare, releaseFar } = PLACES;
 const EARLY_PLACES = new Set([GAME.title.place, ...Object.keys(STEPS).map(Number).filter((s) => s >= CHAPTERS[0].first && s <= CHAPTERS[0].last).map((s) => STEPS[s].place)]);
 async function buildWorld(id, animationsReady) {
   if (!EARLY_PLACES.has(id)) await laterClips(0);
+  deriveFiringClips();   /* FireStand, once the rifle clips are in (engine/firing.js) */
   const Q = buildPlace(id, { phone, reduced });
   Q.group.name = id;
   Q.group.visible = false;
@@ -433,7 +436,8 @@ async function go(stage, { restore = null, keep = false } = {}) {
   let Q;
   const t0 = performance.now();
   try {
-    if (chapterOf(stage) > 0) await laterClips(0).catch(() => {});   /* a later chapter's clips, usually long arrived (engine/laterclips.js) */
+    if (chapterOf(stage) > 0) await laterClips(0).catch(() => {});
+    deriveFiringClips();   /* a later chapter's clips, usually long arrived (engine/laterclips.js) */
     Q = await ensure(row.place);
     if (__DEV__ && change) (window.__arrive ||= []).push([row.place, Math.round(performance.now() - t0)]);   /* dev: how long arriving waited on the place being built */
   } catch (e) {
@@ -667,7 +671,9 @@ async function lookAt(id) {
     };
   /* the story line, then what it means, one at a time in the lower bar over the close shot, each read aloud and held until it is finished;
      no pop-up card covers the thing (owner, 27 November 2026) */
-  await LS.play({ view: lk.view, act: lk.act, line: 1.6, sound: lk.sound, lines: SV.lookLines(lk), reveal: (k) => Q.reveal[id]?.(k) });
+  /* cuts: more angles, each a hard cut on a story line; cast: who does the thing in the shot ({ who, clip, line }) (engine/lookshot.js) */
+  const cast = (lk.cast || []).map((c) => ({ body: Q.people.find((n) => n.id === c.who)?.m, clip: c.clip, line: c.line })).filter((c) => c.body);
+  await LS.play({ view: lk.view, act: lk.act, cuts: lk.cuts, cast, line: 1.6, sound: lk.sound, lines: SV.lookLines(lk), reveal: (k) => Q.reveal[id]?.(k) });
   if (S.stage !== st) return;
   if (openPanel()) {
     LS.cancel();
@@ -1088,7 +1094,7 @@ onLoadFail(() => {
   try {
     const entryPlace = STEPS[saved?.stage]?.place || STEPS[FIRST].place;
     const showTitleScene = !phone || entryPlace === GAME.title.place;
-    const animationsReady = Promise.all([model("anims"), model("anims_mb")]).then((packs) => {
+    const animationsReady = Promise.all([model("anims"), model("anims_mb"), model("anims_fire")]).then((packs) => {
       for (const clips of packs) loadClips(clips);
       $("bar").style.width = "25%";
     });

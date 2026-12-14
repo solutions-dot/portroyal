@@ -170,8 +170,8 @@ function road() {
   for (const [x, z] of [[11.9, -7.6], [12.2, -5.0]]) add(Q, sack(0xa8946a), x, z);
   wall(Q, 12.05, -6.3, 0.7, 3.2);
   /* the pond, dry: cracked mud in a pale rim. You test it with a stick. */
-  add(Q, S.patch(4.6, 3.1, solid(0xb9ab8a, 1), 3, 0.011), -10, -7.4);
-  add(Q, S.patch(3.9, 2.5, std(S.mudTex([3, 2]), 1), 5, 0.017), -10, -7.4);
+  add(Q, S.patch(4.6, 3.1, solid(0xb9ab8a, 1), 3, 0.011), -9.4, -7.2);
+  add(Q, S.patch(3.9, 2.5, std(S.mudTex([2, 1.3]), 1), 5, 0.017), -9.4, -7.2);   /* the stick goes in well inside the cracked mud */
   for (const [x, z, s] of [[-13.6, -9.2, 0.5], [-6.4, -9.4, 0.4], [-12.8, -5.0, 0.35]]) add(Q, W.rocks(s, x + 40, 2), x, z);
   const stick = cyl(0.014, 0.018, 1.05, W.WM.wood, -8.2, 0.42, -6.6, Q.group, 5);
   stick.rotation.z = 0.2;
@@ -416,12 +416,12 @@ function castle() {
   const TX = -0.8,
     TZ = 4.2,
     hd = new THREE.Vector3(0.447, 0, 0.894),
-    stub = cyl(0.03, 0.045, 0.46, solid(0x7c7466, 1), TX + hd.x * 1.03, 1.5, TZ + hd.z * 1.03, Q.group, 6);
+    stub = cyl(0.035, 0.055, 0.9, solid(0x6a5c4c, 1), TX + hd.x * 1.3, 1.5, TZ + hd.z * 1.3, Q.group, 6);   /* runs from inside the bark to a broken end 0.35 m out: you see it between the trunk and the hat */
   stub.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), hd);
   const hatUp = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), hd),
     hatDown = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, 0.08)),
     hatFrom = new THREE.Vector3(0.1, 0.045, 5.5),
-    hatTo = new THREE.Vector3(TX + hd.x * 1.17, 1.45, TZ + hd.z * 1.17);   /* the crown's inside rests on the stub */
+    hatTo = new THREE.Vector3(TX + hd.x * 1.68, 1.45, TZ + hd.z * 1.68);   /* the crown's inside rests on the stub */
   /* lifted out of the roots, turned over in the hand, and hung on the stub, its crown over the end */
   Q.reveal.hat = (seen) => {
     const u = span(K(seen), 0.05, 0.85);
@@ -461,11 +461,20 @@ function castle() {
      shoulders, chest, belly, hips, thighs, legs and shins, each a squashed ball a little wider than it is tall, and the two feet standing up at the
      east end. Lengths and widths are a man's, about 1.7 m long and 0.4 m across the shoulders. */
   const BED = 0.04;
-  for (const [x, rx, ry, rz] of [[-0.76, 0.12, 0.1, 0.1], [-0.6, 0.08, 0.06, 0.07], [-0.38, 0.22, 0.1, 0.21], [-0.15, 0.2, 0.1, 0.18], [0.08, 0.2, 0.085, 0.17], [0.32, 0.22, 0.075, 0.16], [0.56, 0.22, 0.062, 0.14], [0.74, 0.14, 0.055, 0.12]])
-    mesh(new THREE.SphereGeometry(1, 16, 10), W.WM.linen, x, BED + ry * 0.92, 0, covered).scale.set(rx, ry, rz);
-  for (const z of [-0.075, 0.075]) mesh(new THREE.SphereGeometry(1, 10, 8), W.WM.linen, 0.86, BED + 0.1, z, covered).scale.set(0.08, 0.1, 0.06);   /* the feet, toes up under the cloth */
-  box(1.95, 0.016, 0.62, W.WM.linen, 0, BED + 0.008, 0, covered);   /* the sheet's edge, lying on the cart bed */
-  const stain = mesh(new THREE.CircleGeometry(0.05, 9), solid(0x5e3a2c, 1), -0.15, BED + 0.2 * 0.92 - 0.004 + 0.0, 0.03, covered);
+  /* one linen sheet draped over the body: a fine grid whose height follows the body's outline along its length (head, shoulders, chest,
+     hips, legs, the feet standing up at the end), rounded across, and falling in soft folds to the cart bed at its edges (review, 13 December
+     2026: a row of balls read as stones, not as a man under a cloth) */
+  const PROF = [[-0.9, 0, 0.04], [-0.82, 0.13, 0.08], [-0.72, 0.17, 0.1], [-0.6, 0.11, 0.06], [-0.5, 0.2, 0.17], [-0.36, 0.22, 0.2], [-0.15, 0.21, 0.2], [0.05, 0.19, 0.18], [0.25, 0.17, 0.19], [0.45, 0.13, 0.17], [0.65, 0.1, 0.15], [0.8, 0.09, 0.13], [0.9, 0.17, 0.12], [0.96, 0.05, 0.1], [1.0, 0, 0.06]];
+  const prof = (x) => { for (let i = 1; i < PROF.length; i++) if (x <= PROF[i][0]) { const [x0, h0, w0] = PROF[i - 1], [x1, h1, w1] = PROF[i], u = (x - x0) / (x1 - x0), e = u * u * (3 - 2 * u); return [h0 + (h1 - h0) * e, w0 + (w1 - w0) * e]; } return [0, 0.05]; };
+  const sg = new THREE.PlaneGeometry(1.95, 0.62, 64, 22), sp = sg.attributes.position;
+  for (let i = 0; i < sp.count; i++) {
+    const x = sp.getX(i), z = sp.getY(i), [hb, wb] = prof(x), q = Math.abs(z) / Math.max(0.02, wb + 0.07),
+      drape = q < 1 ? Math.sqrt(1 - q * q) : 0, fold = 0.006 * Math.sin(x * 23 + z * 9) * (1 - drape);
+    sp.setXYZ(i, x, BED + 0.006 + hb * Math.pow(drape, 0.7) + fold, -z);   /* -z: the grid faces up */
+  }
+  sg.computeVertexNormals();
+  mesh(sg, W.WM.linen, 0, 0, 0, covered).userData.rests = true;
+  const stain = mesh(new THREE.CircleGeometry(0.05, 9), solid(0x5e3a2c, 1), -0.15, BED + 0.006 + 0.21 + 0.004, 0.03, covered);
   stain.rotation.x = -Math.PI / 2;   /* one small stain on the cloth over the chest, as the Mature 13+ line allows */
   covered.visible = false;
   c.traverse((o) => (o.userData.noBatch = true));

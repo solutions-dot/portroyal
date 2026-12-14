@@ -130,21 +130,23 @@ export function buildCoach() {
    Damp sand, a shade darker than the beach. One group: its parts are not compared with each other by the overlap audit. */
 function sandcastle(parent, x, z) {
   const c = grp(parent, x, 0, z); c.userData.noBatch = true;
-  const wet = solid(0xc9ad78, 1), damp = solid(0xd4b986, 1), dug = solid(0xa48a5e, 1), stages = [[], [], []];
+  /* grains of sand in every part (13 December 2026: plain colours read as smooth shapes): the beach's own sand texture, tinted damp, wet and dug */
+  const sandTex = T.sand([3, 3]), sandMat = (tint) => { const t = sandTex.clone(); t.needsUpdate = true; return new THREE.MeshStandardMaterial({ map: t, color: tint, roughness: 1 }); };
+  const wet = sandMat(0xe1d1b6), damp = sandMat(0xede0cb), dug = sandMat(0xb7a78f), stages = [[], [], []];
   const crown = (r, y, n, part, ox = 0, oz = 0) => { for (let i = 0; i < n; i++) { const a = (i / n) * PI * 2; const m = box(r * 0.55, 0.045, 0.05, damp, ox + Math.cos(a) * r * 0.82, y + 0.0225, oz + Math.sin(a) * r * 0.82, part); m.rotation.y = -a + PI / 2; } };
   /* 1: the base and the moat */
   const s1 = grp(c); stages[0].push(s1);
   cyl(0.52, 0.6, 0.12, wet, 0, 0.06, 0, s1, 24);
-  const moat = mesh(new THREE.RingGeometry(0.585, 0.88, 32), solid(0x9a8058, 1), 0, 0.006, 0, s1); moat.rotation.x = -PI / 2;
+  const moat = mesh(new THREE.RingGeometry(0.585, 0.88, 32), sandMat(0xac9b86), 0, 0.006, 0, s1); moat.rotation.x = -PI / 2;
   const rim = mesh(new THREE.TorusGeometry(0.9, 0.05, 5, 28), dug, 0, 0.01, 0, s1); rim.rotation.x = PI / 2; rim.scale.z = 0.5;
   /* 2: towers from the bucket, and the keep */
-  const s2 = grp(c); stages[1].push(s2); const T = 0.3;
-  for (const [tx, tz] of [[-T, -T], [T, -T], [-T, T], [T, T]]) { const t = grp(s2, tx, 0.12, tz); cyl(0.09, 0.115, 0.2, damp, 0, 0.1, 0, t, 14); crown(0.09, 0.2, 6, t); }
+  const s2 = grp(c); stages[1].push(s2); const TW = 0.3;
+  for (const [tx, tz] of [[-TW, -TW], [TW, -TW], [-TW, TW], [TW, TW]]) { const t = grp(s2, tx, 0.12, tz); cyl(0.09, 0.115, 0.2, damp, 0, 0.1, 0, t, 14); crown(0.09, 0.2, 6, t); }
   const keep = grp(s2, 0, 0.12, 0); cyl(0.12, 0.15, 0.3, damp, 0, 0.15, 0, keep, 16); crown(0.12, 0.3, 8, keep);
   /* 3: the walls, the door, the flag and the shells */
   const s3 = grp(c); stages[2].push(s3);
-  for (const [wx, wz, ry] of [[0, -T, 0], [0, T, 0], [-T, 0, PI / 2], [T, 0, PI / 2]]) { const w = grp(s3, wx, 0.12, wz); w.rotation.y = ry; box(0.42, 0.12, 0.07, wet, 0, 0.06, 0, w); for (let i = -1; i <= 1; i++) box(0.07, 0.04, 0.07, wet, i * 0.13, 0.14, 0, w); }
-  box(0.08, 0.08, 0.012, solid(0x5a4a34, 1), 0, 0.16, T + 0.04, s3);                                                 /* the doorway in the front wall */
+  for (const [wx, wz, ry] of [[0, -TW, 0], [0, TW, 0], [-TW, 0, PI / 2], [TW, 0, PI / 2]]) { const w = grp(s3, wx, 0.12, wz); w.rotation.y = ry; box(0.42, 0.12, 0.07, wet, 0, 0.06, 0, w); for (let i = -1; i <= 1; i++) box(0.07, 0.04, 0.07, wet, i * 0.13, 0.14, 0, w); }
+  box(0.08, 0.08, 0.012, solid(0x5a4a34, 1), 0, 0.16, TW + 0.04, s3);                                                 /* the doorway in the front wall */
   cyl(0.005, 0.005, 0.26, solid(0x7a5a34, 0.8), 0, 0.12 + 0.3 + 0.13, 0, s3, 5);                                    /* a lolly stick for a flagpole, in the top of the keep */
   const flag = mesh(new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(0.12, -0.035), new THREE.Vector2(0, -0.07)])), new THREE.MeshStandardMaterial({ color: 0xd8342c, roughness: 0.8, side: THREE.DoubleSide }), 0.004, 0.12 + 0.3 + 0.26, 0, s3); flutter(flag, { kind: 'pennant', amp: 0.3 });   /* the castle's flag blows too */
   for (const [sx, sz, ry] of [[0.95, 0.4, 0.4], [-0.5, 1.0, 2.1]]) { const sh = mesh(new THREE.SphereGeometry(0.035, 8, 5, 0, PI * 2, 0, PI / 2), solid(0xf2dcc8, 0.6), sx, 0, sz, s3); sh.scale.set(1, 0.45, 1.25); sh.rotation.y = ry; }   /* two shells on the sand */
@@ -226,6 +228,12 @@ export function buildCrash() {
   for (const [i, x] of [-5.2, -4.2].entries()) extras.push({ ...crowd57(1, 50 + i, [0, 0, 1, 1], { anims: ['SitIdle'] })[0], x, z: 4.58, ry: i ? 0.38 : 0.58, anim: 'SitIdle', seat: 0.34, feetForward: true, seated: true, fire: true, props: undefined });
   for (const [i, [x, z]] of [[-5.9, 7.0], [-1.3, 4.9]].entries()) extras.push({ ...crowd57(1, 52 + i, [0, 0, 1, 1], { anims: ['Sad1'] })[0], x, z, ry: Math.atan2(-3 - x, 6 - z), anim: 'Sad1', fire: true, hurt: i === 1, props: undefined });
   extras.push(...villagers(16, 61, [-14, 2.8, 22, 13], { faceZ: PI }).filter(free(walls)));
+  /* the lamp scene's helpers (main.js holdLamp: "Helpers carry people up the path, safe in your light"): a man carrying a small girl in his arms, and a
+     woman helping a hurt passenger along, coming up from the wreck past your lamp. Hidden until then; main.js lampParty walks them and holds the girl. */
+  extras.push({ base: 'man_work', hat: 'Cap', tint: { Shirt: 0xd8d0b8, Breeches: 0x3a3a40, Cap: 0x2a2a30, Waistcoat: 0x5a4a3a, Shoes: 0x2a2018 }, skin: 1.0, x: -2.3, z: 1.0, ry: 0, anim: 'Idle', party: 'carrier', hidden: true },
+    { base: 'girl_small', tint: { Shirt: 0xf0e0a0, Skirt: 0xf0e0a0, Shoes: 0xf0ece0 }, skin: 1.05, x: -2.3, z: 1.2, ry: PI / 2, anim: 'SitIdle', party: 'child', hidden: true },
+    { base: 'woman57', hat: false, tint: { Shirt: 0xe8e4f0, Skirt: 0x2f4f7f, Belt: 0x3a2e24, Shoes: 0x2a2018 }, skin: 1.0, x: -3.5, z: -1.5, ry: 0, anim: 'Idle', party: 'limp', hidden: true },
+    { base: 'woman_elder', hat: 'Wrap', tint: { Shirt: 0xd8c8a8, Skirt: 0x5a3a52, Wrap: 0xb84a3a, Shoes: 0x2a2018 }, skin: 1.0, x: -4.15, z: -1.4, ry: 0, anim: 'Idle', party: 'helper', hidden: true });
   extras.push(...villagers(3, 73, [-11, 17, -8, 19.6]).map((e) => ({ ...e, call: 'callA', lamp: false })), ...villagers(3, 74, [-1, 17.4, 2, 20]).map((e) => ({ ...e, call: 'callB', lamp: false })));   /* two groups at the calling place talk quietly */
   extras.push(...villagers(4, 83, [-30, -3.5, -21, -1.5], { faceZ: 0, lamp: 1 }).map((e) => ({ ...e, gully: true })));
   return { id: 'crash', group: g, walls, bounds: { x0: -36, x1: 34, z0: 2.6, z1: 24 }, lifeBounds: { x0: -36, x1: 34, z0: -4, z1: 24 }, start: { x: 17, z: 5.8, yaw: PI * 0.5 + 0.2 }, people, extras, env: ENV.night, lights: [l1, l2], torches, flame, fire, coaches: [c0, c1], wreck, trucks: [t1, t2], buckets, post: lp,

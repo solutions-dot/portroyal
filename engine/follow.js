@@ -78,6 +78,7 @@ function stepTo(n, tx, tz, v, dt, W, keepOut) {
 }
 export function tick(n, dt, W) {
   const f = n.fol; if (!f || !n.m || n.m.visible === false) return;
+  if (n.pinned) return;   /* a look or a film has stood them on their spot for its shots (n.pinned = true; false lets them follow on): they wait there */
   // Match actual player movement, including touch controls. Ignore jumps between scenes.
   const speed = dt > 0 && f.lastPlayerX != null ? Math.hypot(W.px - f.lastPlayerX, W.pz - f.lastPlayerZ) / dt : 0;
   f.lastPlayerX = W.px; f.lastPlayerZ = W.pz;

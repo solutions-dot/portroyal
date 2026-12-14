@@ -1,4 +1,5 @@
 /* Kemp's Hill, 1694: the three places. Built from the engine and the shared scenery; people are the stand-in bodies of the shell (docs/games/kemps-hill/looks.md lists every stand-in). Rule 4: no blood, no wound, no close body. */
+import { filmCollapse, scorch } from "../../../engine/collapse.js";
 import * as THREE from "three";
 import { windHang } from "../../../engine/rope-wind.js";
 import { flutter } from "../../../engine/cloth-wind.js";
@@ -60,10 +61,12 @@ function wall(Q, x, z, w, d) {
 }
 /* a solid thing: add it and its walking wall (w along x, d along z before turning; quarter turns swap them) */
 /* one way every film moves a person (frontier and hills): set where they stand, play the clip, and pace a Walk or Run to the ground speed they really move at, so the feet do not slide */
-function stepPlace(n, x, z, ry, clip, speed) {
+function stepPlace(n, x, z, ry, clip, speed, y = 0) {
   n.x = x;
   n.z = z;
-  n.m.position.set(x, 0, z);
+  n.m.position.set(x, y, z);
+  n.ground = y;
+  n.m.userData.ground = y;
   n.m.rotation.y = ry;
   /* ask the body what it is really playing, not what we last asked for: the ambient life may have put it back to an idle since (owner, 4 December 2026: the title walkers had "no walk animation") */
   if (n.clipNow !== clip || n.ctl.cur?.getClip?.().name !== clip) {
@@ -192,7 +195,7 @@ const DAY = { top: 0x86b4cc, hor: 0xeadcb8, fog: [0xdcd8c0, 80, 460], sun: [0xff
   NIGHT = { top: 0x0c1220, hor: 0x2a3040, stars: 1, fog: [0x141a24, 30, 220], sun: [0xa8c0ee, 1.5, -20, 60, 30], hemi: [0x7488b8, 0x2a2a30, 1.9], fill: 2.6, ridge: 0x10161c, haze: 0x1a2030, glow: 0.4 },
   DAWN = { top: 0x39486a, hor: 0xe7a36a, stars: 0.12, fog: [0xb89a86, 50, 420], sun: [0xffb070, 1.3, 60, 12, 40], hemi: [0xd9c4c8, 0x6a5a4c, 1.9], fill: 1.6, ridge: 0x2a3a30, haze: 0xa89090, glow: 0.55 },
   GREY = { top: 0x8a96a0, hor: 0xcfc8b4, fog: [0xc4c0b0, 40, 300], sun: [0xe8dcc0, 1.5, 40, 40, -20], hemi: [0xe0dccc, 0x6a6a58, 2.2], ridge: 0x4a5a46, haze: 0xb0aca0 },
-  BURN = { top: 0x2a1c28, hor: 0xc8602c, stars: 0.3, fog: [0x4a2c24, 30, 260], sun: [0xff9a50, 1.2, 10, 8, 60], hemi: [0xd89c78, 0x3a2a24, 1.8], fill: 1.9, ridge: 0x1e1814, haze: 0x6a3a2a, glow: 0.9 };
+  BURN = { noDisc: true, top: 0x2a1c28, hor: 0xc8602c, stars: 0.3, fog: [0x4a2c24, 30, 260], sun: [0xff9a50, 1.2, 10, 8, 60], hemi: [0xd89c78, 0x3a2a24, 1.8], fill: 1.9, ridge: 0x1e1814, haze: 0x6a3a2a, glow: 0.9 };
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const i2 = (x) => (x < 16 ? "tk_man2" : "tk_man3");
 /* A gun going off, for a camera scene: a flash that dies in a third of a second and a drift of grey powder smoke. Nothing flies and nobody is hit (rule 4). shots: [{ t0, at: () => Vector3, size, dir: [x, z] }] */
@@ -266,10 +269,10 @@ function cast(Q, film, when, defs) {
     crowd(Q, d.look, d.keys[0][1], d.keys[0][2], 0, life, { when, film, fi: i });
   });
 }
-function lie(n, x, z, ry) {
+function lie(n, x, z, ry, y = 0) {
   n.m.rotation.order = "YXZ";
   n.m.rotation.set(-Math.PI / 2, ry, 0);
-  n.m.position.set(x, 0.14, z);
+  n.m.position.set(x, y + 0.14, z);
   n.x = x;
   n.z = z;
   n.lying = true;
@@ -281,7 +284,7 @@ function unlie(n) {
   n.m.rotation.set(0, n.m.rotation.y, 0);
   n.m.position.y = 0;
 }
-function runTrack(n, keys, t) {
+function runTrack(n, keys, t, groundAt = null) {   /* groundAt(x, z): the place's land, so a walker on a rise is not sunk in it (Kemp's Hill, 13 December 2026: the French leaving Carlisle showed only their muskets above the road) */
   let i = 0;
   while (i < keys.length - 1 && t >= keys[i + 1][0]) i++;
   const a = keys[i], b = keys[Math.min(i + 1, keys.length - 1)],
@@ -294,26 +297,28 @@ function runTrack(n, keys, t) {
   n.fry = ry;
   n.m.visible = opt !== "x" && t >= keys[0][0];
   if (opt === "x") return;
-  if (opt === "lie" || (opt === "fall" && t > a[0] + 1.2)) { lie(n, x, z, ry); return; }
+  const y = groundAt ? groundAt(x, z) : 0;
+  if (opt === "lie" || (opt === "fall" && t > a[0] + 1.2)) { lie(n, x, z, ry, y); return; }
   unlie(n);
   if (opt === "fall") {
     if (!n.fallen) { n.fallen = true; n.ctl.cue(FALL_CLIP, true); }   /* a body animation cue, not a sound */
     n.x = x; n.z = z;
-    n.m.position.set(x, 0, z);
+    n.m.position.set(x, y, z);
     n.m.rotation.y = ry;
     return;
   }
   n.fallen = false;
-  stepPlace(n, x, z, ry, a[3] || "IdleM", moving ? undefined : 0);
+  stepPlace(n, x, z, ry, a[3] || "IdleM", moving ? undefined : 0, y);
 }
 /* the film function for a cast: Q.films[film](t). t < 0 puts everyone back; extra(t) is the place's own part (guns, light, boats) */
 function film(Q, name, extra) {
   Q.films[name] = (t) => {
     const men = [...(Q.extras || [])].filter((e) => e.film === name).sort((a, b) => a.fi - b.fi);
     for (const n of men) {
-      if (t < 0) { n.amb.held = false; unlie(n); n.fallen = false; continue; }
+      if (t < 0) { n.amb.held = false; Q.life?.pin(n, false); unlie(n); n.fallen = false; continue; }
       n.amb.held = true;
-      runTrack(n, Q.tracks[name][n.fi], t);
+      Q.life?.pin(n, true);   /* a film walker is drawn in full however far from the player it is (engine/ambient.js levels: the film's camera is not where the player stands) */
+      runTrack(n, Q.tracks[name][n.fi], t, Q.groundAt);
     }
     extra?.(t);
   };
@@ -350,6 +355,7 @@ function yard() {
     y += w * (fbm(x * 0.02, z * 0.02, 4, 7) - 0.5) * 13 * (1 - 0.5 * sm(40, 120, z)) + w * (fbm(x * 0.08, z * 0.08, 3, 2) - 0.5) * 2.6;
     return y;
   };
+  Q.groundAt = HY;   /* film walkers stand on it (runTrack) */
   const toneY = (x, z, y) => {
     const n = fbm(x * 0.03, z * 0.03, 3, 5), v = 0.86 + 0.34 * n, red = sm(0.5, 0.64, fbm(x * 0.014, z * 0.014, 2, 21));
     let c = [v * (1 + 0.2 * red), v * (1 - 0.32 * red), v * (1 - 0.42 * red)];
@@ -388,11 +394,11 @@ function yard() {
   }
   ribbon(Q.group, HY, [[ROAD_X, -200], [ROAD_X + 1.5, -90], [ROAD_X, -24], [ROAD_X, 30], [ROAD_X - 1, 100], [ROAD_X - 3, 200]], 3.4, std(T.dirt([1, 1], DUST)), { lift: 0.02, uvLen: 5 });   /* the road to Carlisle Bay (south) and the Alley (north) */
   {
-    const off = (x, z) => Math.max(Math.abs(x) - 34, z - 28, -(z + 26)) > 0 && Math.abs(x - ROAD_X) > 4;
+    const off = (x, z) => Math.max(Math.abs(x) - 34, z - 28, -(z + 26)) > 0 && Math.abs(x - ROAD_X) > 4 && Math.hypot(x - 46, z + 9) > 9;   /* and not on the burnt works of the count film (RX, RZ below) */
     const dry = 0xc4cf8c;
     plantTrees(Q.group, { kind: "broad", h: 7.5, seed: 3, tint: dry, spots: spotsOn(190, [-230, -200, 230, 200], 31, (x, z) => off(x, z) && fbm(x * 0.02 + 40, z * 0.02, 3, 31) > 0.46, { h: HY }) });
     plantTrees(Q.group, { kind: "broad", h: 5.2, seed: 8, tint: 0xd2d896, spots: spotsOn(120, [-160, -120, 160, 120], 32, off, { h: HY }) });
-    plantTrees(Q.group, { kind: "bush", h: 1.6, seed: 5, tint: 0xc8c880, spots: spotsOn(240, [-100, -70, 100, 70], 33, (x, z) => (off(x, z) || (Math.abs(x) > 27 && Math.abs(x) < 36)) && !(Math.abs(x - 12) < 9 && z > 8 && z < 110), { h: HY }) });   /* the road's sight line to the south stays clear (the film "burns", the loophole look, the attack) */
+    plantTrees(Q.group, { kind: "bush", h: 1.6, seed: 5, tint: 0xc8c880, spots: spotsOn(240, [-100, -70, 100, 70], 33, (x, z) => (off(x, z) || (Math.abs(x) > 27 && Math.abs(x) < 36 && Math.hypot(x - 46, z + 9) > 9)) && !(Math.abs(x - 12) < 9 && z > 8 && z < 110), { h: HY }) });   /* the road's sight line to the south stays clear (the film "burns", the loophole look, the attack) */
     plantTrees(Q.group, { kind: "cotton", h: 17, seed: 4, spots: spotsOn(6, [-130, -110, 130, 80], 34, off, { h: HY }), far: 90, cell: 120 });
     /* logwood hedges along the east and west edges of the yard: a living fence of thorny bush */
     plantTrees(Q.group, { kind: "bush", h: 1.9, seed: 9, tint: 0xa8b870, spots: spotsOn(34, [23.5, -20, 25.5, 16], 35, () => true, { h: HY, tries: 4 }).concat(spotsOn(30, [-26.5, -20, -24.5, 16], 36, () => true, { h: HY, tries: 4 })) });
@@ -416,7 +422,10 @@ function yard() {
   if (look) look.userData.noAudit = true;   /* the loophole look hides this window while it runs (it is cut through the wall: Q.reveal.loophole), so the lens check does not count it between the camera and the road */
   const shut = (k) => look?.userData.swing(0.92 * (1 - k));
   shut(0);
-  Q.reveal.wall = (seen) => { shut(span(K(seen), 0.1, 0.85)); };
+  /* "A man swings the shutters shut": one of the house men walks to the window and pushes the shutters to while you watch (the look's own clock, act 3.6 s) */
+  cast(Q, "shutters", [14, 14], [{ look: "tk_man", keys: [[0, 5.9, -2.6, "IdleM", null, Math.PI * 0.8], [0.4, 5.9, -2.6, "Walk"], [1.3, 4.78, -3.3, "ReachOut", null, Math.PI * 1.05], [3.2, 4.78, -3.3, "IdleM", null, Math.PI * 1.05]] }]);
+  film(Q, "shutters");
+  Q.reveal.wall = (seen) => { const k = K(seen); shut(span(k, 0.42, 0.88)); Q.films.shutters(k * 3.6); };
   /* the look through the loophole: a dark board close in front of the lens with a slit cut in it */
   const maskTex = cv(512, 512, (x, W, H) => {
     x.fillStyle = "#1a120c";
@@ -442,10 +451,10 @@ function yard() {
   Q.tickers.push(() => { if (!loopOn) for (const n of Q.extras || []) if (n.film === "loophole" && n.m) n.m.visible = false; });
   Q.reveal.loophole = (seen, running) => {
     const k = K(seen);
-    const inside = k > 0.02 && (k < 0.98 || running === true);   /* the camera stays inside the wall for all the narration, not just the march */
+    const inside = k > 0.02 && (k < 0.98 || running === true || running === "back");   /* the camera stays inside the wall for all the narration, not just the march */
     mask.visible = inside;
-    loopOn = inside;
-    if (look) look.visible = !loopOn;   /* seen from inside the slit is cut through the wall: the shutters and the glass are not between the lens and the road */
+    loopOn = inside && running !== "back";   /* "back": the camera is leaving the slit, so the marching French (only there for the shot) are gone before the yard comes into view */
+    if (look) look.visible = !inside;   /* seen from inside the slit is cut through the wall: the shutters and the glass are not between the lens and the road */
     Q.films.loophole(loopOn ? k * LOOP_ACT : LOOP_ACT + 5);
   };
   /* the estate's list (the "list" look, chapter 6): a writing desk with a page of ruled lines, short numbers, some lines struck through and some only gaps, under a cloth that
@@ -489,7 +498,7 @@ function yard() {
     const quill = cyl(0.004, 0.003, 0.3, solid(0xe8e0cc, 0.8), 0.36, 0.936, 0.1, dk, 5); quill.rotation.z = Math.PI / 2; quill.rotation.y = 0.5; quill.userData.rests = true;   /* a quill laid on the desk, its tip resting on the wood */
     const holder = new THREE.Mesh(new THREE.DodecahedronGeometry(0.035, 0), solid(0x7a6e5c, 1)); holder.scale.set(1, 0.55, 0.8); holder.position.set(-0.27, 0.967, -0.15); holder.userData.rests = true; dk.add(holder);   /* a stone on the page's corner */
     solid1(Q, dk, -1.0, -3.45, 1.1, 0.7);
-    Q.reveal.list = (seen) => { const k = K(seen), m = span(k, 0.15, 0.85); cover.position.x = -m * 0.9; cover.visible = m < 0.98; };
+    Q.reveal.list = (seen) => { const k = K(seen), m = span(k, 0.02, 0.32);   /* the cloth is off within about a second, so "A page of names" is said over the page, not over the cloth */ cover.position.x = -m * 0.9; cover.visible = m < 0.98; };
   }
   /* the quarters, wattle and daub with thatch, doors to the fire */
   for (const [x, z, sd, ry] of [[-20, 3, 4, Math.PI / 2], [-20, -6, 5, Math.PI / 2], [-14, -14, 6, 0.2]]) solid1(Q, wattleHouse(4.4, 3.4, { seed: sd }), x, z, 4.4, 3.4, ry);
@@ -526,18 +535,21 @@ function yard() {
   for (const s of east) Q.tickers.push((t) => s.userData.tick(t));
   /* Carlisle burning, far to the south (chapter 5, the film "burns") */
   const town = grp();
-  for (let i = 0; i < 7; i++) add({ group: town }, S.lowHouse(6, { h: 3, d: 5, rgb: [200, 180, 150], seed: 20 + i }), -12 + i * 7, 0, 0, (i % 2) * 0.4);
+  const townHouses = [];
+  for (let i = 0; i < 7; i++) townHouses.push(add({ group: town }, S.lowHouse(6, { h: 3, d: 5, rgb: [200, 180, 150], seed: 20 + i }), -12 + i * 7, 0, 0, (i % 2) * 0.4));
+  /* three of the burning houses fall in while you watch, wall by wall as Eventide's ward does (engine/collapse.js; owner, 13 December 2026: "needs to look realistic.. not just drop as a flat plane") */
+  const townFalls = [[2, 3.5], [4, 15.0], [5, 16.8]].map(([i, at]) => ({ fc: filmCollapse(townHouses[i], { seg: 1.6, keepBelow: 0.9, spread: 2.2, roofTime: 1.2, debris: 90, seed: 30 + i }), at }));
   town.position.set(14, HY(14, 96), 96);
   town.traverse((o) => { o.userData.noBatch = true; o.userData.noAudit = true; o.userData.far = true; });
   const burn = add(Q, dyn(S.smoke(12, { rise: 26, spread: 7, size: 9, tint: 0x2c241f, opacity: 0.6 })), 14, 96, HY(14, 96) + 2);
   const burnGlow = new THREE.PointLight(0xff7a30, 0, 140, 1.2);
-  burnGlow.position.set(14, HY(14, 88) + 6, 88);
+  burnGlow.position.set(14, HY(14, 104) + 13, 104);   /* behind the town: the houses stand dark against their own fire and the glow still reaches the yard, not lighting the walls white */
   burnGlow.userData.noBatch = true;
   town.visible = burn.visible = false;
   Q.group.add(town, burnGlow);
   /* Carlisle burning: a fire on each roof and two more columns of smoke, so the picture is the narration (owner, 9 December 2026: "nothing seen that matches the narration") */
   const townFires = [];
-  for (let i = 0; i < 7; i++) { const x = 14 - 12 + i * 7, z = 96 + (i % 2) * 0.4, f = hearthFire({ s: 2.6 }); f.position.set(x, HY(x, z) + 3.1, z); f.visible = false; f.userData.noBatch = true; f.userData.noAudit = true; Q.group.add(f); townFires.push(f); }
+  for (let i = 0; i < 7; i++) { const x = 14 - 12 + i * 7, z = 96 + (i % 2) * 0.4, f = hearthFire({ s: 6.5 }); f.position.set(x, HY(x, z) + 3.4, z); f.visible = false; f.userData.noBatch = true; f.userData.noAudit = true; Q.group.add(f); townFires.push(f); }
   const burn2 = [-1, 1].map((sx) => { const m = add(Q, dyn(S.smoke(10, { rise: 22, spread: 6, size: 8, tint: 0x2c241f, opacity: 0.55 })), 14 + sx * 14, 96, HY(14 + sx * 14, 96) + 2); m.visible = false; Q.tickers.push((t) => m.userData.tick(t)); return m; });
   const setTown = (on) => { town.visible = burn.visible = on; townFires.forEach((f) => (f.visible = on)); burn2.forEach((m) => (m.visible = on)); };
   /* the French go back to their ships: a column in the French coat walks away down the road, south, while the town burns */
@@ -600,9 +612,31 @@ function yard() {
   /* camera scene "burns": the town of Carlisle burning far to the south, the glow on the yard */
   film(Q, "burns", (t) => {
     setTown(t >= 0);
-    burnGlow.intensity = t >= 0 ? 9000 * (0.7 + 0.3 * Math.sin(t * 7) * Math.sin(t * 3.1)) * clamp(t / 3) : 0;
+    for (const f of townFalls) t < 0 ? f.fc.reset() : f.fc.at(t, f.at);
+    burnGlow.intensity = t >= 0 ? 4200 * (0.7 + 0.3 * Math.sin(t * 7) * Math.sin(t * 3.1)) * clamp(t / 3) : 0;
   });
-  film(Q, "count");
+  /* camera scene "count": "50 sugar works destroyed" is said over a burnt works on the low ground east of the yard, not over Mr Hubbard's own works,
+     which stood (owner, 13 December 2026). Its roof and frame lie fallen and charred (engine/collapse.js, settled before the shot), smoke still
+     rises, and the brick chimney stands, as the chimneys of burnt works did. The far smoke of the east is behind it. */
+  const RX = 46, RZ = -9, ruin = grp(), rh = C.boilingHouse(9.6, 5.2), chim = rh.children.find((c) => c.userData.chimney);
+  ruin.add(rh);
+  if (chim) { rh.remove(chim); ruin.add(chim); }   /* out of the falling group, so it stays up */
+  ruin.position.set(RX, Math.min(HY(RX - 5, RZ - 3), HY(RX + 5, RZ - 3), HY(RX - 5, RZ + 3), HY(RX + 5, RZ + 3)), RZ);
+  ruin.rotation.y = -Math.PI / 2;   /* the open side to the west, toward the camera */
+  let top = null; for (const c of rh.children) { const b = new THREE.Box3().setFromObject(c); if (!top || b.max.y > top.y) top = { c, y: b.max.y }; }
+  if (top) top.c.visible = false;   /* the shingle roof burnt away: what falls is the timber frame, onto the brick furnace and back wall, which stand */
+  const soot = new Map();   /* the standing brick and copper, blackened by the fire (the falling wood chars by itself) */
+  for (const o of [rh, chim]) o?.traverse((m) => { if (!m.isMesh || !m.material?.color) return; if (!soot.has(m.material)) { const c = m.material.clone(); c.color.multiplyScalar(0.5); soot.set(m.material, c); } m.material = soot.get(m.material); });
+  const ruinFall = filmCollapse(rh, { seg: 1.6, keepBelow: 2.0, spread: 2.2, roofTime: 0.4, debris: 70, seed: 41 });
+  ruin.traverse((o) => { o.userData.noBatch = true; o.userData.noAudit = true; o.userData.far = true; });
+  const ash = scorch(HY, RX, RZ, 7, 5);
+  ruin.visible = ash.visible = false;
+  Q.group.add(ruin, ash);
+  const ruinSmoke = add(Q, dyn(S.smoke(8, { rise: 7, spread: 1.6, size: 2.2, tint: 0x3a332e, opacity: 0.5 })), RX - 1.6, RZ, ruin.position.y + 1.2);
+  ruinSmoke.visible = false;
+  Q.tickers.push((t) => ruinSmoke.userData.tick(t));
+  const setRuin = (on) => { ruin.visible = ruinSmoke.visible = ash.visible = on; if (!on) ruinFall.reset(); };
+  film(Q, "count", (t) => { setRuin(t >= 0); if (t >= 0) ruinFall.at(t + 30, 0); });   /* already fallen when first seen: the fall is run to rest on the film's first frame */
   /* where the story people stand in each step; the light of each hour */
   Q.enter = (stage) => {
     const night = stage >= 57 && stage <= 58, burning = stage >= 61 && stage <= 62;
@@ -610,6 +644,7 @@ function yard() {
     Q.beds = night || burning ? { wind: 0.04, cricket: 0.14, fire: burning ? 0.06 : 0.03 } : { wind: 0.05, bird: 0.1, fire: 0.03 };
     shut(stage >= 15 ? 1 : 0);
     setTown(burning);
+    setRuin(false);
     burnGlow.intensity = burning ? 4000 : 0;
     camp.forEach((f) => (f.visible = night));
     for (const n of Q.extras || []) Q.life?.hide(n, !(!n.when || (stage >= n.when[0] && stage <= n.when[1])));
@@ -1127,9 +1162,9 @@ function hill() {
   Q.tickers.push(() => { if (fleet.visible) setFleet(fleetU.v); });
   /* the look through the glass uses the engine's round eyepiece (scope: true in steps.js, engine/lookshot.js), as Pirates of Negril and The Shark Papers do */
   let stageNow = 0;
-  Q.reveal.glass = (seen) => {
+  Q.reveal.glass = (seen, running) => {
     const k = K(seen);
-    spy.visible = !(k > 0 && k < 1);   /* you look through the glass, so the tube is not in front of the lens while you do */
+    spy.visible = !(running === true || running === "back" || (k > 0 && k < 1));   /* you look through the glass, so the tube is not in front of the lens while you do */
     fleet.visible = stageNow <= 25;   /* once the sails film is over the bay is empty again, today too */
     fleetU.v = span(k, 0.1, 1) * 0.45;
     setFleet(fleetU.v);
