@@ -1,4 +1,5 @@
 import { dressHistoricalChild } from '../../../engine/child-looks.js';
+import { sceneWarning } from '../../../engine/scene-warning.js';   /* every film starts through the shared scene card (off: it plays at once) */
 import { autoLook } from "../../../engine/auto-look.js";
 import '../../../engine/textfit.js';   // first: every sign's words fit their board (engine/textfit.js)
 import { releaseOnBlur, useInteractionKey } from '../../../engine/input.js';
@@ -302,7 +303,7 @@ function enter(n, instant = false) {
 function setStage(n) {
   stage = n; STORY.sync(n); handSync(n); if (state.started) save();
   if (P.cissie) animate(P.cissie.m, n === 12 ? 'WaveSlow' : (CAST.cissie.idle || 'Idle'));   /* when the paper is to go to her, Grandma waves from her gate so you can see where she is */
-  const film1 = (fn) => { if (!restoring) setTimeout(fn, 600); };
+  const film1 = (fn) => { if (!restoring) setTimeout(() => sceneWarning(card, { what: [], scary: false, watch: fn }), 600); };
   if (n === 14) film1(() => film('memory', 15)); if (n === 15) { unlock('trevor'); chapterEnd(1); }
   if (n === 20) { setLight('night'); film1(() => film('bells', 21, 'noon')); }   /* "Night", the words say */
   if (n === 24) chapterEnd(2);
@@ -342,7 +343,7 @@ const LS = createLookShot({ scene,
   camera, fov: () => camera.fov, setFov: (f) => { camera.fov = f; camera.updateProjectionMatrix(); },
   bars: (on) => { cineBars(on); if (!on) { $('sub').textContent = ''; $('sub').classList.add('dim'); } },
   say: (t) => { $('sub').textContent = t || ''; $('sub').classList.toggle('dim', !t); },
-  speak: SV.look.speak, voiceBusy: SV.look.voiceBusy, freeze: (on) => { busy = on; if (on) keys.clear(); },
+  ...SV.look, freeze: (on) => { busy = on; if (on) keys.clear(); },
   sound: (n) => (OWN[n] ? OWN[n]() : lookSound(n)), quick: () => AUTO, reduced: false, home: homeEye,
   level: (face) => { state.pitch = 0; if (face && Number.isFinite(face.yaw)) state.yaw = face.yaw; },
 });

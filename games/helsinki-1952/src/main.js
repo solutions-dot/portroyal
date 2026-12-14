@@ -1,4 +1,5 @@
 import { dressSurfaces } from '../../../engine/surfaces.js';
+import { sceneWarning } from '../../../engine/scene-warning.js';   /* every film starts through the shared scene card (off: it plays at once) */
 import { dressHistoricalChild } from '../../../engine/child-looks.js';
 import { autoLook } from "../../../engine/auto-look.js";
 import '../../../engine/textfit.js';   // first: every sign's words fit their board (engine/textfit.js)
@@ -239,7 +240,7 @@ function enter(n, instant = false) { fadeTo(() => { setCast(MOVE[n]); faceFirst(
 function setStage(n) { if (later || n < 14) return setStageNow(n); waitLater(() => setStageNow(n)); }   /* chapter 2 on needs the bodies that load after Start */
 function setStageNow(n) {
   stage = n; STORY.sync(n); if (state.started) save();
-  const film1 = (fn) => { if (!restoring) setTimeout(fn, 600); };
+  const film1 = (fn) => { if (!restoring) setTimeout(() => sceneWarning(card, { what: [], scary: false, watch: fn }), 600); };
   if (n === 12) film1(() => playFilm('school'));
   if (n === 13) { unlock('roads'); chapterEnd(1); }
   if (MOVE[n]) enter(n, restoring);

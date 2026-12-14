@@ -1,4 +1,5 @@
 import { dressChild } from '../../../engine/child-looks.js';
+import { sceneWarning } from '../../../engine/scene-warning.js';   /* every film starts through the shared scene card (off: it plays at once) */
 import { autoLook } from "../../../engine/auto-look.js";
 import '../../../engine/textfit.js';   // first: every sign's words fit their board (engine/textfit.js)
 import { releaseOnBlur, useInteractionKey } from '../../../engine/input.js';
@@ -219,7 +220,7 @@ function setStage(n) {
   if (n === 14) { unlock('passing'); chapterEnd(); }
   if (n === 23) setTimeout(rippleFilm, 600);
   if (n === 22) { unlock('chain'); chapterEnd2(); }
-  if (n === 31) setTimeout(surgeThenTale, 500);
+  if (n === 31) setTimeout(() => sceneWarning(card, { what: [], scary: false, watch: surgeThenTale }), 500);
   if (n === 36) { unlock('parade'); chapterEnd3(); }
   if (n === 41) setTimeout(runSort, 600);
   if (n === 43) setTimeout(duskLook, 600);
@@ -244,7 +245,7 @@ const LS = createLookShot({ scene,
   camera, fov: () => camera.fov, setFov: (f) => { camera.fov = f; camera.updateProjectionMatrix(); },
   bars: (on) => { cineBars(on); if (!on) { $('sub').textContent = ''; $('sub').classList.add('dim'); } },
   say: (t) => { $('sub').textContent = t || ''; $('sub').classList.toggle('dim', !t); },
-  speak: SV.look.speak, voiceBusy: SV.look.voiceBusy, freeze: (on) => { busy = on; if (on) keys.clear(); },
+  ...SV.look, freeze: (on) => { busy = on; if (on) keys.clear(); },
   sound: (n) => (OWN[n] ? OWN[n]() : lookSound(n)), quick: () => AUTO, reduced: false, home: homeEye,
   level: (face) => { state.pitch = 0; if (face && Number.isFinite(face.yaw)) state.yaw = face.yaw; },
 });
