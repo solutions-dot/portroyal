@@ -25,6 +25,7 @@ import { isPhone, PERF } from './perf.js';
 import { AU } from './audio.js';   /* every game draws through draw(): the camera is also the listener for sounds with a place (engine/audio.js placeAt, engine/sfx.js) */
 import { contactShadows } from './contact.js';
 import { givesLight } from './lightkind.js';
+import { AR, arDraw, arRenderer } from './ar.js';   /* the story on a table (engine/ar.js): while AR is on, it draws the picture */
 
 const Q = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams();
 export const SKY_SHARE = 0.6;
@@ -470,9 +471,11 @@ const _white = new THREE.Color(1, 1, 1);
 
 /* ---------- the frame ---------- */
 export function draw(renderer, scene, camera) {
+  if (AR.asked) arRenderer(renderer);
+  if (AR.on) return arDraw(renderer, scene, camera, (paint) => drawConversation(camera, scene, () => drawFrame(renderer, scene, camera, paint)));
   return drawConversation(camera, scene, () => drawFrame(renderer, scene, camera));
 }
-function drawFrame(renderer, scene, camera) {
+function drawFrame(renderer, scene, camera, paint = null) {
   AU.listener = camera;
   let st = ST.get(renderer); if (!st) ST.set(renderer, (st = { seen: 0 }));
   if (CAM) { camera.position.set(CAM[0], CAM[1], CAM[2]); camera.lookAt(CAM[3], CAM[4], CAM[5]); camera.updateMatrixWorld(); }
@@ -496,7 +499,8 @@ function drawFrame(renderer, scene, camera) {
   else if (PERF.drops > 1 && LOOK.glow) { LOOK.glow = false; LOOK.aoOff = 'slow frames'; }
   else if (PERF.drops > 1 && LOOK.grading && isPhone()) { LOOK.grading = false; LOOK.aoOff = 'slow frames'; }   /* on a phone the grade is the one extra pass: it goes before the picture gets coarser */
   try {
-    if (LOOK.post && camera.isPerspectiveCamera && (LOOK.ao || LOOK.glow || LOOK.grading || Q.has('forcepost'))) {
+    if (paint) paint();   /* AR: the town on a table, drawn plain (no extra passes) by engine/ar.js */
+    else if (LOOK.post && camera.isPerspectiveCamera && (LOOK.ao || LOOK.glow || LOOK.grading || Q.has('forcepost'))) {
       /* three gives the background colour and the fog colour in display colour only when drawing to the screen: for the extra pass they are converted here
          (the materials make display colour themselves, toneInPass), and put back after */
       const bg = scene.background && scene.background.isColor ? scene.background : null, fc = scene.fog && scene.fog.color, b0 = bg && bg.clone(), f0 = fc && fc.clone();
@@ -505,6 +509,7 @@ function drawFrame(renderer, scene, camera) {
     }
     else renderer.render(scene, camera);
   } catch (err) {
+    if (paint) { AR.err = String(err && err.message || err); return; }   /* the AR picture failed: say so (window.__ar), never fall back to the game's own camera inside an AR frame */
     LOOK.post = false; LOOK.aoOff = String(err && err.message || err); renderer.setRenderTarget(null); renderer.render(scene, camera);
   } finally {
     if (h) { scene.environment = e0; scene.environmentIntensity = i0; h.intensity = hi0; }

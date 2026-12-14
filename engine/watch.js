@@ -54,6 +54,7 @@
 
    The pure parts (watchQuery, readTime, lineDone, nextStop, defaultButton, planPath, hiddenBy) are tested in tests/watch.mjs. */
 import { AU, audioInit, holdSound } from './audio.js';
+import { arHolding } from './ar.js';   /* ?watch&ar: the story waits while the AR card asks how to show it (engine/ar.js) */
 
 export const BAR_SHOW = 3500;   /* ms the viewer's bar stays after a touch, a mouse move or a key */
 /* the page's own timers, kept before pauseClock wraps them, so the bar comes and goes while the story is paused too */
@@ -283,7 +284,7 @@ export function createWatch(hooks, opts = {}) {
   const style = document.createElement('style'); style.textContent = CSS; document.head.appendChild(style);
   document.body.classList.add('watching'); if (W.film) document.body.classList.add('watchfilm');
   const shield = document.createElement('div'); shield.id = 'watchshield'; shield.setAttribute('aria-hidden', 'true'); document.body.appendChild(shield);   /* a viewer's tap never reaches the game: it would end a talk or skip a scene */
-  const playUrl = () => { const u = new URL(location.href); u.searchParams.delete('watch'); u.searchParams.delete('from'); return u.pathname + (u.searchParams.toString() ? '?' + u.searchParams : ''); };
+  const playUrl = () => { const u = new URL(location.href); u.searchParams.delete('watch'); u.searchParams.delete('from'); u.searchParams.delete('ar');   /* ?ar always brings Watch mode back (engine/ar.js) */ return u.pathname + (u.searchParams.toString() ? '?' + u.searchParams : ''); };
   const cardEl = document.createElement('div'); cardEl.id = 'watchcard'; cardEl.setAttribute('role', 'status'); document.body.appendChild(cardEl);
   const logo = opts.logo === undefined ? '../../../menu/pastport-logo.webp' : opts.logo;
   function showCard(html, cut) { cardEl.classList.toggle('cut', !!cut); cardEl.innerHTML = html; void cardEl.offsetWidth; cardEl.classList.add('on'); for (const im of cardEl.querySelectorAll('img')) im.onerror = () => { im.remove(); }; }
@@ -433,7 +434,7 @@ export function createWatch(hooks, opts = {}) {
     if (pressing) return;
     if (W.phase === 'load') {
       hooks.walk?.(null);
-      if (!hooks.ready()) return;
+      if (!hooks.ready() || arHolding()) return;
       if (!audioAsked) { audioAsked = true; try { audioInit(); } catch (e) { /* no sound: the film still plays */ } audioWait = 0; }
       /* the film waits for its opening narration (a file takes real time to come, and a moment to decode) */
       if (intro.state === 'bytes') { if (AU.ctx && AU.on) { intro.state = 'decode'; const ok = (b) => { intro.buf = b; intro.state = 'ready'; }, no = () => { intro.state = 'none'; }; try { const p = AU.ctx.decodeAudioData(intro.bytes, ok, no); if (p && p.catch) p.catch(no); } catch (e) { no(); } } else intro.state = 'none'; }

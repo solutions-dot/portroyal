@@ -28,7 +28,8 @@ const DC = createDialogueCast({ voiceBusy: SV.busy, moods: LINE_MOOD });
 import { tunePixels } from '../../../engine/perf.js';
 import { wireChecks } from '../../../engine/checks.js';   /* dev builds only: the shared checks adapter (bottom of this file) */
 import { standSpot } from '../../../engine/placement.js';
-import { createWatch } from '../../../engine/watch.js';   /* Watch mode: the story plays itself (?watch, ?watch=film). The adapter is near the bottom of this file */
+import { createWatch } from '../../../engine/watch.js';
+import { draw } from '../../../engine/look.js';   /* every game's picture goes through draw(): the engine's light and, with ?watch&ar, the story on a table (engine/ar.js) */   /* Watch mode: the story plays itself (?watch, ?watch=film). The adapter is near the bottom of this file */
 
 const $ = (id) => document.getElementById(id);
 soundPref('template-sound');   // change the key for your game so each game remembers its own sound setting
@@ -155,7 +156,7 @@ function frame(t) {
   for (const mx of mixers) mx.update(dt); if (person && person.userData.anim) person.userData.anim.tick(dt);
   WATCH.tick(dt);   /* does nothing in ordinary play */
   camera.position.set(state.x, 1.6, state.z); camera.rotation.set(state.pitch, state.yaw, 0, 'YXZ');
-  renderer.render(scene, camera);
+  draw(renderer, scene, camera);
 }
 requestAnimationFrame(frame);
 hudTidy();   /* the toast keeps clear of the action button and wraps its words (engine/hud.js) */

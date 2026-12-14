@@ -29,6 +29,22 @@ Two things were built in Wax and Bass (`games/soundsystem/`) and not yet carried
 
 Record the result per game in a table here (game, skin: affected or not and what changed, talk camera: on or off and why, cams: count before and after). Do not call it done until every game has a row. Run the audits (rule 8) and look at every changed scene (rule 15).
 
+## AR: the story on a table (owner, 14 December 2026, a prototype)
+
+Built: `engine/ar.js` (`docs/ENGINE.md`, "AR: the story on a table"), wired into `draw()` and Watch mode for every game, with Port Royal's `arSetup`. Open it with `?watch&ar` on Port Royal's page to watch, and `?ar` to play on the table (14 December 2026: tap a spot to walk, tap a person to talk). It is not on the menu. Still open:
+
+- **Play on the table on a phone.** Checked only in desktop Chromium's preview at about one frame a second. On a phone, check that a tap on a 2.5 cm person finds them, that the talk button and dialogue are easy to reach over the camera, and that walking is smooth. Tasks that are not talks (look close-ups, the money sums) use the action button as on the screen; their close-ups still show the whole town (below).
+- **The earthquake on the table** (built 14 December 2026: the whole street shakes and sinks on the table, the phone buzzes, and afterwards "See the town before" shows the street as pale shapes). Still to try on a phone: whether the buzz is welcome or too much (Android only), whether the shake reads on a real table, and whether the pale shapes are easy to see over the camera picture. The street it sinks is the game's own picture of the sinking, not a map of which streets went under; a map of the lost part of the town, from the divers' surveys, would be a better "before" if the owner wants one (sources first).
+- **Next AR ideas:** digging the sunken city (finds checked against sources first), then and now, and life-size people and objects.
+
+- **Try real AR on an Android phone** (Chrome, `?watch&ar=xr`, over https). Never run: the cloud session has no phone. Check that the table is found, a tap puts the town there, the town stays put while you walk round it, the talk box and Watch bar show over the camera, and the story keeps playing (the page's frames are run from the session's, see the doc).
+- **Try the camera window on an iPhone** (Safari, `?watch&ar=window`): the tilt sensor's permission, the town staying in front of you, and how warm the phone gets.
+- **Speed on a phone.** Real AR draws the whole cut town every frame at 0.8 of the screen's pixels. If it is slow, draw fewer people far off or lower the pixels further.
+- **The cut edge.** Houses and the sea are sliced at the box's walls, showing their insides for a moment as the box moves. A soft fade at the edge, or a box that moves in steps, may look better.
+- **Look close-ups and films** still move the game's own camera, which AR does not use, so a close look shows the whole town instead of the thing. A close-up could zoom the box in on the thing for its few seconds.
+- **The menu.** A "See it on your table" button on the card once the above have been tried.
+- **The other games** get AR as soon as they have a Watch adapter. Each may want an `arSetup` for its indoor places (a roof cut) and its own player body.
+
 ## Watch mode and the YouTube films (owner, 13 December 2026)
 
 Built: the engine (`engine/watch.js`), the recorder and check (`tools/film/watch.mjs`), and Port Royal's adapter. Read `docs/ENGINE.md`, "Watch mode", and `docs/PLATFORM.md`, "Watch mode and the YouTube films". Still open:
