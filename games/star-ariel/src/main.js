@@ -707,6 +707,7 @@ function showJournal() {
 function begin() {
   if (!S.started) startHint(phone);   /* the controls tip, for a few seconds at the start of play */
   S.started = true;
+  nextPending = null;   /* a chapter-end offer still waiting from before must not pop up in the chapter now starting (the checks adapter opens chapters through begin) */
   $("title").hidden = true;
   $("hud").hidden = false;
 }

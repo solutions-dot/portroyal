@@ -1716,6 +1716,7 @@ onLoadFail((name) => {
         DIR,
         skip: () => (skipIntro = true),
         begin: () => {
+          nextPending = null;   /* a chapter-end offer still waiting from before must not pop up in the chapter the checks open */
           S.started = true;
           $("title").hidden = true;
           $("hud").hidden = false;

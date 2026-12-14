@@ -691,6 +691,7 @@ function showJournal() {
 function begin() {
   if (!S.started) startHint(phone);   /* the controls tip, for a few seconds at the start of play */
   S.started = true;
+  nextPending = null;   /* a chapter-end offer still waiting from before must not pop up in the chapter now starting (the checks adapter opens chapters through begin) */
   $("title").hidden = true;
   $("hud").hidden = false;
 }
@@ -967,7 +968,7 @@ function tick(dt, now = performance.now()) {
   const lifeStill = (openPanel() && !talking) || DIR.paused;   /* background people keep living through a look scene or a change of place (busy holds only the player's input); they stop only for a panel or a pause (docs/CAST_MOTION.md: a look's cast must move) */
   const W = { px: S.x, pz: S.z, talking, story: Q.people.filter((n) => n.m.visible && story.marked(n.id)), view: { x: camera.position.x, z: camera.position.z, yaw: S.yaw } };
   const t = now / 1000;
-  if (!frozen) for (const f of Q.tickers) f(t, dt);
+  if (!lifeStill) for (const f of Q.tickers) f(t, dt);   /* the place's effects (water, smoke, steam, fire) run through a look shot too, as in Golden Table: a look shows the thing moving (rule 13) */
   Q.life.tick(lifeStill ? 0 : dt, W);
   Q.storyLife.tick(lifeStill ? 0 : dt, { ...W, story: [] });
   for (const n of Q.people)

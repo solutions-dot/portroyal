@@ -230,7 +230,9 @@ async function buildWorld(id, animationsReady) {
   Q.people = [];
   Q.extras = [];
   const specs = Q.specs.map((s) => ({ ...CAST[s.cast], ...s, bodyId: s.raw ? CAST[s.cast].base : phone ? modelVariant(CAST[s.cast].base, "_crowd", "_focus") : CAST[s.cast].base }));   /* on a computer or tablet a story person is the full body, its pieces joined as it is drawn (engine/joinbody.js), as in every other game: so one engine change (the hair, the cloth weave) reaches all sixteen. Phones keep the lighter joined copy. */
-  const extras = Q.ambient.map((s) => ({ ...CROWD[s.look], ...s, base: s.look + (s.raw ? "" : phone ? "_phone" : "_crowd") }));
+  /* an extra who plays in a camera scene (film: "...") is the full body on a computer or tablet: films bring them close to the lens, where the crowd copy's
+     face smeared into dark blotches (owner, 14 December 2026, the valley film: "all the faces look deformed"). Phones keep the phone copy. */
+  const extras = Q.ambient.map((s) => ({ ...CROWD[s.look], ...s, base: s.look + (s.raw || (s.film && !phone) ? "" : phone ? "_phone" : "_crowd") }));
   const bodies = new Set([...specs, ...extras].map((n) => n.bodyId || n.base));
   await Promise.all([animationsReady, ...Array.from(bodies, loadBase)]);
   Q.life = createAmbient({ walls: Q.walls, bounds: Q.bounds, blocked: (x, z, r) => blocked(Q, x, z, r), keepOff: Q.keepOff, phone, seed: id.length * 91, mood: Q.mood || "calm" });
@@ -670,7 +672,7 @@ async function lookAt(id) {
     };
   /* the story line, then what it means, one at a time in the lower bar over the close shot, each read aloud and held until it is finished;
      no pop-up card covers the thing (owner, 27 November 2026) */
-  await LS.play({ view: lk.view, act: lk.act, line: 1.6, sound: lk.sound, lines: SV.lookLines(lk), reveal: (k) => Q.reveal[id]?.(k) });
+  await LS.play({ view: lk.view, act: lk.act, line: 1.6, sound: lk.sound, lines: SV.lookLines(lk), cuts: lk.cuts, onLine: (i) => Q.lineAt?.[id]?.(i), reveal: (k) => Q.reveal[id]?.(k) });
   if (S.stage !== st) return;
   if (openPanel()) {
     LS.cancel();
@@ -726,6 +728,7 @@ function showJournal() {
 function begin() {
   if (!S.started) startHint(phone);   /* the controls tip, for a few seconds at the start of play */
   S.started = true;
+  nextPending = null;   /* a chapter-end offer still waiting from before must not pop up in the chapter now starting (the checks adapter opens chapters through begin) */
   $("title").hidden = true;
   $("hud").hidden = false;
 }
@@ -1011,7 +1014,7 @@ function tick(dt, now = performance.now()) {
   const lifeStill = (openPanel() && !talking) || DIR.paused;   /* background people keep living through a look scene or a change of place (busy holds only the player's input); they stop only for a panel or a pause (docs/CAST_MOTION.md: a look's cast must move) */
   const W = { px: S.x, pz: S.z, talking, story: Q.people.filter((n) => n.m.visible && story.marked(n.id)), view: { x: camera.position.x, z: camera.position.z, yaw: S.yaw } };
   const t = now / 1000;
-  if (!frozen) for (const f of Q.tickers) f(t, dt);
+  if (!lifeStill) for (const f of Q.tickers) f(t, dt);   /* the place's effects (water, smoke, steam, fire) run through a look shot too, as in Golden Table: a look shows the thing moving (rule 13) */
   Q.life.tick(lifeStill ? 0 : dt, W);
   Q.storyLife.tick(lifeStill ? 0 : dt, { ...W, story: [] });
   for (const n of Q.people)

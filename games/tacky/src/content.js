@@ -104,7 +104,7 @@ export const FILMS = {
     read: ["Frontier was a sugar estate in St Mary, owned by Ballard Beckford. Tacky and a man named Jamaica were on it (a letter of 14 April 1760).", "It was Holy Week. Easter was a few days away."],
     captions: [[0, "Frontier estate, in St Mary. Holy Week, 1760."], [7, "Sugar. The cane is high, and the boiling house never stops."], [14, "People talk low. Something is waiting."]],
     shots: [
-      { t: 0, p: [22, 11, 18], look: [0, 1, -4] },
+      { t: 0, p: [16, 11, 22], look: [0, 1, -4] },   /* clear of the palm at [22, 14]: from [22, 11, 18] the lens opened inside its crown */
       { t: 7, p: [8, 4.5, 12], look: [8, 1.6, -6] },
       { t: 14, p: [-4, 2.2, 8], look: [-12, 1.4, 3] },
       { t: 20, p: [2, 1.8, 0], look: [4, 2.0, -14] },
@@ -119,9 +119,9 @@ export const FILMS = {
     read: ["On Easter Monday night, people from several estates walked in the dark toward Port Maria.", "The 14 April 1760 letter says the march was just after midnight."],
     captions: [[0, "It is Easter Monday night."], [7, "Between the cane, many people walk the same way, quietly."], [15, "Nobody speaks. Then the dark is empty."]],
     shots: [
-      { t: 0, p: [-8, 1.4, -19.2], look: [6, 1.3, -17.4] },
-      { t: 7, p: [-8, 1.4, -19.2], look: [8, 1.4, -17.6] },
-      { t: 15, p: [-8, 1.4, -19.2], look: [-14, 1.5, -17.8] },
+      { t: 0, p: [-8, 1.25, -19.6], look: [6, 1.2, -17.0] },   /* crouched in the cane edge, the line on the far half of the track */
+      { t: 7, p: [-8, 1.25, -19.6], look: [8, 1.3, -17.0] },
+      { t: 15, p: [-8, 1.25, -19.6], look: [-14, 1.4, -17.2] },
     ],
     fov: [[0, 46], [7, 40], [15, 44]],
     acts: [],
@@ -202,9 +202,10 @@ export const FILMS = {
       { t: 0, p: [-4, 5, 14], look: [-4, 1, 2] },
       { t: 7, p: [-8, 2.2, 8], look: [-8, 1.0, -2] },
       { t: 14, p: [-12, 1.8, 6.4], look: [-12, 1.2, 3.4] },
-      { t: 21, p: [2, 2.6, 14], look: [10, 2.0, 40] },
+      { t: 20.6, p: [-12, 1.75, 6.0], look: [-12, 1.2, 3.4] },   /* the clerk shot holds through its line (a glide from 14 s showed the bay over "A clerk with a book calls their names", and passed through the sand) */
+      { t: 21, p: [2, 2.6, 14], look: [10, 2.0, 40], cut: true },
     ],
-    fov: [[0, 50], [7, 42], [14, 36], [21, 40]],
+    fov: [[0, 50], [7, 42], [14, 36], [20.6, 36], [21, 40]],
     acts: [[14, "clerk", "Talk1"]],
     sounds: [[1, "begin"], [4, "wave"], [10, "crowd"], [16, "wave"]],
     duration: 26,

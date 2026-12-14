@@ -20,7 +20,8 @@ import { hen } from "../../../engine/animals.js";
 import { schooner, dugOut } from "../../../engine/boats.js";
 import { horse, cow, COATS } from "../../../engine/beasts.js";
 import { hearthFire, firePool } from "../../../engine/flame.js";
-import { createSea } from "../../../engine/sea.js";
+import { createSea, createStream } from "../../../engine/sea.js";
+import { createWading } from "../../../engine/wade.js";
 import { wattleHouse, bushChapel, caneField, yamHills, plantain, guinep, courthouse, schoolhouse, marketShed, louvreHouse, courtShed, boardwalk, flagpole, sandTex } from "./mbscenery.js";
 
 const base = (id, bounds, start) => ({
@@ -333,7 +334,7 @@ function frontier() {
   for (const [x, z, h, sd] of [[-17, 9.4, 8, 3], [-3, -2, 7, 5], [20, 10, 9, 8]]) solid1(Q, tree(h, sd, sd % 2), x, z, 0.9, 0.9);
   for (const [x, z, sd] of [[-24, 0, 21], [-23, 12, 22], [22, 14, 23], [-12, 15.5, 24]]) solid1(Q, palm(8 + (sd % 3), sd), x, z, 0.5, 0.5);
   scatter(Q.group, (i) => bush(i + 40, 0.9 + (i % 3) * 0.3), 22, [-27, -12, 27, 18], [[-26, -12, 24, 17]], 33);
-  scatter(Q.group, (i) => tree(6 + (i % 3), i + 70, i % 2), 16, [26, -34, 80, 26], [[50, -40, 70, -24]], 41);
+  scatter(Q.group, (i) => tree(6 + (i % 3), i + 70, i % 2), 16, [26, -34, 80, 26], [[50, -40, 70, -24], [26, -8, 58, 6], [40, -18, 78, -5]], 41);   /* the pasture stays open along the two looks across it: to the far tree with the still shape (chapter 4 look) and to the glade and the riders' way in (a scattered tree stood in each, and the shape and the riders were never seen) */
   for (const [x, z, sd] of [[-6, 3.6, 1], [-2.4, 6.4, 2], [-12.6, 9.8, 3]]) {
     const h = add(Q, hen(sd), x, z, 0, sd * 1.7);
     Q.tickers.push((t) => h.userData.tick(t));
@@ -391,6 +392,8 @@ function frontier() {
   for (const [x, z, look, idle] of [[17, -0.6, "tk_woman", "Sad1"], [18.2, 1.0, "tk_woman2", "Idle"], [15.6, 2.2, "tk_man", "IdleM"], [19, 3, "tk_oldman", "OldIdle"], [14.4, 1.2, "tk_woman2", "Sad2"], [16.4, 3.6, "tk_man2", "IdleM"]]) crowd(Q, look, x, z, face(x, z, 12, -4), { kind: "watch", at: [12, -4], idles: [idle, "Idle"], react: ["HeadTurn"], every: [6, 10], when: [42, 46] });
   /* the watcher at the gate in chapter 3: the overseer, with the lamp */
   crowd(Q, "tk_overseer", GATE.x - 0.2, GATE.z + 0.9, Math.PI, { kind: "watch", at: [GATE.x, GATE.z + 8], idles: ["IdleM"], react: [], every: [8, 12], when: [32, 32], watcher: true });
+  /* the opening film ("week"): "People talk low" shows people talking low, two women before a house and two men at the edge of the cane (it showed an empty yard) */
+  for (const [i, look] of [[0, "tk_woman2"], [1, "tk_woman"], [2, "tk_man"], [3, "tk_man3"]]) crowd(Q, look, 40 + i, 30, 0, { kind: "watch", at: [0, 0], idles: ["IdleM"], react: [], every: [8, 12], when: [8, 8], film: "week", fi: i });
   /* the line of people on the cane track (chapter 2, film "torches") and out of the yard (chapter 3, film "night"): shapes in the dark, no faces */
   for (let i = 0; i < 14; i++) crowd(Q, ["tk_man", "tk_woman", "tk_man2", "tk_woman2", "tk_man3"][i % 5], 30 + i, -18, 0, { kind: "watch", at: [0, 0], idles: ["IdleM"], react: [], every: [8, 12], when: [26, 26], film: "torches", fi: i });
   for (let i = 0; i < 16; i++) crowd(Q, ["tk_man", "tk_man2", "tk_man3", "tk_woman"][i % 4], 14, -14, 0, { kind: "watch", at: [0, 0], idles: ["IdleM"], react: [], every: [8, 12], when: [31, 31], film: "night", fi: i });
@@ -419,16 +422,29 @@ function frontier() {
   const gladeMat = strip(Q, 12, 10, std(T.dirt([3, 2], [150, 130, 96])), 46, -12, 0.01);
   const toFilm = (n) => [...(Q.extras || [])].filter((e) => e.film === n).sort((a, b) => a.fi - b.fi);
   const place = stepPlace;
+  /* "week": at 13 s two women lean in to talk before the house; at 19 s two men speak low at the edge of the cane */
+  const WEEK = [[-8.7, 5.3, -9.6, 5.9, "Talk2"], [-9.6, 5.9, -8.7, 5.3, "Nod"], [2.6, -5.2, 3.5, -5.8, "TalkM1"], [3.5, -5.8, 2.6, -5.2, "Nod"]];
+  Q.films.week = (t) => {
+    for (const n of toFilm("week")) {
+      if (t < 0) { n.amb.held = false; n.m.visible = false; continue; }
+      n.amb.held = true;
+      const [x, z, fx, fz, clip] = WEEK[n.fi];
+      n.m.visible = t >= 12.5;
+      place(n, x, z, face(x, z, fx, fz), clip);
+    }
+  };
   /* "torches": the line passes along the cane track, from east to west, at the hollow's door. Each person is a dark shape. */
   Q.films.torches = (t) => {
     const all = toFilm("torches");
     for (const n of all) {
       if (t < 0) { n.amb.held = false; continue; }
       n.amb.held = true;
-      /* a walking pace (1.8 m/s) along 22 m of the track in front of the camera, eight people a little under a second apart (the walk clip cannot carry more than about 2 m/s without the feet sliding) */
-      const s = (t - 0.5 - n.fi * 0.7) * 1.8;
-      n.m.visible = n.fi < 8 && s > 0 && s < 22;
-      place(n, 12 - Math.max(0, Math.min(22, s)), -17.6 - (n.fi % 3) * 0.35, -Math.PI / 2, "Walk", 1.8);
+      /* a walking pace (1.9 m/s; the walk clip cannot carry more than about 2 m/s without the feet sliding), seven people half a second apart, on the far half of the
+         track (2.4 to 3 m from the lens, which hides in the cane edge: at 1.6 m a shoulder filled the frame), on past the camera and away west into the dark, so the
+         last has gone by "Then the dark is empty" (at 15 s the line was still passing the lens) */
+      const s = (t - 0.5 - n.fi * 0.5) * 1.9;
+      n.m.visible = n.fi < 7 && s > 0 && s < 27;
+      place(n, 9 - Math.max(0, Math.min(27, s)), -16.8 - (n.fi % 3) * 0.3, -Math.PI / 2, "Walk", 1.9);
     }
   };
   /* "night": a line leaves the yard by the gate, in the dark, one by one, then out on the road to the south */
@@ -475,7 +491,7 @@ function frontier() {
   Q.reveal.rider = (seen) => {
     const k = K(seen);
     rid.visible = k > 0.02 && k < 0.98;
-    rid.position.set(12 - span(k, 0, 1) * 18, 0, -17.8);   /* 18 m in 7 s: a brisk walk (the horse has a walk clip only; 12 m/s made its legs flicker) */
+    rid.position.set(12 - span(k, 0, 1) * 17.4, 0, -16.7);   /* 17 m in 7 s: a brisk walk (the horse has a walk clip only; 12 m/s made its legs flicker), on the far half of the track, 2.7 m from the lens, and it ends out of the frame's left edge (on the near half it passed 1.6 m away, the flank cut the lens, and it vanished in full view) */
   };
   /* the basket's cloth (chapter 2 look): a square of plain linen draped over the fruit and hanging past the rim, and under it a small pouch of coarse cloth, gathered and tied with thread, resting in the fruit.
      The cloth slides back and lifts; it is put back afterwards. Nothing about how a powder is made or used is shown. */
@@ -513,9 +529,28 @@ function frontier() {
   bag.traverse((o) => { o.userData.noAudit = true; o.userData.noRest = true; o.userData.cover = true; });
   cloth.visible = bag.visible = false;
   const clothHome = () => { cloth.position.set(BX, 0, BZ); cloth.rotation.set(0, 0, 0); };
+  /* "You put the cloth back" (the second line): the cloth slides back over the bag, as the words say (it stayed off to the end of the look) */
+  let clothBack = false;
+  Q.lineAt = Q.lineAt || {};
+  Q.lineAt.powder = (i) => {
+    if (i !== 1) return;
+    clothBack = true;
+    const x0 = cloth.position.clone(), r0 = cloth.rotation.clone(), t0 = performance.now();
+    const go = () => {
+      if (!cloth.visible) return;
+      const s = Math.min(1, (performance.now() - t0) / 1400), e = s * s * (3 - 2 * s), up = Math.sin(e * Math.PI) * 0.1;
+      cloth.position.set(x0.x + (BX - x0.x) * e, x0.y * (1 - e) + up, x0.z + (BZ - x0.z) * e);
+      cloth.rotation.set(0, r0.y * (1 - e), r0.z * (1 - e));
+      if (e > 0.85) bag.visible = false;
+      if (s < 1) requestAnimationFrame(go);
+    };
+    requestAnimationFrame(go);
+  };
   Q.reveal.powder = (seen) => {
     const k = K(seen);
+    if (k < 0.05) clothBack = false;
     cloth.visible = true;
+    if (clothBack && seen !== false && seen !== true) return;   /* the cloth is back over the bag: the look's last reveal(1) leaves it there */
     bag.visible = k > 0.35;
     /* lift a corner, slide the cloth off to the side and a little up, tilt as it goes */
     const s1 = span(k, 0.1, 0.65), up = Math.sin(Math.min(1, s1) * Math.PI) * 0.12;
@@ -661,13 +696,11 @@ function hillsPlace() {
   for (const [x, z, w, ry] of [[-3, -3, 3, 0.35], [-8, -9, 3, 0.5]]) { const p = strip(Q, w, 14, std(T.dirt([1, 4], [150, 132, 100])), x, z, 0.012); p.rotation.z = ry; }
   hills(Q, 11, true, []);
   /* the stream in its valley, and the rocky steeps on both sides (the film "valley" looks down on it from the rocks) */
-  for (let i = 0; i < STREAM.length - 1; i++) {
-    const [ax, az] = STREAM[i], [bx, bz] = STREAM[i + 1], L = Math.hypot(bx - ax, bz - az);
-    const w = plane(3.2, L + 0.4, solid(0x4a6a78, 0.15, 0.2), (ax + bx) / 2, 0.02, (az + bz) / 2, Q.group);
-    w.rotation.x = -Math.PI / 2;
-    w.rotation.z = Math.atan2(bx - ax, bz - az);
-    w.name = "terrain";
-  }
+  /* running water, not a flat painted strip (owner, 14 December 2026: "this water doesnt move"): the shared stream, its ripples, glints and streaks running
+     downstream, and a dark wet bank. People in it wade, shin deep, throwing spray and rings at each step ("they are walking on top of the water"). */
+  const stream = createStream(Q.group, { points: STREAM, width: 3.4, y: 0.02, seed: 7, kind: "thames", pools: [[0, -36, 1.6], [-13.6, -18.2, 1.4]] });
+  const wade = createWading(Q.group, { points: STREAM, width: 3.4, y: 0.02 });
+  Q.tickers.push((t) => { stream.tick(t); wade.tick(t); });
   for (const [x, z, s, sd] of [[-10, -37, 2.4, 1], [8, -38, 2.8, 2], [-14, -30, 2.2, 3], [16, -50, 3, 4], [2, -50, 2.6, 5], [-22, -24, 2.2, 6], [10, -30, 2.4, 7]]) add(Q, S.outcrop(s, s * 0.8, sd), x, z);
   for (const [x, z, h, sd] of [[-24, -20, 11, 1], [-6, -22, 9, 2], [14, -20, 10, 3], [22, -12, 12, 4]]) add(Q, tree(h, sd + 80, sd % 2), x, z);
   scatter(Q.group, (i) => tree(7 + (i % 4), i + 120, i % 2), 40, [-60, -60, 60, 14], [[-6, -8, 6, 18]], 17);
@@ -701,9 +734,15 @@ function hillsPlace() {
   crowd(Q, "tk_militia", 26, 37.5, 0, { kind: "wander", pts: [[26, 37.5], [36, 31.5], [46, 35.5]], pause: [2, 4], when: [52, 54], uniform: "militia" });
   person(Q, "mother", "mother", -1.2, 11.2, face(-1.2, 11.2, -2, 8), { kind: "watch", at: [-2, 8], idles: ["Idle"], react: ["HeadTurn"], every: [5, 9] });
   person(Q, "kwabena", "kwabena", -2.4, 11.8, face(-2.4, 11.8, -2, 8), { kind: "watch", at: [-2, 8], idles: ["Idle"], react: ["HeadTurn"], every: [5, 9] });
+  /* the opening film ("run"): "Soldiers, militia and Maroons are out" shows a patrol going up the path, and "Many families have run into the hills" a family
+     climbing among the rocks (both lines played over empty woods). The patrol: two militia, a soldier of the 74th, a Maroon of the free towns. */
+  for (const [i, look] of [[0, "tk_militia"], [1, "tk_redcoat"], [2, "tk_militia"], [3, "tk_man"], [4, "tk_woman"], [5, "tk_oldman"], [6, "tk_woman2"]]) crowd(Q, look, 40 + i, 40, 0, { kind: "watch", at: [0, 0], idles: ["IdleM"], react: [], every: [8, 12], when: [51, 51], film: "run", fi: i });
   person(Q, "tacky", "tacky", 30, -60, 0, { kind: "watch", at: [0, 0], idles: ["IdleM"], react: [], every: [8, 12], film: "valley" });
   /* the valley film: Tacky comes up the stream with men behind him, stops, looks up at the rocks, goes on; later men chase along the stream and he falls, far off */
   for (let i = 0; i < 8; i++) crowd(Q, ["tk_man", "tk_man2", "tk_man3", "tk_oldman"][i % 4], 14, -58, 0, { kind: "watch", at: [0, 0], idles: ["IdleM"], react: [], every: [8, 12], when: [56, 56], film: "valley", fi: i });
+  /* the chase (22 to 29 s): the record has a party under Charles Sweigle and parties from the free Black towns. Two of the militia with muskets and two Maroons in
+     plain cotton run up the valley, far off, behind Tacky (before, his own followers ran there, facing backwards, and nobody was chasing) */
+  for (const [j, look] of [[0, "tk_militia"], [1, "tk_man"], [2, "tk_militia"], [3, "tk_man3"]]) crowd(Q, look, 14, -58, 0, { kind: "watch", at: [0, 0], idles: ["IdleM"], react: [], every: [8, 12], when: [56, 56], film: "valley", fi: 8 + j });
   const sAlong = (k) => along(STREAM, Math.max(0, Math.min(1, k)));
   /* the walk up the stream: it ends at 0.8 of the path at 14 s, as before, but starts nearer so the pace is a walk (about 1.8 m/s) and not 3 m/s, which slides the feet */
   const VRATE = 0.0335,
@@ -711,7 +750,28 @@ function hillsPlace() {
   const put = (n, x, z, ry, clip) => {
     if (clip === "FallBack" && n.clipNow !== clip) { n.clipNow = clip; n.ctl.cue(clip, true); }
     stepPlace(n, x, z, ry, clip);
+    wade.at(n.m, x, z, clip === "Run" ? 4 : /Walk/.test(clip) ? 1.8 : 0);   /* in the stream: shin deep, splashing */
   };
+  const RUN_FAMILY = [[-4.4, 1.6], [-8.0, -3.0], [-12.6, -9.4]];
+  Q.films.run = (t) => {
+    for (const n of [...(Q.extras || [])].filter((e) => e.film === "run").sort((a, b) => a.fi - b.fi)) {
+      if (t < 0) { n.amb.held = false; n.m.visible = false; continue; }
+      n.amb.held = true;
+      if (n.fi < 4) {   /* the patrol, up the path away from the camera at a walk, from 6 s */
+        const z = 5 - Math.max(0, (t - 5.5 - n.fi * 0.8) * 1.6);
+        n.m.visible = t >= 5.5 + n.fi * 0.8;
+        stepPlace(n, (n.fi % 2 ? 0.5 : -0.5), z, Math.PI, "Walk", 1.6);
+      } else {   /* the family, from 12.5 s, slowly up among the rocks, the old man slowest */
+        const k = Math.min(1, Math.max(0, (t - 12.5 - (n.fi - 4) * 1.1) * 1.3) / 13.7),   /* 13.7 m of path at 1.3 m/s */
+          [x, z, ry] = along(RUN_FAMILY, k);
+        n.m.visible = t >= 12.5 + (n.fi - 4) * 1.1;
+        stepPlace(n, x, z, ry, n.fi === 5 ? "SadWalk" : "Walk", 1.3);
+      }
+    }
+  };
+  /* where Tacky and his men go when he "goes on" (21 s): off the stream to the west and out of the frame, walking, so nobody vanishes in view */
+  const OFF = [-34, -13];   /* toward the camera's left, so they leave the frame as it turns up the valley */
+  const offFrom = (x0, z0, s) => { const dx = OFF[0] - x0, dz = OFF[1] - z0, L = Math.hypot(dx, dz) || 1; return [x0 + (dx / L) * s, z0 + (dz / L) * s, Math.atan2(dx, dz)]; };
   Q.films.valley = (t) => {
     const tk = Q.people?.find((p) => p.id === "tacky"),
       men = [...(Q.extras || [])].filter((e) => e.film === "valley").sort((a, b) => a.fi - b.fi);
@@ -724,27 +784,36 @@ function hillsPlace() {
     if (tk) {
       tk.amb.held = true;
       tk.m.visible = true;
-      let k, clip = "Walk", ry;
-      if (t < 14) { k = VK0 + t * VRATE; [, , ry] = sAlong(k); }
-      else if (t < 21) { k = 0.8; clip = t < 19 ? "LookAround" : "Walk"; ry = face(-11.2, -21.9, ROCKS.x + 1.4, ROCKS.z); }
-      else { k = 0.8; }
-      let x, z;
-      if (t < 21) { [x, z] = sAlong(k); }
-      else if (t < 24) { x = -11.2 - (t - 21) * 1.8; z = -21.9 - (t - 21) * 0.72; ry = Math.PI + 0.6; tk.m.visible = t < 23.5; }
-      else if (t < 29) { k = 0.16 + (t - 24) * 0.048; [x, z, ry] = sAlong(k); ry += Math.PI; clip = "Run"; }
-      else { [x, z, ry] = sAlong(0.47); ry += Math.PI; clip = "Run"; tk.m.visible = false; }   /* at the shot the camera turns away: nothing falls on screen */
+      let x, z, ry, clip = "Walk";
+      if (t < 14) [x, z, ry] = sAlong(VK0 + t * VRATE);   /* up the stream toward the rocks */
+      else if (t < 21) { [x, z] = sAlong(0.8); clip = t < 19 ? "LookAround" : "IdleM"; ry = face(x, z, ROCKS.x + 1.4, ROCKS.z); }   /* he stops and looks up at you */
+      else if (t < 26.5) { const [x0, z0] = sAlong(0.8); [x, z, ry] = offFrom(x0, z0, (t - 21) * 1.8); tk.m.visible = t < 26.2; }   /* he goes on, out of the frame */
+      else { [x, z, ry] = sAlong(0.42 - (t - 26.5) * 0.055); ry += Math.PI; clip = "Run"; tk.m.visible = t < 29; }   /* far off, running up the valley ahead of the chase; at the shot the camera turns away and nothing falls on screen */
       put(tk, x, z, ry, clip);
     }
-    men.forEach((n, i) => {
+    for (const n of men) {
+      const i = n.fi;
       let x, z, ry, clip = "Walk", vis = true;
-      if (t < 8 + 0) { const k = VK0 + t * VRATE - 0.06 - i * 0.012; [x, z, ry] = sAlong(k); vis = t > 1; }
-      else if (t < 21) { const k = Math.min(0.78, VK0 + t * VRATE - 0.06 - i * 0.012); [x, z, ry] = sAlong(k); clip = t > 14 && t < 19 ? "IdleM" : "Walk"; if (t > 14 && t < 19) { const k2 = 0.76 - i * 0.014; [x, z, ry] = sAlong(k2); } }
-      else if (t < 29 && i < 3) { const k = 0.1 + (t - 21) * 0.047 + i * -0.01; [x, z, ry] = sAlong(k); ry += Math.PI; clip = "Run"; }
-      else if (t < 29) { const k = 0.1 + (t - 21) * 0.04 - i * 0.01; [x, z, ry] = sAlong(Math.max(0, k)); ry += Math.PI; clip = "Run"; }
-      else { [x, z, ry] = sAlong(0.5); clip = "IdleM"; vis = false; }   /* after the shot the valley is empty of people on screen */
+      if (i >= 8) {   /* the chase: far up the valley, running away from the camera, behind Tacky */
+        const j = i - 8;
+        [x, z, ry] = sAlong(0.62 - (t - 23) * 0.055 - j * 0.025);
+        ry += Math.PI;
+        clip = "Run";
+        vis = t >= 23 && t < 29;
+        n.m.visible = vis;
+        put(n, x + (j % 2 ? 0.5 : -0.5), z, ry, clip);
+        continue;
+      }
+      const ox = (i % 2) * 0.9, oz = (i % 3) * 0.4;
+      if (t < 14) { [x, z, ry] = sAlong(VK0 + t * VRATE - 0.06 - i * 0.012); vis = t > 1; }
+      else {
+        const [x0, z0, r0] = sAlong(0.76 - i * 0.014), go = 21 + i * 0.22;
+        if (t < go) { x = x0; z = z0; ry = r0; clip = "IdleM"; }   /* they wait behind him while he looks up */
+        else { [x, z, ry] = offFrom(x0 + ox, z0 + oz, (t - go) * 1.8); x -= ox; z -= oz; vis = t < 29; }   /* and go on after him: still walking when they leave the frame as the camera turns up the valley, so nobody vanishes in view */
+      }
       n.m.visible = vis;
-      put(n, x + (i % 2) * 0.9, z + (i % 3) * 0.4, ry, clip);
-    });
+      put(n, x + ox, z + oz, ry, clip);
+    }
   };
   Q.enter = (stage) => {
     for (const n of Q.extras || []) Q.life?.hide(n, !(!n.when || (stage >= n.when[0] && stage <= n.when[1])));
@@ -760,10 +829,10 @@ function hillsPlace() {
     if (tk) tk.m.visible = false;
     if (stage <= 52) { at("mother", -1.2, 11.2, -2, 8); at("kwabena", -2.4, 11.8, -2, 8); }
     else if (stage === 53) { at("mother", RIDGE.x + 1.8, RIDGE.z + 3.6, RIDGE.x, RIDGE.z); at("kwabena", RIDGE.x + 2.8, RIDGE.z + 4.0, RIDGE.x, RIDGE.z); }
-    else { at("mother", ROCKS.x + 2.6, ROCKS.z + 1.4, ROCKS.x, ROCKS.z - 4); at("kwabena", ROCKS.x + 3.8, ROCKS.z + 1.2, ROCKS.x, ROCKS.z - 4); }
+    else { at("mother", ROCKS.x + 4.0, ROCKS.z + 3.2, ROCKS.x, ROCKS.z - 4); at("kwabena", ROCKS.x + 5.2, ROCKS.z + 2.8, ROCKS.x, ROCKS.z - 4); }   /* beside the ledge, in the open: at (2.6, 1.4) she stood in the boulder at (2.4, 1.4), and her talk showed the rock */
   };
   /* detail: grass and ferns, ferns and moss at the stream, flat stones, a fallen log, more bush under the trees */
-  add(Q, S.tufts(1100, [-60, -56, 60, 20], { seed: 71, h: 0.36, tint: [1.0, 0.98, 0.6], clear: [[-2, -22, 2, 18], [-12, -14, -4, 4]] }));
+  add(Q, S.tufts(1100, [-60, -56, 60, 20], { seed: 71, h: 0.36, tint: [1.0, 0.98, 0.6], clear: [[-2, -22, 2, 18], [-12, -14, -4, 4]], skip: (x, z) => wade.inWater(x, z, 2.2) }));   /* no grass in the stream bed or on its wet bank */
   for (let i = 0; i < STREAM.length - 1; i++) {
     const [ax, az] = STREAM[i], [bx, bz] = STREAM[i + 1];
     for (const k of [0.25, 0.7]) for (const sd of [1, -1]) {
