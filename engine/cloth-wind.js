@@ -100,7 +100,17 @@ export function rigSail(material, c, belly = 0.25, parent, n = 6) {
         b = P[3].clone().lerp(P[2], u),
         p = a.lerp(b, v);
       const pin = i === 0 || j === 0 || i === n || j === n ? 0 : Math.sin(u * Math.PI) * Math.sin(v * Math.PI);
-      p.setComponent(axis, p.getComponent(axis) + pin * depth);
+      // Canvas gathers beneath the yard. Keep the folds in the rest shape
+      // so they ride with the billow without extra vertices or frame work.
+      const fold = Math.cos(6*Math.PI*u + 1.3*v + .4*Math.sin(9*u));
+      const fullness = 1 + .17*fold + .08*Math.sin(8*Math.PI*u - 2*v);
+      p.setComponent(axis, p.getComponent(axis) + pin * depth * fullness);
+      // A loose square foot hangs between the two taut clews.
+      if (square && i && i < n && P[2].distanceToSquared(P[3]) > 0) {
+        const foot = P[0].y < P[3].y ? 1-v : v;
+        const drop = Math.min(.18, Math.abs(depth)*.4, P[2].distanceTo(P[3])*.028);
+        p.y -= drop * foot*foot * Math.sin(Math.PI*u);
+      }
       pos.push(p.x, p.y, p.z);
       wgt.push(pin);
       uv.push(u * Math.max(1, P[0].distanceTo(P[1]) / 2.4), v);
