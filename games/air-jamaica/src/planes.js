@@ -7,6 +7,7 @@
    Local axes: the nose points along +x, the left (port) side is -z, the wheels stand on y = 0. The passenger door is forward on the port side. */
 import * as THREE from "three";
 import { grp, mesh, box, cyl, solid, cv } from "./gfx.js";
+import { finishSurfaces } from "../../../engine/surfaces.js";
 
 export const ORANGE = 0xe86a1c, RED = 0xc8321e, YELLOW = 0xf3b61f, PINK = 0xd8467a, WHITE = 0xf1efe8;
 /* painted metal is smooth: every material here is the plane's own and marked noGrain, and makeJet marks the whole plane noSurface, so the engine's
@@ -625,6 +626,7 @@ function jetFromModel(S, opts, MODEL) {
     }
     g.userData.hole = { x0: md.x - md.w / 2, x1: md.x + md.w / 2, side: md.side };
   }
+  finishSurfaces(g);   /* wings, tail and engine pods get the engine's faint painted finish (engine/surfaces.js, the vehicle tier only) */
   g.userData.noSurface = true;
   g.traverse((o) => { o.userData.noBatch = true; });
   return g;
@@ -887,6 +889,7 @@ export function makeJet(S, opts = {}) {
     for (const [dx, dz] of ws) wheel(G.wheel, 0.3, mg, dx, G.wheel, dz);
     box(2.0, 0.04, 0.9, M.grey, -0.2, wg.y - 0.18, s * -0.1, mg);
   }
+  finishSurfaces(g);   /* wings, tail and engine pods get the engine's faint painted finish (engine/surfaces.js, the vehicle tier only) */
   g.userData.noSurface = true;
   g.traverse((o) => { o.userData.noBatch = true; });
   return g;

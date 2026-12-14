@@ -28,7 +28,7 @@ import { grainMaps } from './building-tex.js';
 const MATS = new Map();
 function mat(name, color, rough = 0.7, metal = 0, extra = {}) {
   const k = name + color + rough + metal + JSON.stringify(extra); if (MATS.has(k)) return MATS.get(k);
-  const wood = name === 'Door' || (name === 'DoorFrame' && color !== 0x1c1a18);   /* the leaf and the frame are wood: they carry its grain (the plain-surface audit, 14 December 2026) */
+  const wood = (name === 'Door' || (name === 'DoorFrame' && color !== 0x1c1a18)) && !(typeof location !== 'undefined' && /[?&]nosurf2\b/.test(location.search));   /* ?nosurf2: plain doors, to compare */   /* the leaf and the frame are wood: they carry its grain (the plain-surface audit, 14 December 2026) */
   const m = new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal, ...(wood ? grainMaps() : {}), ...extra }); m.name = name;
   if (wood && m.map) m.color.multiplyScalar(1.06);   /* the grain picture is a little below white: keep the door's own colour */
   MATS.set(k, m); return m;

@@ -120,7 +120,7 @@ export function ownSides(o) {
   return [Math.abs(_sz.x * _k2.x), Math.abs(_sz.y * _k2.y), Math.abs(_sz.z * _k2.z)].sort((p, q) => q - p);
 }
 export function bigPlain(o, min = 2.5, side = 1.2) { const d = ownSides(o); return d[0] >= min && d[1] >= side && broadArea(o) >= min * side * 0.6; }
-export function saysPlain(o) { for (let a = o; a; a = a.parent) if (a.userData && (a.userData.plain || a.userData.far)) return true; return false; }
+export function saysPlain(o) { if ([].concat(o.material).some((m) => m && m.userData && m.userData.plain)) return true; for (let a = o; a; a = a.parent) if (a.userData && (a.userData.plain || a.userData.far)) return true; return false; }   /* the mesh, a parent or its material says why it is plain */
 function softPlain(m) {
   return LIT2(m) && !m.map && !(m.transparent && m.opacity < 0.95) && !Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile') && !(m.userData && (m.userData.noSurface || m.userData.noGrain || m.userData.textured)) &&
     !(m.emissive && m.emissive.r + m.emissive.g + m.emissive.b > 0.05) && !((m.metalness || 0) > 0.5) && m.side !== THREE.BackSide;
@@ -147,6 +147,7 @@ function finishMat(kind, m) {
   MATS2.set(key, out); return out;
 }
 function finish(o) {
+  if (Q.has('nosurf2')) return;   /* ?nosurf2: the second tier off, to compare before and after */
   const m = o.material; if (o.userData.batched || !softPlain(m) || !m.color || leafable(o) || saysPlain(o) || !bigPlain(o)) return;   /* a mesh batch.js already merged is many pieces */
   if (ownSides(o)[2] < 0.03 && squareShare(o.geometry, o.matrixWorld) >= 0.8 && slopeShare(o.geometry, o.matrixWorld) < 0.3) { _b.setFromObject(o); _b.getSize(_s); if (_s.y < 0.05) return; }   /* a flat sheet lying level (the ground, a road, a yard) needs its own ground picture, not a wall's: left for the audit to report */
   m.color.getHSL(_hsl, THREE.SRGBColorSpace); const { h, s, l } = _hsl;
@@ -154,6 +155,15 @@ function finish(o) {
   o.geometry = worldUVm(o.geometry, o.matrixWorld, TILE2[kind]);
   o.material = finishMat(kind, m);
   o.userData.surfaced = kind; SURF.dressed++; const kk = kind + ' finish'; SURF.kinds[kk] = (SURF.kinds[kk] || 0) + 1;
+}
+/* finishSurfaces(root): the second tier alone, for a vehicle, a ship or anything else that is not a building (the first tier reads a thin slab as a
+   floor and a big block as a house): an aircraft's wing, a coach's side, a boat's hull get the faint finish or the wood grain, never brick or stone */
+export function finishSurfaces(root) {
+  if (Q.has('nosurf') || !root || typeof document === 'undefined') return 0; root.updateMatrixWorld(true); const n0 = SURF.dressed;
+  root.traverse((o) => { if (!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || Array.isArray(o.material) || !o.geometry || !o.geometry.attributes.normal || o.userData.noSurface || o.userData.surfaced) return;
+    for (let q = o; q; q = q.parent) if (q.userData && (q.userData.noSurface || q.userData.water)) return;
+    if (/door|window|shutter|glass|curtain|blind/i.test((o.name || '') + ' ' + (o.material.name || ''))) return; finish(o); });
+  return SURF.dressed - n0;
 }
 export function dressSurfaces(root) {
   if (Q.has('nosurf') || !root || typeof document === 'undefined') return 0;   /* only in a browser: Node tests batch scenes too */

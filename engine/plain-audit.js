@@ -8,7 +8,7 @@
      colours painted on its corners (vertex colours) do not count: a hull in three flat bands of paint is still plain;
    - it is big enough to read as a surface from where a person walks: at least 2.5 m one way and 1.2 m the other, across its two largest sides,
      measured in its own frame (a rope or spar at a slant is not a surface), and made of broad triangles, not many small pieces (fruit, pebbles);
-   - it is not a person (skinned), not far scenery (userData.far), and does not say why it is plain: userData.plain = 'a short reason'
+   - it is not a person (skinned), not far scenery (userData.far), and does not say why it is plain: userData.plain = 'a short reason' (on its material too)
      on the mesh or a parent (a whitewashed wall seen only far off, a painted sign board, a modern plain surface that really is plain).
    - it is not metal (metalness over 0.5: it reads by its sheen);
    - it is still plain when the audit runs: engine/surfaces.js (called by engine/batch.js) dresses most big plain surfaces itself, in two tiers, so
