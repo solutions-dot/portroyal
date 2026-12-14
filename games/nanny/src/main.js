@@ -150,7 +150,7 @@ function makeBody(s) {
     else if (nm === 'Skin') lightSkin(o.material, { skin: s.skin || 1, pale: !!s.pale, owner: o });   /* engine/skin.js: lightened, with a glow that follows the light */ else if (nm === 'Hair') o.material.color.setScalar(1); });   /* hair keeps its own painted colour; only skin is lightened */
   SH.prepare(m);
   dressHistoricalChild(m, s, 'nanny');
-  m.scale.setScalar(s.scale || 1); m.position.set(s.x, s.ground || 0, s.z); m.rotation.y = s.ry || 0; m.userData.ground = s.ground || 0;
+  m.scale.setScalar((s.scale || 1) * (m.userData.childHeight || 1)); m.position.set(s.x, s.ground || 0, s.z); m.rotation.y = s.ry || 0; m.userData.ground = s.ground || 0;
   const b = new THREE.Mesh(BLOB_GEO, BLOB_MAT); b.rotation.x = -PI / 2; b.position.y = 0.06; b.renderOrder = 1; m.add(b);
   const ctl = animate(m, s.life?.idle === 'CarryHeadIdle' ? 'CarryHeadIdle' : s.anim || 'Idle'); m.userData.anim = ctl; m.userData.held = []; if (s.id === 'nanny') m.userData.silent = true;   /* Nanny never speaks (docs/games/nanny.md): the dialogue model never gives her a talking gesture */ ctl.mx.update(0);   /* pose the body once, so the grips below are measured on the real hand */
   for (const [bone, prop] of s.props || []) { const o = PROPS[prop](s), G = GRIP[prop]; grip(m, bone.replace('Hand', ''), o, { handleY: o.userData.handleY, scale: G.scale, yaw: G.yaw || 0, lift: Math.max(0.3, G.lift || 0), straighten: G.straighten ?? 0.8 }); m.userData.held.push({ obj: o, bone, label: prop }); if (o.userData.flame) m.userData.flame = o.userData.flame; }

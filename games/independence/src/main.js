@@ -170,7 +170,7 @@ function makeLifeFor(pl) {
   const sp = BG_SPEC[pl]; if (!sp || LIFES[pl] || !PLACES[pl] || sp.who.some((w) => !BY[w.base])) return;   /* waits for the bodies */
   const life = createAmbient({ walls: PLACES[pl].WALLS, bounds: sp.bounds, blocked: () => false, keepOff: () => [], seed: pl.length * 7 + 4, phone: false }), people = [];
   for (const w of sp.who) {
-    const m = makeBody(cloneBody(BY[w.base].scene)); dressHistoricalChild(m, w, 'independence'); m.scale.setScalar(w.scale); m.position.set(w.at[0], 0, w.at[1]); m.visible = false; PLACES[pl].group.add(m); animate(m, 'Idle');
+    const m = makeBody(cloneBody(BY[w.base].scene)); dressHistoricalChild(m, w, 'independence'); m.scale.setScalar((w.scale) * (m.userData.childHeight || 1)); m.position.set(w.at[0], 0, w.at[1]); m.visible = false; PLACES[pl].group.add(m); animate(m, 'Idle');
     const n = { id: w.id, x: w.at[0], z: w.at[1], m, ctl: m.userData.anim, sex: w.sex, scale: w.scale, who: 'someone', place: pl }; life.add(n, w.spec); people.push(n);
   }
   LIFES[pl] = { life, people };
