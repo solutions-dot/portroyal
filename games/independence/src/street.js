@@ -12,7 +12,7 @@ import { mangoTree, palm, bush, poinciana } from '../../../engine/flora.js';
 import { yardDog } from '../../../engine/dogs.js';
 import { batchStill } from '../../../engine/batch.js';
 import { car } from '../../../engine/cars.js';
-import { bikeHolder } from './props.js';
+import { bikeHolder } from '../../../engine/prop-models.js';
 import { louvreWindow, panelDoor, jamaicaFlag, fretValance, utilityPole, wire, solid, tradeSign, buntingStrip } from './details.js';
 const mat = (c, r = 0.9, x = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...x });
 const ROAD = 3.0, WALL_Z = 4.4;   /* the roadway is 6 m wide; the garden walls stand at 4.4 m from the middle; the player walks on the road and the pavements */

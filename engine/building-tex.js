@@ -57,7 +57,9 @@ const procCache = {};
 function procCanvas(key) {
   if (procCache[key]) return procCache[key];
   const normal = key.endsWith('_n'), kind = normal ? key.slice(0, -2) : key, N = 256;
-  const A = procCache[kind] || (procCache[kind] = drawProc(kind, N));   /* the picture and its height, made once */
+  const A = procCache['@' + kind] || (procCache['@' + kind] = drawProc(kind, N));   /* the picture and its height, made once, kept apart from the canvases
+     (until 14 December 2026 both shared one key: once the picture was made, the normal map was built from the canvas instead of the heights and came
+     out black, which lit every code-drawn surface from behind) */
   if (!normal) return (procCache[key] = A.canvas);
   const c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), im = x.createImageData(N, N), h = A.height, k = A.bump;
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {

@@ -275,3 +275,10 @@ Seen in rendered screenshots (`docs/reviews/visual-guidance-20261212.md`, "Selas
 - **Kingston shows across the harbour.** The town stood 720 m off, behind the hills (their near foot is about 220 m) and past the fog (280 m). It is now a close strip of low roofs at about 190 to 215 m, in front of the hills, and town and hills are drawn outside the fog with a fixed haze (`engine/hills.js` `farHaze`), in the road place and the bus ride. The two steamers lie to either side of the lookout's view west instead of across it. The town's distance is compressed (the real harbour is miles wide), as the rest of the place is.
 - **The crowd look** frames the dense crowd with its flags, fronds and tams (it showed the empty walkway); **the ticket look** shows the rack, the ticket's flight to the hamper and Mum, who steps up beside the hamper and nods as she takes them (she was out of the shot by the bus). It uses the engine's new `span`, so a phone held upright still sees both people.
 - **Drums and the conductor (owner, 12 December 2026).** Two drummers play the Parade's drums on a low stand in the waiting crowd (`places.js`, marked `keep` so the airport's thinning never drops them); with no drumming clip they beat a slow clap over the skins. The ticket conductor plays `TalkM1` ("Agree" took a wide step).
+
+## Changes of 14 December 2026 (owner, in play)
+
+- The veranda radio in the yard is now the shared "Vintage radio" model (Loïc, CC BY 4.0, credited on the game page), through `engine/prop-models.js`.
+- The two cars parked downtown were the same teal; the one on the right is now cream.
+- A street dog walks downtown, the shared `yardDog` from `engine/dogs.js` ("Dog animated", MAXDESIGN-3D, CC BY 4.0, credited).
+- Board houses: the vent board sits on the wall over the door, and the veranda steps are two even steps.

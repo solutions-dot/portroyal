@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { buildingMat, worldUV } from '../../../engine/building-tex.js';
 import { paintedBoards } from '../../../engine/house-detail.js';
-import { radioHolder } from './props.js';
+import { radioHolder } from '../../../engine/prop-models.js';
 import { louvreWindow, panelDoor, solid, tradeSign } from './details.js';
 import { hipGeo } from './street.js';
 

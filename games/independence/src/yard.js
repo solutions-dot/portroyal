@@ -11,7 +11,7 @@ import { groundTex } from '../../../engine/ground.js';
 import { mangoTree, bush } from '../../../engine/flora.js';
 import { clothesLine } from '../../../engine/laundry.js';
 import { batchStill } from '../../../engine/batch.js';
-import { radioHolder } from './props.js';
+import { radioHolder } from '../../../engine/prop-models.js';
 import { yardDog } from '../../../engine/dogs.js';
 import { louvreWindow, panelDoor, gutter, waterDrum, solid, jamaicaFlag, buntingStrip } from './details.js';
 const mat = (c, r = 0.95, x = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...x });

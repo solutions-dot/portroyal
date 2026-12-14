@@ -8,7 +8,7 @@ import { groundTex } from '../../../engine/ground.js';
 import { mangoTree, palm, bush } from '../../../engine/flora.js';
 import { yardDog } from '../../../engine/dogs.js';
 import { clothesLine } from '../../../engine/laundry.js';
-import { radioHolder, bikeHolder } from './props.js';
+import { radioHolder, bikeHolder } from '../../../engine/prop-models.js';
 import { batchStill } from '../../../engine/batch.js';
 import { louvreWindow, panelDoor, jamaicaFlag, gutter, fretValance, utilityPole, wire, waterDrum, rollShutter, shopSign, shopWindow, solid } from './details.js';
 const mat = (c, r = 0.95, x = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...x });

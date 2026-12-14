@@ -2,6 +2,7 @@
    General pictures, not surveyed copies: downtown shops with covered sidewalks (piazzas) on columns, plastered houses with louvre windows,
    zinc fences, a single-deck bus in grey and dark green (the colours a Gleaner feature gives for JOS buses), 1960s cars, flags of Jamaica
    (1962) and of Ethiopia. Every builder returns a group standing on y = 0. Shop names are made up; no real business or brand is shown. */
+import { radioHolder } from "../../../engine/prop-models.js";
 import { windCloth } from "../../../engine/cloth-wind.js";
 import * as THREE from "three";
 import { louvreDoor } from "./doors.js";
@@ -462,13 +463,13 @@ export function zincFence(L = 6, h = 1.9, seed = 1) {
   for (const y of [0.4, h - 0.3]) box(L, 0.07, 0.05, WOOD_DK, 0, y, -0.06, g);
   return g;
 }
-/* a 1960s table radio: a wooden case, a cloth speaker grille and a dial */
+/* a table radio: the real 1950s wooden radio model (owner, 14 December 2026: "we have other better looking radios in our assets"; a CC BY model shared
+   with Mr Brown and Independence, engine/prop-models.js). A plain wooden case stands in until the model arrives. */
 export function radio() {
-  const g = grp();
-  box(0.42, 0.24, 0.2, solid(0x5e3b22, 0.6), 0, 0.12, 0, g);
-  box(0.2, 0.17, 0.01, solid(0xcbb88f, 1), -0.08, 0.13, 0.101, g);
-  box(0.12, 0.06, 0.01, glow(0xf2d38a), 0.11, 0.16, 0.101, g);
-  for (const x of [0.07, 0.15]) cyl(0.018, 0.018, 0.02, solid(0xd8d0bb, 0.5), x, 0.07, 0.11, g, 8).rotation.x = Math.PI / 2;
+  const g = grp(), stand = grp(g);
+  box(0.42, 0.24, 0.2, solid(0x5e3b22, 0.6), 0, 0.12, 0, stand);
+  box(0.2, 0.17, 0.01, solid(0xcbb88f, 1), -0.08, 0.13, 0.101, stand);
+  radioHolder(g, () => { stand.visible = false; });
   return g;
 }
 /* a lamp on a pole with a glowing bulb under a shade (lit for the evening) */

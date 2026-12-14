@@ -1,4 +1,5 @@
-/* Real models for the props, packed by tools/mrbrown/pack_props.mjs (all CC BY 4.0, credits in the page and shared/sources/mr-brown/LICENSE.md):
+/* engine/prop-models.js (moved here from Mr Brown's and Independence's identical src/props.js, 14 December 2026, so every game uses one copy; Selassie's
+   radios use it too). Real models for the props, packed by tools/mrbrown/pack_props.mjs (all CC BY 4.0, credits in the page and shared/sources/mr-brown/LICENSE.md):
    a wooden coffin, a 1950s wooden radio, and a roadster bicycle. They arrive after the places are built, so each place makes a holder now and the model is put in
    when it has loaded (a plain stand-in shows until then). */
 import * as THREE from 'three';

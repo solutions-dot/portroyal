@@ -41,7 +41,7 @@ import { buildYard } from './yard.js';
 import { buildLane } from './lane.js';
 import { buildParade } from './parade.js';
 import { setCrowModel, flagWave } from './yard.js';
-import { setPropModels } from './props.js';
+import { setPropModels } from '../../../engine/prop-models.js';
 import { clone as cloneBody } from 'three/addons/utils/SkeletonUtils.js';
 import { CAST, TALKS, TALKS4, TALKS5, TALKS6, WHY, FLAVOUR, STEPS, NAMES, LOOKS, JOURNAL, CLAIMS, CHAPTERS } from './content.js';
 holdCars(true);   /* the real cars wait until Start is ready (they are 3.3 MB; the places below are built first and show the code-made cars meanwhile) */

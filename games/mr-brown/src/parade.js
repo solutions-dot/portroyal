@@ -15,7 +15,7 @@ import { palm, planeTree } from '../../../engine/flora.js';
 import { louvreWindow, panelDoor, jamaicaFlag, gutter, fretValance, utilityPole, wire, waterDrum, rollShutter, shopSign, shopWindow, solid, tradeSign, zincAwning } from './details.js';
 import { car } from '../../../engine/cars.js';
 import { makeCrow, makeFlier, whenCrow, mendCrow } from './yard.js';
-import { coffinHolder, bikeHolder } from './props.js';
+import { coffinHolder, bikeHolder } from '../../../engine/prop-models.js';
 import { buildLandmarks } from './landmarks.js';
 import { waterMaterial } from '../../../engine/water.js';
 import { yardDog } from '../../../engine/dogs.js';

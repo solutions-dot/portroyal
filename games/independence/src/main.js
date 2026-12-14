@@ -47,7 +47,7 @@ import { buildYard } from './yard.js';
 import { buildStadium } from './stadium.js';
 import { buildSchool } from './school.js';
 import { playAnthem, playBand, playSong, stopAnthem, preloadAnthem, VERSE2, LENGTH } from './anthem.js';
-import { setPropModels } from './props.js';
+import { setPropModels } from '../../../engine/prop-models.js';
 import { clone as cloneBody } from 'three/addons/utils/SkeletonUtils.js';
 import { CAST, HOPES, TALKS1, TALKS2, TALKS3, TALKS4, TALKS6, TALKS7, TALKS8, TALKS8b, FLAVOUR, FLAVOUR7, STEPS, NAMES, LOOKS, JOURNAL, CHAPTERS, GAME, QUIZZES, chapterOf } from './content.js';
 holdCars(true);   /* the real cars wait until Start is ready; the code-made shapes show meanwhile (as Mr Brown does) */

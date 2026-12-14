@@ -85,7 +85,9 @@ function worldUVm(geo, mw, tile, roof = false) {
   for (let i = 0; i < p.count; i++) {
     v.fromBufferAttribute(p, i).applyMatrix4(mw); w.fromBufferAttribute(n, i).applyMatrix3(nm);
     const ax = Math.abs(w.x), ay = Math.abs(w.y), az = Math.abs(w.z);
-    const [a, b] = ay >= ax && ay >= az ? [v.x, v.z] : ax >= az ? [v.z, v.y] : [v.x, v.y];
+    /* laid so the picture's across and up, crossed, point out of the face (never mirrored): a normal map read on a mirrored face lights it from the
+       wrong side, and a level floor came out dark (Selassie's red veranda, 14 December 2026) */
+    const [a, b] = ay >= ax && ay >= az ? [v.x, -Math.sign(w.y) * v.z] : ax >= az ? [-Math.sign(w.x) * v.z, v.y] : [Math.sign(w.z) * v.x, v.y];
     uv[i * 2] = a / tile; uv[i * 2 + 1] = b / tile + (roof && w.y > 0.7 * w.length() ? ROOF : 0);   /* a face looking up on a wall, block or ceiling slab is its roof */
   }
   g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
@@ -155,6 +157,7 @@ function finish(o) {
   o.geometry = worldUVm(o.geometry, o.matrixWorld, TILE2[kind]);
   o.material = finishMat(kind, m);
   o.userData.surfaced = kind; SURF.dressed++; const kk = kind + ' finish'; SURF.kinds[kk] = (SURF.kinds[kk] || 0) + 1;
+  _b.setFromObject(o); (SURF.finished || (SURF.finished = [])).length < 200 && SURF.finished.push(kind + ' ' + (o.name || o.parent?.name || o.geometry.type) + ' #' + m.color.getHexString() + ' at ' + [_b.getCenter(_s).x, _b.min.y, _s.z].map((v) => v.toFixed(1)).join(','));   /* for a check: what the second tier dressed, and where */
 }
 /* finishSurfaces(root): the second tier alone, for a vehicle, a ship or anything else that is not a building (the first tier reads a thin slab as a
    floor and a big block as a house): an aircraft's wing, a coach's side, a boat's hull get the faint finish or the wood grain, never brick or stone */

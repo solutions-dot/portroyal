@@ -19,6 +19,7 @@ import { clone as cloneBody } from "three/addons/utils/SkeletonUtils.js";
 import { loadClips, animate, groundFeet, CL, idleOK, lookEnd } from "../../../engine/anim.js";
 import { hudTidy } from "../../../engine/hud.js";
 import { model, modelVariant, onLoadFail } from "../../../engine/loader.js";
+import { setPropModels } from "../../../engine/prop-models.js";
 import { grip, gripTick, spreadArms } from "../../../engine/grip.js";
 import { createAmbient, onKeepOff } from "../../../engine/ambient.js";
 import {
@@ -1694,6 +1695,7 @@ onLoadFail((name) => {
     ready = true;
     $("start").disabled = false;
     releaseFlora();
+    model("mb_radio").then((g) => setPropModels({ radio: g.scene }), () => {});   /* the real 1950s wooden radio (a CC BY model, engine/prop-models.js), after the first place: the built stand-ins show until it arrives */
     $("start").textContent = saved ? "Continue" : "Start";
     $("tchap").hidden = false;
     $("savenote").hidden = !saved;
