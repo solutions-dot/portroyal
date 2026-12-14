@@ -47,7 +47,7 @@ export const TALK = {
   30: { gran: [L(G, "Look at him. So sure of himself."), L(G, "His grandfather was the same."), L(Y, "Will he come back, Grandmother?"), L(G, "The sea decides that. Not us.")] },
   33: { cousin: [L(Y, "Come back soon."), L(C, "Watch the sea for me. I will watch the moon.", "voices/cousin-05.mp3")] },
   /* 4. The ten canoes */
-  42: { gran: [L(G, "Did you hear the shouting? Half of them have gone."), L(G, "Pull our canoe up under the trees. Hide it well.")] },
+  42: { gran: [L(G, "Did you hear the shouting? Half of them have gone."), L(G, "Take the cassava bread into the house. Keep it safe.")] },
   44: { cacique: [L(K, "One of them eats as much as twenty of us.", "voices/cacique-02.mp3"), L(Y, "Our gardens are getting empty."), L(K, "Yes. So we will bring them less from now on.", "voices/cacique-03.mp3"), L(K, "We have children to feed too.", "voices/cacique-04.mp3")] },
   45: { runner: [L("A runner", "The men who left are taking food by force."), L(Y, "Did they cross the sea?"), L("A runner", "No. The waves sent them back."), L("A runner", "They were cruel to the paddlers out there."), L(Y, "And Cousin? Was he with them?"), L("A runner", "No. Your cousin went long before. With the first canoes.")] },
   /* 5. The red moon */
@@ -76,7 +76,7 @@ export const LINE_MOOD = {
   "I am the best paddler in Maima. Everyone knows it.": "happy", "Someone must. Or the strangers stay here for ever.": "explain", "Grandmother will be angry.": "afraid", "Grandmother will be proud. In the end.": "happy",
   "Look at him. So sure of himself.": "point", "Will he come back, Grandmother?": "afraid", "The sea decides that. Not us.": "sad", "Take him his calabash of water. Fill it at the stream.": "point",
   "Water and cassava. Now I have all I need.": "happy", "Come back soon.": "sad", "Watch the sea for me. I will watch the moon.": "greet",
-  "Did you hear the shouting? Half of them have gone.": "afraid", "They took ten canoes. Canoes our people made.": "angry", "East, where Cousin went. To cross the sea.": "point", "Pull our canoe up under the trees. Hide it well.": "afraid",
+  "Did you hear the shouting? Half of them have gone.": "afraid", "They took ten canoes. Canoes our people made.": "angry", "East, where Cousin went. To cross the sea.": "point", "Take the cassava bread into the house. Keep it safe.": "afraid",
   "The strangers eat and eat. Their bellies have no bottom.": "angry", "One of them eats as much as twenty of us.": "angry", "Our gardens are getting empty.": "sad", "Yes. So we will bring them less from now on.": "yes", "We have children to feed too.": "explain",
   "I ran from the east. Two days without stopping.": "explain", "The men who left are taking food by force.": "afraid", "No. The waves sent them back.": "no", "They were cruel to the paddlers out there.": "sad", "And Cousin? Was he with them?": "afraid", "No. Your cousin went long before. With the first canoes.": "no",
   "The Admiral called your leaders today. I spoke his words.": "explain", "He said his God is angry with you.": "afraid", "Because you bring less food.": "explain", "He said tonight the moon will show that anger.": "afraid", "He reads it in his books. That is all I know.": "explain",

@@ -594,7 +594,7 @@ export function replicaHut(r = 1.5, { h = 1.85, seed = 1, window = true } = {}) 
   for (const y of [0.18, h * 0.55]) {
     const t = new THREE.TorusGeometry(r + 0.04, 0.026, 8, 96, Math.PI * 2 - door * 2);   /* round in section and smooth round the house (4 by 40 read as a broken chain up close) */
     const rail = mesh(t, railM, 0, y, 0, g);
-    rail.rotation.set(Math.PI / 2, 0, door);   /* the open part of the ring at the door (-x) */
+    rail.rotation.set(Math.PI / 2, 0, Math.PI + door);   /* the open part of the ring at the door (-x): with a turn of only `door` the gap was at +x, the back, and both rails ran across the doorway (review, 14 December 2026) */
   }
   for (const s of [-1, 1]) cyl(0.05, 0.055, h + 0.1, railM, -r * Math.cos(door), (h + 0.1) / 2, s * r * Math.sin(door), g, 6);
   /* the roof: a low cone of grey palm thatch, the edge hanging past the wall and cut ragged */

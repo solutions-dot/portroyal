@@ -507,6 +507,49 @@ Still open, seen by eye:
 
 **Automated checks.** Place audit, layout and held items 0 in every place. `?test=all`: every check 0 but `budget` (6, listed in `docs/TODO.md`: the town's 428 draw calls against the phone budget of 220, and too many triangles in view in three places; known before, in the game's doc). Unit tests: 492 pass, 0 fail.
 
+## Xaymaca, 1503
+
+**Visual review (14 December 2026).** All seven chapters were played through `tools/review/story-shots.mjs` with the flicker probe on every frame (739 frames, no errors, no flicker; `--stall 900`), and every frame was looked at in sheets of twelve.
+
+Seen and fixed:
+- **"Pull our canoe up under the trees. Hide it well."** Grandmother said this in chapter 4, but the task that follows is to carry the cassava bread into the house: no canoe is pulled anywhere. Her line is now "Take the cassava bread into the house. Keep it safe.", recorded in her own voice (Faye), balanced to -19 LUFS, with its lip track and word times. The chapter's description in `docs/games/xaymaca.md` says the same, and the generated script (`docs/games/xaymaca/script.md`, from `tools/xaymaca/script.mjs`, which failed on a look with no spoken line and now does not) is up to date.
+- **"They are tying straw roofs onto the decks."** From the rock, the near wreck showed one sailor standing still. Four men now work on its open deck, at the near rail where the hill can see them (two picking up, one kneeling, one standing), and two stay on the far wreck.
+- **The red moon came too soon.** The moon was all red by 12 seconds, while the words still said "Look at the edge of the moon. The shadow is growing." It now rises with a bite out of it (Ferdinand: "in part obscured"), the shadow grows steadily across it, a bright edge is still there at 17 seconds, and it is all red as "Now it's red. Red as a coal." is said at 23 seconds. It slides away from 34 seconds, as before.
+- **The round house look stayed on a wall** while the words named the centre pole and the door. Two camera cuts now show them (the shared `cuts` of `engine/lookshot.js`, passed through by the game): in at the door to the centre pole, then the door from outside, between the two small houses. That close look also showed a fault in the model: both wall rails ran straight across the doorway, because their gap was turned to the back of the house. The gap is at the door now.
+
+Looked at and right: every talk (eye level, hands above the box), the cassava work and the buren, the arrival and the trade, the canoes leaving (Cousin pushes off with his paddle while seated, the owner's choice of 27 November), the calabash on its cord, the bell, the ten canoes, the cacique's council, the runner, the new ship from Hispaniola and the sailing home, Grandmother at the sea, and the park today with Miss Sharon, the sign and the round houses.
+
+Still open, seen by eye:
+- At 640 by 360 the sailors on the wrecks and on the rescue ship are small figures; they read at full screen size.
+- "Its door faced west" is shown on the model's door; whether the park's real replica faces west is not checked (the park is a general picture, as the game's doc says).
+- **One paddler's face sits on the bar of the faces check** (`xa_man_d` in the crossing: brightness 75 against 75, rounded). The sky light makes no difference to it (the shared night skin evens it out), and in the film the crew reads clearly by the moon. Left as it is rather than change every game's night skin for one body.
+
+Seen and fixed in the checks: the faces check found 29 faces too dark at night and on the crossing; Xaymaca now lightens skin with the shared `lightSkin` (`engine/skin.js`) instead of its own `setScalar(1.55)`, and 1 is left (above). The camera check stood the camera in the sea behind the shore: the sea wall now has its height. The journal check named Diego Mendez as a real person without a source line: he is listed as real in `checktables.js`.
+
+Automated checks (14 December 2026): `?test=all` gives ALL 2: the expected resume of the opening film at step 40 (it starts again at 41) and the one face above; journal, links, a11y, keys, chapters, map, flicker, budget, autoplay, camera, rule4, sound, continuity and errors are 0. `held`, `audit` and `layout` are 0. `npm test`: 492 pass, 0 fail.
+
+## Tivoli
+
+**Visual review (14 December 2026).** Tivoli now hands out the shared review hooks (`?review=1`), so `tools/review/story-shots.mjs` can play it. All eight chapters were played with the flicker probe on every frame (331 frames, then chapter 2 again with its title card and opening film, 80 frames; no errors), and every frame was looked at in sheets of twelve.
+
+Seen and fixed:
+- **The radio flickered** in Gran Ivy's flat: its dial and its grille were two flat cards at the same depth. They now sit side by side on the radio's face (`src/film.js`); the flicker probe finds 0 pairs.
+- **Ivy's gran was hidden in the moving-day film.** The last shot is meant to show Ivy, her gran and the handcart, but her gran stood behind the cart's rails. She now stands beside its wheel, where her face shows.
+- **The review hooks** open each chapter without waiting for its opening film, so the title card and the film are seen and checked like the rest of the chapter.
+
+Looked at and right: every talk (eye level, hands above the box), Back-o-Wall and the bulldozer on the cleared ground, the new flats, the community centre, the sound system, the May 2010 street scene (the helicopter, soldiers and police in cover, nobody hit, seen from a safe place), the neighbours holding hands, the Commission's report, the Prime Minister's apology of December 2017 in his own words, the mural at sunrise, Kemesha, the waterfront film and the end card.
+
+Still open, seen by eye:
+- **A thin blue line along the kerb** in the street at some camera angles. It comes from the soft-shadow pass (`?noao` and `?nopost` both clear it); marking the kerb's road marks and drains to skip the pass did not clear it, so it needs a fix in `engine/look.js`, not in the game.
+- **Rings on the flat's wall** round the lamp in the night film. They are probably the software renderer used for screenshots; to look at on a real screen.
+- At the end of chapter 1 the lane opens onto an empty field. It reads as the edge of the yard and is left as it is.
+
+Seen and fixed in the checks:
+- **Chapters 6, 7 and 8 did not open** after the street scene (chapter 5): a walking chapter opened while the scene was still on left it running, so the game still counted itself in chapter 5. `startChapter` now ends the street scene first (the same path the Chapters list takes).
+- **The camera stood in the stage wall** of the community centre for all of chapters 3 and 7 in the checks' play-through. The steps check before it drives the clock itself and left it stepped, so the frame loop skipped every frame and the camera never moved. The play-through now runs in real time from its start. A player never met this.
+
+Automated checks (14 December 2026): `?test=all` gives ALL 0 for chapters, steps, autoplay and camera after the two fixes; the full run before them had every other check at 0 (journal, links, a11y, keys, map, faces, flicker, budget, rule4, sound, continuity, errors, heads). `held`, `audit` and `layout` are 0.
+
 ## Remaining review
 
-Wax and Bass, Selassie, Independence, Sangster, Eventide, Garvey, Star Ariel, The Golden Table, Hurricane Melissa, Kendal, Hutchinson, Kemp's Hill, Morant Bay, Tacky, Windrush and Nanny Town are reviewed above. Still to review: Xaymaca, Tivoli, Rose Hall, Mr Brown, Port Royal, Helsinki 1952, Bog Walk, Pirates of Negril, Shark Papers and Air Jamaica (only sampled before), then the model-quality pass over the games reviewed earlier. These games have not yet received this complete review. Their existing build/smoke results must not be reported as full visual approval.
+Wax and Bass, Selassie, Independence, Sangster, Eventide, Garvey, Star Ariel, The Golden Table, Hurricane Melissa, Kendal, Hutchinson, Kemp's Hill, Morant Bay, Tacky, Windrush, Nanny Town and Xaymaca are reviewed above. Still to review: Tivoli, Rose Hall, Mr Brown, Port Royal, Helsinki 1952, Bog Walk, Pirates of Negril, Shark Papers and Air Jamaica (only sampled before), then the model-quality pass over the games reviewed earlier. These games have not yet received this complete review. Their existing build/smoke results must not be reported as full visual approval.

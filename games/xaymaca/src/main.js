@@ -1,3 +1,4 @@
+import { lightSkin } from "../../../engine/skin.js";   /* skin that reads in every light (owner rule 9) */
 import { autoLook } from "../../../engine/auto-look.js";
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { touchFirst } from '../../../engine/device.js';
@@ -149,7 +150,7 @@ function body(spec) {
     o.frustumCulled = true;
     o.material = o.material.clone();
     o.material.forceSinglePass = true;
-    if (o.material.name === "Skin") o.material.color.setScalar(1.55);   /* owner rule 9: skin reads in every light (Hair stays at 1) */
+    if (o.material.name === "Skin") lightSkin(o.material, { skin: spec.skin || 1, owner: o });   /* engine/skin.js (owner rule 9): lightened, with a glow that follows the light, so faces read at night and in the crossing (review, 14 December 2026: 29 too dark) */
     if (o.material.name === "Hair") o.material.color.setScalar(1);
   });
   m.scale.setScalar(spec.scale || 1);
@@ -637,7 +638,7 @@ async function lookAt(id) {
   /* a framing from the look itself, or from the place when it depends on how the place was built (a ship out in the harbour) */
   /* the story lines, then what it means, one at a time in the lower bar over the close shot, each read aloud and held until it is finished;
      no pop-up card covers the thing (owner, 27 November 2026) */
-  await LS.play({ view: lk.view || Q.lookViews?.[id], act: lk.act, line: 1.6, sound: lk.sound, lines: SV.lookLines(lk), reveal: (k) => Q.reveal[id]?.(k) });
+  await LS.play({ view: lk.view || Q.lookViews?.[id], cuts: lk.cuts, act: lk.act, line: 1.6, sound: lk.sound, lines: SV.lookLines(lk), reveal: (k) => Q.reveal[id]?.(k) });
   if (S.stage !== st) return;
   if (openPanel()) {
     LS.cancel();
