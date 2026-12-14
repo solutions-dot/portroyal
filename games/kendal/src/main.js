@@ -180,7 +180,7 @@ function makeBody(s) {
     else if (nm === 'Skin') { lightSkin(o.material, { skin: s.skin || 1, light: SKIN_LIGHT, owner: o }); o.material.emissiveIntensity = skinFillOf(envNow); } else if (nm === 'Hair') o.material.color.setScalar(1); });   /* hair keeps its own painted colour (dark, or grey for an elder); only skin is lightened. The hairline fade is a few millimetres wide, so its skin end being slightly darker than the face is not seen */
   SH.prepare(m);
   dressHistoricalChild(m, s, 'kendal');
-  m.scale.setScalar(s.scale || 1); m.position.set(s.x, s.ground || 0, s.z); m.rotation.y = s.ry || 0; m.userData.ground = s.ground || 0;
+  m.scale.setScalar((s.scale || 1) * (m.userData.childHeight || 1)); m.position.set(s.x, s.ground || 0, s.z); m.rotation.y = s.ry || 0; m.userData.ground = s.ground || 0;
   const seated = isSeated(s.anim);
   if (!seated) { const b = new THREE.Mesh(BLOB_GEO, BLOB_MAT); b.rotation.x = -PI / 2; b.position.y = 0.05; b.renderOrder = 1; m.add(b); }
   const ctl = animate(m, s.anim || 'Idle'); m.userData.anim = ctl; kPace(m, s, ctl);

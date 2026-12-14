@@ -160,7 +160,7 @@ function body(spec) {
     else if (nm === "Hair") o.material.color.setScalar(1);
   });
   dressHistoricalChild(m, spec, 'star-ariel');
-  m.scale.setScalar(spec.scale || 1);
+  m.scale.setScalar((spec.scale || 1) * (m.userData.childHeight || 1));
   m.position.set(spec.x, spec.ground || 0, spec.z);
   m.rotation.y = spec.ry || 0;
   m.userData.ground = spec.ground || 0;

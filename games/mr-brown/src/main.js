@@ -277,7 +277,7 @@ function makeCrowd(byBase) {
     const TRI = kid ? [[2, 7], [1, 6], [3, 4], [4, 8]] : [[1, 3, 6], [2, 4, 7], [0, 3, 6], [1, 4, 8], [6, 7, 5], [2, 7, 1], [0, 1, 6], [3, 4, 2]];
     const tn = TN[TRI[b][Math.floor(k / pool.length) % TRI[b].length]];   /* a different cloth colour for each runner (the same body in a different tint) */
     m.traverse((o) => { if (o.material && o.material.vertexColors) { o.material = o.material.clone(); o.material.color.setRGB(tn[0], tn[1], tn[2]); } });
-    m.scale.setScalar(kid ? 0.72 + rnd(i, 2) * 0.1 : 0.9 + rnd(i, 2) * 0.14);
+    m.scale.setScalar((kid ? 0.72 + rnd(i, 2) * 0.1 : 0.9 + rnd(i, 2) * 0.14) * (m.userData.childHeight || 1));
     const x0 = 11 + i * 0.3 + rnd(i, 3) * 1.2, z0 = -3.3 + rnd(i, 4) * 6.6, sp = 0.9 + rnd(i, 5) * 0.1;   /* sp: the share of the body's top running speed (engine/anim.js topSpeed), so no runner's ground speed is more than the legs can keep time with (3 December 2026: the crowd ran 26 to 37 m a second on legs that matched 4, and every foot slid) */
     m.userData.base = base;
     const role = i === 9 ? 'hat' : [3, 14, 21].includes(i) ? 'trip' : rnd(i, 7) < 0.35 ? 'glance' : 'run';
@@ -360,7 +360,7 @@ function makeDoorFolk(byBase) {
   doorFolk = free.map((d, i) => {
     const base = pool[(i * 3 + 1) % pool.length], kid = BG_KIDS.includes(base), m = makeBody(cloneBody(byBase[base].scene));
     if (kid) dressChild(m, base, i);
-    m.scale.setScalar(kid ? 0.78 : 0.96 + (i % 3) * 0.03); m.rotation.y = d.side < 0 ? 0 : Math.PI; m.visible = false; LANE.group.add(m); animate(m, 'Idle');
+    m.scale.setScalar((kid ? 0.78 : 0.96 + (i % 3) * 0.03) * (m.userData.childHeight || 1)); m.rotation.y = d.side < 0 ? 0 : Math.PI; m.visible = false; LANE.group.add(m); animate(m, 'Idle');
     return { m, d, clip: CLIPS[i % CLIPS.length], state: '' };
   });
 }

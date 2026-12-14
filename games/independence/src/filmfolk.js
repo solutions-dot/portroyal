@@ -133,7 +133,7 @@ export function filmFolk(spec, { group, BY, makeBody, cloneBody, animate, presen
   let walk = null, stand = null, on = false, hidden = [], t = 0;
   const lamps = (spec.lights || []).map(([x, y, z, c, k, d]) => { const l = new THREE.PointLight(c, 0, d, 1.6); l.position.set(x, y, z); l.userData.k = k; group.add(l); return l; });
   let childIndex = 0;
-  const make = (want, scale, clip) => { const base = [].concat(want).find((b) => BY[b]); if (!base) return null; const m = makeBody(cloneBody(BY[base].scene)); dressHistoricalChild(m, {base,id:childIndex++}, 'independence'); m.scale.setScalar(scale); m.visible = false; group.add(m); animate(m, clip); m.userData.anim?.mx?.update?.(0.01); return m; };
+  const make = (want, scale, clip) => { const base = [].concat(want).find((b) => BY[b]); if (!base) return null; const m = makeBody(cloneBody(BY[base].scene)); dressHistoricalChild(m, {base,id:childIndex++}, 'independence'); m.scale.setScalar((scale) * (m.userData.childHeight || 1)); m.visible = false; group.add(m); animate(m, clip); m.userData.anim?.mx?.update?.(0.01); return m; };
   const play = (m, clip, once) => m && m.userData.anim && m.userData.anim.cue(clip, once);
   function build() {
     if (walk) return;

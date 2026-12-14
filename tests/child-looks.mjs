@@ -7,7 +7,7 @@ import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {dressChild} from '../engine/child-looks.js';
 import {dressPeriodCast,fitBoyShoulders} from '../engine/period-trim.js';
 
-test('four reusable child outfits preserve the template, rig and unpainted skin', async t=>{
+test('six child profiles preserve the template, rig and expression targets', async t=>{
   for (const [key,value] of Object.entries({self:globalThis,createImageBitmap:async()=>({})})) {
     if(key in globalThis) continue;
     globalThis[key]=value;
@@ -29,16 +29,18 @@ test('four reusable child outfits preserve the template, rig and unpainted skin'
     dressPeriodCast(model,name);
     const original=model.scene.getObjectByName('base').geometry;
     const {color,_tint}=original.attributes, before=color.array.slice();
-    const children=[0,1,2,3,0].map(id=>{
+    const children=[0,1,2,3,4,5,0].map(id=>{
       const child=clone(model.scene);
       dressChild(child,name,id);
       const g=child.getObjectByName('base').geometry;
       assert.equal(g.attributes.skinWeight,original.attributes.skinWeight);
-      for(let i=0;i<_tint.count;i++) if(!_tint.getX(i)) assert.equal(g.attributes.color.getX(i),color.getX(i));
+      assert.equal(g.morphAttributes,original.morphAttributes);
+      assert.equal(g.attributes._tint,_tint);
       return g;
     });
-    assert.equal(children[0],children[4]);
-    assert.equal(new Set(children.map(g=>Buffer.from(g.attributes.color.array.buffer).toString('base64'))).size,4);
+    assert.equal(children[0],children[6]);
+    assert.equal(new Set(children.map(g=>Buffer.from(g.attributes.color.array.buffer).toString('base64'))).size,6);
+    assert.equal(new Set(children.map(g=>Buffer.from(g.attributes.position.array.buffer).toString('base64'))).size,6);
     assert.deepEqual(color.array,before);
   }
 });

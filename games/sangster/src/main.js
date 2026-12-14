@@ -162,7 +162,7 @@ function body(spec) {
     if (tint !== undefined) { o.material.vertexColors = false; o.material.color.set(tint); o.material.needsUpdate = true; }
   });
   dressHistoricalChild(m, spec, 'sangster');
-  m.scale.setScalar(spec.scale || 1);
+  m.scale.setScalar((spec.scale || 1) * (m.userData.childHeight || 1));
   m.position.set(spec.x, spec.ground || 0, spec.z);
   m.rotation.y = spec.ry || 0;
   m.userData.ground = spec.ground || 0;

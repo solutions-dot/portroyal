@@ -1,3 +1,4 @@
+import {profileChild} from './child-profiles.js';
 import { MathUtils, BufferGeometry, Color, Matrix4, Vector3 } from 'three';
 
 // Shirt, shorts/skirt, trim. Each column also has a different cut or pattern.
@@ -14,6 +15,7 @@ export function dressChild(root, model, identity) {
   if (!/^sel_(boy|girl)66(_[bc])?_(crowd|phone|focus)$/.test(model) || root.userData.childLook != null) return;
   let key=0;
   for (const ch of String(identity)) key=(Math.imul(key,31)+ch.charCodeAt(0))|0;
+  profileChild(root,model,key);
   const style=key&3;
   root.userData.childLook=style;
   root.updateMatrixWorld(true);
@@ -135,6 +137,8 @@ export function dressHistoricalChild(root,spec,game){
   if(!/^(?:boy|girl)(?:1980|_small)?$|^maroon_(?:child|boy|girl)$/.test(base) && !Object.hasOwn(crowdDyes,base))return;
   let key=0;
   for(const ch of game+base+id)key=Math.imul(key,31)+ch.charCodeAt(0);
+  profileChild(root,model,key);
+  if(base.startsWith("xa_"))return; // Preserve the original clothing and dyes.
   const style=key&3, dyes=crowdDyes[base];
   const palette=(/^(xa_|maroon_)/.test(base)||game==='golden-table'?earth:palettes)[style];
   root.traverse(o=>{
@@ -147,6 +151,14 @@ export function dressHistoricalChild(root,spec,game){
     if(!cache)wardrobe.set(src,cache=[]);
     if(cache[style]){o.geometry=cache[style];return;}
     const parts=joined&&src.index?clothPanels(src,dyes):null;
+    // Use broad contrast sleeves and shoulder yokes that survive low-detail meshes.
+    const cut=root.userData.childProfile;
+    const head=root.getObjectByName('mixamorigHead');
+    const sk=o.skeleton;
+    const pattern=sk&&head&&(cut===2||cut===4)&&palette===palettes[style];
+    const bind=pattern&&new Matrix4().multiplyMatrices(sk.bones[0].matrixWorld,sk.boneInverses[0]);
+    const top=pattern&&head.getWorldPosition(new Vector3()).y;
+    const panel=new Color();
     let color;
     for(let i=0;i<c.count;i++){
       const r=c.getX(i)*255,g=c.getY(i)*255,b=c.getZ(i)*255;
@@ -157,7 +169,13 @@ export function dressHistoricalChild(root,spec,game){
         light=MathUtils.clamp(r/dyes[part][0],.48,1.12);
       }
       color??=c.clone();
-      const dye=palette[part];
+      const dye=panel.copy(palette[part]);
+      if(pattern&&part===0){
+        point.fromBufferAttribute(src.attributes.position,i).applyMatrix4(bind);
+        const mix=cut===2?MathUtils.smoothstep(Math.abs(point.x)/top,.099,.137):
+          MathUtils.smoothstep(point.y/top,.813,.858);
+        dye.lerp(palette[2],mix*.83);
+      }
       light=Math.min(light,1/Math.max(dye.r,dye.g,dye.b));
       color.setXYZ(i,dye.r*light,dye.g*light,dye.b*light);
     }
