@@ -9,7 +9,7 @@ import { groundTex } from '../../../engine/ground.js';
 import { tree, mangoTree, poinciana, bush } from '../../../engine/flora.js';
 import { paintedBoards, weatherZinc } from '../../../engine/house-detail.js';
 import { worldUV, roofUV } from '../../../engine/building-tex.js';
-import { batchStill } from '../../../engine/batch.js';
+import { batchPlay } from '../../../engine/batch.js';
 import { louvreWindow, panelDoor, jamaicaFlag, solid } from './details.js';
 
 const mat = (c, r = 0.9, x = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...x });
@@ -78,6 +78,6 @@ export function buildSchool(root) {
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.24), new THREE.MeshStandardMaterial({ map: t, roughness: 0.6, metalness: 0.2 })); pl.rotation.x = -0.25; pl.position.set(0, 0.2, 0.0); plaque.add(pl); stone.position.y = 0.05; plaque.rotation.y = 0; }
   reveal.flag(0); reveal.tree(1); reveal.era(0); table.visible = false;
   reveal.table = (k) => { if (!court.visible) table.visible = k > 0.5; };
-  if (!/[?&](test|nobatch)\b/.test(location.search)) { g.traverse((o) => { if (o.isMesh && !o.visible) o.userData.noBatch = true; }); batchStill(g, [FP, sap, mound, can, court, table, walls, plaque], { lines: true }); }
+  batchPlay(g, [FP, sap, mound, can, court, table, walls, plaque], { lines: true });
   return { group: g, wires: [], trees, ground, WALLS, spots: { start: [0, 6.0] }, reveal, dog: { userData: {} }, flagWave, bounds: { x0: -10.4, x1: 10.4, z0: -0.4, z1: 6.6 }, ROAD: 99, WALL_Z: 99, yards: [], sapling: { x: PX, z: PZ } };
 }

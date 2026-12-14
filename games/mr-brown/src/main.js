@@ -1,3 +1,4 @@
+import { handsOn } from '../../../engine/grip.js';
 import { dressChild } from '../../../engine/child-looks.js';
 import { sceneWarning } from '../../../engine/scene-warning.js';   /* every film starts through the shared scene card (off: it plays at once) */
 import { autoLook } from "../../../engine/auto-look.js";
@@ -10,7 +11,7 @@ import { hudTidy } from '../../../engine/hud.js';
    STILL TO DO (docs/games/mr-brown.md, "Build status"): the Bell as a film with a score, voices, the audits (CLAUDE.md rule 8), chapters 2 to 6. */
 import * as THREE from 'three';
 import { mixers, loadClips, animate, groundFeet, strideOf, topSpeed } from '../../../engine/anim.js';
-import { soundPref, setSound, audioInit, stepSound, uiSound, mixBeds, chirp, dogFar, carFar, hornFar, AU } from '../../../engine/audio.js';
+import { soundPref, setSound, audioInit, stepSound, uiSound, mixBeds, bedLoop, chirp, dogFar, carFar, hornFar, AU } from '../../../engine/audio.js';
 import { runQuiz, sortItems } from '../../../engine/quiz.js';
 import { model, queued, onLoadFail } from '../../../engine/loader.js';
 import { holdCars, releaseCars } from '../../../engine/carmodels.js';
@@ -254,8 +255,16 @@ const REVEAL = { crow: Y.reveal.crow, bell: Y.reveal.bell, shoe: PAR.reveal.shoe
 async function lookAt(id) {
   const L = LOOKS[id]; $('act').hidden = true;
   const cast = (L.cast || []).filter((c) => P[c.who] && P[c.who].place === place).map((c) => ({ body: P[c.who].m, clip: c.clip, line: c.line }));   /* who does the thing (a person in the shot) */
+  if (id === 'paper') holdPaper(true);
   await LS.play({ view: L.view, bed: L.bed, reveal: (k) => REVEAL[id](k), sound: L.sound, act: L.act, line: L.line, lines: SV.lookLines(L), cast });
-  await LS.back(); unlock(L.page || 'crows'); STORY.done(id); save();
+  await LS.back(); if (id === 'paper') holdPaper(false); unlock(L.page || 'crows'); STORY.done(id); save();
+}
+/* "Tiny holds out the morning paper" (owner, 14 December 2026: the paper floated in the air beside him): for the look Tiny steps behind his crate,
+   facing you, and both his hands close on the sides of the sheet as it lifts off the stack (engine/grip.js handsOn, after his clip each frame). */
+function holdPaper(on) {
+  const p = P.tiny; if (!p) return;
+  if (on) { p.home = [p.x, p.z, p.m.rotation.y]; p.x = -0.6; p.z = 5.02; p.m.position.x = p.x; p.m.position.z = p.z; p.m.rotation.y = Math.PI; p.pose = true; p.reach = () => handsOn(p.m, Y.paperSheet, Math.min(1, (Y.paperSheet.position.y - 0.67) / 0.2)); }
+  else { if (p.home) { [p.x, p.z] = p.home; p.m.position.x = p.x; p.m.position.z = p.z; p.m.rotation.y = p.home[2]; } p.pose = false; p.reach = null; }
 }
 /* the things you look at by pressing the look button: where you must stand, and in which place */
 const ACTS = { crow: { place: 'yard', at: [5.5, 9.2], r: 3.4 }, shoe: { place: 'parade', at: [21.6, 1.5], r: 3.4 }, tracks: { place: 'parade', at: [10, 1.6], r: 3.4 }, paper: { place: 'yard', at: [-0.6, 3.4], r: 3.2 }, radio: { place: 'lane', at: [-0.4, -0.2], r: 3.4 }, washing: { place: 'lane', at: [-10.2, 0], r: 3.2 } };
@@ -358,10 +367,10 @@ async function surgeThenTale() {
      little crow lifted his hat), and the colour comes back on the line that says so */
   /* the coffin's ride, line by line, so each line has it in frame (the camera sees x 10 to 18): it rolls in, the crows ride, it all but stops for the hat,
      rolls past the boy's toes (x 13.2), then rolls away as the colour comes back */
-  const TS = [0, 0.18, 0.44, 0.6, 0.7, 1]; let tl = 0, t0 = performance.now();
+  const TS = [0, 0.18, 0.44, 0.6, 0.7, 1]; let tl = 0, t0 = performance.now(); taleRolling = true;
   const taleAt = () => { const u = Math.min(1, (performance.now() - t0) / 3200); PAR.reveal.tale(TS[tl] + (TS[tl + 1] - TS[tl]) * u); taleBoyAt(true); };   /* the look's own 7 s clock is not used: it reached 1 long before the words did */
   await LS.play({ view: T.view, bed: T.bed, reveal: taleAt, onLine: (i) => { tl = Math.min(i, 4); t0 = performance.now(); if (i === 3 && taleBoy) taleBoy.hop = performance.now() + 900; if (i === 4) canvas.style.filter = ''; }, sound: T.sound, act: T.act, line: T.line, lines: SV.lookLines(T) });
-  canvas.style.filter = ''; await LS.back(); taleBoyAt(false); busy = false; unlock('crowd'); setStage(33);
+  taleRolling = false; canvas.style.filter = ''; await LS.back(); taleBoyAt(false); busy = false; unlock('crowd'); setStage(33);
 }
 let turnRoad = false;   /* the bell rings and every head turns to the road (south, +z) */
 async function ringBell() {
@@ -530,7 +539,7 @@ function syncSound() { $('snd').setAttribute('aria-pressed', AU.on); $('snd').se
 $('snd').onclick = () => { setSound(!AU.on); syncSound(); };
 goalSetup({ started: () => state.started && !busy, tap: null });
 addExit({ url: '../../../menu/', save, key: SAVE });   /* Exit, right of the Journal button, with an "are you sure" (engine/exit.js) */
-addRecap({ restart: erase, items: [{ icon: '📰', label: 'What the record says', page: 'record' }, { icon: '🐦', label: 'John Crows', page: 'crows' }, { icon: '🎵', label: 'The song', page: 'song' }], open: () => { closeAll(); showJournal(); }, title: 'Mr Brown is finished!' });   /* the shared end screen, as in every game (engine/recap.js): three journal pages, Read your journey, Chapters, Start The Story Over, Exit */
+addRecap({ restart: erase, items: [{ icon: '📰', label: 'What the record says', page: 'record', img: 'recap/record.jpg' }, { icon: '🐦', label: 'John Crows', page: 'crows', img: 'recap/crows.jpg' }, { icon: '🎵', label: 'The song', page: 'song', img: 'recap/song.jpg' }], open: () => { closeAll(); showJournal(); }, title: 'Mr Brown is finished!' });   /* the shared end screen, as in every game (engine/recap.js): three journal pages, Read your journey, Chapters, Start The Story Over, Exit */
 
 /* ---------- loading ---------- */
 const BG_KIDS = ['sel_girl66_crowd', 'sel_boy66_crowd', 'sel_girl66_b_crowd', 'sel_boy66_b_crowd'];   /* the crowd's own children keep Selassie's clothes; only Winnie and the two boys in the school yard wear the school shirt (mb_schoolboy70) */
@@ -631,7 +640,7 @@ function reviewHooks() {
       if (busy || LS.on || talking) return '';
       const pk = STORY.pick(); if (!pk) return '';
       if (P[pk.id]) { const p = P[pk.id], at = standSpot({ x: p.x, z: p.z, ry: p.m.rotation.y }, () => false) || [p.x + 1.2, p.z]; [state.x, state.z] = at; face(p.x, p.z); startTalk(p); return 'talk ' + pk.id; }
-      if (ACTS[pk.id]) { [state.x, state.z] = ACTS[pk.id].at; lookAt(pk.id); return 'look ' + pk.id; }
+      if (ACTS[pk.id]) { [state.x, state.z] = ACTS[pk.id].at; const v = LOOKS[pk.id] && LOOKS[pk.id].view; if (v) face(v.look[0], v.look[2]); lookAt(pk.id); return 'look ' + pk.id; }   /* face the thing, as a player who walked up to it does, so the glide does not start on a wall */
       if (pk.id === 'parade') { state.x = 27; state.z = 0; return 'walk to Parade'; }
       return '';
     },
@@ -748,7 +757,9 @@ async function devTests() {
 const BEDS_BY = { yard: { wind: 0.14, traffic: 0.08 }, lane: { wind: 0.1, traffic: 0.07, crowd: 0.04 }, parade: { traffic: 0.2, crowd: 0.1, wind: 0.06 } };
 let nextSound = 4, bedT = 0;
 function ambientSound(now, dt) {
-  bedT -= dt; if (bedT <= 0) { bedT = 0.6; const b = { ...BEDS_BY[place] }; if (lightMode === 'dusk') { b.cricket = 0.3; b.traffic = (b.traffic || 0) * 0.5; } if (surging) b.crowd = 0.4; mixBeds(b, { tc: 0.6 }); }
+  bedT -= dt; if (bedT <= 0) { bedT = 0.6; const b = { ...BEDS_BY[place] }; if (lightMode === 'dusk') { b.cricket = 0.3; b.traffic = (b.traffic || 0) * 0.5; } if (surging) b.crowd = 0.4; mixBeds(b, { tc: 0.6 });
+    bedLoop('kids', 'children_play', place === 'yard' && lightMode !== 'dusk' && !LS.on ? 0.1 : 0, 0.8);   /* children at play across the school yard by day, low (kit: Gold Tape, CC0) */
+    bedLoop('wheels', 'cart_wheels', taleRolling ? 0.45 : 0, 0.3); }   /* the coffin's three wheels on the road, only while it rolls in the tale */
   if (now < nextSound || !state.started || !AU.ctx || !AU.on || AU.ctx.state !== 'running') return; nextSound = now + 5 + Math.random() * 9;   /* only when sound is on and running */
   const r = Math.random();
   if (lightMode === 'dusk' && place !== 'yard' && r < 0.3) { sfx('radio_static', { far: 0.9, vol: 0.25 }); riff(true); }   /* a shop radio, far off along the road, low and muffled, a crackle as it comes on */
@@ -756,6 +767,7 @@ function ambientSound(now, dt) {
 }
 const FLOOR = { yard: 'dirt', lane: 'stone', parade: 'stone' };   /* the school yard is earth, the lane and Parade are road */
 let surging = false;   /* true while the Surge look plays: the crowd bed swells */
+let taleRolling = false;   /* true while the coffin rolls in the crowd's tale: its wheels sound */
 
 /* ---------- the frame loop ---------- */
 let last = performance.now(), stepT = 0;
@@ -787,11 +799,12 @@ function frame(t) {
   for (const p of Object.values(P)) {
     const want = Math.atan2(state.x - p.x, state.z - p.z);
     if (turnRoad) p.m.rotation.y += angleDiff(p.m.rotation.y, 0) * Math.min(1, dt * 2.2);
-    else if (!(DEV && window.__noTurn) && (nearP === p || talking === p)) p.m.rotation.y += angleDiff(p.m.rotation.y, want) * Math.min(1, dt * 5);
+    else if (!p.pose && !(DEV && window.__noTurn) && (nearP === p || talking === p)) p.m.rotation.y += angleDiff(p.m.rotation.y, want) * Math.min(1, dt * 5);
     groundFeet(p.m); if (p.m.userData.anim) p.m.userData.anim.tick(dt);
   }
   if (LIFE[place]) { const story = Object.values(P).filter((p) => p.place === place && p.m.visible); LIFE[place].life.tick(dt, { px: state.x, pz: state.z, story, talking: talking || null, view: { x: state.x, z: state.z, yaw: state.yaw } }); for (const n of LIFE[place].people) { n.m.position.y = 0; } }   /* the background people of this place live, the others rest */
   for (const mx of mixers) mx.update(dt);
+  for (const p of Object.values(P)) if (p.reach) p.reach();   /* a held thing, after every clip has set the bones */
   if (place === 'yard') flagWave(t / 1000);   /* the flag stirs in the breeze */
   if (place === 'lane' && LANE.dog.userData.tick) LANE.dog.userData.tick(t / 1000, dt);
   if (place === 'parade' && PAR.dog.userData.tick) PAR.dog.userData.tick(t / 1000, dt);   /* the street dog wanders the west end of the road */   /* the yard dog wanders the east end of the lane */

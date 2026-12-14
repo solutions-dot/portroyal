@@ -354,7 +354,8 @@
       "archive": "GOLD_TAPE_16_17_18_Ambience",
       "files": [
         "G16-12-Marketplace%20Ambience.mp3",
-        "G16-08-Large%20Factory%20Ambience.mp3"
+        "G16-08-Large%20Factory%20Ambience.mp3",
+        "G16-04-Kids%20Play%20at%20Beach..mp3"
       ],
       "by": "USC Cinema and Sunset Editorial Collection, \"Gold Tape\" sound effects"
     },
@@ -475,6 +476,13 @@
       "files": [
         "Last_Post_bugle_call.ogg"
       ]
+    },
+    "g52": {
+      "archive": "GOLD_TAPE_52_Wagons",
+      "files": [
+        "G52-04-Wagon%20Wheels.mp3"
+      ],
+      "by": "USC Cinema and Sunset Editorial Collection, \"Gold Tape\" sound effects"
     }
   },
   "gap": 0.15,
@@ -2314,10 +2322,60 @@
     "flashbulb": {
       "vol": 0.5,
       "v": [
-        { "p": "g39", "f": "G39-17-Flashbulb.mp3", "ss": 4.7, "t": 0.9, "fo": 0.3 },
-        { "p": "g39", "f": "G39-17-Flashbulb.mp3", "ss": 6.9, "t": 0.9, "fo": 0.3 },
-        { "p": "g39", "f": "G39-17-Flashbulb.mp3", "ss": 8.7, "t": 0.9, "fo": 0.3 },
-        { "p": "g39", "f": "G39-17-Flashbulb.mp3", "ss": 12.65, "t": 0.9, "fo": 0.3 }
+        {
+          "p": "g39",
+          "f": "G39-17-Flashbulb.mp3",
+          "ss": 4.7,
+          "t": 0.9,
+          "fo": 0.3
+        },
+        {
+          "p": "g39",
+          "f": "G39-17-Flashbulb.mp3",
+          "ss": 6.9,
+          "t": 0.9,
+          "fo": 0.3
+        },
+        {
+          "p": "g39",
+          "f": "G39-17-Flashbulb.mp3",
+          "ss": 8.7,
+          "t": 0.9,
+          "fo": 0.3
+        },
+        {
+          "p": "g39",
+          "f": "G39-17-Flashbulb.mp3",
+          "ss": 12.65,
+          "t": 0.9,
+          "fo": 0.3
+        }
+      ]
+    },
+    "children_play": {
+      "vol": 0.5,
+      "loop": true,
+      "v": [
+        {
+          "p": "g16",
+          "f": "G16-04-Kids%20Play%20at%20Beach..mp3",
+          "ss": 10.0,
+          "t": 7.0,
+          "xf": 0.8
+        }
+      ]
+    },
+    "cart_wheels": {
+      "vol": 0.6,
+      "loop": true,
+      "v": [
+        {
+          "p": "g52",
+          "f": "G52-04-Wagon%20Wheels.mp3",
+          "ss": 10.5,
+          "t": 6.5,
+          "xf": 0.6
+        }
       ]
     }
   }

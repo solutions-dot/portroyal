@@ -105,6 +105,12 @@ export function createLookShot({ scene, camera, fov, setFov, read = null, bars =
     return new THREE.Quaternion().setFromRotationMatrix(m);
   };
   // Cut across an obstructed transition instead of gliding through scenery.
+  /* the player is turned away from the thing (more than 70 degrees off the middle of the view): a glide would open on whatever they face, a wall or a
+     fence (14 December 2026, Mr Brown's washing line), so the look cuts straight to its first shot, as it does when a wall is in the way */
+  function facingAway(target) {
+    const f = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion), d = target.clone().sub(camera.position); d.y = 0; f.y = 0;
+    return d.lengthSq() > 0.01 && f.lengthSq() > 1e-6 && f.normalize().dot(d.normalize()) < Math.cos(70 * Math.PI / 180);
+  }
   function obstructed(a, b) {
     if (!scene) return false;
     const v = b.clone().sub(a), length = v.length();
@@ -154,7 +160,7 @@ export function createLookShot({ scene, camera, fov, setFov, read = null, bars =
         o, t: 0, at: 0, phase: "in", resolve,
         p0: camera.position.clone(), q0: camera.quaternion.clone(), f0: fov(),
         p, push, q: aim(p, look), qPush: aim(push, look), f1: lensFor(o.view),
-        inT: reduced || obstructed(camera.position, F?.p || p) ? 0.01 : o.ease ?? 0.8, act: o.act ?? 2.2, line: o.line ?? 2.4, lines: o.lines || [], said: -1,
+        inT: reduced || obstructed(camera.position, F?.p || p) || facingAway(F?.look || look) ? 0.01 : o.ease ?? 0.8, act: o.act ?? 2.2, line: o.line ?? 2.4, lines: o.lines || [], said: -1,
         F, share: F ? F.share : 0, main: { p, q: aim(p, look), f: lensFor(o.view) },
         c0: 0, cLen: 0, lt: 0, ci: 0, cuts: (o.cuts || []).filter((c) => c && c.p && c.look).map((c) => ({ ...c, line: c.line | 0, after: c.after || 0 })).sort((a, b) => a.line - b.line || a.after - b.after),
       };

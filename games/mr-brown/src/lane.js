@@ -9,7 +9,7 @@ import { mangoTree, palm, bush } from '../../../engine/flora.js';
 import { yardDog } from '../../../engine/dogs.js';
 import { clothesLine, thinClothShader } from '../../../engine/laundry.js';
 import { radioHolder, bikeHolder } from '../../../engine/prop-models.js';
-import { batchStill } from '../../../engine/batch.js';
+import { batchPlay } from '../../../engine/batch.js';
 import { louvreWindow, panelDoor, jamaicaFlag, gutter, fretValance, utilityPole, wire, waterDrum, rollShutter, shopSign, shopWindow, solid } from './details.js';
 const mat = (c, r = 0.95, x = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...x });
 export function buildLane(root) {
@@ -124,6 +124,6 @@ export function buildLane(root) {
   const spots = { start: [-14.5, 0], dell: [-9.2, 1.4], hinds: [-1.6, -1.6], cecil: [4.2, 1.4], dawn: [9.4, -1.0], winnie2: [13.4, 1.0] };
   reveal.radio(0);
   /* still scenery drawn in few pieces for phones, the wires too (engine/batch.js, 8 December 2026); what moves or is filled in later stays apart; not in test views, so the audits still see each part */
-  if (!/[?&](test|nobatch)\b/.test(location.search)) { g.traverse((o) => { if (o.isMesh && !o.visible) o.userData.noBatch = true; }); batchStill(g, [radio, dog, ripple, bike, ...doors.map((d) => d.hinge), ...CL.cloths], { lines: true }); }
+  batchPlay(g, [radio, dog, ripple, bike, ...doors.map((d) => d.hinge), ...CL.cloths], { lines: true });   /* tests see the same surface pictures players do (engine/surfaces.js; batching dresses them in play) */
   return { group: g, ground, WALLS, spots, reveal, dog, doors, RIP0, RIP1 };
 }
