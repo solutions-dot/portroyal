@@ -60,7 +60,7 @@ export const TASKS = {
    say: the short story line while the thing moves. lines: the card after, what it means. */
 const V = (p, look, fov) => ({ p, look, fov });
 export const LOOKS = {
-  bell: { place: "deck", at: [0.95, -6.0], label: "Ring the bell", title: "The ship's bell", view: V([0.8, 1.6, -5.35], [0, 1.0, -6.45], 36), sound: "bell", say: ["You pull the rope. Ding-ding! Ding-ding!"], lines: ["The bell tells all hands the time."], page: "you" },
+  bell: { place: "deck", at: [0.95, -6.0], label: "Ring the bell", title: "The ship's bell", view: V([0.42, 1.36, -5.25], [0.02, 1.02, -6.45], 26), sound: "bell", say: ["You pull the rope. Ding-ding! Ding-ding!"], lines: ["The bell tells all hands the time."], page: "you" },
   sparrow: { place: "deck", at: [1.5, 5.55], scope: true, label: "Look through the glass", title: "The cutter Sparrow", sound: "glass", say: ["You pull the glass open and find her."], lines: ["A cutter, with one tall mast.", "Her boat is pulling this way, with Mr Wylie in it."], page: "sparrow" },
   haul: { place: "deck", at: [-1.2, 8.2], label: "Take hold of the line", title: "A bite!", view: V([-3.6, 2.5, 12.8], [-1.5, 0.2, 9.4], 50), sound: "line", say: ["The line jerks tight in your hands!"], lines: ["The biggest shark has taken the pork.", "“Let it run,” says Mr Fitton. “Let the fish tire.”"], page: "shark" },
   bundle: { place: "deck", at: [0.4, 6.2], label: "Look", title: "A bundle of papers", view: V([-0.05, 1.55, 4.65], [-0.3, 0.12, 6.25], 44), sound: "paper", say: ["A bundle of papers, tied round with a string."], lines: ["The outside is spoiled. The papers inside are whole."], page: "papers" },

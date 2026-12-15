@@ -130,7 +130,12 @@ export function createLookShot({ scene, camera, fov, setFov, read = null, bars =
     const tv = Math.tan((lensFor(o.view || {}) * Math.PI) / 360) * 1.05, th = tv * (camera.aspect || 1);   /* the half-height and half-width of the shot, a metre out */
     /* in the nearer part of the way, anywhere in the shot; or anywhere in front of the thing, in the middle third of the shot (14 December 2026: Tia
        stood at the foot of Rosa Palmer's monument, over its words, and was beyond the nearer part, so she stayed) */
-    const inShot = (q) => { const t = _a.subVectors(q, p).dot(_d); if (t < 0.15 || t > len - 0.1) return false; const x = Math.abs(_a.dot(_r)), y = Math.abs(_a.dot(_u));
+    /* a close shot (the thing under 2.5 m away): anyone standing beside it, in the shot, is hidden too, not left cut off at the frame's edge with no head
+       (15 December 2026: a sailor stood by the Shark Papers' bell, beside it, not in front of it). The cast a look names is kept, as always. */
+    const close = len < 2.5 && !moving;
+    const inShot = (q) => { const t = _a.subVectors(q, p).dot(_d); const x = Math.abs(_a.dot(_r)), y = Math.abs(_a.dot(_u));
+      if (close && t >= 0.15 && t <= len + 0.8) return y < t * tv && x < t * th;
+      if (t < 0.15 || t > len - 0.1) return false;
       if (t <= Math.min(len * 0.6, len - 0.25)) return y < t * tv && x < t * th; return !moving && y < t * tv / 3 && x < t * th / 3; };
     const bodies = []; scene.traverseVisible((m) => { if (m.userData && m.userData.anim && !keep.has(m)) bodies.push(m); });
     for (const m of bodies) {

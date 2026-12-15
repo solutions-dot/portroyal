@@ -606,3 +606,11 @@ Fixed:
 Seen and fine: the chapter titles (Bog Walk now on the shared `playChapterFade`), the Tube scrape and water scenes, the morning-after talks, the in-story quizzes (kept in the story by the owner's 5 December exception), the order puzzle and the information board, which carries the real Gleaner headline.
 
 Still open: the Helsinki-style review run opens "The water" on its own after "Inside the Tube" has run into it, so the title shows twice in the review only; in play it shows once.
+
+## Shark Papers (15 December 2026)
+
+- 463 story shots, 0 errors, 0 flicker pairs. Place, held-item and layout checks 0 in the deck, quay and court.
+- Fixed: the "Ring the bell" close-up showed the bell through its frame post and cut a sailor off at the edge of the shot. The camera now sits lower and closer, the bell is rounder (32 sides), and the shared close-up rule (`clearFrame` in `engine/lookshot.js`) now hides anyone standing beside the thing in a close shot under 2.5 m, in every game.
+- Fixed: Fitton and Wylie are real people, now listed as real in the check table; their pages already say their words are imagined.
+- Sounds: the court clock ticks (code-made, `clockTicker` in `engine/audio.js`), and the catch film has block and sail sounds (stand-ins).
+- Still open: the plain-surface count, for the surfaces work.
