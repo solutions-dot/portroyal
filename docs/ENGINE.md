@@ -1356,6 +1356,8 @@ Owner: "we need more wall textures for the buildings in our game.. this look is 
 
 `carvel` (14 December 2026) is a ship's side planked flush: strakes about 22 cm wide, caulked seams, butt joints staggered from strake to strake, faint grain and treenail heads. The Shark Papers' hulls use it under their painted bands (`hullMat` in `games/shark-papers/src/ships.js`: vertex colours for the paint, the carvel picture and its normal map for the planks, a little sheen). A hull needs uv: u along the length and v up the side, both in metres divided by 2.4 (one tile).
 
+The kit also draws `facade` (a far building's face: one window to a tile, laid a storey to the tile with `worldUV(geo, 3)`), for skylines seen from a distance (Selassie's `farBlock`). `kitMat(kind, colour, opts)` gives a shared material in any drawn surface that keeps `colour` on average, made once per kind and colour so meshes still merge; use it instead of dividing by `procMean` in a game.
+
 The shared texture kit (`engine/building-tex.js`) also draws three surfaces for vehicle and aircraft interiors (15 December 2026): `vinyl` (an embossed lining), `perforated` (an acoustic ceiling panel) and `drape` (a curtain's folds). Use them with `procMaps(kind)` and `worldUV(geo, tile)`, tinting by `procMean(kind)` so a surface keeps its colour; Air Jamaica's cabin (`dressCabin`) is the example.
 
 

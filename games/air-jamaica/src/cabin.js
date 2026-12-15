@@ -8,7 +8,7 @@
 import * as THREE from "three";
 import { grp, mesh, box, cyl, solid, cv } from "./gfx.js";
 import { drawBird } from "./planes.js";
-import { procMaps, procMean, worldUV } from "../../../engine/building-tex.js";
+import { kitMat, worldUV } from "../../../engine/building-tex.js";
 
 export const CABIN = {
   half: 1.95, // the side walls: 3.9 m across, a little wider than a real A320's 3.7 m, so the aisle can be wider (owner, 25 November 2026: "the cabin needs a bit more space to move")
@@ -282,14 +282,7 @@ export function buildCabin(opts = {}) {
    bulkheads in an embossed vinyl, the ceiling in perforated panels, the curtain in soft folds, from the shared texture kit, each keeping its own
    colour on average. Each plain material gets one textured copy, so the merged cabin still draws one piece per material */
 const DRESS = [[M.wall, "vinyl", 0.45], [M.bin, "vinyl", 0.45], [M.ceiling, "perforated", 0.6], [M.curtain, "drape", 0.9]];
-const dressed = new Map();
-function dressMat(base, kind) {
-  if (dressed.has(base)) return dressed.get(base);
-  const { map, normalMap } = procMaps(kind); if (!map) return base;
-  const m = base.clone(); m.map = map; m.normalMap = normalMap; const k = kind === "vinyl" ? 0.22 : 0.45; m.normalScale = new THREE.Vector2(k, k);
-  const mean = procMean(kind); m.color = base.color.clone(); m.color.r /= mean[0]; m.color.g /= mean[1]; m.color.b /= mean[2];
-  dressed.set(base, m); return m;
-}
+function dressMat(base, kind) { return kitMat(kind, base.color.getHex(), { rough: base.roughness, normal: kind === "vinyl" ? 0.22 : 0.45 }); }   /* the shared helper (engine/building-tex.js) */
 function dressCabin(g) {
   g.traverse((o) => {
     if (!o.isMesh || o.material.map) return;

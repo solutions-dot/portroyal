@@ -188,7 +188,7 @@ export function cityBus(dest = "PALISADOES", route = "SP", reg = "J 4127") {
   for (const s of [-1, 1]) strip(g, CHROME, -X + 0.2, X - 0.2, 0.62, s * (W / 2 + 0.005), [[fa, r + 0.1, 0.5], [ra, r + 0.1, 0.5]]);
   // the roof: rounded edges, a gentle dome at the front
   slab(g, [[-X + 0.02, eave], [X - 0.02, eave], [X - 0.05, eave + 0.22], { q: [X - 0.3, eave + 0.48, X - 1.0, eave + 0.5] }, [-X + 0.7, eave + 0.5], { q: [-X + 0.05, eave + 0.46, -X + 0.02, eave + 0.2] }], W, grey, 0.14);
-  bx(g, DARK, L - 0.3, 0.03, W + 0.03, 0, eave + 0.06, 0); // rain gutters along the eaves
+  for (const s of [-1, 1]) bx(g, DARK, L - 0.3, 0.04, 0.04, 0, eave + 0.06, s * (W / 2 + 0.01)); // rain gutters along the eaves, one each side (it was one sheet across the whole roof)
   // the window band: grey pillars between the windows, glass set just inside them, the entrance on the left at the front
   const bay = (L - 1.3) / 8;
   for (const s of [-1, 1]) {

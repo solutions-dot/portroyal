@@ -390,6 +390,7 @@ export async function dev(A) {
     for (const Q of Object.values(worlds)) {
       const npcs = [...Q.people, ...Q.extras].map((n) => ({
         id: n.id,
+        with: n.with,
         x: n.x,
         z: n.z,
         anim: n.m?.userData.seatAnchor ? "SitIdle" : "Idle",   /* someone on a seat (the bus, the pews) is judged seated, as in Air Jamaica */

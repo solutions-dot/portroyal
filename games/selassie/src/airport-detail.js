@@ -1,5 +1,6 @@
 /* General 1960s airport detail, built as static batches. No claim of an exact
    surveyed terminal plan. Repeated frames and paving add detail cheaply. */
+import { kitMat, worldUV } from "../../../engine/building-tex.js";
 import * as THREE from "three";
 import { terminalDoors, serviceDoor } from "./doors.js";
 import { createSea } from "../../../engine/sea.js";
@@ -151,7 +152,7 @@ export function airportDetail(Q) {
   // Runway behind the apron. White piano-key markings, centre dashes and edge lights.
   /* a flat sheet, not a 3.5 cm box: the box's long thin side faces, seen edge on from the apron, drew as a blue and black line along the
      runway's edge in the arrival film (12 December 2026) */
-  plane(500, 42, solid(0x737a74), 0, 0.0125, -83, g).rotation.x = -Math.PI / 2;
+  { const rw = plane(500, 42, kitMat("faint", 0x737a74, { normal: 0.25 }), 0, 0.0125, -83, g); rw.rotation.x = -Math.PI / 2; rw.geometry = worldUV(rw.geometry, 6); }   /* the runway's concrete, weathered (the plain-surface audit) */
   for (let x = -230; x < 230; x += 22)
     box(8, 0.008, 0.25, CREAM, x, 0.018, -83, g);
   for (const x of [-175, 175])

@@ -639,3 +639,7 @@ Plane motion (owner, 15 December 2026): every plane now moves through `engine/ai
 
 Still open: a passenger's head passes close in front of the camera once in chapter 6 (frame 0491).
 
+
+## Plain surfaces, game by game (from 15 December 2026)
+
+- **Selassie:** 432 faults to 0. The far skyline blocks behind the bus ride and the road (`farBlock`) now show rows of windows from a new shared surface (`facade`), with a weathered cap; Kingston across the harbour reads as buildings. The bus's "rain gutters" were one dark sheet over the whole roof; they are two strips now. The runway is weathered concrete. The far town's rows are spaced so no two blocks cut into each other, and the two children playing chase are marked as a pair placed together.
