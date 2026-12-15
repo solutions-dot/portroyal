@@ -825,7 +825,7 @@ function quay() {
   };
   /* "A Navy ship lies at her moorings": the look opens on her signal running up, then cuts back to the whole ship (review, 15 December 2026: every
      line showed only her mast tops) */
-  Q.lookCuts = { abergavenny: [{ line: 1, p: [-11.4, 1.7, -1.3], look: [ab.position.x, ab.position.y + 4, ab.position.z], fov: 17, push: 0.04 }] };
+  Q.lookCuts = { abergavenny: [{ line: 1, p: [-11.4, 1.25, -1.6], look: [ab.position.x, ab.position.y + 4, ab.position.z], fov: 17, push: 0.04 }] };
   /* a sheer hulk further up the harbour, and small craft: a wherry under way and a boat at the steps */
   const hulk = far(S.sheerHulk());
   hulk.position.set(120, SEA + 4.2, -130);
