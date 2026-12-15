@@ -26,6 +26,7 @@ import { AU } from './audio.js';   /* every game draws through draw(): the camer
 import { contactShadows } from './contact.js';
 import { givesLight } from './lightkind.js';
 import './hands.js';   /* every body's skin learns where its nails, palms and finger creases are (drawn by addSkin below) */
+import './hair-edge.js';   /* every head of hair learns where it ends (the hairline, drawn by addHair below) */
 
 const Q = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams();
 export const SKY_SHARE = 0.6;
@@ -251,17 +252,24 @@ const HAIRSHINE = !Q.has('nohairshine') && !OLD;
    science papers measure: low luster from poor fibre alignment), p1/e1 the white shine and how tight, p2/e2 the warm shine in the hair's own colour,
    sky the soft shine from the sky, edge the soft outline, glint the small sparks of light on coils, lump how much the locks and clumps show (combed,
    oiled hair lies smooth). "soft" is a body no recipe names. Judged by eye on Kofi, Abba, Mr Sangster, a woman with an afro and a girl with puffs
-   (15 December 2026): a stronger white shine read as grey hair on black hair, and brighter glints as silver specks. */
+   (15 December 2026): a stronger white shine read as grey hair on black hair, and brighter glints as silver specks. Then the afros, puffs and plaits
+   (the owner: "the afros and other recent styles"): own 1 lights the tops of the coils and their glints in the hair's own warm colour, not a grey that
+   turned dark brown hair grey; fuzz how wide the broken outline is (the very edge of the hair, seen nearly side on, is left out in small fixed spots, so
+   an afro or a puff has the soft outline of coils, not the hard rim of a shell, and the flat faces of a puff do not show); cut how much of the hairline
+   is broken up (engine/hair-edge.js finds where the shell ends), spot how big those spots are (coils: a few millimetres, as a coil is); tex how strongly
+   the light and dark of the hair shows (at full strength coiled black hair read grey and speckled, like a screen with no picture, so coils mostly darken).
+   The outline and hairline only up close, where the spots are a pixel or more. */
 const HAIRP = {
-  soft:     { j: 0.5,  p1: 0.12, e1: 90,  p2: 1.2,  e2: 18, sky: 0.018, edge: 0.45, glint: 0,    lump: 1 },
-  coil:     { j: 1.4,  p1: 0.03, e1: 40,  p2: 0.5,  e2: 7,  sky: 0.008, edge: 0.6,  glint: 0.05, lump: 1 },
-  straight: { j: 0.3,  p1: 0.12, e1: 100, p2: 1.2,  e2: 20, sky: 0.02,  edge: 0.4,  glint: 0,    lump: 0.8 },
-  slick:    { j: 0.12, p1: 0.09, e1: 70,  p2: 0.9,  e2: 20, sky: 0.012, edge: 0.2,  glint: 0,    lump: 0.35 } };
+  soft:     { j: 0.5,  p1: 0.12, e1: 90,  p2: 1.2,  e2: 18, sky: 0.018, edge: 0.45, glint: 0,    lump: 1,    own: 0, fuzz: 0.15, cut: 0.5, tex: 1,    spot: 1 },
+  coil:     { j: 1.4,  p1: 0.03, e1: 40,  p2: 0.5,  e2: 7,  sky: 0.008, edge: 0.3,  glint: 0.05, lump: 1,    own: 1, fuzz: 0.6,  cut: 0.5, tex: 0.45, spot: 2.4 },
+  straight: { j: 0.3,  p1: 0.12, e1: 100, p2: 1.2,  e2: 20, sky: 0.02,  edge: 0.4,  glint: 0,    lump: 0.8,  own: 0, fuzz: 0.15, cut: 0.5, tex: 1,    spot: 1 },
+  slick:    { j: 0.12, p1: 0.09, e1: 70,  p2: 0.9,  e2: 20, sky: 0.012, edge: 0.2,  glint: 0,    lump: 0.35, own: 0, fuzz: 0.06, cut: 0.3, tex: 1,    spot: 1 } };
+const HAIREDGE = !Q.has('nohairedge') && !OLD;
 const f2 = (x) => (+x).toFixed(4);
 function addHair(shader, kind) {
   const H = HAIRP[kind] || HAIRP.soft;
   if (Q.has('hairview')) { const c = { coil: '1.0, 0.2, 0.2', straight: '0.2, 1.0, 0.2', slick: '0.2, 0.4, 1.0' }[kind] || '1.0, 1.0, 1.0'; shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n\tdiffuseColor.rgb = vec3(' + c + ');      /* ?hairview: coil red, straight green, slick blue, unknown white */'); }
-  shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vClothPos;\nvarying vec3 vHairT;').replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvClothPos = position;')
+  shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vClothPos;\nvarying vec3 vHairT;\nattribute float hairRim;\nvarying float vHairRim;').replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvClothPos = position; vHairRim = hairRim;')
     .replace('#include <skinnormal_vertex>', `#include <skinnormal_vertex>
 	{ vec3 hT = normalize(vec3(0.0, -0.65, -0.76));      /* hair lies down and back over the head (a body faces +z): front to back on top, downward at the sides, carried with the head as it turns */
 	  #ifdef USE_SKINNING
@@ -277,23 +285,27 @@ function addHair(shader, kind) {
 	  #if NUM_DIR_LIGHTS > 0
 	  for (int i = 0; i < NUM_DIR_LIGHTS; i++) { vec3 hL = directionalLights[i].direction, hH = normalize(hL + hV); float hN = smoothstep(-0.1, 0.4, dot(normal, hL));
 	    float t1 = dot(hT1, hH), t2 = dot(hT2, hH);
-	    reflectedLight.directSpecular += directionalLights[i].color * hN * hBreak * (vec3(${f2(H.p1)}) * pow(sqrt(max(0.0, 1.0 - t1 * t1)), ${f2(H.e1)}) + diffuseColor.rgb * ${f2(H.p2)} * pow(sqrt(max(0.0, 1.0 - t2 * t2)), ${f2(H.e2)}) + vec3(${f2(H.glint)}) * hGlint * pow(max(0.0, dot(normal, hH)), 24.0)); }
+	    reflectedLight.directSpecular += directionalLights[i].color * hN * hBreak * (vec3(${f2(H.p1)}) * pow(sqrt(max(0.0, 1.0 - t1 * t1)), ${f2(H.e1)}) + diffuseColor.rgb * ${f2(H.p2)} * pow(sqrt(max(0.0, 1.0 - t2 * t2)), ${f2(H.e2)}) + vec3(${f2(H.glint)}) * mix(vec3(1.0), min(diffuseColor.rgb * 8.0, vec3(1.0)), ${f2(H.own)}) * hGlint * pow(max(0.0, dot(normal, hH)), 24.0)); }
 	  #endif
 	  { vec3 hL = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz), hH = normalize(hL + hV); float t1 = dot(hT1, hH);      /* the sky's own soft shine on the top of the head */
 	    vec3 hIrr = reflectedLight.indirectDiffuse / max(diffuseColor.rgb, vec3(0.04));
 	    reflectedLight.indirectSpecular += hIrr * ${f2(H.sky)} * hBreak * pow(sqrt(max(0.0, 1.0 - t1 * t1)), 30.0) * smoothstep(0.0, 0.5, dot(normal, hL)); }
 	  float hEdge = pow(1.0 - clamp(dot(normal, hV), 0.0, 1.0), 3.0);      /* a soft edge: at the outline the hair thins and the light comes through it, so it is not a hard cap */
 	  reflectedLight.indirectDiffuse += (reflectedLight.indirectDiffuse + reflectedLight.directDiffuse) * hEdge * ${f2(H.edge)} * mix(0.5, 1.0, hFine); }`);
-  shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\n' + CLOTH_GLSL + '\nvarying vec3 vHairT;')
+  shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\n' + CLOTH_GLSL + '\nvarying vec3 vHairT;\nvarying float vHairRim;')
     .replace('#include <color_fragment>', `#include <color_fragment>
 	float cFw = length(fwidth(vClothPos));
 	vec3 hP = vClothPos * vec3(1.0, 0.5, 1.0);      /* strands run down the head: the pattern is longer that way */
 	float hFine = mix(0.5, cNoise(hP / 0.0035), 1.0 - smoothstep(0.0012, 0.003, cFw));      /* curls and strands, only where they are a few pixels across */
 	float hClump = cNoise(vClothPos * vec3(1.0, 0.38, 1.0) / 0.0075) * 0.65 + cNoise(vClothPos / 0.022) * 0.35;      /* locks and the lie of the hair: these still show at talking distance */
 	float hMix = 0.5 + (hFine * 0.34 + hClump * 0.66 - 0.5) * ${f2(H.lump)}, hShow = 1.0 - smoothstep(0.008, 0.02, cFw);
-	diffuseColor.rgb *= 1.0 + 1.5 * (hMix - 0.5) * hShow;
-	diffuseColor.rgb += vec3(0.07, 0.065, 0.06) * smoothstep(0.52, 0.8, hMix) * hShow;      /* the tops of the locks catch a little light, so black hair is not one flat black */`)
+	diffuseColor.rgb *= 1.0 + 1.5 * ${f2(H.tex)} * (hMix - 0.5 - 0.25 * (1.0 - ${f2(H.tex)})) * hShow;
+	diffuseColor.rgb += mix(vec3(0.07, 0.065, 0.06), diffuseColor.rgb * 0.9 + vec3(0.012, 0.007, 0.003), ${f2(H.own)}) * smoothstep(0.52, 0.8, hMix) * hShow;      /* the tops of the locks catch a little light, so black hair is not one flat black (coils: in their own warm colour) */`)
     .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+	${HAIREDGE ? `{ float hNear = 1.0 - smoothstep(${f2(0.0012 * H.spot)}, ${f2(0.0035 * H.spot)}, cFw), hNV = abs(dot(normal, normalize(vViewPosition)));      /* up close only: further off the spots would be smaller than a pixel and shimmer */
+	  float hSpot = cNoise(vClothPos / ${f2(0.0011 * H.spot)}) * 0.6 + cNoise(vClothPos / ${f2(0.0031 * H.spot)}) * 0.4;      /* fixed to the body, so the spots do not crawl as it moves */
+	  float hRimV = 1.0 - smoothstep(0.0, ${f2(H.fuzz)}, hNV), hOut = hRimV * hRimV * 1.1 + vHairRim * ${f2(H.cut)};      /* squared: thick at the very edge, thinning inward */
+	  if (hNear > 0.0 && hSpot < hOut * hNear * 0.72) discard; }` : ''}
 	{ float hAmp = (1.0 - smoothstep(0.0012, 0.003, cFw)) * 0.0009, hAmp2 = (1.0 - smoothstep(0.004, 0.01, cFw)) * 0.0022;
 	  if (hAmp + hAmp2 > 0.0) normal = cBump(-vViewPosition, normal, (hAmp * hFine + hAmp2 * hClump) * ${f2(H.lump)}); }`);
 }

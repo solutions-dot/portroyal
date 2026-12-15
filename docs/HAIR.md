@@ -25,6 +25,14 @@ node tools/people/hair-kinds.mjs
 
 The numbers for each kind are in `HAIRP` in `engine/look.js`. They were judged by eye on 15 December 2026, on Kofi, Abba, Mr Sangster, a woman with an afro (`ss_worker`) and a girl with puffs (`girl`). A stronger white shine read as grey hair on black hair, and brighter glints read as silver specks.
 
+**Afros, puffs and other coiled styles** (tuned on 15 December 2026 at the owner's word, "the afros and other recent styles"; looked at on `aj_crew2`, `aj_crew5`, `rh_warden`, `wr_asha18`, `wr_girl18`, `woman2025`, Kofi and Mr Sangster, against the original look):
+- the tops of the coils and their glints take the hair's own warm colour, and the light and dark texture is soft and mostly darkens, so black hair stays black (at full strength it read grey and speckled);
+- **a fuzzy outline:** at the very edge, seen side on, small fixed spots of the hair (a few millimetres, the size of coils) are left out, so an afro or a puff has a soft outline instead of a hard shell, and a puff's flat faces show less;
+- **a soft hairline:** `engine/hair-edge.js` finds where each hair shell ends (forehead, temples, ears, nape) as the body loads, and the same spots thin the hair there over 2 to 4 cm, so a little skin shows through, as with a real hairline. Wider read as a pale band on the brow.
+Both only up close, where a spot is a pixel or more, and with no see-through drawing, so nothing flickers. `?nohairedge` turns them off.
+
+**What the shader cannot change** is the shape. The 2018 afros (`rh_archivist`, `rh_warden`, `ss_worker`, `wr_asha18`, `wr_woman18`, hair volume 0.3) are short natural styles, and only Air Jamaica's `aj_crew2` (0.75) and `aj_crew5` (0.55) are bigger. A fuller afro needs a builder change and a rebuild. `aj_crew5`'s hair colour in its recipe is a grey-brown (62, 58, 52), so it still reads a little grey: check it is meant to be.
+
 Things to know:
 - **On phones, hair is joined into the clothes** to save a draw call (`engine/joinbody.js`, `HAIR_APART_NOW`), so a phone draws it plainly, under the clothes' material. On computers it keeps its own material and gets everything above.
 - **Review sheets count as phones** because their cells are small. Pass `nojoin=1`, or the hair change will not show:
@@ -34,7 +42,7 @@ node tools/review/people-sheet.mjs sangster sangster1967,ss_worker,girl out.png 
 ```
 
 - Debug flags:
-  - `?nohairshine` turns the shine off.
+  - `?nohairshine` turns the shine off; `?nohairedge` the fuzzy outline and the soft hairline.
   - `?hairview` paints hair by kind: coil red, straight green, slick blue, unknown white.
   - `?oldlook` turns off every part of the 15 December trial at once.
 
