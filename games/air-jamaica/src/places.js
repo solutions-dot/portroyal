@@ -13,6 +13,7 @@ import { buildCabin, CABIN, DISHES, lidPlace, buildMagazine, magazineAt } from "
 import { AU, noiseHit } from "../../../engine/audio.js";
 import { reachTo, relaxHand, palmTo, steadyBones } from "../../../engine/grip.js";
 import { jetExhaust } from "../../../engine/exhaust.js";
+import { flight, keyPath, gear } from "../../../engine/aircraft.js";
 /* a soft dark patch on the ground under something, so it sits on the ground and does not seem to hover; follow(o) keeps it under a moving thing */
 function groundShadow(Q, w, d, x, z, ry = 0, alpha = 0.55) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: P.shadowTexture(), transparent: true, depthWrite: false, opacity: alpha, polygonOffset: true, polygonOffsetFactor: -1 }));
@@ -168,24 +169,20 @@ function scene(Q, { deck = false, later = false } = {}) {
      (a constant push, not an ease that slows her at each key), 45 m/s after 4 s. The nose rises about her main wheels from 36.8 s to 38 s, the wheels
      leave the runway at 38 s, and she climbs and keeps accelerating. The captions follow (content.js: the nose at 37 s, "falls away below" at 41 s,
      when she is 14 m up). */
-  const RUN = { t0: 34, lift: 4, rot: 2.8, accel: 11.25, x0: -34, z: -83, climb: 2.2, pitch0: 0.14, pitch1: 0.2 };
-  const mainX = S.gear.mainX;   /* the main wheels are this far along the body from its origin: the nose comes up about them */
-  const run = (t) => {
+  const RUN = { t0: 34, lift: 4, accel: 11.25, x0: -34, z: -83, climb: 2.2 };
+  /* her way only: the taxi keys (engine/aircraft.js keyPath: she keeps rolling through each corner, nose along her way), then the run and the climb.
+     The pitch, the rotation about her main wheels from 36 s, the lift-off at 38 s, the climb attitude, the bank and the gear (the wheels roll, the nose
+     wheel steers round the taxiway corners) all come from engine/aircraft.js flight(), as in every game with a plane (owner, 15 December 2026). */
+  const taxi = keyPath(KEYS);
+  const wayAt = (t) => {
+    if (t < RUN.t0) return taxi(t);
     const tr = t - RUN.t0, ground = Math.min(tr, RUN.lift), d = Math.max(0, tr - RUN.lift);
-    let x = RUN.x0 + 0.5 * RUN.accel * ground * ground, y = 0, pitch = 0;
-    const rot = smooth(Math.max(0, Math.min(1, (tr - RUN.rot) / (RUN.lift - RUN.rot))));
-    pitch = RUN.pitch0 * rot + (RUN.pitch1 - RUN.pitch0) * smooth(Math.min(1, d / 4));
-    y = -mainX * Math.sin(pitch);   /* the origin sits above the wheels the nose turns about */
-    if (d > 0) { x += RUN.accel * RUN.lift * d + 1.5 * d * d; y += RUN.climb * Math.pow(d, 1.7); }
-    return [x, RUN.z, 0, y, pitch];
+    let x = RUN.x0 + 0.5 * RUN.accel * ground * ground, h = 0;
+    if (d > 0) { x += RUN.accel * RUN.lift * d + 1.5 * d * d; h = RUN.climb * Math.pow(d, 1.7); }
+    return [x, h, RUN.z, 0];
   };
-  const jetAt = (t) => {
-    if (t >= RUN.t0) return run(t);
-    let i = 0;
-    while (i < KEYS.length - 2 && t > KEYS[i + 1][0]) i++;
-    const a = KEYS[i], b = KEYS[i + 1], k = smooth(Math.max(0, Math.min(1, (t - a[0]) / (b[0] - a[0]))));
-    return a.slice(1).map((v, j) => v + (b[j + 1] - v) * k);
-  };
+  const FL = flight(wayAt, { t0: 0, t1: 70, mainX: S.gear.mainX, base: S.gear.noseX - S.gear.mainX, rotate: 2, climbPitch: 0.2 });
+  const jetAt = (t) => { const P = FL.at(t); return [P.x, P.z, P.yaw, P.y, P.pitch, P]; };
   /* the sun sinks toward the west behind the jet as she rolls: low, warm, and in the camera's eye along the runway, so she is lit from behind as she lifts off */
   const warm = gradeLight(Q, { top: 0x3a6fb5, hor: 0xffb066, fog: [0xf2c89a], sun: [0xffa550, 2.7, -70, 14, -25], hemi: [0xffe0c0, 0xa08a7c, 2.9] }, (t) => 0.35 + 0.65 * ease01(t / 38));
   Q.films.takeoff = (t) => {
@@ -193,9 +190,10 @@ function scene(Q, { deck = false, later = false } = {}) {
     /* "The families wave." (the caption at 6.1 s): the families along the gallery rail wave then, together, not at random (engine/ambient.js life.cue). The crew
        are aboard by now, so they do not wave from the apron line (owner, 30 November 2026). */
     if (t < 0) Q.waved = false; else if (t >= 6.1 && !Q.waved && Q.life) { Q.waved = true; for (const n of Q.extras) if (n.line || Q.id === "gallery") Q.life.cue(n, "Wave"); }
-    const [x, z, yaw, y, pitch] = t < 0 ? [APRON.plane.x, APRON.plane.z, Math.PI, 0, 0] : jetAt(t);
+    const [x, z, yaw, y, pitch, FP] = t < 0 ? [APRON.plane.x, APRON.plane.z, Math.PI, 0, 0, null] : jetAt(t);
     jet.position.set(x, y, z);
-    jet.rotation.set(0, yaw, pitch, "YXZ");
+    jet.rotation.set(FP ? FP.roll : 0, yaw, pitch, "YXZ");
+    if (FP) { gear(jet).drive(FP); if (shut) gear(shut).drive(FP); }
     if (shut) { const closed = t >= 5.5; if (closed && !shut.parent) Q.group.add(shut); if (!closed && shut.parent) shut.parent.remove(shut); shut.position.copy(jet.position); shut.rotation.copy(jet.rotation); shut.visible = closed; jet.visible = !closed; }
     for (const sh of [...shadows, ...wheelShadows]) sh.visible = t < 0 || y < 1.0;
     if (t >= 0) { shadows[0].position.set(x, 0.02, z); shadows[0].rotation.z = yaw; shadows[0].scale.setScalar(Math.max(0.05, 1 - y / 14)); wheelShadows.forEach((w) => (w.visible = false)); }
@@ -239,13 +237,17 @@ function scene(Q, { deck = false, later = false } = {}) {
     const [x, z, , y] = jetAt(t), d = Math.hypot(cam.x - x, cam.z - z, cam.y - y);
     return thrustAt(t) * Math.max(0.2, 1 - d / 650);
   };
-  Q.jetPose = (x, z, yaw, y, pitch) => {   /* for a place's own camera scene: put the jet and its shadow somewhere */
+  Q.jetPose = (x, z, yaw, y, pitch, FP) => {   /* for a place's own camera scene: put the jet and its shadow somewhere (FP: an engine/aircraft.js pose, for the bank and the gear) */
     jet.position.set(x, y, z);
-    jet.rotation.set(0, yaw, pitch, "YXZ");
+    jet.rotation.set(FP ? FP.roll : 0, yaw, pitch, "YXZ");
+    if (FP) gear(jet).drive(FP);
     shadows[0].visible = y < 14; shadows[0].position.set(x, 0.02, z); shadows[0].rotation.z = yaw; shadows[0].scale.setScalar(Math.max(0.05, 1 - y / 14));
     wheelShadows.forEach((w) => (w.visible = false));
   };
-  Q.jetKeys = (KEYS) => (t) => { let i = 0; while (i < KEYS.length - 2 && t > KEYS[i + 1][0]) i++; const a = KEYS[i], b = KEYS[i + 1], k = smooth(Math.max(0, Math.min(1, (t - a[0]) / (b[0] - a[0])))); return a.slice(1).map((v, j) => v + (b[j + 1] - v) * k); };
+  Q.jetKeys = (KEYS, o = {}) => {   /* a film's keys [t, x, z, yaw, height] made into her flight (engine/aircraft.js): the pitch, the flare, the touchdown, the bank, the gear */
+    const FL = flight(keyPath(KEYS), { t0: KEYS[0][0], t1: KEYS[KEYS.length - 1][0], mainX: S.gear.mainX, base: S.gear.noseX - S.gear.mainX, ...o });
+    return (t) => { const P = FL.at(t); return [P.x, P.z, P.yaw, P.y, P.pitch, P]; };
+  };
   return { jet, steps };
 }
 
@@ -898,7 +900,7 @@ function arrival() {
     [19, 160, -83, Math.PI, 0, 0], [27, -30, -83, Math.PI, 0, 0], [30, -44, -79, Math.PI * 1.25, 0, 0], [33, -46, -62, Math.PI * 1.5, 0, 0],
     [40, -46, -28, Math.PI * 1.5, 0, 0], [44, -40, -14, Math.PI * 1.75, 0, 0], [48, -26, -8, Math.PI * 2, 0, 0], [55, 8, -8, Math.PI * 2, 0, 0], [70, 8, -8, Math.PI * 2, 0, 0],
   ]);
-  Q.films.lastlanding = (t) => { const [x, z, yaw, y, pitch] = t < 0 ? [8, -8, Math.PI * 2, 0, 0] : pose(t); Q.jetPose(x, z, yaw, y, pitch); };
+  Q.films.lastlanding = (t) => { const [x, z, yaw, y, pitch, FP] = t < 0 ? [8, -8, Math.PI * 2, 0, 0, null] : pose(t); Q.jetPose(x, z, yaw, y, pitch, FP); };
   Q.films.lastlanding(-1);
   /* her engines: a landing's roar, reverse thrust on the runway, then the quiet taxi (engine/audio.js jetEngines); louder the nearer the camera */
   Q.jetLevel = (t, cam) => {

@@ -21,6 +21,7 @@ import { sharedVoice } from "../../../engine/filmvoice.js";
 import { AU, chan, setG, propEngines } from "../../../engine/audio.js";
 import { sfx } from "../../../engine/sfx.js"; /* the kit's recorded sounds (engine/sfx.js) */
 import { $ } from "./ui.js";
+import { flight, place as placePlane, gear } from "../../../engine/aircraft.js";
 const clamp01 = (t) => Math.max(0, Math.min(1, t));
 const mix = (a, b, t) => a + (b - a) * clamp01(t);
 const smooth = (t) => {
@@ -84,6 +85,13 @@ function sAt(t) {
   const u = clamp01((t - 15) / 15);
   return ROLL + (LEN - ROLL) * (u * (2 - u));
 }
+/* her way: down a shallow slope to the runway until 10 s, then along the roll-out and the taxi path (heights of her main wheels above the ground) */
+function wayIn(t) {
+  if (t < 10) { const u = t / 10; return [mix(420, 120, u), 16 * (1 - u) ** 1.4, RUNWAY, Math.PI]; }
+  const a = along(sAt(t));
+  return [a.x, 0, a.z, a.h];
+}
+const FLIGHT = flight(wayIn, { t0: 0, t1: END, mainX: 0.3, base: 12.3 });   /* the DC-6's main wheels 0.3 m ahead of her origin, the nose wheel 12.6 m (aircraft.js) */
 /* camera shots: [from, to, position(t), look-at(t)]; positions are clear of the aircraft, the steps and the crowd */
 export function shots(P) {
   const plane = P.plane;
@@ -176,16 +184,11 @@ export function createDirector({ camera, place, finish, read, fast = false }) {
     { const sunny = t > 44.5 && t < 88; if (sunny !== !!D.sunny) { D.sunny = sunny; lightBeat(sunny ? 'sunbreak' : null, 5); } }   /* as the door opens the light warms and brightens, and stays so until the film goes back to the family (engine/look.js, "drama"; owner, 28 November 2026) */
     const Q = place(),
       p = Q.props.plane;
-    if (t < 10) {
-      // the approach: down a shallow slope to the runway, nose a little up at the end
-      const u = t / 10;
-      p.position.set(mix(420, 120, u), 16 * (1 - u) ** 1.4, RUNWAY);
-      p.rotation.set(0, Math.PI, mix(0.02, 0.06, u));
-    } else {
-      const a = along(sAt(t));
-      p.position.set(a.x, 0, a.z);
-      p.rotation.set(0, a.h, t < 11 ? mix(0.06, 0, t - 10) : 0);
-    }
+    /* her way in (wayIn below); the pitch, the flare and touchdown at 10 s, the nose coming down, the bank, the rolling wheels and the steering
+       nose wheel round the two taxiway turns come from engine/aircraft.js, as for every plane in every game (owner, 15 December 2026) */
+    const FP = FLIGHT.at(t);
+    placePlane(p, FP);
+    gear(p).drive(FP);
     const spin = t < 34 ? 32 : Math.max(0, 32 * (1 - (t - 34) / 8));
     for (const prop of p.userData.props) prop.rotation.x += dt * spin;
     // the steps roll in from the east and stop at the door; then the door swings open

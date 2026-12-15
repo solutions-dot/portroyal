@@ -1,5 +1,5 @@
 /* Development-only checks use the real scene and gameplay handlers. */
-import { Color } from "three";
+import { Color, Vector3 } from "three";
 import { checkAll, CHECKS } from "../../../engine/checks.js";
 import { auditReveals } from "../../../engine/audit-reveal.js";
 import { auditProps } from "../../../engine/audit-props.js";
@@ -207,6 +207,15 @@ export async function dev(A) {
       S.view = { pos: [25, 6, 12], look: [-4, 4, 34] };
     else if (shot === "adina")
       S.view = { pos: [-3, 1.45, 2.6], look: [-3, 1.35, 0] };
+    if (shot === "arrive") {
+      /* ?shot=arrive&at=<seconds>&near=<0|1>: the arrival posed at that second, seen from beside the aircraft (near: close on the nose wheel), to check her
+         landing, her pitch and bank and the gear (engine/aircraft.js) */
+      A.DIR.start(); A.DIR.fast = false;
+      const T = Number(q.get("at") || 12); for (let t = 0; t <= T; t += 0.1) A.DIR.pose(Math.min(t, T), 0.1);
+      A.DIR.on = false; $("cineControls").hidden = true; document.body.classList.remove("cine"); $("sub").textContent = "";
+      const p = world().props.plane, w = (x, y, z) => p.localToWorld(new Vector3(x, y, z)).toArray();
+      S.view = q.get("near") === "1" ? { pos: w(15.5, 1.1, -5.5), look: w(12.6, 0.6, 0) } : { pos: [p.position.x + 10, Math.max(2, p.position.y + 1.6), p.position.z + 34], look: [p.position.x, p.position.y + 2.5, p.position.z] };
+    }
     if (["emperor", "poster", "face", "salute", "plane"].includes(shot)) {
       // the arrival as the cinematic shows it at the salute: aircraft at the stand, steps at the door, the welcome around them
       A.DIR.start();

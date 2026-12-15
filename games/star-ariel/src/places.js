@@ -15,6 +15,7 @@ import * as W from "./world.js";
 import { TASKS } from "./steps.js";
 import { SIGNALS, CHAPTERS, chapterOf } from "./content.js";
 import { tudor, spinProps, TUDOR } from "./tudor.js";
+import { airRide } from "../../../engine/aircraft.js";
 import { createSea } from "../../../engine/sea.js";
 import { groundTex } from "../../../engine/ground.js";
 import { LAND } from "./chart-land.js";
@@ -829,12 +830,16 @@ function skyPlace(id, low) {
     spinProps(plane, t, 1);
     if (!low) {
       /* the flight: she flies away from us over the sea, high up, steady and small */
-      plane.position.set(-40 + t * 7, 0, 0);
-      plane.rotation.set(0, 0, Math.sin(t * 0.4) * 0.015);
+      /* in cruise her nose sits a little above her way, and she rides the air gently: a slow heave and small pitch and roll (engine/aircraft.js
+         airRide, shared by every plane in the air in every game) */
+      const R = airRide(t, 1);
+      plane.position.set(-40 + t * 7, R.heave, 0);
+      plane.rotation.set(R.roll, 0, 0.03 + R.pitch, "YXZ");
     } else {
-      /* the search: a search aircraft flies a straight line over empty water, low and slow */
-      plane.position.set(-60 + t * 3, 45, 0);
-      plane.rotation.set(0, 0, 0.03);
+      /* the search: a search aircraft flies a straight line over empty water, low and slow; low down the air is a little rougher */
+      const R = airRide(t, 2, 1.4);
+      plane.position.set(-60 + t * 3, 45 + R.heave, 0);
+      plane.rotation.set(R.roll, 0, 0.05 + R.pitch, "YXZ");
     }
   };
   /* her four engines, 0 to 1 (engine/audio.js propEngines; the director calls it every frame): louder the nearer the camera is to her, and silent when she is not there */

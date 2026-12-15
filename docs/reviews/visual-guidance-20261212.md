@@ -628,5 +628,7 @@ Fixed:
 
 Checks: held and layout 0 in all eight places; the place audit reports only plain, untextured surfaces (66, the jets' skins and the taxiway), left for the surfaces work.
 
-Still open: the plane's wheels do not roll and the nose wheel does not steer (being added as a shared engine module for every game with a plane); a passenger's head passes close in front of the camera once in chapter 6 (frame 0491).
+Plane motion (owner, 15 December 2026): every plane now moves through `engine/aircraft.js`: the wheels roll, the nose wheel steers into taxiway turns, she rotates about her main wheels before lift-off, flares and touches down on her main wheels, lowers her nose, and banks in turns. The taxi keys no longer stop her at each corner. Checked by eye in Air Jamaica's first flight and last landing and Selassie's DC-6 arrival.
+
+Still open: a passenger's head passes close in front of the camera once in chapter 6 (frame 0491).
 

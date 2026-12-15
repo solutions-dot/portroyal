@@ -8,6 +8,7 @@
 import * as THREE from "three";
 import { grp, mesh, box, cyl, solid, cv } from "./gfx.js";
 import { finishSurfaces } from "../../../engine/surfaces.js";
+import { gear, pivot, splitWheels, hubMaterial } from "../../../engine/aircraft.js";
 
 export const ORANGE = 0xe86a1c, RED = 0xc8321e, YELLOW = 0xf3b61f, PINK = 0xd8467a, WHITE = 0xf1efe8;
 /* painted metal is smooth: every material here is the plane's own and marked noGrain, and makeJet marks the whole plane noSurface, so the engine's
@@ -445,10 +446,17 @@ function finPaint(S) {
 function decal(w, h, tex) {
   return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
 }
+/* a wheel: tyre, rim and hub in one group on its axle (across the plane, along z), so it can roll. The rim's faces carry a painted
+   ring of holes and bolts, so a turn of the wheel can be seen; it is one shared picture, not more pieces to draw (review, 15 December 2026: the owner
+   asked whether the wheels turn). makeJet registers them with engine/aircraft.js, which rolls them and steers the nose gear. */
+let _hubMat = null;
+const hubMat = () => _hubMat || (_hubMat = hubMaterial(M.metal));   /* the shared hub face (engine/aircraft.js) */
 function wheel(r, w, parent, x, y, z) {
-  const t = cyl(r, r, w, M.tyre, x, y, z, parent, 18); t.rotation.x = Math.PI / 2;
-  const rim = cyl(r * 0.62, r * 0.62, w + 0.015, M.metal, x, y, z, parent, 14); rim.rotation.x = Math.PI / 2;
-  const hub = cyl(r * 0.22, r * 0.22, w + 0.04, M.steel, x, y, z, parent, 8); hub.rotation.x = Math.PI / 2;
+  const g = grp(parent, x, y, z);
+  const t = cyl(r, r, w, M.tyre, 0, 0, 0, g, 18); t.rotation.x = Math.PI / 2;
+  const rim = cyl(r * 0.62, r * 0.62, w + 0.015, hubMat(), 0, 0, 0, g, 14); rim.rotation.x = Math.PI / 2;
+  const hub = cyl(r * 0.22, r * 0.22, w + 0.04, M.steel, 0, 0, 0, g, 8); hub.rotation.x = Math.PI / 2;
+  (parent.userData.wheels ||= []).push({ g, r });   /* registered with engine/aircraft.js gear() by makeJet */
   return t;
 }
 /* a turbofan pod: nacelle, a bright intake lip, the dark intake with the fan face and its spinner, a tail pipe and a cone */
@@ -608,6 +616,20 @@ function jetFromModel(S, opts, MODEL) {
     if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals();
   });
   g.add(P);
+  /* the model's tyres are one joined mesh: cut it into its wheels so each rolls, and gather the nose wheels into a steering pivot at the nose
+     strut (engine/aircraft.js; owner, 15 December 2026: "does the front wheel on the plane turn?") */
+  {
+    g.updateMatrixWorld(true);
+    const tyres = []; P.traverse((o) => { if (o.isMesh && o.material === M.tyre) tyres.push(o); });
+    const wheels = tyres.flatMap((o) => splitWheels(o));
+    g.updateMatrixWorld(true);
+    const mid = (S.gear.noseX + S.gear.mainX) / 2, at = (o) => g.worldToLocal(o.getWorldPosition(new THREE.Vector3()));
+    const nose = wheels.filter((o) => at(o).x > mid);
+    const nx = nose.length ? nose.reduce((a, o) => a + at(o).x, 0) / nose.length : S.gear.noseX;
+    const ng = nose.length ? pivot(g, nose, nx, 0) : null;
+    for (const o of wheels) if (!nose.includes(o)) g.attach(o);   /* every wheel turns about an axle across the plane's own frame */
+    gear(g, { nose: ng, wheels: wheels.map((o) => ({ objs: [o], r: o.userData.radius || S.gear.wheel })) });
+  }
   /* where the skin is on each side at a height: a ray in from outside onto the model's body */
   const ray = new THREE.Raycaster(), hitMat = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
   const probe = body.map((o) => { const m = new THREE.Mesh(o.geometry, hitMat); m.matrix.copy(o.matrixWorld); m.matrixWorld.copy(o.matrixWorld); m.matrixAutoUpdate = false; return m; });
@@ -889,6 +911,8 @@ export function makeJet(S, opts = {}) {
     for (const [dx, dz] of ws) wheel(G.wheel, 0.3, mg, dx, G.wheel, dz);
     box(2.0, 0.04, 0.9, M.grey, -0.2, wg.y - 0.18, s * -0.1, mg);
   }
+  { const ws = []; g.traverse((o) => { if (o.userData.wheels) ws.push(...o.userData.wheels); });
+    gear(g, { nose: ng, wheels: ws.map((w) => ({ objs: [w.g], r: w.r })) }); }   /* the wheels roll and the nose gear steers (engine/aircraft.js) */
   finishSurfaces(g);   /* wings, tail and engine pods get the engine's faint painted finish (engine/surfaces.js, the vehicle tier only) */
   g.userData.noSurface = true;
   g.traverse((o) => { o.userData.noBatch = true; });

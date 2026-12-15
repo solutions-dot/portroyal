@@ -1627,3 +1627,15 @@ height, { part })` does the baking on its own; with `part: "Head"` it keeps only
 
 First use: Rosa Palmer's monument in Rose Hall's church. The overlap audit now judges a lathe (a vase, a bell) by its own profile at each height,
 not as a cylinder as wide as its widest part, which reported garlands lying on a vase's narrow neck as cut deep into it.
+
+## engine/aircraft.js: how every plane moves (15 December 2026)
+
+The owner asked whether the front wheel turns, and for take-off, dips and lift to be realistic in every game with a plane. A game gives only the plane's way, `path(t) -> [x, h, z, yaw]` (h: the height of the main wheels above the ground), and `flight(path, o)` works out the rest, from the way alone, so a seeked film shows the same picture at the same second:
+
+- in the air: the nose above the way she flies by an angle of attack (`aoa`, 0.085 rad), a bank into turns from speed and turn rate (at most `maxBank`), and a flare near the ground (`flare` metres, `flareAoa`);
+- on the ground: the rotation about the main wheels before lift-off (`rotate` seconds, to `climbPitch` or the pitch she climbs at), the nose lowering after touchdown (`derotate`), the gear giving once at touchdown, a small nose dip when braking, a small lean out of a ground turn; a tailwheel aircraft (`tail: { sit, liftV }`) sits tail down and lifts her tail with speed;
+- the gear: `gear(plane, { nose, tail, wheels })` registers a steering pivot and the wheels; `gear(plane).drive(P)` rolls every wheel by the ground distance and steers the nose wheel by the turn over the wheelbase (`base`). `pivot()` gathers loose nose pieces round the strut; `splitWheels()` cuts a packed model's joined tyres into wheels; `hubMap()`/`hubMaterial()` give hubs a face with holes and bolts so a roll can be seen.
+- `keyPath(keys)` makes timed keys into a way that keeps its speed through each key (an ease in and out of every key stopped the plane at each corner), with the nose along the way she rolls.
+- `airRide(t, seed, k)`: a gentle heave, pitch and roll for a plane in cruise.
+
+Used by Air Jamaica (the first flight, the last landing, every DC-8, DC-9 and A320), Selassie (the DC-6 arrival) and Star Ariel (the Tudor in the air; she never moves on the ground). Helicopters have their own module, `engine/helicopter.js`. A new plane in any game uses this; never write a plane's own pitch or wheel code in a game.
