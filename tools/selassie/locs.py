@@ -34,6 +34,7 @@ def _locs_weights(co):
     rest = 1 - wh
     return {'Head': wh, 'Neck': rest * 0.35, 'Spine2': rest * 0.65}
 
+CENTRE = Vector((0, 0, 0))      # the middle of the skull, set by make_locs
 def _strand(bm, pts, r0):
     """a tube along pts, six sides, thinner at the tip, closed at the end; returns the rings"""
     rings = []
@@ -42,21 +43,31 @@ def _strand(bm, pts, r0):
         d = (pts[min(i + 1, n - 1)] - pts[max(i - 1, 0)]).normalized()
         a = Vector((1, 0, 0)) if abs(d.x) < 0.9 else Vector((0, 1, 0))
         u = d.cross(a).normalized(); w = d.cross(u).normalized()
-        r = r0 * (1 - 0.35 * (i / (n - 1)) ** 2) * (1 + 0.12 * math.sin(i * 1.7 + r0 * 900))   # a little lumpy, like a rolled lock
+        r = r0 * (1 - 0.30 * (i / (n - 1)) ** 2) * (1 + 0.05 * math.sin(i * 1.3 + r0 * 900))   # a little lumpy, like a rolled lock (at 12% each step showed as a ridge, 15 December 2026)
+        r *= (0.30, 0.72)[i] if i < 2 else 1      # it grows out of the scalp thin and swells to its width: a full ring at the root read as a cut, square end at the hairline (owner, 15 December 2026)
         rings.append([bm.verts.new(p + (u * math.cos(k / SIDES * 2 * math.pi) + w * math.sin(k / SIDES * 2 * math.pi)) * r) for k in range(SIDES)])
     for r0_, r1_ in zip(rings, rings[1:]):
         for k in range(SIDES):
             bm.faces.new((r0_[k], r0_[(k + 1) % SIDES], r1_[(k + 1) % SIDES], r1_[k]))
-    tip = bm.verts.new(pts[-1] + (pts[-1] - pts[-2]).normalized() * r0 * 0.6)
-    for k in range(SIDES): bm.faces.new((rings[-1][k], rings[-1][(k + 1) % SIDES], tip))
+    # a rounded end, as a rolled lock has: one smaller ring a little beyond the last, then the tip (a single cone read as a cut, square end)
+    d = (pts[-1] - pts[-2]).normalized(); a = Vector((1, 0, 0)) if abs(d.x) < 0.9 else Vector((0, 1, 0)); u = d.cross(a).normalized(); w = d.cross(u).normalized()
+    re = r0 * 0.70 * 0.72
+    cap = [bm.verts.new(pts[-1] + d * r0 * 0.45 + (u * math.cos(k / SIDES * 2 * math.pi) + w * math.sin(k / SIDES * 2 * math.pi)) * re) for k in range(SIDES)]
+    for k in range(SIDES): bm.faces.new((rings[-1][k], rings[-1][(k + 1) % SIDES], cap[(k + 1) % SIDES], cap[k]))
+    tip = bm.verts.new(pts[-1] + d * r0 * 0.75)
+    for k in range(SIDES): bm.faces.new((cap[k], cap[(k + 1) % SIDES], tip))
+    root = bm.verts.new(pts[0] - (pts[0] - CENTRE).normalized() * r0 * 1.2)      # pointing into the head (pointing back along the lock, it came through the short hair as a dot)      # the root closes in a point under the hair: left open, the front locks showed a hollow, blunt end at the hairline (owner, 15 December 2026)
+    for k in range(SIDES): bm.faces.new((rings[0][(k + 1) % SIDES], rings[0][k], root))
+    rings.append(cap)
     return rings
 
 def make_locs(seed, count, long_back, hair_rgb, grey=0.0, roots=None, thick=1.0, light=False):
     global SIDES
-    SIDES = 4 if light else 6      # a crowd copy's locs: four sides and longer steps
+    SIDES = 4 if light else 8      # a crowd copy's locs: four sides and longer steps (six sides read as boxes up close, 15 December 2026)
     rnd = random.Random(seed)
     hy = J('Head').y
     C = Vector((0, hy + 0.004, HEAD + 0.075))      # about the middle of the skull
+    global CENTRE; CENTRE = C
     hair_obj = bpy.data.objects.get('Hair')
     skin = globals().get('SKIN') or tree      # the skin alone: the base mesh also holds helper shapes that stand clear of the skull, and locs measured against them floated above the head
     trees = [skin] + ([_tree(hair_obj)] if hair_obj else [])
@@ -67,6 +78,18 @@ def make_locs(seed, count, long_back, hair_rgb, grey=0.0, roots=None, thick=1.0,
             hit = t.ray_cast(C + d * 0.3, -d, 0.3)[0]
             if hit is not None: far = max(far, (hit - C).length)
         return far
+    # the open edge of the short hair over the brow and temples: a lock rooted within 3 cm of it showed its round root on the
+    # forehead as a dark knob (owner's note on the hairline, 15 December 2026), so roots keep back from it
+    from mathutils.kdtree import KDTree
+    EDGE = None
+    if hair_obj:
+        _b = bmesh.new(); _b.from_mesh(hair_obj.data)
+        _e = [v.co.copy() for v in _b.verts if v.is_boundary and v.co.z > HEAD - 0.06 and (v.co.y - hy) < 0.02]
+        _b.free()
+        if _e:
+            EDGE = KDTree(len(_e))
+            for i_, c_ in enumerate(_e): EDGE.insert(c_, i_)
+            EDGE.balance()
     bm = bmesh.new(); strands = []
     golden = math.pi * (3 - math.sqrt(5))
     tries = 0
@@ -85,7 +108,8 @@ def make_locs(seed, count, long_back, hair_rgb, grey=0.0, roots=None, thick=1.0,
         d = Vector((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)))
         R = surface(d)
         if R <= 0: continue
-        p = C + d * (R - 0.002)      # rooted in the hair, not on top of it
+        p = C + d * (R - 0.008)      # rooted in the hair, not on top of it (4 mm down, the root still showed at the front)
+        if EDGE is not None and front > -0.2 and EDGE.find(p)[2] < 0.03: continue      # not at the hairline over the brow (see EDGE above)
         side = abs(math.sin(a))
         L = rnd.uniform(0.16, 0.26) if front > -0.45 else rnd.uniform(0.18, long_back)
         r0 = rnd.uniform(0.0075, 0.0125) * thick      # locs are thick ropes of hair: at 5 to 9 mm they read as thin sticks
@@ -102,7 +126,7 @@ def make_locs(seed, count, long_back, hair_rgb, grey=0.0, roots=None, thick=1.0,
                 n_ = dq0.normalized(); g_ = Vector((1.0 * sgn * max(0.15, front + 0.55), 0.55 + 0.4 * max(0.0, -front), -0.6)); t_ = g_ - n_ * g_.dot(n_)      # locks from the front and the top part to their own side and fall beside the head; those further back run back
                 if t_.length > 1e-4:
                     q = pts[-1] + t_.normalized() * seg; dq = q - C; Rq = surface(dq.normalized())
-                    if Rq > 0: q = C + dq.normalized() * (Rq + r0 * 0.9)
+                    if Rq > 0: q = C + dq.normalized() * (Rq - 0.008 + (r0 * 0.9 + 0.008) * min(1.0, (len(pts)) / 4))      # it rises out of the hair over its first four steps: lifted at once, every lock at the crown began with a hook and a square end (owner, 15 December 2026)
                     dirv = (q - pts[-1]).normalized(); pts.append(q); length += seg; continue
             dirv = (dirv + Vector((0, 0.06 * (1 - front) * 0.5 + 0.07 * side * max(0.0, front + 0.8), -0.32))).normalized()      # locks at the side drift back behind the ear
             q = pts[-1] + dirv * seg
@@ -136,8 +160,9 @@ def make_locs(seed, count, long_back, hair_rgb, grey=0.0, roots=None, thick=1.0,
         rings = _strand(bm, pts, r0)
         strands.append((rings, rnd.uniform(0.75, 1.15), rnd.random() < grey))
     me = bpy.data.meshes.new('Locks'); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); bm.to_mesh(me)
+    for f in me.polygons: f.use_smooth = True      # round ropes: drawn flat, every side showed as a hard edge
     o = bpy.data.objects.new('Locks', me); bpy.context.scene.collection.objects.link(o)
-    me.materials.append(colmat('Hair'))
+    COL.setdefault('Locs', srgb(hair_rgb)); me.materials.append(colmat('Locs'))      # their own material, so the game draws them as rolled locks and not as the short hair under them
     _bind(o, _locs_weights)
     paint(o)
     # each lock its own shade (and some grey on an elder), tips a little lighter
@@ -145,7 +170,7 @@ def make_locs(seed, count, long_back, hair_rgb, grey=0.0, roots=None, thick=1.0,
     base = srgb(hair_rgb)
     vi = 0; shade = []
     for rings, k, g in strands:
-        nv = len(rings) * SIDES + 1
+        nv = len(rings) * SIDES + 2      # the rings, the rounded end's ring among them, the tip and the root's point
         for j in range(nv):
             t = min(1, (j // SIDES) / max(1, len(rings) - 1))
             c = (srgb([150, 146, 138]) if g else base) * k * (1 + 0.25 * t)
@@ -187,7 +212,7 @@ def make_tam(seed):
         rows.append(row)
     # the body: a soft bag that grows out, slouches back and down, then closes at the crown
     top = rows[-1]
-    bag_c = Vector((0, hy + 0.07, TOP - 0.02))
+    bag_c = Vector((0, hy + 0.035, TOP - 0.03))      # a modest knitted cap of 1966 over locs of middle length, not the large slouched crown of the 1970s (owner, 15 December 2026)
     for k in range(1, 9):
         u = k / 8
         row = []
@@ -196,8 +221,8 @@ def make_tam(seed):
             base = top[i]
             el = -0.35 + u * (math.pi / 2 + 0.35)           # from below the bulge to the crown
             back = 0.5 - 0.5 * math.cos(a)                   # 0 at the front, 1 at the back
-            rx, ry, rz = 0.145, 0.165 + 0.04 * back, 0.07
-            e = bag_c + Vector((math.sin(a) * math.cos(el) * rx, -math.cos(a) * math.cos(el) * ry, math.sin(el) * rz - 0.05 * back * math.cos(el)))
+            rx, ry, rz = 0.122, 0.132 + 0.022 * back, 0.055
+            e = bag_c + Vector((math.sin(a) * math.cos(el) * rx, -math.cos(a) * math.cos(el) * ry, math.sin(el) * rz - 0.02 * back * math.cos(el)))
             w = sstep(0, 0.45, u)
             p = base.lerp(e, w)
             # soft, a little uneven, like crochet

@@ -154,6 +154,10 @@ Ordinary witnesses answering the Commission, on both sides. Quote only short fra
 - A soldier in the band afraid he would be flogged if he refused to flog (pdf 140, Q 3539).
 - A villager who ran because "he would flog me" if he stayed about (pdf 322, Q 13,082).
 
+## A full beard on the old man (15 December 2026)
+
+**A full beard (15 December 2026).** The old man of Stony Gut (`mb_oldman`) now wears a trimmed grey full beard and moustache in the shape of Haile Selassie's in The Emperor's Arrival (shared builder piece `tools/people/beard.py`, recipe key `"beard": {"style": "full"}`), at the owner's request ("i like the beard on selassie.. i would like to give it to a few random characters in our games"). He is fictional; full beards were in wide fashion among men in Britain and its colonies by the 1860s, after the Crimean War (1854 to 1856), but his is not taken from a source for him. The same body is the old man watching at the monument in Tacky's War (today), which keeps its own copy in `games/tacky/site/models/`: copy the three `mb_oldman` files there again after any rebuild. The body was rebuilt with the shared builder of that day.
+
 ## Real people
 
 - **Paul Bogle, George William Gordon, Governor Eyre, Baron von Ketelhodt, Captain Hitchins, Brigadier-General Nelson, Mrs Letitia Geoghegan:** no invented words (as Selassie, Hutchinson). The Commission records witness-reported words ("Peace, peace", "Turn out, men", Gordon's "I have just gone as far as I can go, but no further") and they are only the witness's report. Use the **real documents on screen as cards**, in their real words: Bogle's letter of 10 October 1865, the 1862 Stony Gut letters to Gordon, Eyre's reply, the Commission's conclusions, and Eyre's January 1866 despatch on Gordon with the protest against it (the 1866 broadside, `notes/princeton-and-yale-findings.md`; check the wording against the Blue Book). The player reads them; nobody speaks them.

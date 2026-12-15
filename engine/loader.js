@@ -1,5 +1,5 @@
 import { portrait } from './portrait.js';
-import { fitCoats } from './coat-fit.js';
+import { fitCoats, pinToCoat } from './coat-fit.js';
 import { dressPeriodCast, fitBoyShoulders } from './period-trim.js';
 /* engine/loader.js: models are packed as base64 inside small .js files (models/<name>.js) so the game
    works on hosts that will not serve .glb. tools/pack_models.py makes them. See docs/PIPELINE.md. */
@@ -9,7 +9,8 @@ import { repairLegacyVertexColours } from './colours.js';
 import { relaxRims, hideCovered, applyClothFixes } from './clothfix.js';
 import HIDE from './clothfix-hide.json' with { type: 'json' };   /* per body, the inner-layer points the cloth audit found coming out through their cover: not drawn (engine/clothfix.js hideCovered) */
 import FIXES from './clothfix-bodies.json' with { type: 'json' };   /* per body, skin points pulled back under a shirt (engine/clothfix.js applyClothFixes; was applied by Mr Brown and Selassie each on their own) */
-import TEETH from './clothfix-teeth.json' with { type: 'json' };   /* per body, the garment edge points the cloth audit still found jagged: smoothed at load as well (engine/clothfix.js) */   /* the open edges of garments are smoothed once at load (engine/clothfix.js) */
+import TEETH from './clothfix-teeth.json' with { type: 'json' };
+import HAIRK from './hair-kinds.json' with { type: 'json' };   /* per body, the kind of hair (coil, straight, slick) the hair shader draws (engine/look.js addHair; tools/people/hair-kinds.mjs writes it from the recipes) */   /* per body, the garment edge points the cloth audit still found jagged: smoothed at load as well (engine/clothfix.js) */   /* the open edges of garments are smoothed once at load (engine/clothfix.js) */
 export const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
 let onFail = () => {}; export function onLoadFail(fn) { onFail = fn; }
 function fail(n) { onFail(n); }
@@ -42,7 +43,8 @@ function unpack(s) { if (typeof Uint8Array.fromBase64 === 'function') return Uin
    is marked hidden in its file (tools/people/face.mjs) and starts hidden here, so it costs nothing to draw while nobody speaks */
 function asleep(g) { g.scene.traverse((o) => { if (o.userData && o.userData.hidden) o.visible = false; }); return g; }
 /* the garment repairs every body gets as it loads (engine/clothfix.js; docs/ENGINE.md, "Garment fixes at load"); the review sheets call it too */
-export function repairGarments(g, n) { g.scene.traverse((o) => { if (o.isMesh) o.geometry.userData.model = n; }); applyClothFixes(g.scene, FIXES[n]); relaxRims(g.scene, 2, TEETH[n]); hideCovered(g.scene, HIDE[n]); fitCoats(g.scene, n); portrait(g.scene, n); fitBoyShoulders(g.scene, n); dressPeriodCast(g, n); return g; }
+const hairKindOf = (n) => { const b = String(n || '').split('/').pop().replace(/_(phone|focus|crowd|lo|mid|far)$/, ''); return HAIRK[b] || HAIRK[b.replace(/_[bcd]$/, '')]; };
+export function repairGarments(g, n) { const hk = hairKindOf(n); g.scene.traverse((o) => { if (o.isMesh) { o.geometry.userData.model = n; for (const m of [].concat(o.material)) if (m && /^(Moustache|Beard|Brows)/.test(m.name)) m.userData.hairKind = 'beard'; else if (m && /^Locs/.test(m.name)) m.userData.hairKind = 'locs'; else if (hk && m && /^(Hair|HairLong|Bun|Puffs|Locs)/.test(m.name)) m.userData.hairKind = hk;   /* a beard is short, close hair whatever the hair on the head (the coiled kind gave beards an orange fuzzy rim, 15 December 2026) */ } }); applyClothFixes(g.scene, FIXES[n]); relaxRims(g.scene, 2, TEETH[n]); hideCovered(g.scene, HIDE[n]); fitCoats(g.scene, n); pinToCoat(g.scene); portrait(g.scene, n); fitBoyShoulders(g.scene, n); dressPeriodCast(g, n); return g; }
 /* Glass that light passes through (a model's KHR_materials_transmission: Eventide's car windows and tail lights) makes three.js draw every solid thing
    in the place a second time each frame, into a picture the glass can show. On a phone that was 211 of Eventide's 504 calls (8 December 2026). Such
    glass is drawn as ordinary see-through glass instead: the same colour and shine, letting through as much as it did. */

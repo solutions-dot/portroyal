@@ -239,16 +239,37 @@ elif OUTFIT_PHASE == 'finish':
     # in every game that wears this suit: the lapels and the shirt front are weighted to the chest a little differently, so they part by a few millimetres as the body moves)
     if 'Jacket' in _new and 'Shirt' in _new:
         from mathutils.bvhtree import BVHTree as _BVH0
-        _sb = bmesh.new(); _sb.from_mesh(_new['Shirt'].data); _sb.normal_update(); _st = _BVH0.FromBMesh(_sb); _n = 0
-        for v in _new['Jacket'].data.vertices:
+        # The whole thickness of the cloth moves, and the push fades out to the side (15 December 2026): a lapel is two faces 5 to 8 mm apart, and when only the
+        # point nearest the shirt was pushed out, the lapel's underside was pressed up against its front face, or out past it, at the top of each lapel by the
+        # collar. That showed as pale flaps on every suited body built since 23 November (Sangster, Garvey, Morant Bay, Air Jamaica...). Now every point of the
+        # jacket here takes the largest push of the points behind it or beside it (up to 16 mm in front, along that push), in full within 4 mm to the side and
+        # fading to nothing at 16 mm, so the cloth moves as one piece, both faces together, with no step at the edge of what moved.
+        _sb = bmesh.new(); _sb.from_mesh(_new['Shirt'].data); _sb.normal_update(); _st = _BVH0.FromBMesh(_sb); _push = {}
+        _jv0 = _new['Jacket'].data.vertices
+        for v in _jv0:
             if v.co.z < NZ - 0.18 * s: continue
             loc, nrm, _i, _d = _st.find_nearest(v.co, 0.025)
             if loc is None: continue
             if nrm.dot(Vector((loc.x, loc.y - NJ.y, 0))) < 0: nrm = -nrm      # outward from the neck
             gap = 0.008 if v.co.z > NZ - 0.14 * s else 0.008 * max(0.0, (v.co.z - (NZ - 0.18 * s)) / (0.04 * s))      # eased out below, so no step shows on the chest
             sd = (v.co - loc).dot(nrm)
-            if sd < gap: v.co += nrm * (gap - sd); _n += 1
-        _sb.free(); _new['Jacket'].data.update(); print('OUTFIT jacket clear of the shirt collar', _n)
+            if sd < gap: _push[v.index] = (v.co.copy(), nrm.copy(), gap - sd)
+        from mathutils.kdtree import KDTree as _KD0
+        _pk = _KD0(max(1, len(_push)))
+        for i_, (c_, n_, a_) in _push.items(): _pk.insert(c_, i_)
+        _pk.balance(); _move = {}
+        for v in _jv0:
+            if not _push or v.co.z < NZ - 0.20 * s: continue
+            best = None
+            for c_, i_, d_ in _pk.find_range(v.co, 0.024):
+                c0, n0, a0 = _push[i_]; ah = (v.co - c0).dot(n0)
+                if not (-0.002 < ah < 0.016): continue
+                lat = ((v.co - c0) - n0 * ah).length; f = 1.0 if lat < 0.004 else max(0.0, 1.0 - (lat - 0.004) / 0.012); f = f * f * (3 - 2 * f)
+                if f > 0 and (best is None or a0 * f > best[1]): best = (n0, a0 * f)
+            if best: _move[v.index] = best[0] * best[1]
+        for i_, m_ in _move.items(): _jv0[i_].co += m_
+        _n = len(_push); _carried = len(_move) - len([i_ for i_ in _move if i_ in _push])
+        _sb.free(); _new['Jacket'].data.update(); print('OUTFIT jacket clear of the shirt collar', _n, 'and the cloth in front of it', _carried)
     # over the seat and the hips the jacket lies outside the trousers, 8 mm clear: the trousers' waistband came through the back of the jacket by up to 24 mm when walking
     if 'Jacket' in _new and 'Breeches' in _new:
         from mathutils.bvhtree import BVHTree as _BVH1

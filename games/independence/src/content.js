@@ -21,7 +21,7 @@ export const CAST = {
   winston: { who: 'Winston', base: 'sel_boy66_c_crowd', at: [-2.4, -1.3], face: -0.2, idle: 'Idle', scale: 0.84, sex: 'm', late: true },
   leader: { who: 'The Scout leader', base: 'sel_crowdman66_b_crowd', at: [14.0, 15.0], face: Math.PI * 0.3, idle: 'IdleM', scale: 1.02, sex: 'm', late: true },
   teacher: { who: 'Miss Campbell', base: 'sel_crowdwoman66_crowd', at: [1.4, 3.4], face: 0, idle: 'Idle', scale: 1, sex: 'f', late: true },
-  oldtrev: { who: 'Grandpa Trevor', base: 'elderman2025', at: [4.4, 2.6], face: Math.PI * 0.5, idle: 'IdleM', scale: 0.97, sex: 'm', late: true },
+  oldtrev: { who: 'Grandpa Trevor', base: 'elderman2025', at: [4.4, 2.6], face: Math.PI * 0.5, idle: 'IdleM', scale: 0.97, sex: 'm', late: true, hide: ['Cap'] },
 };
 export const NAMES = Object.fromEntries(Object.entries(CAST).map(([k, c]) => [k, c.who]));
 export const PEOPLE = NAMES;   /* the speaker of each line, for the voice tools */

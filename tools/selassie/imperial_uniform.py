@@ -214,6 +214,11 @@ for sx in [-1,1]:
         try:bm.faces.new((a,b,c,d))
         except ValueError:pass
     o=soft('Shoulder board',bm,'Jacket',only=TORSO+('LeftArm','RightArm'),src=tunic);paint(o)      # the outer end goes down with the sleeve head when the arm hangs: on the trunk's bones alone it stayed up where the arms were built and stood off the shoulder like a wing
+    _mid=min(o.data.vertices,key=lambda v:(v.co-Vector((sx*(X0+X1)/2,hy,zs[N//2]))).length);_w=[(o.vertex_groups[g.group].name,g.weight) for g in _mid.groups if g.weight>0]
+    _w=[(n_,w_) for n_,w_ in _w if 'Arm' not in n_] or [('mixamorig:'+('Left' if sx*J('LeftShoulder').x>0 else 'Right')+'Shoulder',1.)];_t=sum(w_ for _,w_ in _w);_w=[(n_,w_/_t) for n_,w_ in _w]      # the shoulder's bones, not the arm's: on the arm's share its collar end lifted when he sat with his hands up
+    for v in o.data.vertices:      # one stiff board: every point takes the weights of the cloth under its middle (each point on its own weights, the board bent into a fin standing off the shoulder when he sat with his hands raised, 15 December 2026)
+        for g in list(v.groups):o.vertex_groups[g.group].remove([v.index])
+        for n_,w_ in _w:o.vertex_groups[n_].add([v.index],w_,'REPLACE')
     ca=o.data.color_attributes.get('Col');xe=X0+(X1-X0)/N
     for f in o.data.polygons:      # gold by whole faces, so the edge is a clean line
         c=f.center;w=.017+.007*((abs(c.x)-X0)/(X1-X0));gold=abs(c.y-hy)>w-E-.0005 or abs(c.x)>X1-.004 or abs(c.x)<xe-.004 and abs(c.y-hy)>.006

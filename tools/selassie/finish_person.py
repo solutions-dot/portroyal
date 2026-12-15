@@ -22,7 +22,7 @@ if kind:
     changed=True
     hy=J('Head').y
     from pathlib import Path
-    exec(compile(Path('tools/selassie/imperial_face.py').read_text(),'imperial_face.py','exec'),globals())
+    exec(compile(Path('tools/people/beard.py').read_text(),'beard.py','exec'),globals())      # the shared beards (tools/people/beard.py)
     def sphere(name,loc,scale,material,bone='Head',surface=None):
         bpy.ops.mesh.primitive_uv_sphere_add(segments=12,ring_count=6,location=loc)
         o=bpy.context.object;o.name=name;o.scale=scale;bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
