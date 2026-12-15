@@ -125,7 +125,9 @@ function coverFromTitle() {
   const t0 = performance.now(), go = () => { c.style.opacity = '0'; setTimeout(() => c.remove(), 500); };
   const tick = () => { const f = document.getElementById('fade'), fs = f && !f.hidden ? getComputedStyle(f) : null;
     if (fs && fs.display !== 'none' && +fs.opacity > 0.97) { c.remove(); return; }   /* the chapter's own black is up: hand over without a seam */
-    if (performance.now() - t0 > (f && f.classList.contains('on') ? 4000 : 1200)) { go(); return; } requestAnimationFrame(tick); };
+    if (document.body.classList.contains('cine') || document.body.classList.contains('ls-cine')) { go(); return; }   /* a chapter that opens on a film: the film takes over from the black */
+    const shown = ['card', 'chcard', 'dialogue'].some((id) => { const e = document.getElementById(id); return e && !e.hidden && getComputedStyle(e).display !== 'none'; });
+    if (shown || performance.now() - t0 > 8000) { go(); return; } requestAnimationFrame(tick); };   /* a chapter that opens on a card or a talk shows it at once; one that is still loading keeps the black (Eventide showed the old place for a second while it loaded) */
   requestAnimationFrame(tick);
 }
 /* i: the chapter's place in the list. The Chapters list's clicks come here, and so does the review tools' openChapter (window.__chapterJump), so a review sees what a player sees */

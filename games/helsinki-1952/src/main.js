@@ -498,8 +498,9 @@ function shotRanges(F, R) {
   }
   return out;
 }
+let filmGen = 0;   /* a chapter opened mid-film stops the whole film: LS.cancel ends only its shot, and the rest played on in the next chapter's place (review, 14 December 2026) */
 async function playFilm(id) {
-  const F = FILMS[id]; busy = true; makeRunners(); stepsOn = true;
+  const gen = ++filmGen, F = FILMS[id]; busy = true; makeRunners(); stepsOn = true;
   applyKit(id); placeRace(id, 0); FV.syncScore(id, () => 0);
   sfx('crowd', { vol: 0.7 }); filmFx.length = 0; const field = setInterval(() => sfx('crowd', { vol: 0.5 }), 5200);   /* the stadium murmur under the whole film (the place bed was inaudible under the narration) */
   const RNG = shotRanges(F, RACES[id]);
@@ -510,8 +511,10 @@ async function playFilm(id) {
     let view = sh.pack ? { ...sh.view, look: packAt(id, sh.pack, a), track: (k) => packAt(id, sh.pack, a + (b - a) * Math.min(1, k / rf)) } : sh.view, push = 0.15;
     if (sh.cam) { const pos = (k) => { const kr = Math.min(1, k / rf); return dollyPos(id, sh.pack, a + (b - a) * kr, kr, sh.cam); }; view = { ...view, p: pos(0), dolly: pos }; push = 0; }   /* cam: the camera travels with the pack (a pan on the spot made them look as if they ran in place) */   /* pack: the camera keeps its place and turns to follow these runners */
     PACE = dur > 0 && b > a ? ((b - a) * F.secs) / (dur * rf) : 1; shotSounds(F, sh, dur);
+    if (gen !== filmGen) break;
     await LS.play({ view, reveal: (k) => placeRace(id, a + (b - a) * Math.min(1, k / (sh.runFrac || 1))), sound: sh.sound ?? (i === 0 ? F.open : null), act: dur, line: dur / Math.max(1, sh.say.length), lines: SV.lookLines({ say: sh.say, lines: [] }), ease: i ? 0.05 : 0.9, push });   /* a cut, not a glide: the clock stands still while the camera glides, so runners ran on the spot at each change */
   }
+  if (gen !== filmGen) { clearInterval(field); PACE = 1; stopFilmFx(); return; }
   clearInterval(field); PACE = 1; stopFilmFx(); hideRunners(); FV.stopScore(); await LS.back(); busy = false; unlock(F.page); if (F.next) setStage(F.next); else { unlock('home'); chapterEnd(6); }
 }
 /* the things you look at by pressing the look button */
@@ -548,7 +551,7 @@ function showChapters() {
 }
 function startAt(cast, _p, st) {
   const straight = !startCard();   /* came straight on from an end card: a timed title fade, no click; a chapter from the list, or the first, shows its card (engine/chapter-end.js) */
-  closeAll(); LS.cancel(); FV.stopScore();
+  filmGen++; closeAll(); LS.cancel(); FV.stopScore();
   const c = CHAPTERS[chapterOf(st)], run = () => { setCast(cast === 'v' ? 'v' : cast); setStage(st); faceFirst(); $('place').textContent = c.caption; };
   if (AUTO || restoring || !state.started) { run(); return; }
   if (straight) { busy = true; run(); titleFade($('fade'), c.name, c.intro, () => { busy = false; }, AUTO); }

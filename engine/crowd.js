@@ -23,12 +23,13 @@ const COLS = [0x2d2a30, 0x3a3f4a, 0x5a4a40, 0x44505a, 0x6a6258];
    round head, about 50. Level 2, the back, a few pixels high: an open four-sided column and a small head, about 16. Raised arms are low-poly for everyone (a thin shape against the sky). */
 function parts() {
   const mk = (lv) => {
-    const torso = lv === 0 ? new THREE.CapsuleGeometry(0.12, 0.18, 2, 6) : lv === 1 ? new THREE.CapsuleGeometry(0.12, 0.18, 1, 5) : new THREE.CylinderGeometry(0.115, 0.15, 0.4, 4, 1, true).rotateY(Math.PI / 4);
-    torso.scale(1.4, 1, 0.85); torso.translate(0, lv === 2 ? 0.4 : 0.43, 0);
+    const torso = lv === 0 ? new THREE.CapsuleGeometry(0.12, 0.3, 2, 6) : lv === 1 ? new THREE.CapsuleGeometry(0.12, 0.3, 1, 5) : new THREE.CylinderGeometry(0.115, 0.15, 0.56, 4, 1, true).rotateY(Math.PI / 4);
+    torso.scale(1.4, 1, 0.85); torso.translate(0, lv === 2 ? 0.32 : 0.37, 0);   /* the body comes down to the seat: it stopped 22 cm above it, so the stand looked full of floating heads and blobs (owner, 14 December 2026) */
+    const lap = lv < 2 ? new THREE.BoxGeometry(0.3, 0.11, 0.34, 1, 1, 1).translate(0, 0.065, 0.13) : null;   /* the thighs of a seated person, forward over the step (a person faces +z) */
     const skull = new THREE.SphereGeometry(0.115, [6, 5, 4][lv], [4, 3, 2][lv]).translate(0, 0.82, 0);
     const head = lv === 0 ? mergeGeometries([skull, new THREE.CylinderGeometry(0.042, 0.05, 0.08, 5, 1, true).translate(0, 0.68, 0)]) : skull;
     const hair = lv === 0 ? new THREE.SphereGeometry(0.123, 6, 3, 0, Math.PI * 2, 0, 1.45).translate(0, 0.835, 0) : null;
-    return { torso, head, hair };
+    return { torso, head, hair, lap };
   };
   const peak = new THREE.BoxGeometry(0.13, 0.012, 0.075); peak.translate(0, 0.868, 0.125);   /* the peak of a flat cap, over the brow (a person faces +z) */
   const limb = (r, a, b) => { const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], 0), L = d.length(), g = new THREE.CylinderGeometry(r, r, L, 4, 1, true);
@@ -44,7 +45,7 @@ export function makeCrowd(seats, { rng = Math.random, cols = COLS, skins = SKINS
   const G = parts(), n = seats.length, std = () => new THREE.MeshStandardMaterial({ roughness: 0.88 });
   const col = (list) => new THREE.Color(list[(rng() * list.length) | 0]);
   const lv = seats.map((s) => Math.max(0, Math.min(2, lod(s) | 0))), cnt = [0, 1, 2].map((l) => lv.filter((v) => v === l).length), nN = cnt[0];
-  const tier = (T, c) => ({ bodies: new THREE.InstancedMesh(T.torso, std(), Math.max(1, c)), heads: new THREE.InstancedMesh(T.head, std(), Math.max(1, c)), hairs: T.hair ? new THREE.InstancedMesh(T.hair, std(), Math.max(1, c)) : null, k: 0 });
+  const tier = (T, c) => ({ bodies: new THREE.InstancedMesh(T.torso, std(), Math.max(1, c)), heads: new THREE.InstancedMesh(T.head, std(), Math.max(1, c)), hairs: T.hair ? new THREE.InstancedMesh(T.hair, std(), Math.max(1, c)) : null, laps: T.lap ? new THREE.InstancedMesh(T.lap, std(), Math.max(1, c)) : null, k: 0 });
   const TT = G.levels.map((T, l) => tier(T, cnt[l])), TN = TT[0];
   const up = []; seats.forEach((_, i) => { if (rng() < cheer) up.push(i); });
   const armMat = () => {
@@ -69,12 +70,13 @@ export function makeCrowd(seats, { rng = Math.random, cols = COLS, skins = SKINS
     const sc = { dx: (rng() - 0.5) * 0.14, dy: 0, dz: (rng() - 0.5) * 0.14, w: 0.9 + rng() * 0.22, h: 0.88 + rng() * 0.26 }, jit = (rng() - 0.5) * 0.7;
     const T = TT[lv[i]], k = T.k++, cap = lv[i] === 0 && rng() < capShare; keep.push([sc, jit]); slot.push([T, k]); if (cap) capped.push(i);
     place(T.bodies, k, s, jit, sc); place(T.heads, k, s, jit, sc); if (T.hairs) place(T.hairs, k, s, jit, cap ? { ...sc, w: sc.w * 1.16, h: sc.h * 0.85 } : sc);
-    const c = col(cols); T.bodies.setColorAt(k, c); T.heads.setColorAt(k, col(skins)); if (T.hairs) T.hairs.setColorAt(k, cap ? col(cols).multiplyScalar(0.75) : col(hair));
+    if (T.laps) place(T.laps, k, s, jit, sc);
+    const c = col(cols); T.bodies.setColorAt(k, c); if (T.laps) T.laps.setColorAt(k, rng() < 0.6 ? new THREE.Color(0x2e2c30).lerp(c, 0.25) : c.clone().multiplyScalar(0.85));   /* trousers mostly dark; a skirt or a dress in the top's colour */ T.heads.setColorAt(k, col(skins)); if (T.hairs) T.hairs.setColorAt(k, cap ? col(cols).multiplyScalar(0.75) : col(hair));
   });
   up.forEach((i, k) => { const s = seats[i], [T, kk] = slot[i]; place(arms, k, s, keep[i][1], keep[i][0]); place(hands, k, s, keep[i][1], keep[i][0]); const c = new THREE.Color(); T.bodies.getColorAt(kk, c); arms.setColorAt(k, c); T.heads.getColorAt(kk, c); hands.setColorAt(k, c); });
   capped.forEach((i, k) => { const s = seats[i], [T, kk] = slot[i], c = new THREE.Color(); place(peaks, k, s, keep[i][1], { ...keep[i][0], w: keep[i][0].w * 1.16, h: keep[i][0].h * 0.85 }); T.hairs.getColorAt(kk, c); peaks.setColorAt(k, c); });
-  peaks.count = capped.length; TT.forEach((T, l) => { T.bodies.count = T.heads.count = cnt[l]; if (T.hairs) T.hairs.count = cnt[l]; });
-  const meshes = [...TT.flatMap((T) => [T.bodies, T.heads, T.hairs]), arms, hands, peaks].filter((m) => m && m.count > 0);
+  peaks.count = capped.length; TT.forEach((T, l) => { T.bodies.count = T.heads.count = cnt[l]; if (T.hairs) T.hairs.count = cnt[l]; if (T.laps) T.laps.count = cnt[l]; });
+  const meshes = [...TT.flatMap((T) => [T.bodies, T.heads, T.hairs, T.laps]), arms, hands, peaks].filter((m) => m && m.count > 0);
   for (const m of meshes) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.frustumCulled = false; }
   startWind();
   /* soft: a person's hair or cap is meant to cover the head, and a packed stand's shoulders touch; the place audit must not read that as a cut (engine/audit.js leaves soft shapes out of the overlap check) */

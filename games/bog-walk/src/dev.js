@@ -5,6 +5,8 @@ import { contentsOverlap, buttonCutOff } from '../../../engine/ui-audit.js';
    Every check writes its lines to #autolog and its count of problems to the page title (AUDIT n, HELD n, LAYOUT n, RESUME n); every one must report 0.
    The playthrough (?auto=all, ?auto=ch0 ... ch5, add &one to stop after one chapter; ?auto=1, 2, 3 for the night alone) ends with "AUTO OK" or "AUTO FAIL". */
 import { auditReveals } from '../../../engine/audit-reveal.js';
+import { wireChecks } from '../../../engine/checks.js';
+import { screenBusy } from '../../../engine/story-next.js';
 export function dev(D) {
   const { THREE, q, $, S, N, T, PL, hand, camera } = D;
   const errs = []; addEventListener('error', (e) => { errs.push(e.message + ' @' + e.lineno); document.body.dataset.err = errs.join(' | '); });
@@ -258,6 +260,45 @@ export function dev(D) {
   async function waitFor(fn, ms = 60000) { const t0 = performance.now(); while (!fn() && performance.now() - t0 < ms) await sleep(100); return fn(); }
 
   /* ---------- the scripted playthrough: ?auto=all (every chapter), ?auto=ch2 &one, ?auto=1|2|3 (the night only: 2 presses Skip, 3 lets the opening cards play) ---------- */
+
+  /* ---------- the shared review hook (engine/checks.js wireChecks; tools/review/story-shots.mjs): the same choices as the playthrough below, one at a time, in real time ---------- */
+  const used = new Set();
+  const nextMove = () => {
+    if (!$('card').hidden) return '';   /* cards are pressed by the review tool */
+    const qp = document.getElementById('quizpanel');
+    if (qp && !qp.hidden) { const opts = [...document.querySelectorAll('#quizopts button:not(:disabled)')], nx = document.querySelector('#quiznext:not([hidden])'); if (opts.length) { opts[0].click(); return 'quiz answer'; } if (nx) { nx.click(); return 'quiz next'; } return ''; }
+    if (!$('puzzle').hidden) {
+      if (!$('pzdone').hidden) { $('pzdone').click(); return 'puzzle done'; } if (!$('pznext').hidden) { $('pznext').click(); return 'puzzle next'; }
+      if (!$('pzlist').hidden) { const b = $('pztray').querySelector('[data-i="' + $('pzlist').children.length + '"]'); if (b) { b.click(); return 'order pick'; } return ''; }
+      const set = [D.REPORT, D.WHY].find((x) => x.cards.some((c) => c[0] === $('pzcard').textContent)); const c = set && set.cards.find((x) => x[0] === $('pzcard').textContent);
+      if (c) { const b = $('pztray').querySelector('[data-a="' + c[1] + '"]'); if (b) { b.click(); return 'sort pick'; } } return '';
+    }
+    if (!$('dialogue').hidden) return '';   /* lines are advanced by the review tool */
+    if (!$('pick').hidden) { $('pick').firstChild.click(); return 'pick'; }
+    if (D.cur === 'tube') {
+      if (N.intro) { D.skipIntro(); return 'skip intro'; }
+      if (N.phase === 'work') { const p = T.patches.find((x) => x.clean === 0); if (p && !T.patches.some((x) => x.clean > 0 && x.clean < 1)) { S.z = p.z + 1.5; S.x = -Math.sign(p.pos.x) * 0.1; lookAt(p.pos.x, p.pos.y, p.pos.z); setTimeout(() => D.act(), 120); return 'scrape patch ' + p.i; } return ''; }
+      if (['rise', 'dark'].includes(N.phase)) { S.yaw = Math.PI; S.pitch = 0; D.keys.add('w'); return 'walk on'; } D.keys.delete('w'); return '';
+    }
+    D.keys.delete('w');
+    if (D.locked() || D.RIDE.on) return '';
+    if (!$('holdbox').hidden) { D.HOLD.on = true; return 'hold'; }
+    const P = PL[D.cur]; if (!P || !P.populated) return '';
+    const a = P.actions.find((x) => x.on() && !x.manual && !used.has(D.stage + '|' + D.cur + '|' + x.label));
+    if (a) { used.add(D.stage + '|' + D.cur + '|' + a.label); S.x = a.x; S.z = a.z + 0.4; setTimeout(() => a.go(), 120); return 'do ' + a.label; }
+    if (D.stage === 15) { S.x = P.spots.valve[0]; S.z = P.spots.valve[1]; return 'go to the valve'; }
+    const n = P.people.find((x) => D.wantsTalk(x) || (x.see && D.stage === 51 && !D.ctr['seen_' + ({ hammond: 'hammond', minister1: 'ministers', minister2: 'ministers', haggart: 'haggart', osborne: 'osborne' })[x.id]]));
+    if (n) { const ang = Math.atan2(S.x - n.x, S.z - n.z); S.x = n.x + Math.sin(ang) * 1.2; S.z = n.z + Math.cos(ang) * 1.2; S.yaw = Math.atan2(S.x - n.x, S.z - n.z); setTimeout(() => D.activate(n), 120); return 'talk ' + (n.id || ''); }
+    return '';
+  };
+  if (!q.get('auto')) wireChecks({
+    chapters: () => D.CHAPTERS.map((c) => c.name),
+    openChapter: async (i) => { await waitFor(() => D.modelsReady); if (!S.started) D.startGame(); used.clear(); D.beginChapter(i); await sleep(300); },
+    chapterDone: (i) => !!D.doneCh[i] || (i === D.CHAPTERS.length - 1 && !$('card').hidden && $('ctitle').textContent === 'The End'),
+    step: () => D.stage + ':' + D.cur + ':' + N.phase + ':' + D.unlocked.length,
+    busy: () => !!(D.fading || screenBusy()) && !(!$('card').hidden && $('ctitle').textContent === 'The End'),
+    next: async () => nextMove(),
+  });
   if (q.get('auto')) (async () => {
     const mode = q.get('auto'), one = q.has('one'), pre = $('autolog'); pre.hidden = false; const log = (m) => { pre.textContent += m + '\n'; };
     const night = /^[123]$/.test(mode), first = night ? 2 : mode === 'all' ? 0 : +mode.replace('ch', ''), dt = 1 / 30; let ok = true, simT = 0; const seen = [];
