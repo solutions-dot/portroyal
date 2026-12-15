@@ -163,7 +163,14 @@ const WOOL = /^(Coat|Jacket|Waistcoat|Breeches|Cap|Cardigan|Vest|Facings|Lapels|
    the hair (and a moustache or beard) gets fine strands and clumps, as small bumps that catch the light and a little unevenness of colour, a touch longer
    down the head than across. It fades where it is finer than a pixel. Full bodies only, like the weave. ?nohair to compare. */
 const HAIR = /^(Hair|HairLong|Moustache|Beard|Bun|Puffs|Locs|Brows)/;
-const clothKind = (m) => (!m || !m.isMeshStandardMaterial ? 0 : HAIR.test(m.name) ? (Q.has('nohair') ? 0 : 3) : Q.has('noweave') ? 0 : WOOL.test(m.name) ? 1 : LINEN.test(m.name) ? 2 : 0);
+/* skin reads as skin, not painted plastic (owner, 15 December 2026: "lets try this", real skin and better eyes): the bodies keep no texture coordinates on the
+   skin, so as with the weave the detail is drawn from each point's place on the body at rest. Small changes of colour (a little warmer here, a little deeper
+   there) that average out to the body's own colour, so rule 9's range is kept; fine lines and pores as tiny bumps, only where they are a few pixels across;
+   a sheen that varies a little from point to point; and the light that passes into skin and comes out again: a soft warm band where the light turns to
+   shadow, and thin edges (ears, the nose) that glow a little with the light behind them. The eyes (MakeHuman's "Human.low-poly", the only textured part)
+   were as matte as the skin; they are wet now, with the sky shining in them and a small catchlight. ?noskinlook to compare. */
+const SKINM = /^Skin$/, EYEM = /^(Human\.low-poly|Eyes?)$/;
+const clothKind = (m) => (!m || !m.isMeshStandardMaterial ? 0 : SKINM.test(m.name) ? (Q.has('noskinlook') ? 0 : 4) : EYEM.test(m.name) ? (Q.has('noskinlook') ? 0 : 5) : HAIR.test(m.name) ? (Q.has('nohair') ? 0 : 3) : Q.has('noweave') ? 0 : WOOL.test(m.name) ? 1 : LINEN.test(m.name) ? 2 : 0);
 const CLOTH_GLSL = `
 varying vec3 vClothPos;
 float cHash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
@@ -195,8 +202,42 @@ function addHair(shader) {
 	{ float hAmp = (1.0 - smoothstep(0.0012, 0.003, cFw)) * 0.0009, hAmp2 = (1.0 - smoothstep(0.004, 0.01, cFw)) * 0.0022;
 	  if (hAmp + hAmp2 > 0.0) normal = cBump(-vViewPosition, normal, hAmp * hFine + hAmp2 * hClump); }`);
 }
+function addSkin(shader) {
+  shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vClothPos;').replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvClothPos = position;');
+  shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\n' + CLOTH_GLSL)
+    .replace('#include <color_fragment>', `#include <color_fragment>
+	float sFw = length(fwidth(vClothPos));
+	float sFine = 1.0 - smoothstep(0.0005, 0.0015, sFw), sMid = 1.0 - smoothstep(0.004, 0.014, sFw);      /* pores only where they are a few pixels across; the mottling still shows in a talk */
+	float sPore = cNoise(vClothPos / 0.0011), sLine = cNoise(vClothPos * vec3(1.0, 2.8, 1.0) / 0.0045);      /* fine lines run across more than down */
+	float sMot = cNoise(vClothPos / 0.008) * 0.55 + cNoise(vClothPos / 0.028) * 0.45;
+	float sRed = smoothstep(0.45, 0.85, cNoise(vClothPos / 0.018 + 7.0)) * sMid;
+	diffuseColor.rgb *= 1.0 + 0.16 * (sMot - 0.5) * sMid + 0.05 * (sPore - 0.5) * sFine;
+	diffuseColor.rgb *= mix(vec3(1.0), vec3(1.045, 0.975, 0.965), sRed * 0.7);      /* warmer patches, as blood shows under skin; no darker on average */`)
+    .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+	roughnessFactor = clamp(roughnessFactor - 0.1 + 0.18 * (sPore - 0.5) * sFine + 0.12 * (sMot - 0.5) * sMid, 0.38, 0.9);      /* a soft sheen that breaks up, never one even shine */`)
+    .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+	{ float sA = sFine * 0.00007, sB = sMid * 0.00028;
+	  if (sA + sB > 0.0) normal = cBump(-vViewPosition, normal, sA * (sPore * 0.65 + sLine * 0.35) + sB * sMot); }`)
+    .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+	#if NUM_DIR_LIGHTS > 0
+	{ vec3 sV = normalize(vViewPosition);
+	  for (int i = 0; i < NUM_DIR_LIGHTS; i++) { vec3 sL = directionalLights[i].direction; float sN = dot(normal, sL);
+	    float sWrap = max(0.0, (sN + 0.45) / 1.45) - max(0.0, sN);      /* just past where the light ends: light that went into the skin comes out warm */
+	    float sBack = pow(max(0.0, dot(-sV, sL)), 4.0) * pow(1.0 - abs(dot(normal, sV)), 2.0);      /* edges with the light behind them */
+	    reflectedLight.directDiffuse += directionalLights[i].color * diffuseColor.rgb * (vec3(0.72, 0.42, 0.3) * sWrap * 0.3 + vec3(0.9, 0.4, 0.26) * sBack * 0.3); } }
+	#endif`);
+}
+function addEye(shader) {
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n\troughnessFactor = 0.07;      /* a wet eye: the sky and the lamps shine in it */')
+    .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+	{ vec3 eV = normalize(vViewPosition), eL = normalize(vec3(-0.35, 0.55, 0.75)), eH = normalize(eV + eL);      /* a catchlight from above and to one side of the camera, as a film light gives */
+	  reflectedLight.directSpecular += vec3(0.85) * pow(max(dot(normal, eH), 0.0), 260.0); }`);
+}
 function addCloth(shader, kind) {
   if (kind === 3) { addHair(shader); return; }
+  if (kind === 4) { addSkin(shader); return; }
+  if (kind === 5) { addEye(shader); return; }
   shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vClothPos;').replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvClothPos = position;');
   shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\n' + CLOTH_GLSL)
     .replace('#include <color_fragment>', `#include <color_fragment>
