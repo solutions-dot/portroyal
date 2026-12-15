@@ -584,3 +584,4 @@ import './coat-fit.mjs';
 import './child-looks.mjs';
 import './hats.mjs';
 import './lapels.mjs';
+import './clothfix-fresh.mjs';

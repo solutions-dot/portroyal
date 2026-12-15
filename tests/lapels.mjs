@@ -2,15 +2,14 @@
    the collar, and showed as pale flaps there). tools/review/lapel-thickness.mjs measures each packed body that has a Lapels piece. A body passes with
    no more than 10% of the lapel under 2.5 mm thick (the elders built before the fault: 8%; rebuilt with the fix: 1%) and the underside in front on no
    more than 0.5% of it. WAITING lists the bodies built with the old step that still need rebuilding and a full check (docs/TODO.md): take a name out
-   once it is rebuilt, and never add one. */
+   once it is rebuilt, and never add one. The other 24 suited bodies were rebuilt with the fix on 15 December 2026 (1.0 to 2.6% thin). */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, existsSync } from 'node:fs';
 import { lapelThickness } from '../tools/review/lapel-thickness.mjs';
 
-const WAITING = new Set(['aj_engineer', 'aj_first', 'aj_ross', 'delegate1920', 'garvey1914', 'garvey1916', 'hl_critic', 'man_suit', 'mb_bogle', 'mb_deacon',
-  'mb_gordon', 'mb_townman', 'mb_vestryman', 'br_man33b', 'sangster1933', 'sangster1967', 'sg_clerk63', 'sg_dixon63', 'sg_marshal63', 'sg_mp63a', 'sg_mp63b',
-  'sg_mp63c', 'wr_bman62', 'wr_conductor62', 'wr_sam48t', 'wr_tman48a', 'wr_tman48b', 'wr_tman48c']);
+const WAITING = new Set(['delegate1920', 'garvey1914', 'garvey1916', 'hl_critic']);      /* the Garvey suits (toigo_male_suit_3): rebuilt on 15 December their
+   lapels were still 21 to 29% thin and the collar came out crumpled, from this machine's MakeHuman data, so the live bodies were kept (docs/TODO.md) */
 const COPY = /_(lo|crowd|phone|focus|light)$/;
 
 test('every suited body keeps its lapels thick, apart from those waiting to be rebuilt', async () => {
