@@ -5,6 +5,7 @@
    (Q.reveal, Q.enter) and its part in a camera scene (Q.films). The ships are built in ships.js.
    Story people: person(). Background people: crowd(), each a body made for 1720 (tools/pirates-negril/people). */
 import { pull, strokeLean } from '../../../engine/oarhands.js';
+import { makeBale } from '../../../engine/bale.js';
 import * as THREE from "three";
 import { vessel } from "../../../engine/vessel.js";   /* small open things with a real opening */
 import { writtenPage } from "../../../engine/page.js";
@@ -154,8 +155,8 @@ function cask(h = 0.9, r = 0.3, hoops = S.SM.iron, wood = 0x7a5a3c) {
 /* far hills in soft layers: each row paler and bluer than the one in front of it. rows: [[distance, height, radius, count, [r, g, b]]] toward `dir` (radians) */
 /* far mountains seen across the water on one side (engine/ridges.js, Nanny Town's ridges): rings of jagged walls, each paler than the last,
    drawn only over an arc (centre: the direction they lie in, 0 is +x, PI/2 is +z), standing on the sea */
-function ranges(Q, { centre, spread, layers, y, green, haze, seed }) {
-  const R = makeRidges({ layers, seed, arc: [centre - spread / 2, centre + spread / 2] });
+function ranges(Q, { centre, spread, layers, y, green, haze, seed, ends }) {
+  const R = makeRidges({ layers, seed, ends, arc: [centre - spread / 2, centre + spread / 2] });
   R.toneBy(Q.light, green, haze);   /* by the place's own light: at night the far land goes dark with the sky (engine/ridges.js) */
   R.group.position.y = y;
   R.group.traverse((o) => (o.userData.far = true));
@@ -314,6 +315,10 @@ function deck({ night = false } = {}) {
   });
   /* ---- forward: the windlass, the bell, the anchors at the cat heads ---- */
   solid1(Q, S.windlass(1.9), 0, -7.0, 2.2, 0.6);
+  if (!night) {   /* the man at the windlass by day: its rope and barrel creak now and then, from where it stands (the kit's creak, low and slow; sounds.md said NOT WIRED) */
+    const wPos = new THREE.Vector3(0, 0.8, -7.0); let windT = 4;
+    Q.tickers.push((t, dt) => { if ((windT -= dt) > 0 || !sounds()) return; windT = 9 + Math.random() * 8; sfx("creak", { at: wPos, range: 16, vol: 0.55, rate: 0.75 + Math.random() * 0.1 }); });
+  }
   const belfry = S.belfry();
   solid1(Q, belfry, 0, -5.9, 0.7, 0.3);
   for (const s of [-1, 1]) {
@@ -572,7 +577,7 @@ function quay() {
   /* far across the harbour: the low shore of Kingston, its roofs along the water, and the Blue Mountains behind */
   /* the Blue Mountains behind Kingston, across the harbour: ridge behind ridge, bluer as they go back */
   ranges(Q, {
-    centre: -Math.PI / 2, spread: 2.1, y: SEA, seed: 23, green: 0x46703f, haze: 0xc9d8e0,
+    centre: -Math.PI / 2, spread: 2.1, y: SEA, seed: 23, green: 0x46703f, haze: 0xc9d8e0, ends: 0.32,   /* the tall back ridges end in a long slope, not a sheer wall in the sky over the cay (review, 15 December 2026) */
     layers: [{ r: 600, base: 8, amp: 46, k: 0.2 }, { r: 670, base: 30, amp: 90, k: 0.38 }, { r: 740, base: 70, amp: 140, k: 0.56 }, { r: 810, base: 120, amp: 190, k: 0.74 }, { r: 870, base: 170, amp: 230, k: 0.88 }],
   });
   const town = far(grp());
@@ -642,8 +647,11 @@ function quay() {
   Q.group.add(sealG);
   /* the Mary's cargo for the north coast, stowed on deck under the tarpaulin: casks, bales of cloth and sacks (what Dillon "had taken": a sloop and her lading) */
   for (const [x, z, r] of [[-0.3, -0.5, 0.27], [0.3, -0.55, 0.27], [0.9, -0.5, 0.27], [-0.3, 0.5, 0.26]]) { const c = cask(0.52, r); c.position.set(x, hy, hz + z); Q.group.add(c); }
-  for (const [x, z, ry] of [[0.95, 0.45, 0.2], [0.4, 0.5, -0.1], [0.35, 0.0, 0.4]]) box(0.62, 0.42, 0.44, solid(0xcdbf9e, 1), x, hy + 0.21, hz + z, Q.group).rotation.y = ry;
-  box(0.5, 0.62, 2.0, solid(0xbfae88, 1), -1.05, hy + 0.31, hz, Q.group);   /* a long bale under the tarpaulin's edge, where the rolled cover comes to rest */
+  /* bales of cloth in sacking, roped (engine/bale.js): two side by side and one stowed on top, clear of the casks */
+  for (const [x, y, z, ry, k] of [[0.32, 0, 0.5, 0.06, 1], [1.0, 0, 0.52, -0.05, 2], [0.66, 0.43, 0.5, 0.12, 3]]) {
+    const b = makeBale({ w: 0.62, h: 0.42, d: 0.44, seed: k, colour: k === 2 ? 0xe6dcc4 : 0xf4ecd8 }); b.position.set(x, hy + y, hz + z); b.rotation.y = ry; Q.group.add(b);
+  }
+  { const b = makeBale({ w: 2.0, h: 0.62, d: 0.5, seed: 4, bands: 3, colour: 0xe2d6ba }); b.position.set(-1.05, hy, hz); b.rotation.y = Math.PI / 2; Q.group.add(b); }   /* a long bale under the tarpaulin's edge, where the rolled cover comes to rest */
   for (const [x, z] of [[-1.75, -0.3], [-1.75, 0.95]]) { const k = sack(); k.position.set(x, hy, hz + z); Q.group.add(k); }
   /* the rest of her deck: water casks lashed by the mast, coils of rope, a bucket, a few more sacks aft and a crate forward, so she reads as a working trader */
   for (const [x, z, h, r] of [[-5.4, -5.1, 0.7, 0.26], [-4.8, -5.15, 0.6, 0.23], [-5.4, -7.5, 0.7, 0.26], [3.0, -7.3, 0.62, 0.24]]) { const c = cask(h, r); c.position.set(x, hy, z); Q.group.add(c); }
@@ -772,7 +780,7 @@ function quay() {
     for (let i = 0; i < 6; i++) { box(3.2, 0.06, 0.9, solid(0xb08a58, 1), -11.2, 0.1 + i * 0.16, 8.6, Q.group); for (const x of [-12.4, -10.0]) box(0.05, 0.1, 0.9, S.SM.woodDark, x, 0.05 + i * 0.16, 8.6, Q.group); }
     wall(Q, -11.2, 8.6, 3.3, 1.0);
     /* the saw pit: a dark pit with a log laid across two beams, a long pit saw standing in the cut */
-    box(3.0, 0.02, 1.2, solid(0x1c140e, 1), -8.8, 0.025, 6.6, Q.group);
+    box(3.0, 0.02, 1.2, solid(0x1c140e, 1), -8.8, 0.025, 6.6, Q.group).userData.plain = 'the open mouth of the saw pit, a hole in shadow';   /* plain-surface audit: a hole reads as flat dark */
     for (const z of [-0.45, 0.45]) box(3.6, 0.16, 0.2, S.SM.woodDark, -8.8, 0.09, 6.6 + z, Q.group);
     const lg2 = cyl(0.3, 0.3, 3.4, solid(0x9a6a46, 1), -8.8, 0.38, 6.6, Q.group, 10);
     lg2.rotation.z = Math.PI / 2;
@@ -815,6 +823,9 @@ function quay() {
     cay: { p: [11.0, 1.7, 3.0], look: [150, SEA + 0.6, -62], fov: 24 },
     hatch: { p: [1.0, 2.15, -3.4], look: [0, hy + 0.05, hz], fov: 42 },
   };
+  /* "A Navy ship lies at her moorings": the look opens on her signal running up, then cuts back to the whole ship (review, 15 December 2026: every
+     line showed only her mast tops) */
+  Q.lookCuts = { abergavenny: [{ line: 1, p: [-11.4, 1.7, -1.3], look: [ab.position.x, ab.position.y + 4, ab.position.z], fov: 17, push: 0.04 }] };
   /* a sheer hulk further up the harbour, and small craft: a wherry under way and a boat at the steps */
   const hulk = far(S.sheerHulk());
   hulk.position.set(120, SEA + 4.2, -130);
@@ -982,9 +993,7 @@ function quay() {
       solid1(Q, g, x, z, 1.1, 0.9);
     }
     for (const [x, z, ry] of [[15.0, 1.2, 0.1], [15.2, 2.2, -0.2], [15.1, 1.7, 0.4]]) {   /* bales of cotton in sacking, roped */
-      const g = grp();
-      box(0.8, 0.6, 0.6, solid(0xd6cbb0, 1), 0, 0.3, 0, g);
-      for (const dx of [-0.25, 0.25]) box(0.03, 0.62, 0.62, S.SM.hemp, dx, 0.3, 0, g);
+      const g = grp(); g.add(makeBale({ w: 0.8, h: 0.6, d: 0.6, seed: Math.round(z * 10), colour: 0xf0e6d0 }));
       solid1(Q, g, x, z, 0.9, 0.7, ry, z === 1.7 ? 0.6 : 0);
     }
     for (const [x, z, ry] of [[-12.8, 2.4, 0.5], [-13.4, 2.8, 1.9], [-12.9, 3.2, 2.8]]) add(Q, sack(), x, z, 0, ry);   /* pimento in bags */

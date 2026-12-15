@@ -575,6 +575,23 @@ Automated checks (14 December 2026): `?test=all` gives ALL 0 for chapters, steps
 
 Wax and Bass, Selassie, Independence, Sangster, Eventide, Garvey, Star Ariel, The Golden Table, Hurricane Melissa, Kendal, Hutchinson, Kemp's Hill, Morant Bay, Tacky, Windrush, Nanny Town and Xaymaca are reviewed above. Still to review: Tivoli, Rose Hall, Mr Brown, Port Royal, Helsinki 1952, Bog Walk, Pirates of Negril, Shark Papers and Air Jamaica (only sampled before), then the model-quality pass over the games reviewed earlier. These games have not yet received this complete review. Their existing build/smoke results must not be reported as full visual approval.
 
+## Pirates of Negril, 1720 (full review, 15 December 2026)
+
+Every line, card, look and film of the six chapters shot (412 frames, 0 errors), with the flicker check (0). Audit, held and layout 0 in every place.
+
+Fixed:
+- The hold close-up ("Casks, bales and sacks") showed the bales as plain cream boxes, two cutting into each other. Bales are now one shared model (`engine/bale.js`: sacking weave, bulging sides, rope bands), stowed two side by side with one on top, clear of the casks. The quay's cotton bales use it too.
+- "A Navy ship lies at her moorings": the look showed only her mast tops for every line. It opens on her signal running up, then cuts to the whole ship. Pirates' looks now pass the shared cut angles (`cuts`) as other games do.
+- The Rackham's Cay look: a sheer wall of mountain stood in the sky on the left. The Blue Mountains range now slopes down over a third of its length at each end (`ends` in `engine/ridges.js`).
+- The night battle: "They call for quarter" was filmed from our own deck, behind a sail. The last two shots are now from the sea, the two sloops side by side.
+- The spyglass look: Hosea's shoulder filled the close first shot of the glass. The shared look now clears people from a look's first shot too (`engine/lookshot.js`), in every game.
+- The saw pit's dark mouth is marked as a hole in shadow (it was the quay's one plain-surface fault).
+- The windlass on the deck by day creaks now and then (kit `creak`).
+
+Seen and fine: the talks, the chapter titles, the Mary taken at Dry Harbour, the clothes kit look, the white pendant, the court and the record, the end screen with its pictures.
+
+Still open: the clothes kit look's jackets and the machete are simple slabs; the verdict film's pan to the dock passes an empty bench for a moment; the pit saw and the sails have no sound (MISSING in the kit, `docs/TODO.md`).
+
 ## Bog Walk 1904 (full review, 15 December 2026)
 
 Every line, card, look and film of the six chapters shot (279 frames, 0 errors), with the flicker check. Audit, held and layout 0.

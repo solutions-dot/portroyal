@@ -170,6 +170,7 @@ export function createLookShot({ scene, camera, fov, setFov, read = null, bars =
         c0: 0, cLen: 0, lt: 0, ci: 0, cuts: (o.cuts || []).filter((c) => c && c.p && c.look).map((c) => ({ ...c, line: c.line | 0, after: c.after || 0 })).sort((a, b) => a.line - b.line || a.after - b.after),
       };
       S.hid = clearFrame(o, p, look); for (const c of S.cuts) for (const m of clearFrame({ ...o, view: c }, new THREE.Vector3(...c.p), new THREE.Vector3(...c.look))) if (!S.hid.includes(m)) S.hid.push(m);   /* the cut views are cleared too */
+      if (F) for (const m of clearFrame({ ...o, view: o.first }, F.p, F.look)) if (!S.hid.includes(m)) S.hid.push(m);   /* and the close first shot (review, 15 December 2026: Hosea's shoulder filled Pirates of Negril's first shot of the spyglass) */
       if (F) F.cut ||= obstructed(F.p, p);
       if (F) Object.assign(S, { p: F.p, q: aim(F.p, F.look), f1: F.fov });   /* ease in to the close shot of the thing first */
       /* o.cut: a hard cut. The camera is at the new angle at once, in the same frame as whatever the game changed for the shot (Gold in Helsinki's films: an ease

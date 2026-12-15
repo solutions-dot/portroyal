@@ -765,6 +765,8 @@ See [the audio production pipeline](AUDIO.md) for per-story casting, recording, 
 
 **A hard cut, and moving people kept in shot (15 December 2026).** `LS.play({ cut: true })` puts the camera at the new angle at once, in the same frame as whatever the game changed for the shot just before `play()` (Gold in Helsinki places the runners at the next shot's start, then cuts). Before, the shots after the first eased in over 0.05 s, which showed the old angle over the new moment: an empty track. The rule that hides a person standing between the camera and the thing (`clearFrame`) now never runs on a shot that pans or travels with moving people (`view.track` or `view.dolly`), because there the people are the subject; `clear: false` turns it off for any other shot. Because the cut starts by ending the shot before it, and that end calls the old shot's `reveal(1)`, a cut shot then calls its own `reveal(0)` in the same frame, so the old shot's last moment never shows under the new camera (it was leaving an empty track in Helsinki's McKenley cut).
 
+**The first shot is cleared too (15 December 2026).** The people standing in a look's close first shot (`first`) are hidden as they are for the main view and the cut angles (Pirates of Negril's spyglass: Hosea's shoulder filled the shot of the glass).
+
 
 **`onLine(i)`** (12 December 2026): `LS.play` calls it as story line `i` starts, so a game can bring people or things into a look or film on the line that names them, in step with the voice however long each line is read (Independence's memory of 1938 walks in on its line and goes on the last). The game puts back what it changed when `play()` resolves, skipped or not.
 
@@ -853,6 +855,10 @@ The owner asked for houses that "wow" up close "without sacrificing performance"
 
 `engine/building-tex.js` also got `roofUV(geo, tile, slope)` reworked so tiles and corrugations run level on every face of a hip roof. Used by Windrush (the house on posts, Celia's room, the terraces' windows, Iris's 2018 home). Port Royal, Tivoli and Melissa still draw their own zinc and boards: move them over when their houses are next touched.
 
+
+## engine/bale.js: one bale for every game (15 December 2026)
+
+`makeBale({ w, h, d, seed, colour, bands, rope })` is a pressed bale of cloth or cotton standing on y = 0, `w` along x: a block wrapped in coarse sacking, its sides bulging a little between the rope bands and drawn in under them, its edges rounded. All bales share one weave texture and one rope material, so a hold full of them is cheap to draw. The rope bands are marked `userData.rests`, so the overlap audit compares them only with their own bale's skin. Pirates of Negril (the hold, the quay) uses it. Port Royal, Windrush and Sound System still build bales as a box with two rope strips; move them over when you touch them (rule 10).
 
 ## engine/sack.js, engine/flame.js; the two new checks in auditPlace (23 November 2026)
 

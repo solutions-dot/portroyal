@@ -4,7 +4,7 @@ Written on 10 December 2026 from the code (`games/pirates-negril/src/`), the doc
 Nobody has listened to any of it. This is an all-ages game: guns are heard at a distance, nobody falls, no hanging is shown (`pirates-negril.md`, rule 1), so none is heard.
 A sound is called covered only where the code or cue that plays it was read. Line numbers are in `games/pirates-negril/src/` unless another folder is named.
 
-**Coverage (rows of the table below):** engine 13, kit 22, code-made 3, NOT WIRED 2, MISSING 5, stand-in 4. Wired on 10 December 2026 (built and autoplayed, not listened to). A row can carry more than one tag, so the counts do not add up to the number of rows.
+**Coverage (rows of the table below):** engine 13, kit 22, code-made 3, NOT WIRED 1, MISSING 5, stand-in 4. Wired on 10 December 2026 (built and autoplayed, not listened to). A row can carry more than one tag, so the counts do not add up to the number of rows.
 
 ## Sounds the game needs
 
@@ -48,7 +48,7 @@ Every film starts with a `begin` chime (`cue()`, code-made, `director.js:161`). 
 | Quay, the shipwrights' yard (the film says it "rang with mallets and adzes") | mallets, a hammer on timber, an adze chopping | **kit** | `hammer`, `chop`, `tool` | The yard is built with workers (`places.js:507`, `992-993`, clips `PickUp`, `WipeSweat`), a sloop on the stocks, a planking stage, a tool shed (`places.js:723-760`). Wired: a quay ticker (`places.js`, `workT`) plays `hammer()` (the kit hammer, 2 to 4 taps), three `chop` or a `tool` every 4 to 11 s. Heard anywhere on the quay, not placed at a worker. |
 | Quay, the pit saw in the saw pit | a long saw drawn up and down | MISSING | none | `places.js:748`. See Missing. |
 | Quay, the tar kettle over a live fire | a low fire, a bubbling pot | **kit** | `fire_loop` | `places.js:756-759`. Wired: `fire: 0.03` in the quay beds plays the recorded loop (not placed at the kettle). `bubble` left out. |
-| Quay, the windlass | rope and wood creaking | **NOT WIRED (kit has `creak`)** | `creak` | The windlass worker is at `places.js:507`. Optional. |
+| Deck by day, the windlass | rope and wood creaking | kit | `creak` | Wired 15 December 2026: a slow, low creak every 9 to 17 s from the windlass (`places.js`, `deck()`), only by day, when a man works it. Not listened to. |
 | Quay, the Navy ship at her moorings, the *Mary* alongside | hull timbers, a rope | engine (sea bed) | `sea_loop` | Quiet. Optional `ship_creak`. |
 | Deck, Rackam's sloop alongside and the sails | canvas, rigging, a halyard | MISSING | none | Sails and a flapping pendant (`flutter`). Only the wind bed sounds. See Missing. |
 | Deck at night, the three sets of lights | water, a lantern creaking, a distant sloop | engine (sea bed) | `sea_loop` | Beds sea 0.12, wind 0.03. Right: the scene is dark and quiet. No sound for the lanterns. |
