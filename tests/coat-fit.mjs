@@ -2,7 +2,7 @@ import { portrait } from '../engine/portrait.js';
 import { createFaces } from '../engine/face.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { AnimationMixer, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -82,4 +82,21 @@ test('portrait fitting preserves the animated eyelids and gaze', async (t) => {
     gaze=Math.max(gaze,Math.abs(s.LookX));
   }
   assert.ok(blink>.98 && gaze>.02 && faces.state(scene).Blink===0);
+});
+
+test('every body in a sleeved jacket is listed for the shoulder fit (engine/coat-kinds.json)', () => {
+  /* the raised shoulder cap shows as a hump when the arms come forward, in any game: tools/people/coat-kinds.mjs lists them all */
+  const kinds = JSON.parse(readFileSync(new URL('../engine/coat-kinds.json', import.meta.url), 'utf8'));
+  const missing = [];
+  for (const g of readdirSync(new URL('../games/', import.meta.url))) {
+    const dir = new URL(`../games/${g}/site/models/`, import.meta.url); if (!existsSync(dir)) continue;
+    for (const f of readdirSync(dir)) {
+      if (!f.endsWith('.js') || /^(anims|tex_)/.test(f) || /_(phone|crowd|lo|focus|mid|far)\.js$/.test(f)) continue;
+      const m = readFileSync(new URL(f, dir), 'utf8').match(/Z2xU[A-Za-z0-9+/=]+/); if (!m) continue;
+      const b = Buffer.from(m[0], 'base64'); if (b.readUInt32LE(0) !== 0x46546c67) continue;
+      let names; try { names = JSON.parse(b.slice(20, 20 + b.readUInt32LE(12)).toString()).nodes.map((n) => n.name || ''); } catch { continue; }
+      if (names.includes('Jacket') && !names.includes('CoatNeck') && !names.includes('CoatCollar') && !kinds[f.slice(0, -3)]) missing.push(`${g}/${f}`);
+    }
+  }
+  assert.deepEqual(missing, [], 'run node tools/people/coat-kinds.mjs');
 });

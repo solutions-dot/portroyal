@@ -36,7 +36,7 @@ import { sunShadow } from '../../../engine/sunshadow.js';
 import { touchFirst } from '../../../engine/device.js';
 import { createAmbient } from '../../../engine/ambient.js';
 import { hillRange } from '../../../engine/hills.js';
-import { snapMeshes, auditPlace } from '../../../engine/audit.js';
+import { snapMeshes, auditPlace, hiddenWith, hatIssue } from '../../../engine/audit.js';
 import { faceCheck } from '../../../engine/faces.js';
 import { flowTest } from '../../../engine/story.js';
 import { $, SV, dialogue, card, journal, chapters, closeAll, toast, showCount, newPage, goalSetup, setGoal, showHint, startHint, hintTick, createMarks, openPanel } from './ui.js';
@@ -230,6 +230,7 @@ function makeBody(sc) {
 /* every person is a clone of the packed body, never the packed scene itself */
 function addPerson(id, gltf) {
   const c = CAST[id], m = makeBody(cloneBody(gltf.scene));
+  if (c.hide) m.traverse((o) => { if (o.isMesh && o.material && hiddenWith(o.material.name, c.hide)) o.visible = false; });   /* a borrowed body carries more than this person wears (elderman2025 has a straw hat and a cap: both showed on Grandpa Trevor, owner 15 December 2026) */
   m.scale.setScalar(c.scale || 1); m.position.set(c.at[0], 0, c.at[1]); m.rotation.y = c.face || 0; scene.add(m);
   animate(m, c.idle || 'Idle'); P[id] = { id, m, x: c.at[0], z: c.at[1], who: c.who, scale: c.scale || 1, ground: 0, place: c.late ? 'none' : place }; m.visible = !c.late;   /* a late person waits for setCast */
   MARKS.add(P[id]);
@@ -693,7 +694,8 @@ async function devTests() {
       const W = Object.fromEntries((BG_SPEC[place] ? BG_SPEC[place].who : []).map((w) => [w.id, w]));
       const faces = faceCheck([...Object.values(P).filter((p) => p.m.visible).map((p) => ({ id: p.id, face: CAST[p.id].base, x: p.m.position.x, z: p.m.position.z, m: p.m, story: true, who: CAST[p.id].who })),
         ...(LIFES[place] ? LIFES[place].people : []).filter((q) => q.m.visible && W[q.id]).map((q) => ({ id: q.id, face: W[q.id].base, x: W[q.id].at[0], z: W[q.id].at[1], m: q.m, life: W[q.id].spec }))]);
-      const errs = [...r.floating, ...r.inside, ...r.stuck, ...touch, ...faces]; n += errs.length; out.push('AUDIT ' + place + ' ' + ch + ' ' + errs.length, ...errs);
+      const hats = [...Object.values(P).filter((p) => p.m.visible), ...(LIFES[place] ? LIFES[place].people : []).filter((q) => q.m.visible)].map((p) => { const l = hatIssue(p.m); return l && p.id + ' ' + l; }).filter(Boolean);   /* nobody wears two hats (engine/audit.js hatIssue) */
+      const errs = [...r.floating, ...r.inside, ...r.stuck, ...touch, ...faces, ...hats]; n += errs.length; out.push('AUDIT ' + place + ' ' + ch + ' ' + errs.length, ...errs);
     }
     setCast(1); dress(1);
     await loadFolk(0);   /* the films' own people (src/filmfolk.js): walkers measured over the street they walk (20 s), standers where they stand */

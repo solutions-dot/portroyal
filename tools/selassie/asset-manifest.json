@@ -1,687 +1,1065 @@
 {
-  "builderCommit": "64a5aba2839063a5061e9b860dab8485df69a089",
-  "builderSHA256": "88d18b035436ffddd54564f5449fe77a0d6c4c51a36b485235062d70d1069b46",
+  "builderCommit": "026329d68d8af831b721a45692329dadf22b0be1",
+  "builderSHA256": "10f7d3fb192503a39842cc549c78ad34162ba61dd8d19becd2231ef2aafba907",
   "blender": "4.3.2",
   "mpfbCommit": null,
   "makehumanCommit": null,
-  "finishingSHA256": "64bf8411b90f0d057dfba6f1ffae7969f9ddd605e7b82814d16277592f4803d8",
-  "uniformSHA256": "ecd66c020a4b698e9e0191567483af5681b3c2e1b38e03b1a44d312707573305",
-  "faceSHA256": "9f4c363f3a2bed5b4bf085a1da03905db4b87f7b903b75a896de0778e05f876a",
+  "finishingSHA256": "3de95a5cab00e653ce1b6c051862cd505e082e1a4092d55db193556796ddafbc",
+  "uniformSHA256": "f300d6d1eb8a0cc6d606d8f0594eee80c95dea09e4b1932161c521b9703663d4",
+  "faceSHA256": "50bee303798cb1eac2d8cc6441c1edb672e297b0b15cde22e24d48688d980899",
   "models": [
     {
       "file": "sel_adina66.js",
-      "bytes": 311740,
-      "sha256": "99173960e0dbbaa3db0e8efc25ef81b8fcbb44e026ded38f2c02e4c9d387428c",
-      "recipeSHA256": "d294a34cc1d1f946de0e797e464a49d85986ebdb2f00a87f8709cb4092c2b369",
-      "visibleTriangles": 29021,
-      "measurementTriangles": 2976,
-      "visibleDraws": 10
+      "bytes": 410836,
+      "sha256": "d2118ede7609660ac25235a926fb4827ebdb34be8398aa909fe1d3a2422dce5a",
+      "recipeSHA256": "9ef2143af3f3805c66742578603753ab2abf0201a88008f672cdaeddbe5d1211",
+      "visibleTriangles": 30941,
+      "measurementTriangles": 2692,
+      "visibleDraws": 14
     },
     {
       "file": "sel_adina66_crowd.js",
-      "bytes": 94052,
-      "sha256": "485ba6bb5109b34cedc7192e1028284465127e73378040e6a525b89537dc60c8",
-      "recipeSHA256": "d294a34cc1d1f946de0e797e464a49d85986ebdb2f00a87f8709cb4092c2b369",
-      "visibleTriangles": 5425,
-      "measurementTriangles": 772,
-      "visibleDraws": 3
+      "bytes": 211596,
+      "sha256": "0eb8d98fc429eeeecaf68d239b9dee373bb57ab3c1a58ef9f4b65bacf1a43f2e",
+      "recipeSHA256": "9ef2143af3f3805c66742578603753ab2abf0201a88008f672cdaeddbe5d1211",
+      "visibleTriangles": 12091,
+      "measurementTriangles": 1878,
+      "visibleDraws": 6
     },
     {
       "file": "sel_adina66_focus.js",
-      "bytes": 273432,
-      "sha256": "4ada6aee6b3a73eb728d37572a19f7d7f4a42fd2cb383c6442b6864334642ad8",
-      "recipeSHA256": "d294a34cc1d1f946de0e797e464a49d85986ebdb2f00a87f8709cb4092c2b369",
-      "visibleTriangles": 29207,
-      "measurementTriangles": 2790,
-      "visibleDraws": 3
+      "bytes": 376936,
+      "sha256": "163594bd5c15e6f309e49c7ef52e04740e3d64a1f34ee196b13d5ab0c872707f",
+      "recipeSHA256": "9ef2143af3f3805c66742578603753ab2abf0201a88008f672cdaeddbe5d1211",
+      "visibleTriangles": 30859,
+      "measurementTriangles": 2776,
+      "visibleDraws": 6
     },
     {
       "file": "sel_adina66_lo.js",
-      "bytes": 132468,
-      "sha256": "344924591e7c27f73abda9f73fcd10b56f23dfbe8391fa419764544a752135f9",
-      "recipeSHA256": "d294a34cc1d1f946de0e797e464a49d85986ebdb2f00a87f8709cb4092c2b369",
-      "visibleTriangles": 5837,
-      "measurementTriangles": 410,
-      "visibleDraws": 10
+      "bytes": 207472,
+      "sha256": "aeb9ce81af6d12e26f58026f6bc1a69747c4fc92c301507ab94f13a9f6abba01",
+      "recipeSHA256": "9ef2143af3f3805c66742578603753ab2abf0201a88008f672cdaeddbe5d1211",
+      "visibleTriangles": 9361,
+      "measurementTriangles": 262,
+      "visibleDraws": 14
     },
     {
       "file": "sel_adina66_phone.js",
-      "bytes": 67764,
-      "sha256": "129219aca0e859a3d4e128b88a92426d14ebeaff51b191844b11407711193732",
-      "recipeSHA256": "d294a34cc1d1f946de0e797e464a49d85986ebdb2f00a87f8709cb4092c2b369",
-      "visibleTriangles": 2845,
-      "measurementTriangles": 354,
-      "visibleDraws": 3
+      "bytes": 210604,
+      "sha256": "4d6cd49ee5c690c46dc2c319ef29d41af961fcbbf2a6cc9e5e256f83c687dc41",
+      "recipeSHA256": "9ef2143af3f3805c66742578603753ab2abf0201a88008f672cdaeddbe5d1211",
+      "visibleTriangles": 12027,
+      "measurementTriangles": 1878,
+      "visibleDraws": 6
     },
     {
       "file": "sel_boy66.js",
-      "bytes": 316456,
-      "sha256": "8679fdd3d1948bb775acac2a1005adbec3bfb368b87adf8cc163fd5f91d7dfa5",
-      "recipeSHA256": "a401dfa755ca1dc28f02b89dbd4913ce389ab06f9d047f35d0c8fb175e8adbd8",
-      "visibleTriangles": 31998,
+      "bytes": 418776,
+      "sha256": "5baf5ec6052292993ca70457e18a2b828f8aba371fbee3f3d57ac9c84a773141",
+      "recipeSHA256": "c1cf06771ace8c878a2e022841803c8166bd86817afa19814f33985e2a4a8476",
+      "visibleTriangles": 33634,
       "measurementTriangles": 0,
-      "visibleDraws": 13
+      "visibleDraws": 17
+    },
+    {
+      "file": "sel_boy66_b_crowd.js",
+      "bytes": 132896,
+      "sha256": "63ff482b857d5e1941140384b40ed32a694116ca155deea9a175283a8c91efb3",
+      "recipeSHA256": "c1cf06771ace8c878a2e022841803c8166bd86817afa19814f33985e2a4a8476",
+      "visibleTriangles": 9160,
+      "measurementTriangles": 1236,
+      "visibleDraws": 3
+    },
+    {
+      "file": "sel_boy66_b_phone.js",
+      "bytes": 132408,
+      "sha256": "028719e24721a926d57de11432bfd218f6fdfb287485e9c4cdea19a799308a5a",
+      "recipeSHA256": "c1cf06771ace8c878a2e022841803c8166bd86817afa19814f33985e2a4a8476",
+      "visibleTriangles": 9094,
+      "measurementTriangles": 1236,
+      "visibleDraws": 3
+    },
+    {
+      "file": "sel_boy66_c_crowd.js",
+      "bytes": 130544,
+      "sha256": "66785347b4c220d44b88a1e76894ce74670658005e4ebf3907bf5a48781cbc1f",
+      "recipeSHA256": "c1cf06771ace8c878a2e022841803c8166bd86817afa19814f33985e2a4a8476",
+      "visibleTriangles": 8844,
+      "measurementTriangles": 1228,
+      "visibleDraws": 3
+    },
+    {
+      "file": "sel_boy66_c_phone.js",
+      "bytes": 129996,
+      "sha256": "4fdf632e075535d820272f2a77c9e173e1cf4100035638f1b2767281f9a8ef0e",
+      "recipeSHA256": "c1cf06771ace8c878a2e022841803c8166bd86817afa19814f33985e2a4a8476",
+      "visibleTriangles": 8778,
+      "measurementTriangles": 1228,
+      "visibleDraws": 3
     },
     {
       "file": "sel_boy66_crowd.js",
-      "bytes": 93044,
-      "sha256": "2ea6740f273a0318e106ec7194e994f3e482c0603dfda5cdd4172be857fe1aea",
-      "recipeSHA256": "a401dfa755ca1dc28f02b89dbd4913ce389ab06f9d047f35d0c8fb175e8adbd8",
-      "visibleTriangles": 4972,
+      "bytes": 187300,
+      "sha256": "e1c9cf4a5299186752e2a4b941f237031dfde85c108eaa1c1c37ef803be360f8",
+      "recipeSHA256": "c1cf06771ace8c878a2e022841803c8166bd86817afa19814f33985e2a4a8476",
+      "visibleTriangles": 10752,
       "measurementTriangles": 1228,
-      "visibleDraws": 3
+      "visibleDraws": 6
     },
     {
       "file": "sel_boy66_focus.js",
-      "bytes": 270988,
-      "sha256": "9a95e94b9aa482585d109e1d254068ec758a43ae21cdfbdcd5b686c90acfce61",
-      "recipeSHA256": "a401dfa755ca1dc28f02b89dbd4913ce389ab06f9d047f35d0c8fb175e8adbd8",
-      "visibleTriangles": 30772,
+      "bytes": 371800,
+      "sha256": "c6a10e7fab67b74ca9e25c98bbf6c1647d4fff051f05c31cb7691b89680a9248",
+      "recipeSHA256": "c1cf06771ace8c878a2e022841803c8166bd86817afa19814f33985e2a4a8476",
+      "visibleTriangles": 32408,
       "measurementTriangles": 1228,
-      "visibleDraws": 3
+      "visibleDraws": 6
     },
     {
       "file": "sel_boy66_lo.js",
-      "bytes": 123016,
-      "sha256": "901e49663c6f1fe4960c23b42c88441d914d5dc0ae733f229cade832cb30b7b3",
-      "recipeSHA256": "a401dfa755ca1dc28f02b89dbd4913ce389ab06f9d047f35d0c8fb175e8adbd8",
-      "visibleTriangles": 5952,
+      "bytes": 186644,
+      "sha256": "2c4b9f6e46b0907321760ed31332c2416cb3be152a81abcd12385ca159d9c057",
+      "recipeSHA256": "c1cf06771ace8c878a2e022841803c8166bd86817afa19814f33985e2a4a8476",
+      "visibleTriangles": 8289,
       "measurementTriangles": 0,
-      "visibleDraws": 10
+      "visibleDraws": 14
     },
     {
       "file": "sel_boy66_phone.js",
-      "bytes": 68924,
-      "sha256": "b2aad0ce4ca30b22288ec44d730713b17d4a5504c54d5d531886b9f27c44ce72",
-      "recipeSHA256": "a401dfa755ca1dc28f02b89dbd4913ce389ab06f9d047f35d0c8fb175e8adbd8",
-      "visibleTriangles": 2188,
+      "bytes": 186308,
+      "sha256": "5130795b218a0894433f603e34954e33210c96995ecf195e911712f5065c590a",
+      "recipeSHA256": "c1cf06771ace8c878a2e022841803c8166bd86817afa19814f33985e2a4a8476",
+      "visibleTriangles": 10686,
       "measurementTriangles": 1228,
-      "visibleDraws": 3
+      "visibleDraws": 6
     },
     {
       "file": "sel_crowdman66.js",
-      "bytes": 329088,
-      "sha256": "6584baef432d9a4444712865f9d9ac181064c3f9e08aebcec932692a783d82fc",
-      "recipeSHA256": "333ea965209f88c80570dc1a47d4f4ec169b50f7e0a475aa533a978e63736cdc",
-      "visibleTriangles": 31997,
+      "bytes": 427800,
+      "sha256": "3ab868079c8e5ef4372639181a1c7e7077180b3ba8fb603cf9ca17db0b7ed3bb",
+      "recipeSHA256": "37b90dc306c2ee806708c9a8b10b3081619264b3b6ee94ee956bd2e2184618fe",
+      "visibleTriangles": 33638,
       "measurementTriangles": 0,
-      "visibleDraws": 15
+      "visibleDraws": 19
+    },
+    {
+      "file": "sel_crowdman66_b_crowd.js",
+      "bytes": 130664,
+      "sha256": "53a36e6b3a605b77ed18a547e928923714427cf4d8ebb05f9a6a622a8a5c9275",
+      "recipeSHA256": "37b90dc306c2ee806708c9a8b10b3081619264b3b6ee94ee956bd2e2184618fe",
+      "visibleTriangles": 9192,
+      "measurementTriangles": 972,
+      "visibleDraws": 3
+    },
+    {
+      "file": "sel_crowdman66_b_phone.js",
+      "bytes": 130172,
+      "sha256": "0ca0738c5169adeafe69f02accb2f272d71ebfe0c2416c04491474a05f09fffc",
+      "recipeSHA256": "37b90dc306c2ee806708c9a8b10b3081619264b3b6ee94ee956bd2e2184618fe",
+      "visibleTriangles": 9128,
+      "measurementTriangles": 972,
+      "visibleDraws": 3
+    },
+    {
+      "file": "sel_crowdman66_c_crowd.js",
+      "bytes": 129608,
+      "sha256": "d48bfba1eb11a0dc8f1b197f56bc1ce7b989d40b71401b3a503bf224aad848f6",
+      "recipeSHA256": "37b90dc306c2ee806708c9a8b10b3081619264b3b6ee94ee956bd2e2184618fe",
+      "visibleTriangles": 9100,
+      "measurementTriangles": 974,
+      "visibleDraws": 3
+    },
+    {
+      "file": "sel_crowdman66_c_phone.js",
+      "bytes": 129156,
+      "sha256": "d1cd6de36f85e99ce45a1cf3520808c1ea70082f100bcbc9c999eb219ab579bc",
+      "recipeSHA256": "37b90dc306c2ee806708c9a8b10b3081619264b3b6ee94ee956bd2e2184618fe",
+      "visibleTriangles": 9034,
+      "measurementTriangles": 974,
+      "visibleDraws": 3
     },
     {
       "file": "sel_crowdman66_crowd.js",
-      "bytes": 92736,
-      "sha256": "96691e77177f5a9d0e5cdc10c2f90b984f227859d82e30637996d5a96a37ce4b",
-      "recipeSHA256": "333ea965209f88c80570dc1a47d4f4ec169b50f7e0a475aa533a978e63736cdc",
-      "visibleTriangles": 5715,
-      "measurementTriangles": 484,
+      "bytes": 183460,
+      "sha256": "e7f353ad77dfef707c5e2a6ccc81eae9da1365257e0c780c79e610325fbdb87f",
+      "recipeSHA256": "37b90dc306c2ee806708c9a8b10b3081619264b3b6ee94ee956bd2e2184618fe",
+      "visibleTriangles": 10666,
+      "measurementTriangles": 976,
+      "visibleDraws": 6
+    },
+    {
+      "file": "sel_crowdman66_d_crowd.js",
+      "bytes": 131780,
+      "sha256": "f4a12bfb4a5a0a0c25673bd560dd57e9d9484b50eb6efd92d556afdac6530691",
+      "recipeSHA256": "37b90dc306c2ee806708c9a8b10b3081619264b3b6ee94ee956bd2e2184618fe",
+      "visibleTriangles": 9307,
+      "measurementTriangles": 970,
+      "visibleDraws": 3
+    },
+    {
+      "file": "sel_crowdman66_d_phone.js",
+      "bytes": 131352,
+      "sha256": "7355c128aab4ebb4d3069ead30b3170e345b9f91ae34429701fedd77428b3610",
+      "recipeSHA256": "37b90dc306c2ee806708c9a8b10b3081619264b3b6ee94ee956bd2e2184618fe",
+      "visibleTriangles": 9241,
+      "measurementTriangles": 970,
       "visibleDraws": 3
     },
     {
       "file": "sel_crowdman66_focus.js",
-      "bytes": 273748,
-      "sha256": "ca8891cf1c942c0295065b9e7aa6d88a94857a67c9c20238a4a3e9d7ef14a04b",
-      "recipeSHA256": "333ea965209f88c80570dc1a47d4f4ec169b50f7e0a475aa533a978e63736cdc",
-      "visibleTriangles": 30257,
-      "measurementTriangles": 1742,
-      "visibleDraws": 3
+      "bytes": 370476,
+      "sha256": "269eec4fd8d4734dfdf54b08377950afaf8bb2db5f1ca61e238f3dc62e4f3a51",
+      "recipeSHA256": "37b90dc306c2ee806708c9a8b10b3081619264b3b6ee94ee956bd2e2184618fe",
+      "visibleTriangles": 31892,
+      "measurementTriangles": 1750,
+      "visibleDraws": 6
     },
     {
       "file": "sel_crowdman66_lo.js",
-      "bytes": 133416,
-      "sha256": "168a3148e420dafc5b327f962862509808a01b3fce768eb29eacd5a350ade0bc",
-      "recipeSHA256": "333ea965209f88c80570dc1a47d4f4ec169b50f7e0a475aa533a978e63736cdc",
-      "visibleTriangles": 6033,
+      "bytes": 198136,
+      "sha256": "727410aa27168c7d74b8f8891bf2634ee85973c6c4be1d9e8ba3f9b376728536",
+      "recipeSHA256": "37b90dc306c2ee806708c9a8b10b3081619264b3b6ee94ee956bd2e2184618fe",
+      "visibleTriangles": 8646,
       "measurementTriangles": 0,
-      "visibleDraws": 12
+      "visibleDraws": 16
     },
     {
       "file": "sel_crowdman66_phone.js",
-      "bytes": 67252,
-      "sha256": "80206188c616a5272e2396e9dbb21b30302e0cb87297fe995cc811a825782b00",
-      "recipeSHA256": "333ea965209f88c80570dc1a47d4f4ec169b50f7e0a475aa533a978e63736cdc",
-      "visibleTriangles": 2977,
-      "measurementTriangles": 230,
-      "visibleDraws": 3
+      "bytes": 183008,
+      "sha256": "7f13e55aed565188f47513c7c48115a61a9f38b07d76f35d9e52988ac03ad8d3",
+      "recipeSHA256": "37b90dc306c2ee806708c9a8b10b3081619264b3b6ee94ee956bd2e2184618fe",
+      "visibleTriangles": 10600,
+      "measurementTriangles": 976,
+      "visibleDraws": 6
     },
     {
       "file": "sel_crowdwoman66.js",
-      "bytes": 310560,
-      "sha256": "d330d4361728dace15e84e0e2d0ecf050108fa54391de651e25ac28570013c7a",
-      "recipeSHA256": "bef91fde0179b3da7282cc61ec6b37d8d303713e63ee56a9b80bcba99e7170e4",
-      "visibleTriangles": 29243,
-      "measurementTriangles": 2752,
-      "visibleDraws": 10
+      "bytes": 412440,
+      "sha256": "a16c73580103cee44fcd43bef350e790f70dba31a77153c8604a965bd8466a5c",
+      "recipeSHA256": "6ffc75d6b6cd7efe1ac7540ca9b8eca7fe7e27690bffc637d4a5b927b558050c",
+      "visibleTriangles": 31217,
+      "measurementTriangles": 2422,
+      "visibleDraws": 14
+    },
+    {
+      "file": "sel_crowdwoman66_b_crowd.js",
+      "bytes": 150748,
+      "sha256": "425baddd18b2ea7950f87c572058a2e7cba32518df3e359111958aee9b7cc917",
+      "recipeSHA256": "6ffc75d6b6cd7efe1ac7540ca9b8eca7fe7e27690bffc637d4a5b927b558050c",
+      "visibleTriangles": 10452,
+      "measurementTriangles": 1812,
+      "visibleDraws": 3
+    },
+    {
+      "file": "sel_crowdwoman66_b_phone.js",
+      "bytes": 150284,
+      "sha256": "f56fd6cfcb5a6e15e7add9928071a1d0dec058e824129572274cb6fb007e8c16",
+      "recipeSHA256": "6ffc75d6b6cd7efe1ac7540ca9b8eca7fe7e27690bffc637d4a5b927b558050c",
+      "visibleTriangles": 10386,
+      "measurementTriangles": 1812,
+      "visibleDraws": 3
+    },
+    {
+      "file": "sel_crowdwoman66_c_crowd.js",
+      "bytes": 150612,
+      "sha256": "b7a6fef3b09ea55a16d8e2539bc7621ac36d8370c7e37ca73276722e3a381d20",
+      "recipeSHA256": "6ffc75d6b6cd7efe1ac7540ca9b8eca7fe7e27690bffc637d4a5b927b558050c",
+      "visibleTriangles": 10514,
+      "measurementTriangles": 1814,
+      "visibleDraws": 3
+    },
+    {
+      "file": "sel_crowdwoman66_c_phone.js",
+      "bytes": 150112,
+      "sha256": "92fb0eeb444bccf19669db54725ed2ba89c08da2f27d0c152bbef2f0344e4f19",
+      "recipeSHA256": "6ffc75d6b6cd7efe1ac7540ca9b8eca7fe7e27690bffc637d4a5b927b558050c",
+      "visibleTriangles": 10448,
+      "measurementTriangles": 1814,
+      "visibleDraws": 3
     },
     {
       "file": "sel_crowdwoman66_crowd.js",
-      "bytes": 93364,
-      "sha256": "9c3068439966b413e82019e677383782803cd39b933a6a29a2dd48205cec3d79",
-      "recipeSHA256": "bef91fde0179b3da7282cc61ec6b37d8d303713e63ee56a9b80bcba99e7170e4",
-      "visibleTriangles": 5453,
-      "measurementTriangles": 746,
+      "bytes": 210812,
+      "sha256": "8e50ca783688bdc68ce955bf7c6214141e98a96e25d0d6fa80f92f8d970f7827",
+      "recipeSHA256": "6ffc75d6b6cd7efe1ac7540ca9b8eca7fe7e27690bffc637d4a5b927b558050c",
+      "visibleTriangles": 12113,
+      "measurementTriangles": 1812,
+      "visibleDraws": 6
+    },
+    {
+      "file": "sel_crowdwoman66_d_crowd.js",
+      "bytes": 150036,
+      "sha256": "e4d8778b9fcf29f8c97d7ba756ca4b02f9c8540d7faa124b1da8c7d2dbe59574",
+      "recipeSHA256": "6ffc75d6b6cd7efe1ac7540ca9b8eca7fe7e27690bffc637d4a5b927b558050c",
+      "visibleTriangles": 10316,
+      "measurementTriangles": 1812,
+      "visibleDraws": 3
+    },
+    {
+      "file": "sel_crowdwoman66_d_phone.js",
+      "bytes": 149600,
+      "sha256": "6c963403c26db20cff0f34079fb0c996b0c7e5303c2b8f94916c5549c4c116f0",
+      "recipeSHA256": "6ffc75d6b6cd7efe1ac7540ca9b8eca7fe7e27690bffc637d4a5b927b558050c",
+      "visibleTriangles": 10250,
+      "measurementTriangles": 1812,
       "visibleDraws": 3
     },
     {
       "file": "sel_crowdwoman66_focus.js",
-      "bytes": 272340,
-      "sha256": "773b38eeba47b404149f3a3fc806cc231851c71febfba0e5480e603fe42c8410",
-      "recipeSHA256": "bef91fde0179b3da7282cc61ec6b37d8d303713e63ee56a9b80bcba99e7170e4",
-      "visibleTriangles": 29437,
-      "measurementTriangles": 2562,
-      "visibleDraws": 3
+      "bytes": 377756,
+      "sha256": "39b274573000d9ee77185641d17b21b5deaefe195919f443a754a8ba7e3db40b",
+      "recipeSHA256": "6ffc75d6b6cd7efe1ac7540ca9b8eca7fe7e27690bffc637d4a5b927b558050c",
+      "visibleTriangles": 31095,
+      "measurementTriangles": 2548,
+      "visibleDraws": 6
     },
     {
       "file": "sel_crowdwoman66_lo.js",
-      "bytes": 132252,
-      "sha256": "612dcd439e127cd937d09a148fb001c1385aaeb434616cfc7288f191d4dd29e5",
-      "recipeSHA256": "bef91fde0179b3da7282cc61ec6b37d8d303713e63ee56a9b80bcba99e7170e4",
-      "visibleTriangles": 5893,
-      "measurementTriangles": 382,
-      "visibleDraws": 10
+      "bytes": 207980,
+      "sha256": "61ec8a1388132dacb6c88cd6f7b4b26082670da287cf3afa5eaf12e69c25f52d",
+      "recipeSHA256": "6ffc75d6b6cd7efe1ac7540ca9b8eca7fe7e27690bffc637d4a5b927b558050c",
+      "visibleTriangles": 9469,
+      "measurementTriangles": 244,
+      "visibleDraws": 14
     },
     {
       "file": "sel_crowdwoman66_phone.js",
-      "bytes": 67432,
-      "sha256": "e5c1cf871254a70d4a56acb18c4cd27f604f27524c21de3e5bf07f914aaaf0d2",
-      "recipeSHA256": "bef91fde0179b3da7282cc61ec6b37d8d303713e63ee56a9b80bcba99e7170e4",
-      "visibleTriangles": 2857,
-      "measurementTriangles": 342,
-      "visibleDraws": 3
+      "bytes": 210240,
+      "sha256": "0aac3021762def3a886569f1353cbd6e895f553cbbfede4b95f77f455eaf0480",
+      "recipeSHA256": "6ffc75d6b6cd7efe1ac7540ca9b8eca7fe7e27690bffc637d4a5b927b558050c",
+      "visibleTriangles": 12047,
+      "measurementTriangles": 1812,
+      "visibleDraws": 6
     },
     {
       "file": "sel_emperor66.js",
-      "bytes": 412844,
-      "sha256": "fb5aca1fd5633cdbb3489c807593938e60496cbe0dafd2f0ff92755425cab87a",
-      "recipeSHA256": "d1aade71dab722fd2edc91589cf3fcded22ba1acf28d7b15c06f93b8186db859",
-      "visibleTriangles": 31994,
+      "bytes": 587512,
+      "sha256": "0a4cab4a05006899bdc74bca6e134b0dd2067f67da4f404a33dc3e22c57a940c",
+      "recipeSHA256": "a2e26d11472f91d53b43b8ecc35a6007c573107d3f9b378ba8d33aafd141bd32",
+      "visibleTriangles": 39108,
       "measurementTriangles": 0,
-      "visibleDraws": 28
+      "visibleDraws": 30
     },
     {
       "file": "sel_emperor66_crowd.js",
-      "bytes": 111448,
-      "sha256": "0e2a916982b22a463b8a82b0e264932643e841afd113c3392ace4eddc6457c33",
-      "recipeSHA256": "d1aade71dab722fd2edc91589cf3fcded22ba1acf28d7b15c06f93b8186db859",
-      "visibleTriangles": 5430,
-      "measurementTriangles": 769,
-      "visibleDraws": 3
+      "bytes": 320320,
+      "sha256": "ee91ee472151f1ec7090fe1be74fa176e3fd8718976ad870a52562cc81590b2d",
+      "recipeSHA256": "a2e26d11472f91d53b43b8ecc35a6007c573107d3f9b378ba8d33aafd141bd32",
+      "visibleTriangles": 22024,
+      "measurementTriangles": 984,
+      "visibleDraws": 6
     },
     {
       "file": "sel_emperor66_focus.js",
-      "bytes": 301072,
-      "sha256": "9f88e5c925d402d42c4c8f22bbc32c2713d0a42b21456a74157a8c594595993c",
-      "recipeSHA256": "d1aade71dab722fd2edc91589cf3fcded22ba1acf28d7b15c06f93b8186db859",
-      "visibleTriangles": 30122,
-      "measurementTriangles": 1877,
-      "visibleDraws": 3
+      "bytes": 418096,
+      "sha256": "0b1c5a560a23f93793aadd6aeba7a2456a387ceb84ff5565fa3a18777ed34fd2",
+      "recipeSHA256": "a2e26d11472f91d53b43b8ecc35a6007c573107d3f9b378ba8d33aafd141bd32",
+      "visibleTriangles": 33638,
+      "measurementTriangles": 984,
+      "visibleDraws": 6
     },
     {
       "file": "sel_emperor66_lo.js",
-      "bytes": 232512,
-      "sha256": "668320a3a687dfb6c6af8344d86f6fde95d94df45c04a9096b3bfa3cf83dca2e",
-      "recipeSHA256": "d1aade71dab722fd2edc91589cf3fcded22ba1acf28d7b15c06f93b8186db859",
-      "visibleTriangles": 7624,
+      "bytes": 368208,
+      "sha256": "7904240c8f9ae138d50693ae57705b13cb979be5dbb57a0970e811d1e8b98ae8",
+      "recipeSHA256": "a2e26d11472f91d53b43b8ecc35a6007c573107d3f9b378ba8d33aafd141bd32",
+      "visibleTriangles": 15154,
       "measurementTriangles": 0,
-      "visibleDraws": 27
+      "visibleDraws": 29
     },
     {
       "file": "sel_emperor66_phone.js",
-      "bytes": 97524,
-      "sha256": "0ae331e69bf27de7703900f48df2ec401fb6a329e5137b2a6c9bfd5d4d660af4",
-      "recipeSHA256": "d1aade71dab722fd2edc91589cf3fcded22ba1acf28d7b15c06f93b8186db859",
-      "visibleTriangles": 4044,
-      "measurementTriangles": 643,
-      "visibleDraws": 3
+      "bytes": 319396,
+      "sha256": "7af5cbb8eb0bccf993f7e4c607390ce166d1b529d9918d630a0c5716df998d40",
+      "recipeSHA256": "a2e26d11472f91d53b43b8ecc35a6007c573107d3f9b378ba8d33aafd141bd32",
+      "visibleTriangles": 21958,
+      "measurementTriangles": 984,
+      "visibleDraws": 6
     },
     {
       "file": "sel_girl66.js",
-      "bytes": 316924,
-      "sha256": "f2a09939442a8e989e7772319abb85efcdcbfb45f724b502943b17d9fcdf1f87",
-      "recipeSHA256": "75e6a3d40dc2c7740d72a67fbb404d1801482f823ab8d0b218024761367fcb9e",
-      "visibleTriangles": 29699,
-      "measurementTriangles": 2296,
-      "visibleDraws": 11
-    },
-    {
-      "file": "sel_girl66_crowd.js",
-      "bytes": 95124,
-      "sha256": "81ea8023e997168c713c0e1fc15d15d9d417721d7a22560c1895d1492b3d52ca",
-      "recipeSHA256": "75e6a3d40dc2c7740d72a67fbb404d1801482f823ab8d0b218024761367fcb9e",
-      "visibleTriangles": 5481,
-      "measurementTriangles": 718,
-      "visibleDraws": 3
-    },
-    {
-      "file": "sel_girl66_focus.js",
-      "bytes": 274080,
-      "sha256": "6db032f011bdd80cffb831b4bfca588225d443888145806a09e657c6650603ed",
-      "recipeSHA256": "75e6a3d40dc2c7740d72a67fbb404d1801482f823ab8d0b218024761367fcb9e",
-      "visibleTriangles": 29659,
-      "measurementTriangles": 2340,
-      "visibleDraws": 3
-    },
-    {
-      "file": "sel_girl66_lo.js",
-      "bytes": 138292,
-      "sha256": "a22c799cb1c9275d22a5e4c71f775e4f483914997c8fa6f659577df77b470149",
-      "recipeSHA256": "75e6a3d40dc2c7740d72a67fbb404d1801482f823ab8d0b218024761367fcb9e",
-      "visibleTriangles": 5951,
-      "measurementTriangles": 310,
-      "visibleDraws": 11
-    },
-    {
-      "file": "sel_girl66_phone.js",
-      "bytes": 68724,
-      "sha256": "634abb5d88a6377d6be9622fab8cb5058921d86deca4416f0f2a61a88bcd7149",
-      "recipeSHA256": "75e6a3d40dc2c7740d72a67fbb404d1801482f823ab8d0b218024761367fcb9e",
-      "visibleTriangles": 2869,
-      "measurementTriangles": 328,
-      "visibleDraws": 3
-    },
-    {
-      "file": "sel_levi66.js",
-      "bytes": 334248,
-      "sha256": "c2fa888c0075079d7565180e1b078add0f100b2170062cf1674466e353f6db1e",
-      "recipeSHA256": "25a2065a0abb304ea944fa994097cbabc777a4c13e886c12e1e9b72b0d3f4317",
-      "visibleTriangles": 31995,
-      "measurementTriangles": 0,
-      "visibleDraws": 14
-    },
-    {
-      "file": "sel_levi66_crowd.js",
-      "bytes": 95036,
-      "sha256": "b7dca3f6f9be39e660600bf6080f67a4dad00a8317ddaef492534c745837143d",
-      "recipeSHA256": "25a2065a0abb304ea944fa994097cbabc777a4c13e886c12e1e9b72b0d3f4317",
-      "visibleTriangles": 5849,
-      "measurementTriangles": 350,
-      "visibleDraws": 3
-    },
-    {
-      "file": "sel_levi66_focus.js",
-      "bytes": 277248,
-      "sha256": "c0f060bafae2c486c37d1d8121fb040e077c6f2df35f907df1b22e6319cdf1b4",
-      "recipeSHA256": "25a2065a0abb304ea944fa994097cbabc777a4c13e886c12e1e9b72b0d3f4317",
-      "visibleTriangles": 30733,
-      "measurementTriangles": 1264,
-      "visibleDraws": 3
-    },
-    {
-      "file": "sel_levi66_lo.js",
-      "bytes": 161660,
-      "sha256": "cd1066bc2eeaab2492b61837e3dc5bbf820d0f6cad0babe5a87d3737457cefd1",
-      "recipeSHA256": "25a2065a0abb304ea944fa994097cbabc777a4c13e886c12e1e9b72b0d3f4317",
-      "visibleTriangles": 8937,
-      "measurementTriangles": 0,
-      "visibleDraws": 11
-    },
-    {
-      "file": "sel_levi66_phone.js",
-      "bytes": 70272,
-      "sha256": "d0655371be44b346862c058555da633986d325e92c8fbe730373781b9348a772",
-      "recipeSHA256": "25a2065a0abb304ea944fa994097cbabc777a4c13e886c12e1e9b72b0d3f4317",
-      "visibleTriangles": 3011,
-      "measurementTriangles": 238,
-      "visibleDraws": 3
-    },
-    {
-      "file": "sel_mum66.js",
-      "bytes": 311764,
-      "sha256": "ed7ab5aff75681b05ac3980934c4893a4871019d0c8529ce5be5a8d819a8cc8b",
-      "recipeSHA256": "55c8a8c4e61356c73b383eaa179a6ee9d1efa4c10fe9aa192f7a7843dee5c9cc",
-      "visibleTriangles": 29210,
-      "measurementTriangles": 2788,
-      "visibleDraws": 10
-    },
-    {
-      "file": "sel_mum66_crowd.js",
-      "bytes": 94084,
-      "sha256": "c000db649f900673e28b48b20811a7fc1baa0d294776cdfad15dff4b8d1179d7",
-      "recipeSHA256": "55c8a8c4e61356c73b383eaa179a6ee9d1efa4c10fe9aa192f7a7843dee5c9cc",
-      "visibleTriangles": 5456,
-      "measurementTriangles": 742,
-      "visibleDraws": 3
-    },
-    {
-      "file": "sel_mum66_focus.js",
-      "bytes": 272712,
-      "sha256": "d74ba7446f7f44cf32ede7303b57c22b1eaaf03d2063c43b41909dd04b9ccdcb",
-      "recipeSHA256": "55c8a8c4e61356c73b383eaa179a6ee9d1efa4c10fe9aa192f7a7843dee5c9cc",
-      "visibleTriangles": 29450,
-      "measurementTriangles": 2548,
-      "visibleDraws": 3
-    },
-    {
-      "file": "sel_mum66_lo.js",
-      "bytes": 133712,
-      "sha256": "312168b07ca60d023e333c4aef4d29e9ae6e72e2de981f96c71402bfe49faed8",
-      "recipeSHA256": "55c8a8c4e61356c73b383eaa179a6ee9d1efa4c10fe9aa192f7a7843dee5c9cc",
-      "visibleTriangles": 5890,
-      "measurementTriangles": 390,
-      "visibleDraws": 10
-    },
-    {
-      "file": "sel_mum66_phone.js",
-      "bytes": 68164,
-      "sha256": "27407e0781dcadbb716e170f97757af09ee6afdd1c1590dbf1cf24bcab4a30d7",
-      "recipeSHA256": "55c8a8c4e61356c73b383eaa179a6ee9d1efa4c10fe9aa192f7a7843dee5c9cc",
-      "visibleTriangles": 2858,
-      "measurementTriangles": 340,
-      "visibleDraws": 3
-    },
-    {
-      "file": "sel_planno66.js",
-      "bytes": 328960,
-      "sha256": "7cf52fca7853e9e4631d730781547de7e598308dd075199c4b2e58e19d2452cc",
-      "recipeSHA256": "d7ce518497e7d7963f0e0e161dbb16b422227c965108886141f001426dfcf352",
-      "visibleTriangles": 31996,
-      "measurementTriangles": 0,
-      "visibleDraws": 12
-    },
-    {
-      "file": "sel_planno66_crowd.js",
-      "bytes": 95392,
-      "sha256": "c871c752b36d53abcc4731e36e917df8ec42789bb6bf6183e946318bdbeac6b7",
-      "recipeSHA256": "d7ce518497e7d7963f0e0e161dbb16b422227c965108886141f001426dfcf352",
-      "visibleTriangles": 5846,
-      "measurementTriangles": 352,
-      "visibleDraws": 3
-    },
-    {
-      "file": "sel_planno66_focus.js",
-      "bytes": 280136,
-      "sha256": "9f889cec48d52954d4bb9841868309d9bae3d06e469646f4dd28bacf81d5b591",
-      "recipeSHA256": "d7ce518497e7d7963f0e0e161dbb16b422227c965108886141f001426dfcf352",
-      "visibleTriangles": 30624,
-      "measurementTriangles": 1374,
-      "visibleDraws": 3
-    },
-    {
-      "file": "sel_planno66_lo.js",
-      "bytes": 171152,
-      "sha256": "7a04fd6e15734aa0415102141026ded72e1efe76456590537f0863bc67c1056d",
-      "recipeSHA256": "d7ce518497e7d7963f0e0e161dbb16b422227c965108886141f001426dfcf352",
-      "visibleTriangles": 9972,
-      "measurementTriangles": 0,
-      "visibleDraws": 11
-    },
-    {
-      "file": "sel_planno66_phone.js",
-      "bytes": 70876,
-      "sha256": "0c7022514877810e99bef01b2c70c2807e0f69360cf378092fa3ef6a2b94e7b2",
-      "recipeSHA256": "d7ce518497e7d7963f0e0e161dbb16b422227c965108886141f001426dfcf352",
-      "visibleTriangles": 3018,
-      "measurementTriangles": 252,
-      "visibleDraws": 3
-    },
-    {
-      "file": "sel_police66.js",
-      "bytes": 328964,
-      "sha256": "253bb9b531bc12a0849e515059c5193ac708c175f3ef8b771dba2608ac0f4f4d",
-      "recipeSHA256": "8a295b98c1e44caba19f25803cc7d67e5ad808289d37e7d8e67cd6faddf1015d",
-      "visibleTriangles": 31997,
-      "measurementTriangles": 0,
-      "visibleDraws": 14
-    },
-    {
-      "file": "sel_police66_crowd.js",
-      "bytes": 96052,
-      "sha256": "e0ff649b384509d7dd625e78b7a06d59a2cd8d0e93813ff02f561adec8ccd33d",
-      "recipeSHA256": "8a295b98c1e44caba19f25803cc7d67e5ad808289d37e7d8e67cd6faddf1015d",
-      "visibleTriangles": 5732,
-      "measurementTriangles": 466,
-      "visibleDraws": 3
-    },
-    {
-      "file": "sel_police66_focus.js",
-      "bytes": 277636,
-      "sha256": "709aea6339d764f1ee037d440a26c03424375478149ab1837a18c88ae632821e",
-      "recipeSHA256": "8a295b98c1e44caba19f25803cc7d67e5ad808289d37e7d8e67cd6faddf1015d",
-      "visibleTriangles": 30242,
-      "measurementTriangles": 1756,
-      "visibleDraws": 3
-    },
-    {
-      "file": "sel_police66_lo.js",
-      "bytes": 146540,
-      "sha256": "ecbf3bec888a5e6d7b4c1a4d912fb46adc7c89352a946f052e80dde177f0d147",
-      "recipeSHA256": "8a295b98c1e44caba19f25803cc7d67e5ad808289d37e7d8e67cd6faddf1015d",
-      "visibleTriangles": 6053,
-      "measurementTriangles": 0,
-      "visibleDraws": 14
-    },
-    {
-      "file": "sel_police66_phone.js",
-      "bytes": 70388,
-      "sha256": "fbe37ecb655f3e1c8b0353c0f057d9241631d57b2dfee9c06430c8479f2510b6",
-      "recipeSHA256": "8a295b98c1e44caba19f25803cc7d67e5ad808289d37e7d8e67cd6faddf1015d",
-      "visibleTriangles": 2986,
-      "measurementTriangles": 240,
-      "visibleDraws": 3
-    },
-    {
-      "file": "sel_rastaelder66.js",
-      "bytes": 334276,
-      "sha256": "4c9a9d4bcedc2bad04ea7af36e0a769c5fa690a1d1453230c652a059f747a948",
-      "recipeSHA256": "3d14012e799a86e807c90b4f39a94c9eb951a48ab1928b161ffc8f766096b738",
-      "visibleTriangles": 31994,
-      "measurementTriangles": 0,
-      "visibleDraws": 12
-    },
-    {
-      "file": "sel_rastaelder66_crowd.js",
-      "bytes": 96728,
-      "sha256": "3563ea0669bfb827f9dca7ba002e245bdb643cec485d97a70728d464b6f0069f",
-      "recipeSHA256": "3d14012e799a86e807c90b4f39a94c9eb951a48ab1928b161ffc8f766096b738",
-      "visibleTriangles": 5854,
-      "measurementTriangles": 345,
-      "visibleDraws": 3
-    },
-    {
-      "file": "sel_rastaelder66_focus.js",
-      "bytes": 283156,
-      "sha256": "03176a40ede3f457648f33829b5c4908aadeab7b6925ee4794ac5063ecdff2b2",
-      "recipeSHA256": "3d14012e799a86e807c90b4f39a94c9eb951a48ab1928b161ffc8f766096b738",
-      "visibleTriangles": 30634,
-      "measurementTriangles": 1365,
-      "visibleDraws": 3
-    },
-    {
-      "file": "sel_rastaelder66_lo.js",
-      "bytes": 162728,
-      "sha256": "0d6e919a974e65a2594c293a611a0782c7690ac68d1069d0b246663ea8a670a9",
-      "recipeSHA256": "3d14012e799a86e807c90b4f39a94c9eb951a48ab1928b161ffc8f766096b738",
-      "visibleTriangles": 8558,
-      "measurementTriangles": 0,
-      "visibleDraws": 11
-    },
-    {
-      "file": "sel_rastaelder66_phone.js",
-      "bytes": 71180,
-      "sha256": "8a8f9807e3ef7a4afcae34abecc0f5351e45e12014688413dfa858a194f4fbd4",
-      "recipeSHA256": "3d14012e799a86e807c90b4f39a94c9eb951a48ab1928b161ffc8f766096b738",
-      "visibleTriangles": 3028,
-      "measurementTriangles": 245,
-      "visibleDraws": 3
-    },
-    {
-      "file": "sel_rastaman66.js",
-      "bytes": 329296,
-      "sha256": "6a2fe7d4b2c24413a3a4f568516fa9369ff383aea082b2089a9d9de14b19e888",
-      "recipeSHA256": "ec1c8306f8ec10227f660e44013e3a844beafd34c5e9cf1360700b06603a837d",
-      "visibleTriangles": 31993,
-      "measurementTriangles": 0,
-      "visibleDraws": 12
-    },
-    {
-      "file": "sel_rastaman66_crowd.js",
-      "bytes": 95424,
-      "sha256": "4f0fe4eb7413ad2f8c02fe8259fff05056e899ae23c14385f298d3facc4f8744",
-      "recipeSHA256": "ec1c8306f8ec10227f660e44013e3a844beafd34c5e9cf1360700b06603a837d",
-      "visibleTriangles": 5857,
-      "measurementTriangles": 342,
-      "visibleDraws": 3
-    },
-    {
-      "file": "sel_rastaman66_focus.js",
-      "bytes": 279848,
-      "sha256": "a543b22ff16ee2d1583fc7e14e0986aca487f26bd7cc8981a945d59e9e310cd8",
-      "recipeSHA256": "ec1c8306f8ec10227f660e44013e3a844beafd34c5e9cf1360700b06603a837d",
-      "visibleTriangles": 30681,
-      "measurementTriangles": 1316,
-      "visibleDraws": 3
-    },
-    {
-      "file": "sel_rastaman66_lo.js",
-      "bytes": 167192,
-      "sha256": "c1a1666ef8c3a56eef4b01976ca6a0216a83dab8084ebc029881d9f26118d929",
-      "recipeSHA256": "ec1c8306f8ec10227f660e44013e3a844beafd34c5e9cf1360700b06603a837d",
-      "visibleTriangles": 9409,
-      "measurementTriangles": 0,
-      "visibleDraws": 11
-    },
-    {
-      "file": "sel_rastaman66_phone.js",
-      "bytes": 70764,
-      "sha256": "92222fe2de67855e54b5b6f5d215f36456cfdbdca965dee655b6ed66b05c7446",
-      "recipeSHA256": "ec1c8306f8ec10227f660e44013e3a844beafd34c5e9cf1360700b06603a837d",
-      "visibleTriangles": 3037,
-      "measurementTriangles": 234,
-      "visibleDraws": 3
-    },
-    {
-      "file": "sel_rastatam66.js",
-      "bytes": 332272,
-      "sha256": "f18d1ddbdeef59012621ec554cc31a68e4cdcaefd65154053f5efa250171ac35",
-      "recipeSHA256": "d10cb80ad3d602b65714eea3e5155fc3c5c6d360a9c242745ce953d405cfc541",
-      "visibleTriangles": 31993,
-      "measurementTriangles": 0,
+      "bytes": 421892,
+      "sha256": "883554a74055cc5e1651099cffbb818cb0910e6d0a77271d87b6584a80292cfe",
+      "recipeSHA256": "30f389e3095fdc1bc98c62bb2188db907cd0d4d67f573f064fbbbf78beefedef",
+      "visibleTriangles": 31650,
+      "measurementTriangles": 1986,
       "visibleDraws": 15
     },
     {
-      "file": "sel_rastatam66_crowd.js",
-      "bytes": 94508,
-      "sha256": "aaabb76ac09699fcd0acf33c019228c7b1cf9e09356ffba6c162b046cd058725",
-      "recipeSHA256": "d10cb80ad3d602b65714eea3e5155fc3c5c6d360a9c242745ce953d405cfc541",
-      "visibleTriangles": 5825,
-      "measurementTriangles": 374,
+      "file": "sel_girl66_b_crowd.js",
+      "bytes": 153144,
+      "sha256": "83098550db4566015cf48299f9ea402206b453da5e2bc2769f34e978625bbc9f",
+      "recipeSHA256": "30f389e3095fdc1bc98c62bb2188db907cd0d4d67f573f064fbbbf78beefedef",
+      "visibleTriangles": 10617,
+      "measurementTriangles": 1738,
       "visibleDraws": 3
+    },
+    {
+      "file": "sel_girl66_b_phone.js",
+      "bytes": 152740,
+      "sha256": "d562f4544f5be8e477d0368af6d014308caa4f58952d102c92c84e46168342e5",
+      "recipeSHA256": "30f389e3095fdc1bc98c62bb2188db907cd0d4d67f573f064fbbbf78beefedef",
+      "visibleTriangles": 10551,
+      "measurementTriangles": 1738,
+      "visibleDraws": 3
+    },
+    {
+      "file": "sel_girl66_c_crowd.js",
+      "bytes": 151520,
+      "sha256": "0d42c8b3cc42cec3ad94ee7c1648e83ecf76bf6ad5132cd4918c70ad771dc531",
+      "recipeSHA256": "30f389e3095fdc1bc98c62bb2188db907cd0d4d67f573f064fbbbf78beefedef",
+      "visibleTriangles": 10415,
+      "measurementTriangles": 1747,
+      "visibleDraws": 3
+    },
+    {
+      "file": "sel_girl66_c_phone.js",
+      "bytes": 151052,
+      "sha256": "dc177f44e0c130b567726936782fda267a06219ae7e473648766172701a9d2b5",
+      "recipeSHA256": "30f389e3095fdc1bc98c62bb2188db907cd0d4d67f573f064fbbbf78beefedef",
+      "visibleTriangles": 10349,
+      "measurementTriangles": 1747,
+      "visibleDraws": 3
+    },
+    {
+      "file": "sel_girl66_crowd.js",
+      "bytes": 211876,
+      "sha256": "d2557898b30452962cd6768fc728db043d175917ecdfdf9c7dfbb5845779bf2c",
+      "recipeSHA256": "30f389e3095fdc1bc98c62bb2188db907cd0d4d67f573f064fbbbf78beefedef",
+      "visibleTriangles": 12148,
+      "measurementTriangles": 1748,
+      "visibleDraws": 6
+    },
+    {
+      "file": "sel_girl66_focus.js",
+      "bytes": 382704,
+      "sha256": "6a3d44b3d0cb14f8dc1434c7b6452a32145faa5c6391d64ac80ae0d703d98552",
+      "recipeSHA256": "30f389e3095fdc1bc98c62bb2188db907cd0d4d67f573f064fbbbf78beefedef",
+      "visibleTriangles": 31304,
+      "measurementTriangles": 2338,
+      "visibleDraws": 6
+    },
+    {
+      "file": "sel_girl66_lo.js",
+      "bytes": 213712,
+      "sha256": "4b3c28d33c9438c069433fbfe7bf135e6dd10d48e8dd832497ef6aa3595a234f",
+      "recipeSHA256": "30f389e3095fdc1bc98c62bb2188db907cd0d4d67f573f064fbbbf78beefedef",
+      "visibleTriangles": 9442,
+      "measurementTriangles": 246,
+      "visibleDraws": 15
+    },
+    {
+      "file": "sel_girl66_phone.js",
+      "bytes": 210736,
+      "sha256": "df56a30cd535e6363f2bcd64c05e5a5a5a1bc4161109d8ab773c932ec52d8341",
+      "recipeSHA256": "30f389e3095fdc1bc98c62bb2188db907cd0d4d67f573f064fbbbf78beefedef",
+      "visibleTriangles": 12082,
+      "measurementTriangles": 1748,
+      "visibleDraws": 6
+    },
+    {
+      "file": "sel_levi66.js",
+      "bytes": 529780,
+      "sha256": "51f01aeca8e5e8a5c8ca02e7b8f82e89af26d306710190c5fe6267f86465e6a8",
+      "recipeSHA256": "ff8fb53d719e01c044508906efe390ff36922293cddc71b61c7a449f5fc9e9fb",
+      "visibleTriangles": 43782,
+      "measurementTriangles": 0,
+      "visibleDraws": 19
+    },
+    {
+      "file": "sel_levi66_crowd.js",
+      "bytes": 233108,
+      "sha256": "ba6db46c7aed935b5a92b1b09033d5aad9b702be85073a643f51d69472aa86b0",
+      "recipeSHA256": "ff8fb53d719e01c044508906efe390ff36922293cddc71b61c7a449f5fc9e9fb",
+      "visibleTriangles": 14980,
+      "measurementTriangles": 914,
+      "visibleDraws": 6
+    },
+    {
+      "file": "sel_levi66_focus.js",
+      "bytes": 380148,
+      "sha256": "5920c25549be95dc090643b9344a134738870d725b6d5262542e5c2795f0fa3b",
+      "recipeSHA256": "ff8fb53d719e01c044508906efe390ff36922293cddc71b61c7a449f5fc9e9fb",
+      "visibleTriangles": 32470,
+      "measurementTriangles": 1172,
+      "visibleDraws": 6
+    },
+    {
+      "file": "sel_levi66_lo.js",
+      "bytes": 262248,
+      "sha256": "2c14f9bf5f886703f0f555161fb0af213245e915f525233beedb2c0029268367",
+      "recipeSHA256": "ff8fb53d719e01c044508906efe390ff36922293cddc71b61c7a449f5fc9e9fb",
+      "visibleTriangles": 13752,
+      "measurementTriangles": 0,
+      "visibleDraws": 16
+    },
+    {
+      "file": "sel_levi66_phone.js",
+      "bytes": 232224,
+      "sha256": "f5126e6f518971b08004aabc3240143e20de2b9d4309ef8b829a1d6143f55cac",
+      "recipeSHA256": "ff8fb53d719e01c044508906efe390ff36922293cddc71b61c7a449f5fc9e9fb",
+      "visibleTriangles": 14914,
+      "measurementTriangles": 914,
+      "visibleDraws": 6
+    },
+    {
+      "file": "sel_mum66.js",
+      "bytes": 413040,
+      "sha256": "072ff9849dec7c2f5623d1c4bfb6221c543e31f271ecc5fcffb7372e240bf4cb",
+      "recipeSHA256": "83dd86994ee2c66a77ca40e6444142c16d917f046757d37c7520ad0c393dbce6",
+      "visibleTriangles": 31166,
+      "measurementTriangles": 2472,
+      "visibleDraws": 14
+    },
+    {
+      "file": "sel_mum66_crowd.js",
+      "bytes": 210524,
+      "sha256": "1d7fd8f2fd1da0648be02ca40c1ecad494ca107eb7876dd5077a5ee66ccdf46a",
+      "recipeSHA256": "83dd86994ee2c66a77ca40e6444142c16d917f046757d37c7520ad0c393dbce6",
+      "visibleTriangles": 12108,
+      "measurementTriangles": 1812,
+      "visibleDraws": 6
+    },
+    {
+      "file": "sel_mum66_focus.js",
+      "bytes": 378124,
+      "sha256": "78e46b13b78dddb5df7bab498989b155800a13f414899897da17d6043d3273c5",
+      "recipeSHA256": "83dd86994ee2c66a77ca40e6444142c16d917f046757d37c7520ad0c393dbce6",
+      "visibleTriangles": 31086,
+      "measurementTriangles": 2556,
+      "visibleDraws": 6
+    },
+    {
+      "file": "sel_mum66_lo.js",
+      "bytes": 208068,
+      "sha256": "f7c7898a48d61d98e2ecdc80866361bab30574e2ced3ff40ce0a2c88a286e594",
+      "recipeSHA256": "83dd86994ee2c66a77ca40e6444142c16d917f046757d37c7520ad0c393dbce6",
+      "visibleTriangles": 9450,
+      "measurementTriangles": 248,
+      "visibleDraws": 14
+    },
+    {
+      "file": "sel_mum66_phone.js",
+      "bytes": 209420,
+      "sha256": "10f548a236dd932b7b13c031ea90af3f131e66e82e2f3e48e3379cc62231eaf1",
+      "recipeSHA256": "83dd86994ee2c66a77ca40e6444142c16d917f046757d37c7520ad0c393dbce6",
+      "visibleTriangles": 12044,
+      "measurementTriangles": 1812,
+      "visibleDraws": 6
+    },
+    {
+      "file": "sel_planno66.js",
+      "bytes": 517744,
+      "sha256": "4039ca9de01023792fb1f34333c7dea3a22be67343975d779327c1e9b01fe599",
+      "recipeSHA256": "a0a582f4e95c343ef6559fd89fdeab732671239e76aea4af64fe2eb51ba19ade",
+      "visibleTriangles": 43511,
+      "measurementTriangles": 0,
+      "visibleDraws": 17
+    },
+    {
+      "file": "sel_planno66_crowd.js",
+      "bytes": 233336,
+      "sha256": "972e62f11bcd846dd62f8a3519f9379d39b2a5b7b600ed3384963674c466711c",
+      "recipeSHA256": "a0a582f4e95c343ef6559fd89fdeab732671239e76aea4af64fe2eb51ba19ade",
+      "visibleTriangles": 14889,
+      "measurementTriangles": 922,
+      "visibleDraws": 6
+    },
+    {
+      "file": "sel_planno66_focus.js",
+      "bytes": 380720,
+      "sha256": "a8714b7b50849dfd9126bf0a2b2560224b321c82146e40704dad3bed27324877",
+      "recipeSHA256": "a0a582f4e95c343ef6559fd89fdeab732671239e76aea4af64fe2eb51ba19ade",
+      "visibleTriangles": 32345,
+      "measurementTriangles": 1290,
+      "visibleDraws": 6
+    },
+    {
+      "file": "sel_planno66_lo.js",
+      "bytes": 264212,
+      "sha256": "68e13ecb1ceb2a5bbad243a722e27d90f8b46e9ec15aa440d46574452aa1c04a",
+      "recipeSHA256": "a0a582f4e95c343ef6559fd89fdeab732671239e76aea4af64fe2eb51ba19ade",
+      "visibleTriangles": 13997,
+      "measurementTriangles": 0,
+      "visibleDraws": 16
+    },
+    {
+      "file": "sel_planno66_phone.js",
+      "bytes": 232064,
+      "sha256": "445254a9a7656c5dc9824eed5775840aa063cc06d945baeaa1c9b5022504f874",
+      "recipeSHA256": "a0a582f4e95c343ef6559fd89fdeab732671239e76aea4af64fe2eb51ba19ade",
+      "visibleTriangles": 14823,
+      "measurementTriangles": 922,
+      "visibleDraws": 6
+    },
+    {
+      "file": "sel_police66.js",
+      "bytes": 428712,
+      "sha256": "bfd6926ea31eda42b1482a7da3ed466ac60c6b4c3b4d89123e80d17dce3f8c81",
+      "recipeSHA256": "8a295b98c1e44caba19f25803cc7d67e5ad808289d37e7d8e67cd6faddf1015d",
+      "visibleTriangles": 33631,
+      "measurementTriangles": 0,
+      "visibleDraws": 18
+    },
+    {
+      "file": "sel_police66_crowd.js",
+      "bytes": 196676,
+      "sha256": "f7617c316b30e63f43638d844b0a558d6fc14e7cfe344db221c10eb5d862038b",
+      "recipeSHA256": "8a295b98c1e44caba19f25803cc7d67e5ad808289d37e7d8e67cd6faddf1015d",
+      "visibleTriangles": 11544,
+      "measurementTriangles": 972,
+      "visibleDraws": 6
+    },
+    {
+      "file": "sel_police66_focus.js",
+      "bytes": 376320,
+      "sha256": "912955c0c5c3516a9628978b71caa516f721f05881f086e4061400e38007e999",
+      "recipeSHA256": "8a295b98c1e44caba19f25803cc7d67e5ad808289d37e7d8e67cd6faddf1015d",
+      "visibleTriangles": 31942,
+      "measurementTriangles": 1692,
+      "visibleDraws": 6
+    },
+    {
+      "file": "sel_police66_lo.js",
+      "bytes": 222288,
+      "sha256": "3ca4e10587234f65a361420a1dac2ef1e218ff906a1202439f81fa36ecbf12ba",
+      "recipeSHA256": "8a295b98c1e44caba19f25803cc7d67e5ad808289d37e7d8e67cd6faddf1015d",
+      "visibleTriangles": 9641,
+      "measurementTriangles": 0,
+      "visibleDraws": 18
+    },
+    {
+      "file": "sel_police66_phone.js",
+      "bytes": 195940,
+      "sha256": "a224a7094552011836165541c8b41e58278cc44e3908a7623b03af46df3fae21",
+      "recipeSHA256": "8a295b98c1e44caba19f25803cc7d67e5ad808289d37e7d8e67cd6faddf1015d",
+      "visibleTriangles": 11478,
+      "measurementTriangles": 972,
+      "visibleDraws": 6
+    },
+    {
+      "file": "sel_rastaelder66.js",
+      "bytes": 563712,
+      "sha256": "6431747f08bede2f8cc03e08354a9f8bb331d714e6529ea0d781831def49d4ff",
+      "recipeSHA256": "9044e63c19bb0d7c14426faa7caf7cc30f160488b04981f65adf2021a45ffc7f",
+      "visibleTriangles": 48581,
+      "measurementTriangles": 0,
+      "visibleDraws": 17
+    },
+    {
+      "file": "sel_rastaelder66_b_crowd.js",
+      "bytes": 164700,
+      "sha256": "be7151c938f0bbb73d234368fd7338cbee925c65b90db714b28f231a5f9a4a7d",
+      "recipeSHA256": "9044e63c19bb0d7c14426faa7caf7cc30f160488b04981f65adf2021a45ffc7f",
+      "visibleTriangles": 12784,
+      "measurementTriangles": 926,
+      "visibleDraws": 3
+    },
+    {
+      "file": "sel_rastaelder66_b_phone.js",
+      "bytes": 164220,
+      "sha256": "b8d007018bc45b548c6e66ef77036c0f076709cbe7763c730c5de994f0072d8a",
+      "recipeSHA256": "9044e63c19bb0d7c14426faa7caf7cc30f160488b04981f65adf2021a45ffc7f",
+      "visibleTriangles": 12718,
+      "measurementTriangles": 926,
+      "visibleDraws": 3
+    },
+    {
+      "file": "sel_rastaelder66_c_crowd.js",
+      "bytes": 168176,
+      "sha256": "d6a66526ca94b0d9cd2c16446632b56ee24f9608b01344ab6aafb288c68d251f",
+      "recipeSHA256": "9044e63c19bb0d7c14426faa7caf7cc30f160488b04981f65adf2021a45ffc7f",
+      "visibleTriangles": 13156,
+      "measurementTriangles": 926,
+      "visibleDraws": 3
+    },
+    {
+      "file": "sel_rastaelder66_c_phone.js",
+      "bytes": 167700,
+      "sha256": "d28d5d394ea7886e0a22de11c75762e5abb4ce398cd1788c6566c5fe85f671a1",
+      "recipeSHA256": "9044e63c19bb0d7c14426faa7caf7cc30f160488b04981f65adf2021a45ffc7f",
+      "visibleTriangles": 13092,
+      "measurementTriangles": 926,
+      "visibleDraws": 3
+    },
+    {
+      "file": "sel_rastaelder66_crowd.js",
+      "bytes": 239672,
+      "sha256": "ffc4551604e2623b267f0153fdef5c7e04a4c1966bbb7eb3dac5cee0b505ea87",
+      "recipeSHA256": "9044e63c19bb0d7c14426faa7caf7cc30f160488b04981f65adf2021a45ffc7f",
+      "visibleTriangles": 15407,
+      "measurementTriangles": 925,
+      "visibleDraws": 6
+    },
+    {
+      "file": "sel_rastaelder66_focus.js",
+      "bytes": 381924,
+      "sha256": "ca6adfa1a9d1cdde1f5bcf8a8bb9e4a56e02a79455098bfe3655a396dd768cb5",
+      "recipeSHA256": "9044e63c19bb0d7c14426faa7caf7cc30f160488b04981f65adf2021a45ffc7f",
+      "visibleTriangles": 32367,
+      "measurementTriangles": 1267,
+      "visibleDraws": 6
+    },
+    {
+      "file": "sel_rastaelder66_lo.js",
+      "bytes": 261468,
+      "sha256": "ddd36923be3f603e104b569e4ce96df2144cc2dd29d10a4135da5968b24d4efc",
+      "recipeSHA256": "9044e63c19bb0d7c14426faa7caf7cc30f160488b04981f65adf2021a45ffc7f",
+      "visibleTriangles": 13233,
+      "measurementTriangles": 0,
+      "visibleDraws": 16
+    },
+    {
+      "file": "sel_rastaelder66_phone.js",
+      "bytes": 239088,
+      "sha256": "8749d43f19ae1f51fabb7901cd7559e22cf0dcae6b9ec384d7bbc28029447233",
+      "recipeSHA256": "9044e63c19bb0d7c14426faa7caf7cc30f160488b04981f65adf2021a45ffc7f",
+      "visibleTriangles": 15341,
+      "measurementTriangles": 925,
+      "visibleDraws": 6
+    },
+    {
+      "file": "sel_rastaman66.js",
+      "bytes": 548364,
+      "sha256": "5c9115f1d33b476b88445775f3fec4a770619b51557b0c76544c9d30dd1f338a",
+      "recipeSHA256": "3b7bb2a27c9d5c14ca7353d6922bb4c32ed704723c62dab9b466240bbe989a30",
+      "visibleTriangles": 48058,
+      "measurementTriangles": 0,
+      "visibleDraws": 17
+    },
+    {
+      "file": "sel_rastaman66_b_crowd.js",
+      "bytes": 168248,
+      "sha256": "c08895518cfef0c3a1a7c302e334ffc2f21019138812d4dc54bd7a669f62f77f",
+      "recipeSHA256": "3b7bb2a27c9d5c14ca7353d6922bb4c32ed704723c62dab9b466240bbe989a30",
+      "visibleTriangles": 13401,
+      "measurementTriangles": 924,
+      "visibleDraws": 3
+    },
+    {
+      "file": "sel_rastaman66_b_phone.js",
+      "bytes": 167844,
+      "sha256": "a2945f9dd57c07ede97fe97253dd93f30c2536a93014e6760a60e2b921452344",
+      "recipeSHA256": "3b7bb2a27c9d5c14ca7353d6922bb4c32ed704723c62dab9b466240bbe989a30",
+      "visibleTriangles": 13335,
+      "measurementTriangles": 924,
+      "visibleDraws": 3
+    },
+    {
+      "file": "sel_rastaman66_c_crowd.js",
+      "bytes": 169644,
+      "sha256": "d8ce38b5ce1832932cc55f4ecfcc4dc3768573ecc2323e92da12e9537740f6aa",
+      "recipeSHA256": "3b7bb2a27c9d5c14ca7353d6922bb4c32ed704723c62dab9b466240bbe989a30",
+      "visibleTriangles": 13547,
+      "measurementTriangles": 925,
+      "visibleDraws": 3
+    },
+    {
+      "file": "sel_rastaman66_c_phone.js",
+      "bytes": 169228,
+      "sha256": "ceb818622a82df555dc14f583cfcf57cb744a6d3b036911518c8843614c97903",
+      "recipeSHA256": "3b7bb2a27c9d5c14ca7353d6922bb4c32ed704723c62dab9b466240bbe989a30",
+      "visibleTriangles": 13483,
+      "measurementTriangles": 925,
+      "visibleDraws": 3
+    },
+    {
+      "file": "sel_rastaman66_crowd.js",
+      "bytes": 237816,
+      "sha256": "a8db941c67bcba24894688fb265e8ee4141c0324317f4cf91f360044286aff5b",
+      "recipeSHA256": "3b7bb2a27c9d5c14ca7353d6922bb4c32ed704723c62dab9b466240bbe989a30",
+      "visibleTriangles": 15498,
+      "measurementTriangles": 922,
+      "visibleDraws": 6
+    },
+    {
+      "file": "sel_rastaman66_focus.js",
+      "bytes": 378548,
+      "sha256": "21000f4e36d05bde1d3bb7f39b37e3021ca2bfaf8acb0b5cca8e99097048d9f1",
+      "recipeSHA256": "3b7bb2a27c9d5c14ca7353d6922bb4c32ed704723c62dab9b466240bbe989a30",
+      "visibleTriangles": 32408,
+      "measurementTriangles": 1226,
+      "visibleDraws": 6
+    },
+    {
+      "file": "sel_rastaman66_lo.js",
+      "bytes": 261440,
+      "sha256": "db54595f506906835ab5c40b31a4ecbbc91746859700231ca42e0ab64d728318",
+      "recipeSHA256": "3b7bb2a27c9d5c14ca7353d6922bb4c32ed704723c62dab9b466240bbe989a30",
+      "visibleTriangles": 13626,
+      "measurementTriangles": 0,
+      "visibleDraws": 16
+    },
+    {
+      "file": "sel_rastaman66_phone.js",
+      "bytes": 237800,
+      "sha256": "bf3ec42e4efafb187103a2b8a28dfe17440d95745c3ebfc925e819634b9f2e7f",
+      "recipeSHA256": "3b7bb2a27c9d5c14ca7353d6922bb4c32ed704723c62dab9b466240bbe989a30",
+      "visibleTriangles": 15432,
+      "measurementTriangles": 922,
+      "visibleDraws": 6
+    },
+    {
+      "file": "sel_rastatam66.js",
+      "bytes": 472988,
+      "sha256": "a8e3615fae1ab7387d4f82d018897d2ef1e1006743ed8bcf9459e4ea3222d64f",
+      "recipeSHA256": "09e1e8b57570850ea6d55201b2c2d84a67000e56cce371a4b668c7001410fc14",
+      "visibleTriangles": 36633,
+      "measurementTriangles": 0,
+      "visibleDraws": 20
+    },
+    {
+      "file": "sel_rastatam66_b_crowd.js",
+      "bytes": 155536,
+      "sha256": "1b6d209200a612eeb510226fdc9a1a698b7eb17167593a045e9bfc50d866155b",
+      "recipeSHA256": "09e1e8b57570850ea6d55201b2c2d84a67000e56cce371a4b668c7001410fc14",
+      "visibleTriangles": 12195,
+      "measurementTriangles": 923,
+      "visibleDraws": 3
+    },
+    {
+      "file": "sel_rastatam66_b_phone.js",
+      "bytes": 155040,
+      "sha256": "039f9610107607e412f23c84b85f0853d65cd4f71bc94c66f82525df1c3ccc07",
+      "recipeSHA256": "09e1e8b57570850ea6d55201b2c2d84a67000e56cce371a4b668c7001410fc14",
+      "visibleTriangles": 12129,
+      "measurementTriangles": 923,
+      "visibleDraws": 3
+    },
+    {
+      "file": "sel_rastatam66_c_crowd.js",
+      "bytes": 155916,
+      "sha256": "70260d64f2b9bcb21bdccf4d4cacbe4185098f9ddfbc9b2a680f914bd356e0c1",
+      "recipeSHA256": "09e1e8b57570850ea6d55201b2c2d84a67000e56cce371a4b668c7001410fc14",
+      "visibleTriangles": 12216,
+      "measurementTriangles": 930,
+      "visibleDraws": 3
+    },
+    {
+      "file": "sel_rastatam66_c_phone.js",
+      "bytes": 155520,
+      "sha256": "935d49851d853a5fe901c7e11818db8affff33c9899a71dcec6e5bdfb2a92354",
+      "recipeSHA256": "09e1e8b57570850ea6d55201b2c2d84a67000e56cce371a4b668c7001410fc14",
+      "visibleTriangles": 12150,
+      "measurementTriangles": 930,
+      "visibleDraws": 3
+    },
+    {
+      "file": "sel_rastatam66_crowd.js",
+      "bytes": 220272,
+      "sha256": "2e4f5d35731c81adcdde82a360a99b49601597221fa2f236a1c7a40efdac4676",
+      "recipeSHA256": "09e1e8b57570850ea6d55201b2c2d84a67000e56cce371a4b668c7001410fc14",
+      "visibleTriangles": 13727,
+      "measurementTriangles": 926,
+      "visibleDraws": 6
     },
     {
       "file": "sel_rastatam66_focus.js",
-      "bytes": 276740,
-      "sha256": "220840809638307bcd979a3da907f518c58514509d3d7324b2fa5af3570c7fd8",
-      "recipeSHA256": "d10cb80ad3d602b65714eea3e5155fc3c5c6d360a9c242745ce953d405cfc541",
-      "visibleTriangles": 30575,
-      "measurementTriangles": 1424,
-      "visibleDraws": 3
+      "bytes": 379032,
+      "sha256": "04a5b67a5bc7ec320b0fe16fe7d81e04499137360c350b92657d8daba57c10fb",
+      "recipeSHA256": "09e1e8b57570850ea6d55201b2c2d84a67000e56cce371a4b668c7001410fc14",
+      "visibleTriangles": 32289,
+      "measurementTriangles": 1344,
+      "visibleDraws": 6
     },
     {
       "file": "sel_rastatam66_lo.js",
-      "bytes": 136940,
-      "sha256": "5752f71205b585b41581ec0e99d231ab7a7168c199710797cda78354afd38939",
-      "recipeSHA256": "d10cb80ad3d602b65714eea3e5155fc3c5c6d360a9c242745ce953d405cfc541",
-      "visibleTriangles": 6169,
+      "bytes": 242096,
+      "sha256": "ac18f0e1e40c6ab9340575c2d2aabf306e737007ed266b19c59dc1282a4702c3",
+      "recipeSHA256": "09e1e8b57570850ea6d55201b2c2d84a67000e56cce371a4b668c7001410fc14",
+      "visibleTriangles": 11241,
       "measurementTriangles": 0,
-      "visibleDraws": 12
+      "visibleDraws": 17
     },
     {
       "file": "sel_rastatam66_phone.js",
-      "bytes": 68888,
-      "sha256": "0f3fe47b522bb13d3fd75f756ec8261e063c48578b8ea26949c27f1506ff5663",
-      "recipeSHA256": "d10cb80ad3d602b65714eea3e5155fc3c5c6d360a9c242745ce953d405cfc541",
-      "visibleTriangles": 3025,
-      "measurementTriangles": 244,
-      "visibleDraws": 3
+      "bytes": 219468,
+      "sha256": "e37921efa0bf2475d216e6e63f1a85048975ae2828b2c717155b6f4f5cc78fb7",
+      "recipeSHA256": "09e1e8b57570850ea6d55201b2c2d84a67000e56cce371a4b668c7001410fc14",
+      "visibleTriangles": 13661,
+      "measurementTriangles": 926,
+      "visibleDraws": 6
     },
     {
       "file": "sel_rastawoman66.js",
-      "bytes": 321416,
-      "sha256": "c6f900835933cca678e6ad0e7ea57cb8faebb9a63745b2d2e535e58882266124",
-      "recipeSHA256": "71d3d19d6e28af26b19347ff5e1945c67d639b32d538548212186991f226931d",
-      "visibleTriangles": 29157,
-      "measurementTriangles": 2838,
-      "visibleDraws": 12
+      "bytes": 435960,
+      "sha256": "559f5c7da96f0b245258b8ff6cab6c97ff89365744ffb36fe73442158838dd1b",
+      "recipeSHA256": "a417bd81411598fa35eb48dcbaf534ca214e0328f9c13f16d3ea723230bfa1b7",
+      "visibleTriangles": 33324,
+      "measurementTriangles": 2246,
+      "visibleDraws": 16
+    },
+    {
+      "file": "sel_rastawoman66_b_crowd.js",
+      "bytes": 158028,
+      "sha256": "3c3350064582db542e72c5329e558c7228c1f9def8d11445327a473c0b1c5013",
+      "recipeSHA256": "a417bd81411598fa35eb48dcbaf534ca214e0328f9c13f16d3ea723230bfa1b7",
+      "visibleTriangles": 11197,
+      "measurementTriangles": 1814,
+      "visibleDraws": 3
+    },
+    {
+      "file": "sel_rastawoman66_b_phone.js",
+      "bytes": 157572,
+      "sha256": "3d68665eaffa99ffc720066e0c6090c318d966fe16b87316d9348fb71317d090",
+      "recipeSHA256": "a417bd81411598fa35eb48dcbaf534ca214e0328f9c13f16d3ea723230bfa1b7",
+      "visibleTriangles": 11131,
+      "measurementTriangles": 1814,
+      "visibleDraws": 3
+    },
+    {
+      "file": "sel_rastawoman66_c_crowd.js",
+      "bytes": 158020,
+      "sha256": "55374a1032322aba21480f67b2cb0004024ac967f0eef5f6c893def287bf9148",
+      "recipeSHA256": "a417bd81411598fa35eb48dcbaf534ca214e0328f9c13f16d3ea723230bfa1b7",
+      "visibleTriangles": 11125,
+      "measurementTriangles": 1814,
+      "visibleDraws": 3
+    },
+    {
+      "file": "sel_rastawoman66_c_phone.js",
+      "bytes": 157612,
+      "sha256": "6d1bf42e93b64e79fb57ec0ab4c601dcd3e4d8d8e5d3f8794b1b633d3ae27eb4",
+      "recipeSHA256": "a417bd81411598fa35eb48dcbaf534ca214e0328f9c13f16d3ea723230bfa1b7",
+      "visibleTriangles": 11059,
+      "measurementTriangles": 1814,
+      "visibleDraws": 3
     },
     {
       "file": "sel_rastawoman66_crowd.js",
-      "bytes": 93156,
-      "sha256": "2cc3f5b8994e90a7903a24f67aa2f4477b420da09d88b78d8ac0dd157d4cab00",
-      "recipeSHA256": "71d3d19d6e28af26b19347ff5e1945c67d639b32d538548212186991f226931d",
-      "visibleTriangles": 5475,
-      "measurementTriangles": 722,
+      "bytes": 217936,
+      "sha256": "2f3f279fbacf165ad0ec68b4c85660dcf126bbd17a7600a0138d9ec7ef5e70c1",
+      "recipeSHA256": "a417bd81411598fa35eb48dcbaf534ca214e0328f9c13f16d3ea723230bfa1b7",
+      "visibleTriangles": 12812,
+      "measurementTriangles": 1814,
+      "visibleDraws": 6
+    },
+    {
+      "file": "sel_rastawoman66_d_crowd.js",
+      "bytes": 157368,
+      "sha256": "64af0e71a38b9a1aaedfba05f0b08d34a611844171186e250431984007be5aa1",
+      "recipeSHA256": "a417bd81411598fa35eb48dcbaf534ca214e0328f9c13f16d3ea723230bfa1b7",
+      "visibleTriangles": 11140,
+      "measurementTriangles": 1814,
+      "visibleDraws": 3
+    },
+    {
+      "file": "sel_rastawoman66_d_phone.js",
+      "bytes": 156912,
+      "sha256": "09f405299aafa761d79fc829f3b531fed30d8e5606855cb5f1b430ea267f6aee",
+      "recipeSHA256": "a417bd81411598fa35eb48dcbaf534ca214e0328f9c13f16d3ea723230bfa1b7",
+      "visibleTriangles": 11074,
+      "measurementTriangles": 1814,
       "visibleDraws": 3
     },
     {
       "file": "sel_rastawoman66_focus.js",
-      "bytes": 271944,
-      "sha256": "5a63290ba0e8e2d81f2568fc29d00380e816ed008e99cc8429b72723fd21137d",
-      "recipeSHA256": "71d3d19d6e28af26b19347ff5e1945c67d639b32d538548212186991f226931d",
-      "visibleTriangles": 29421,
-      "measurementTriangles": 2578,
-      "visibleDraws": 3
+      "bytes": 378448,
+      "sha256": "ac38ab27c9a990f0b8611b117c6879be8fec6ae072b5a915aca118443c6f2725",
+      "recipeSHA256": "a417bd81411598fa35eb48dcbaf534ca214e0328f9c13f16d3ea723230bfa1b7",
+      "visibleTriangles": 31984,
+      "measurementTriangles": 1814,
+      "visibleDraws": 6
     },
     {
       "file": "sel_rastawoman66_lo.js",
-      "bytes": 147604,
-      "sha256": "dd5c29587ca9add7da1926ebeaeb76473693137276a0c3ceac5d8fd13cab00d0",
-      "recipeSHA256": "71d3d19d6e28af26b19347ff5e1945c67d639b32d538548212186991f226931d",
-      "visibleTriangles": 6799,
+      "bytes": 240196,
+      "sha256": "c38af3daee7102da579713cac6045269a2128bb8d7f99a50974292b5e3ff51a3",
+      "recipeSHA256": "a417bd81411598fa35eb48dcbaf534ca214e0328f9c13f16d3ea723230bfa1b7",
+      "visibleTriangles": 11988,
       "measurementTriangles": 248,
-      "visibleDraws": 12
+      "visibleDraws": 16
     },
     {
       "file": "sel_rastawoman66_phone.js",
-      "bytes": 67476,
-      "sha256": "42428062657d527bd6905da7126a554a6e67a9f6127125f373dfd885956c4836",
-      "recipeSHA256": "71d3d19d6e28af26b19347ff5e1945c67d639b32d538548212186991f226931d",
-      "visibleTriangles": 2867,
-      "measurementTriangles": 330,
-      "visibleDraws": 3
+      "bytes": 217268,
+      "sha256": "a168b93be6b60d41b8b590267dc86d36cb4f8c1e72393889e3587a2e6dfb0f3f",
+      "recipeSHA256": "a417bd81411598fa35eb48dcbaf534ca214e0328f9c13f16d3ea723230bfa1b7",
+      "visibleTriangles": 12746,
+      "measurementTriangles": 1814,
+      "visibleDraws": 6
     },
     {
       "file": "sel_vendor30.js",
-      "bytes": 325684,
-      "sha256": "65ea32c5583225495a4bbd592c852d45e7e4f845507c1304206090462ac1d3cc",
-      "recipeSHA256": "2e2a636017127d2420f88d7043836a07a3e9a9fb00150d38e9488419d889a6f8",
-      "visibleTriangles": 31994,
+      "bytes": 419388,
+      "sha256": "4cf95fc9d6c2a94da9b809c0d87323b74cab5211704645e7686c008dac7f33c4",
+      "recipeSHA256": "21465f617724158e9a55bbb77980e4784e09f5336143e6b664f1b21a55020be9",
+      "visibleTriangles": 33456,
       "measurementTriangles": 0,
-      "visibleDraws": 14
+      "visibleDraws": 18
+    },
+    {
+      "file": "sel_vendor30_b_crowd.js",
+      "bytes": 129456,
+      "sha256": "277f8bdab097e46bd88e7068bcc6de7bd306852b468d63bfd4e2071347fe2386",
+      "recipeSHA256": "21465f617724158e9a55bbb77980e4784e09f5336143e6b664f1b21a55020be9",
+      "visibleTriangles": 9105,
+      "measurementTriangles": 967,
+      "visibleDraws": 3
+    },
+    {
+      "file": "sel_vendor30_b_phone.js",
+      "bytes": 128984,
+      "sha256": "30b5fbf6f2e137c98d5bcb3f9afc88856334a63913135238c2cedce0ea7dffdb",
+      "recipeSHA256": "21465f617724158e9a55bbb77980e4784e09f5336143e6b664f1b21a55020be9",
+      "visibleTriangles": 9041,
+      "measurementTriangles": 967,
+      "visibleDraws": 3
+    },
+    {
+      "file": "sel_vendor30_c_crowd.js",
+      "bytes": 128652,
+      "sha256": "60ac63f5bd8fcac4e14362585f5611c0d2cf69b53aa61a06263c995bd2aeec73",
+      "recipeSHA256": "21465f617724158e9a55bbb77980e4784e09f5336143e6b664f1b21a55020be9",
+      "visibleTriangles": 9035,
+      "measurementTriangles": 969,
+      "visibleDraws": 3
+    },
+    {
+      "file": "sel_vendor30_c_phone.js",
+      "bytes": 128204,
+      "sha256": "731f8c73fc04f1da7cb687ec90cf038b40cb24f52aa5a32efb44b534a75a5c09",
+      "recipeSHA256": "21465f617724158e9a55bbb77980e4784e09f5336143e6b664f1b21a55020be9",
+      "visibleTriangles": 8969,
+      "measurementTriangles": 969,
+      "visibleDraws": 3
     },
     {
       "file": "sel_vendor30_crowd.js",
-      "bytes": 92444,
-      "sha256": "fef445678a2d80a204d83dfc1537965e3fd6479cf0d6cd6ca1b57b29e3170323",
-      "recipeSHA256": "2e2a636017127d2420f88d7043836a07a3e9a9fb00150d38e9488419d889a6f8",
-      "visibleTriangles": 5712,
-      "measurementTriangles": 486,
-      "visibleDraws": 3
+      "bytes": 185420,
+      "sha256": "37afeaddff2060e1ee38d0a0d077ebae6cecde6359ec24d0a6575534a6d30588",
+      "recipeSHA256": "21465f617724158e9a55bbb77980e4784e09f5336143e6b664f1b21a55020be9",
+      "visibleTriangles": 10716,
+      "measurementTriangles": 970,
+      "visibleDraws": 6
     },
     {
       "file": "sel_vendor30_focus.js",
-      "bytes": 273448,
-      "sha256": "596b490565923a558ebc22a0424fd93068611a2f5ed63608a2bace0178de332a",
-      "recipeSHA256": "2e2a636017127d2420f88d7043836a07a3e9a9fb00150d38e9488419d889a6f8",
-      "visibleTriangles": 30152,
+      "bytes": 368924,
+      "sha256": "8f2f21230e6dd967cc9d36d34943097180f6406ed753469db7d1bbcc66896484",
+      "recipeSHA256": "21465f617724158e9a55bbb77980e4784e09f5336143e6b664f1b21a55020be9",
+      "visibleTriangles": 31788,
       "measurementTriangles": 1846,
-      "visibleDraws": 3
+      "visibleDraws": 6
     },
     {
       "file": "sel_vendor30_lo.js",
-      "bytes": 128088,
-      "sha256": "82fd97d8d88347d5dec733bd04b5814dd3797b994fcb72f3db62639bfd75db29",
-      "recipeSHA256": "2e2a636017127d2420f88d7043836a07a3e9a9fb00150d38e9488419d889a6f8",
-      "visibleTriangles": 6020,
+      "bytes": 194644,
+      "sha256": "9083b6d7a5a245700369f62baf830984a2a68a49755d3ed9fa339cf8fc2e104f",
+      "recipeSHA256": "21465f617724158e9a55bbb77980e4784e09f5336143e6b664f1b21a55020be9",
+      "visibleTriangles": 8660,
       "measurementTriangles": 0,
-      "visibleDraws": 11
+      "visibleDraws": 15
     },
     {
       "file": "sel_vendor30_phone.js",
-      "bytes": 67180,
-      "sha256": "93a22587754b198f0d23041dfc3950188480e354f2a71501c30888df9d64c68c",
-      "recipeSHA256": "2e2a636017127d2420f88d7043836a07a3e9a9fb00150d38e9488419d889a6f8",
-      "visibleTriangles": 2976,
-      "measurementTriangles": 244,
-      "visibleDraws": 3
+      "bytes": 184696,
+      "sha256": "56db6e21574107641a5ab5ba3208b9f6d909c16e864d9a594401ede948f9057d",
+      "recipeSHA256": "21465f617724158e9a55bbb77980e4784e09f5336143e6b664f1b21a55020be9",
+      "visibleTriangles": 10650,
+      "measurementTriangles": 970,
+      "visibleDraws": 6
     }
   ]
 }

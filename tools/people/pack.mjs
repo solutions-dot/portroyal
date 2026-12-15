@@ -175,7 +175,14 @@ for (const n of names) {
     for (const t of doc.getRoot().listTextures()) { t.setImage(new Uint8Array(eye)); t.setMimeType('image/jpeg'); }
     for (const m of doc.getRoot().listMeshes()) for (const p of m.listPrimitives()) { const mat = p.getMaterial(); if (!mat || !mat.getBaseColorTexture()) p.setAttribute('TEXCOORD_0', null); else for (const k of p.listSemantics()) if (/^COLOR_/.test(k)) p.setAttribute(k, null); }   /* the eyes are drawn from their picture alone: joined into a crowd body they were given black, clear vertex colours, and every eye in the crowd vanished */
     await doc.transform(weld(), prune({ keepAttributes: true, keepLeaves: true }));
-    const t0 = tris(doc), ratio = ratioOf(t0), goal = t0 * ratio;
+    const BEARD = /^Beard/;
+    if (!light) for (const nd of doc.getRoot().listNodes()) if (BEARD.test(nd.getName()) && nd.getMesh()) for (const p of nd.getMesh().listPrimitives()) {   /* a beard is one smooth shell: about 3,000 triangles keep its shape, with its edge locked */
+      const idx = p.getIndices(); if (idx && idx.getCount() / 3 > 3000) idx.setArray(simplifyHead(p, idx.getArray(), 3000, 0.002, 0.3)); }
+    const t0 = tris(doc);
+    /* a beard on a full body is its own allowance, kept whole (15 December 2026): counted in the body's budget, it took a third of the shirt's triangles from
+       Morant Bay's old man, whose shirt then showed in jagged teeth under his belt. A light copy keeps its budget, and simplifies the beard with the rest */
+    const fh = light ? 0 : doc.getRoot().listNodes().filter((nd) => nd.getMesh() && BEARD.test(nd.getName())).reduce((a, nd) => a + nd.getMesh().listPrimitives().reduce((b, p) => b + (p.getIndices() ? p.getIndices().getCount() / 3 : 0), 0), 0);
+    const ratio = fh ? Math.min(1, (ratioOf(t0 - fh) * (t0 - fh) + fh) / t0) : ratioOf(t0), goal = t0 * ratio;
     const faces = new Set(ratio < 0.98 ? [...splitFaces(doc, goal), ...splitHands(doc, goal > 20000 ? 0.8 : 0.35)] : []);
     for (const nd of doc.getRoot().listNodes()) if (/Wrap$/.test(nd.getName()) && nd.getMesh()) for (const p of nd.getMesh().listPrimitives()) {   /* a smooth head wrap is a shell subdivided three times (about 15,000 triangles): kept whole, it alone
       broke a light copy's budget (Kendal's woman_elder_lo, 26,900 triangles). It is one smooth surface, so it simplifies cleanly with its edge locked */
@@ -185,7 +192,7 @@ for (const n of names) {
     for (const m of doc.getRoot().listMeshes()) for (const p of m.listPrimitives()) p.setAttribute('_FACE', null);
     await doc.transform(prune({ keepAttributes: false, keepLeaves: true }));
     if (ratio < 0.98) {   /* trim only the big pieces (skin, shirt, trousers, skirt): small ones such as a collar, a belt or a hat band fall apart if they are simplified, so they are kept whole */
-      const whole = new Set(doc.getRoot().listNodes().filter((nd) => nd.getMesh() && WHOLE.test(nd.getName())).map((nd) => nd.getMesh())), cloth = new Set(doc.getRoot().listNodes().filter((nd) => nd.getMesh() && CLOTH.test(nd.getName())).map((nd) => nd.getMesh()));
+      const whole = new Set(doc.getRoot().listNodes().filter((nd) => nd.getMesh() && (WHOLE.test(nd.getName()) || (fh && BEARD.test(nd.getName())))).map((nd) => nd.getMesh())), cloth = new Set(doc.getRoot().listNodes().filter((nd) => nd.getMesh() && CLOTH.test(nd.getName())).map((nd) => nd.getMesh()));
       const prims = []; for (const m of doc.getRoot().listMeshes()) for (const p of m.listPrimitives()) { const n = p.getIndices().getCount() / 3; prims.push({ p, n, kind: faces.has(p) || (p.getMaterial() && p.getMaterial().getBaseColorTexture()) || whole.has(m) || n < (light ? 260 : SMALL) ? 'keep' : (light && cloth.has(m)) ? 'cloth' : 'rest' }); }   /* the face (already trimmed above) and the eyes are kept as they are */
       const sum = (k) => prims.filter((x) => x.kind === k).reduce((a, x) => a + x.n, 0);
       const only = async (kind, r, error) => {   /* simplify the pieces of one kind and put every other piece back as it was; edges of cloth (hems, cuffs, necklines) are never moved, so they stay clean */

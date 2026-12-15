@@ -368,7 +368,7 @@ What it makes (keys in `garments` unless noted):
 | top-level `eyes` | How far the upper lids are lowered (default 0.3; children 0). Fully open, everyone stared. |
 | `chest` (in `garments`) | Men only: how far the chest and the sides of the ribs are eased toward a plain shirt front (default 0.5, 0 leaves the body's own shape). |
 | `hatdrop` (in `garments`) | Metres a hat sits lower on the head (the Emperor's and the police caps use 0.026). |
-| top-level `beard` | The Emperor's Arrival only (`tools/selassie/imperial_face.py`): `len`, `thick`, `under`, in metres. |
+| top-level `beard` | Any game (`tools/people/beard.py`, shared since 15 December 2026). `{"style": "full"}` is Haile Selassie's shape: round the mouth, the chin and the whole jaw, under the jaw, rising as a sideburn to the hair in front of the ear; with `"grey"` (0 to 1, grey at the chin) and `"color"` (else the hair's). Pair it with the `moustache` garment. Without a style it is the shorter Rastafari beard of The Emperor's Arrival: `len`, `thick`, `under`, in metres (that game's finish step builds those). Given to `mb_oldman`, `wr_elder18` and `rh_elder` (owner: "i like the beard on selassie.. i would like to give it to a few random characters in our games"). |
 | top-level `fbx` | `true` also writes `build/people/<name>_for_mixamo.fbx` in the rest pose, to upload to mixamo.com (section 2). |
 | top-level `body` | MakeHuman macros 0 to 1 (`gender`, `age`, `muscle`, `weight`, `height`, `proportions`, `african`, `caucasian`, `asian`; women may also set `cupsize`, `firmness`). |
 | top-level `upscale` | For a child: the body is built at a child's shape, then enlarged so animations fit. The game shrinks it back with `scale`. |

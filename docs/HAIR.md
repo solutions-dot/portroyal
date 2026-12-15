@@ -22,6 +22,8 @@ node tools/people/hair-kinds.mjs
 | `straight` | Straight or wavy hair (every other recipe) | A strand shine that runs across the head, a white one and a warmer one in the hair's own colour. |
 | `slick` | Hair combed flat with oil or pomade (`slick` in the recipe: Mr Sangster) | Smooth, with a soft glossy band that follows the comb, and the clumps mostly smoothed away. |
 | `soft` | A body no recipe names | The in-between look. |
+| `beard` | Every `Beard`, `Moustache` and `Brows`, whatever the hair on the head | Short close hair: a soft sheen, no warm rim, and the outline thins out into the skin. Until 15 December 2026 a beard took the head's kind, so a man with coiled hair had an orange fuzzy rim round his beard. The soft outline needs a beard built flush with the skin at its edge (`tools/selassie/imperial_face.py`, 15 December 2026). |
+| `locs` | A `Locs` material (the Rastafari locs of The Emperor's Arrival, `tools/selassie/locs.py`) | Rolled ropes: matte, a soft sheen along each lock, a little of its own colour and only a faint grain (the coiled kind's fine grain read as static on them). |
 
 The numbers for each kind are in `HAIRP` in `engine/look.js`. They were judged by eye on 15 December 2026, on Kofi, Abba, Mr Sangster, a woman with an afro (`ss_worker`) and a girl with puffs (`girl`). A stronger white shine read as grey hair on black hair, and brighter glints read as silver specks.
 

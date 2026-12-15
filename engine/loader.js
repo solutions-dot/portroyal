@@ -1,5 +1,5 @@
 import { portrait } from './portrait.js';
-import { fitCoats } from './coat-fit.js';
+import { fitCoats, pinToCoat } from './coat-fit.js';
 import { dressPeriodCast, fitBoyShoulders } from './period-trim.js';
 /* engine/loader.js: models are packed as base64 inside small .js files (models/<name>.js) so the game
    works on hosts that will not serve .glb. tools/pack_models.py makes them. See docs/PIPELINE.md. */
@@ -43,8 +43,8 @@ function unpack(s) { if (typeof Uint8Array.fromBase64 === 'function') return Uin
    is marked hidden in its file (tools/people/face.mjs) and starts hidden here, so it costs nothing to draw while nobody speaks */
 function asleep(g) { g.scene.traverse((o) => { if (o.userData && o.userData.hidden) o.visible = false; }); return g; }
 /* the garment repairs every body gets as it loads (engine/clothfix.js; docs/ENGINE.md, "Garment fixes at load"); the review sheets call it too */
-const hairKindOf = (n) => { const b = String(n || '').replace(/_(phone|focus|crowd|lo|mid|far)$/, ''); return HAIRK[b] || HAIRK[b.replace(/_[bcd]$/, '')]; };
-export function repairGarments(g, n) { const hk = hairKindOf(n); g.scene.traverse((o) => { if (o.isMesh) { o.geometry.userData.model = n; if (hk) for (const m of [].concat(o.material)) if (m && /^(Hair|HairLong|Moustache|Beard|Bun|Puffs|Locs|Brows)/.test(m.name)) m.userData.hairKind = hk; } }); applyClothFixes(g.scene, FIXES[n]); relaxRims(g.scene, 2, TEETH[n]); hideCovered(g.scene, HIDE[n]); fitCoats(g.scene, n); portrait(g.scene, n); fitBoyShoulders(g.scene, n); dressPeriodCast(g, n); return g; }
+const hairKindOf = (n) => { const b = String(n || '').split('/').pop().replace(/_(phone|focus|crowd|lo|mid|far)$/, ''); return HAIRK[b] || HAIRK[b.replace(/_[bcd]$/, '')]; };
+export function repairGarments(g, n) { const hk = hairKindOf(n); g.scene.traverse((o) => { if (o.isMesh) { o.geometry.userData.model = n; for (const m of [].concat(o.material)) if (m && /^(Moustache|Beard|Brows)/.test(m.name)) m.userData.hairKind = 'beard'; else if (m && /^Locs/.test(m.name)) m.userData.hairKind = 'locs'; else if (hk && m && /^(Hair|HairLong|Bun|Puffs|Locs)/.test(m.name)) m.userData.hairKind = hk;   /* a beard is short, close hair whatever the hair on the head (the coiled kind gave beards an orange fuzzy rim, 15 December 2026) */ } }); applyClothFixes(g.scene, FIXES[n]); relaxRims(g.scene, 2, TEETH[n]); hideCovered(g.scene, HIDE[n]); fitCoats(g.scene, n); pinToCoat(g.scene); portrait(g.scene, n); fitBoyShoulders(g.scene, n); dressPeriodCast(g, n); return g; }
 /* Glass that light passes through (a model's KHR_materials_transmission: Eventide's car windows and tail lights) makes three.js draw every solid thing
    in the place a second time each frame, into a picture the glass can show. On a phone that was 211 of Eventide's 504 calls (8 December 2026). Such
    glass is drawn as ordinary see-through glass instead: the same colour and shine, letting through as much as it did. */

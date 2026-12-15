@@ -263,6 +263,8 @@ const HAIRP = {
   soft:     { j: 0.5,  p1: 0.12, e1: 90,  p2: 1.2,  e2: 18, sky: 0.018, edge: 0.45, glint: 0,    lump: 1,    own: 0, fuzz: 0.15, cut: 0.5, tex: 1,    spot: 1 },
   coil:     { j: 1.4,  p1: 0.03, e1: 40,  p2: 0.5,  e2: 7,  sky: 0.008, edge: 0.3,  glint: 0.05, lump: 1,    own: 1, fuzz: 0.6,  cut: 0.5, tex: 0.45, spot: 2.4 },
   straight: { j: 0.3,  p1: 0.12, e1: 100, p2: 1.2,  e2: 20, sky: 0.02,  edge: 0.4,  glint: 0,    lump: 0.8,  own: 0, fuzz: 0.15, cut: 0.5, tex: 1,    spot: 1 },
+  beard:    { j: 0.6,  p1: 0.03, e1: 45,  p2: 0.3,  e2: 9,  sky: 0.004, edge: 0,    glint: 0,    lump: 0.4,  own: 0, fuzz: 0.02, cut: 0.30, tex: 0.5,  spot: 1.1 },   /* the outline thins out into the skin (a beard built flush at its edge; owner, 15 December 2026) */
+  locs:     { j: 0.9,  p1: 0.05, e1: 30,  p2: 0.45, e2: 6,  sky: 0.008, edge: 0.12, glint: 0,    lump: 0.35, own: 0.4, fuzz: 0.10, cut: 0,   tex: 0.16, spot: 1.6 },   /* rolled ropes: matte, a soft sheen along each lock, no speckle (owner, 15 December 2026) */
   slick:    { j: 0.12, p1: 0.09, e1: 70,  p2: 0.9,  e2: 20, sky: 0.012, edge: 0.2,  glint: 0,    lump: 0.35, own: 0, fuzz: 0.06, cut: 0.3, tex: 1,    spot: 1 } };
 const HAIREDGE = !Q.has('nohairedge') && !OLD;
 const f2 = (x) => (+x).toFixed(4);
@@ -299,10 +301,12 @@ function addHair(shader, kind) {
 	float hFine = mix(0.5, cNoise(hP / 0.0035), 1.0 - smoothstep(0.0012, 0.003, cFw));      /* curls and strands, only where they are a few pixels across */
 	float hClump = cNoise(vClothPos * vec3(1.0, 0.38, 1.0) / 0.0075) * 0.65 + cNoise(vClothPos / 0.022) * 0.35;      /* locks and the lie of the hair: these still show at talking distance */
 	float hMix = 0.5 + (hFine * 0.34 + hClump * 0.66 - 0.5) * ${f2(H.lump)}, hShow = 1.0 - smoothstep(0.008, 0.02, cFw);
+	diffuseColor.rgb *= 1.0 - 0.32 * vHairRim;      /* and a little darker there, as thinning hair over skin is: faded to the skin's own colour, the edge read as a pale band on the brow and over the beard */
+	hShow *= 1.0 - vHairRim;      /* not at the hairline: the hair there is faded toward the skin's colour, and lit as hair it came out as orange specks along the brow (owner, 15 December 2026) */
 	diffuseColor.rgb *= 1.0 + 1.5 * ${f2(H.tex)} * (hMix - 0.5 - 0.25 * (1.0 - ${f2(H.tex)})) * hShow;
 	diffuseColor.rgb += mix(vec3(0.07, 0.065, 0.06), diffuseColor.rgb * 0.9 + vec3(0.012, 0.007, 0.003), ${f2(H.own)}) * smoothstep(0.52, 0.8, hMix) * hShow;      /* the tops of the locks catch a little light, so black hair is not one flat black (coils: in their own warm colour) */`)
     .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-	${HAIREDGE ? `{ float hNear = 1.0 - smoothstep(${f2(0.0012 * H.spot)}, ${f2(0.0035 * H.spot)}, cFw), hNV = abs(dot(normal, normalize(vViewPosition)));      /* up close only: further off the spots would be smaller than a pixel and shimmer */
+	${HAIREDGE && (H.fuzz > 0 || H.cut > 0) ? `{ float hNear = 1.0 - smoothstep(${f2(0.0012 * H.spot)}, ${f2(0.0035 * H.spot)}, cFw), hNV = abs(dot(normal, normalize(vViewPosition)));      /* up close only: further off the spots would be smaller than a pixel and shimmer */
 	  float hSpot = cNoise(vClothPos / ${f2(0.0011 * H.spot)}) * 0.6 + cNoise(vClothPos / ${f2(0.0031 * H.spot)}) * 0.4;      /* fixed to the body, so the spots do not crawl as it moves */
 	  float hRimV = 1.0 - smoothstep(0.0, ${f2(H.fuzz)}, hNV), hOut = hRimV * hRimV * 1.1 + vHairRim * ${f2(H.cut)};      /* squared: thick at the very edge, thinning inward */
 	  if (hNear > 0.0 && hSpot < hOut * hNear * 0.72) discard; }` : ''}

@@ -1,4 +1,4 @@
-{
+{"beard": {"style": "full"}, 
  "name": "mb_oldman",
  "era": 1900,
  "crowd": true,
@@ -13,7 +13,7 @@
   "weight": 0.45,
   "height": 0.48
  },
- "garments": {
+ "garments": {"moustache": 0.012, "moustachedroop": 0.4, 
   "sleeve": 0.9,
   "trousers": true,
   "shoes": false,
