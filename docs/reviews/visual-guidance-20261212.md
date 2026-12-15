@@ -574,3 +574,17 @@ Automated checks (14 December 2026): `?test=all` gives ALL 0 for chapters, steps
 ## Remaining review
 
 Wax and Bass, Selassie, Independence, Sangster, Eventide, Garvey, Star Ariel, The Golden Table, Hurricane Melissa, Kendal, Hutchinson, Kemp's Hill, Morant Bay, Tacky, Windrush, Nanny Town and Xaymaca are reviewed above. Still to review: Tivoli, Rose Hall, Mr Brown, Port Royal, Helsinki 1952, Bog Walk, Pirates of Negril, Shark Papers and Air Jamaica (only sampled before), then the model-quality pass over the games reviewed earlier. These games have not yet received this complete review. Their existing build/smoke results must not be reported as full visual approval.
+
+## Bog Walk 1904 (full review, 15 December 2026)
+
+Every line, card, look and film of the six chapters shot (279 frames, 0 errors), with the flicker check. Audit, held and layout 0.
+
+Fixed:
+- Films (midnight, the tram rolling out, the ride, the special train) left the goal flag, the controls tip and "Leave Zeke's story" on screen. They now hide in every film, as in the other games.
+- Look words (the notice board, the Tube looks) sat across the middle of the picture, over the board's pictures. They now sit at the foot of the picture, above the black bar.
+- Rudy's notebook flickered (its pages sat 2 mm inside the cover). The pages now sit 4 mm inside; the re-shoot of chapters 1 and 2 found 0 flickers.
+- The sound sheet listed the resting mules as MISSING. They bray through the shared mule (`engine/beasts.js`); the sheet now says so (checked in the code, not listened to).
+
+Seen and fine: the chapter titles (Bog Walk now on the shared `playChapterFade`), the Tube scrape and water scenes, the morning-after talks, the in-story quizzes (kept in the story by the owner's 5 December exception), the order puzzle and the information board, which carries the real Gleaner headline.
+
+Still open: the Helsinki-style review run opens "The water" on its own after "Inside the Tube" has run into it, so the title shows twice in the review only; in play it shows once.

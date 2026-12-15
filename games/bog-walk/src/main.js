@@ -363,7 +363,7 @@ const CARRY = {
   book() { const g = new THREE.Group(), c = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.24, 0.04), new THREE.MeshStandardMaterial({ color: 0x1c1a18, roughness: 0.7 })); c.position.y = 0.12; g.add(c);
     const pg = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.228, 0.032), new THREE.MeshStandardMaterial({ color: 0xe8e0c8, roughness: 0.9 })); pg.position.set(0.006, 0.12, 0); g.add(pg); g.userData.handleY = 0.21; return g; },   /* a Bible, held at its top edge */
   notebook() { const g = new THREE.Group(), c = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.17, 0.02), new THREE.MeshStandardMaterial({ color: 0x5a3a22, roughness: 0.8 })); c.position.y = 0.085; g.add(c);
-    const pg = new THREE.Mesh(new THREE.BoxGeometry(0.104, 0.16, 0.016), new THREE.MeshStandardMaterial({ color: 0xf0ead8, roughness: 0.9 })); pg.position.set(0.004, 0.085, 0); g.add(pg); g.userData.handleY = 0.15; return g; },   /* the reporter's notebook */
+    const pg = new THREE.Mesh(new THREE.BoxGeometry(0.104, 0.16, 0.012), new THREE.MeshStandardMaterial({ color: 0xf0ead8, roughness: 0.9 })); pg.position.set(0.004, 0.085, 0);   /* the pages sit 4 mm inside the cover faces (2 mm made the two flicker), showing only at the open edge */ g.add(pg); g.userData.handleY = 0.15; return g; },   /* the reporter's notebook */
 };
 const PL = {}; let cur = 'tube';
 const BUILD = { station: buildStation, kingston: buildKingston, yard: buildYard, ruins: buildRuins };
