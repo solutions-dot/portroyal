@@ -25,6 +25,7 @@ import { isPhone, PERF } from './perf.js';
 import { AU } from './audio.js';   /* every game draws through draw(): the camera is also the listener for sounds with a place (engine/audio.js placeAt, engine/sfx.js) */
 import { contactShadows } from './contact.js';
 import { givesLight } from './lightkind.js';
+import { bounce, bounceOff, bounceTone } from './bounce.js';   /* the lighting trial (?newlight): light bounced off the place, highlights that roll off */
 
 const Q = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams();
 export const SKY_SHARE = 0.6;
@@ -135,7 +136,7 @@ if (!Q.has('nohaze')) {
    drawing straight to the screen), into a target marked as display colour, and the last pass hands the picture to the screen unchanged. So see-through layers
    (light pools, moss and grass patches, glass, smoke) blend as they always did, and materials drawn without tone mapping (the gold guide arrow) keep their
    colours. (Blended in linear colour first, Bog Walk's night ground turned grey-green and the guide arrow came out duller.) */
-const TONEFN = { [THREE.ACESFilmicToneMapping]: 'ACESFilmicToneMapping', [THREE.AgXToneMapping]: 'AgXToneMapping', [THREE.ReinhardToneMapping]: 'ReinhardToneMapping', [THREE.CineonToneMapping]: 'OptimizedCineonToneMapping', [THREE.NeutralToneMapping]: 'NeutralToneMapping' };
+const TONEFN = { [THREE.ACESFilmicToneMapping]: 'ACESFilmicToneMapping', [THREE.AgXToneMapping]: 'AgXToneMapping', [THREE.ReinhardToneMapping]: 'ReinhardToneMapping', [THREE.CineonToneMapping]: 'OptimizedCineonToneMapping', [THREE.NeutralToneMapping]: 'NeutralToneMapping', [THREE.CustomToneMapping]: 'CustomToneMapping' };
 function toneInPass(mat, shader, r) {
   const t = r && r.getRenderTarget(), fs = shader.fragmentShader;
   if (!t || !t.__look || !fs.includes('#include <colorspace_fragment>')) return;
@@ -490,8 +491,12 @@ function drawFrame(renderer, scene, camera) {
   if (h) {
     e0 = scene.environment; i0 = scene.environmentIntensity; hi0 = h.intensity;
     const own = e0 && e0 !== st.env ? (i0 || 0) * 0.47 : 0;   /* a game's own faint gradient sky, folded in (its colours are about half as bright as the hemisphere's) */
-    scene.environment = st.env; scene.environmentIntensity = (hi0 * SKY_SHARE) / Math.PI + own; h.intensity = hi0 * (1 - SKY_SHARE);
+    const ei = (hi0 * SKY_SHARE) / Math.PI + own, hi = hi0 * (1 - SKY_SHARE);
+    scene.environment = st.env; scene.environmentIntensity = ei; h.intensity = hi;
+    const k = 1 - bounce(renderer, scene, camera, h, hi0, st.sig, now);   /* engine/bounce.js: the share of the soft light that now comes off the place (0 unless ?newlight) */
+    scene.environmentIntensity = ei * k; h.intensity = hi * k;
   }
+  bounceTone(renderer);
   if (PERF.drops > 0 && LOOK.ao) { LOOK.ao = false; LOOK.aoOff = 'slow frames'; }
   else if (PERF.drops > 1 && LOOK.glow) { LOOK.glow = false; LOOK.aoOff = 'slow frames'; }
   else if (PERF.drops > 1 && LOOK.grading && isPhone()) { LOOK.grading = false; LOOK.aoOff = 'slow frames'; }   /* on a phone the grade is the one extra pass: it goes before the picture gets coarser */
@@ -508,6 +513,7 @@ function drawFrame(renderer, scene, camera) {
     LOOK.post = false; LOOK.aoOff = String(err && err.message || err); renderer.setRenderTarget(null); renderer.render(scene, camera);
   } finally {
     if (h) { scene.environment = e0; scene.environmentIntensity = i0; h.intensity = hi0; }
+    bounceOff(renderer);
   }
   // The artwork covers the opaque canvas until a ready scene has actually drawn.
   if (!st.startupArtCleared && !document.getElementById('start')?.disabled) {
