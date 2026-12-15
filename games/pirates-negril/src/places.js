@@ -733,26 +733,25 @@ function quay() {
     roll.position.set(Math.max(-HX + 0.05, fold), TOP + r, hz);
     sealG.visible = fold < -HX + 0.3;   /* shown once the cover is drawn nearly off: rope and seal were under it */
   };
-  /* a Navy two-decker at her moorings out in the harbour (Port Royal was the Navy's base in 1720; STAND-IN: the hull is the kit's later two-decker, not a ship of 1720) */
-  const ab = far(S.twoDecker());
-  ab.position.set(-92, SEA + 6.2, -150);
+  /* a Navy two-decker at her moorings out in the harbour (Port Royal was the Navy's base in 1720): the Poltava model, see navyShip in ships.js */
+  const ab = far(S.navyShip());
+  (Q.waits ||= []).push(ab.userData.ready);
+  ab.position.set(-92, SEA, -150);
   ab.rotation.y = 1.15;
-  /* she rides at her moorings like every other vessel in the harbour, as in Shark Papers (owner, 15 December 2026: "is this boat modelled like the others ... up and down in water"); she was placed once and stood still */
+  /* she rides at her moorings like every other vessel in the harbour, as in Shark Papers (owner, 15 December 2026: "is this boat modelled like the others ... up and down in water") */
   batchStatic(ab, { lines: true });
   ab.userData.noBatch = true;
   Q.group.add(ab);
-  { const { B, L } = ab.userData.F; Q.tickers.push(() => sea.moor(ab, B, L, 6.2)); }
+  { const { B, L } = ab.userData.F; Q.tickers.push(() => sea.moor(ab, B, L, 0)); }
   /* she makes a signal when you look at her: a hoist of flags runs up (plain colours; no real signal is copied) */
-  /* the flags hang on a halyard from the starboard arm of her main topgallant yard (the yard's place as twoDecker builds it) */
+  /* the flags hang on a halyard from the arm of her main topsail yard that the quay sees clear */
   const hoist = dyn(grp()),
-    AF = ab.userData.F,
-    mz = AF.z(0.46),
-    yardY = AF.sheer(AF.s(mz)) + 27.5,
-    yardZ = mz - 0.46 * 2.9 - 0.14;
+    sig = ab.userData.signal,
+    yardY = sig.y;
   for (const [i, c] of [0xc8342c, 0xf0ead8, 0x2a4a8a, 0xe8c040].entries()) box(0.06, 1.5, 2.2, solid(c, 1, 0, { side: THREE.DoubleSide }), 0, -0.9 - i * 1.6, 1.15, hoist);
   cyl(0.04, 0.04, 6.6, S.SM.hemp, 0, -3.43, 0.02, hoist, 5);   /* the halyard, from just under the yard down the flags' edge */
   hoist.traverse((o) => (o.userData.far = true));
-  hoist.position.set(8.2, yardY - 0.005, yardZ);
+  hoist.position.set(sig.x, yardY - 0.005, sig.z);
   hoist.visible = false;
   ab.add(hoist);
   /* the hoist runs up her halyard to the yard as you watch (k from 0 to 1) */
@@ -826,15 +825,15 @@ function quay() {
   for (const [x, z, r] of [[-7, 1, 1.4], [-2, -2, 1.9], [5, 0.5, 1.5]]) { const m = mesh(new THREE.SphereGeometry(r, 8, 5), solid(0x56743a, 1), x, 0.55, z, cay); m.scale.y = 0.45; }
   cay.position.set(150, SEA - 0.1, -62);
   Q.group.add(cay);
-  const flagsAt = ab.localToWorld(new THREE.Vector3(8.2, yardY - 3.5, yardZ + 1.1));
+  const flagsAt = ab.localToWorld(new THREE.Vector3(sig.x, yardY - 3.5, sig.z + 1.1));
   Q.lookViews = {
-    abergavenny: { p: [-11.4, 1.7, -1.3], look: [flagsAt.x, flagsAt.y - 4, flagsAt.z], fov: 11 },
+    abergavenny: { p: [-12.6, 1.25, -1.6], look: [flagsAt.x, flagsAt.y - 4, flagsAt.z], fov: 13 },
     cay: { p: [11.0, 1.7, 3.0], look: [150, SEA + 0.6, -62], fov: 24 },
     hatch: { p: [1.0, 2.15, -3.4], look: [0, hy + 0.05, hz], fov: 42 },
   };
   /* "A Navy ship lies at her moorings": the look opens on her signal running up, then cuts back to the whole ship (review, 15 December 2026: every
      line showed only her mast tops) */
-  Q.lookCuts = { abergavenny: [{ line: 1, p: [-11.4, 1.25, -1.6], look: [ab.position.x, ab.position.y + 4, ab.position.z], fov: 17, push: 0.04 }] };
+  Q.lookCuts = { abergavenny: [{ line: 1, p: [-12.6, 1.25, -1.6], look: [ab.position.x, ab.position.y + 12, ab.position.z], fov: 21, push: 0.04 }] };
   /* a sheer hulk further up the harbour, and small craft: a wherry under way and a boat at the steps */
   const hulk = far(S.sheerHulk());
   hulk.position.set(120, SEA + 4.2, -130);
