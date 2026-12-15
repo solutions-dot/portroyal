@@ -151,7 +151,7 @@ function toneInPass(mat, shader, r) {
 }
 /* the sea (engine/sea.js) has its own shader hook, so it calls this for the haze toward the sun (or it showed plain fog beside the hazed land) and the tone mapping above */
 export function lookHaze(shader, r, mat) { if (shader.__lookHaze) return; shader.__lookHaze = shader.__look = true; if (shader.uniforms && 'fogColor' in shader.uniforms) Object.assign(shader.uniforms, HAZE); if (mat) toneInPass(mat, shader, r); }
-{ const p2 = THREE.Material.prototype.onBeforeCompile; THREE.Material.prototype.onBeforeCompile = function (shader, r) { p2.call(this, shader, r); const k = clothKind(this); if (k) addCloth(shader, k); else if (grainOK(this)) addGrain(shader); if (this.isMeshStandardMaterial) addTalkLight(shader); toneInPass(this, shader, r); }; }
+{ const p2 = THREE.Material.prototype.onBeforeCompile; THREE.Material.prototype.onBeforeCompile = function (shader, r) { p2.call(this, shader, r); const k = clothKind(this); if (k) addCloth(shader, k, this); else if (grainOK(this)) addGrain(shader); if (this.isMeshStandardMaterial) addTalkLight(shader); toneInPass(this, shader, r); }; }
 /* every material gets the haze and the extra pass's colour, even one with a shader hook of its own (14 December 2026). The extra pass needs each material to
    tone map and turn its colour into display colour itself (toneInPass above); a material given its own onBeforeCompile replaced the default hook, so on
    computers it was drawn in linear colour: dark and over-strong (Mr Brown's washing came out brown whatever its colour; the same held for every own hook
@@ -246,42 +246,56 @@ vec3 cBump(vec3 pos, vec3 n, float h) {
   vec3 g = sign(det) * (dhx * r1 + dhy * r2); return normalize(abs(det) * n - g);
 }`;
 const HAIRSHINE = !Q.has('nohairshine') && !OLD;
-function addHair(shader) {
+/* each kind of hair has its own light (docs/HAIR.md; engine/hair-kinds.json, from the recipes; set on the material as the body loads, engine/loader.js):
+   j how much the strands' direction wanders (coils turn every way, so their shine breaks into small glints and never runs in one long band, as the cosmetic
+   science papers measure: low luster from poor fibre alignment), p1/e1 the white shine and how tight, p2/e2 the warm shine in the hair's own colour,
+   sky the soft shine from the sky, edge the soft outline, glint the small sparks of light on coils, lump how much the locks and clumps show (combed,
+   oiled hair lies smooth). "soft" is a body no recipe names. Judged by eye on Kofi, Abba, Mr Sangster, a woman with an afro and a girl with puffs
+   (15 December 2026): a stronger white shine read as grey hair on black hair, and brighter glints as silver specks. */
+const HAIRP = {
+  soft:     { j: 0.5,  p1: 0.12, e1: 90,  p2: 1.2,  e2: 18, sky: 0.018, edge: 0.45, glint: 0,    lump: 1 },
+  coil:     { j: 1.4,  p1: 0.03, e1: 40,  p2: 0.5,  e2: 7,  sky: 0.008, edge: 0.6,  glint: 0.05, lump: 1 },
+  straight: { j: 0.3,  p1: 0.12, e1: 100, p2: 1.2,  e2: 20, sky: 0.02,  edge: 0.4,  glint: 0,    lump: 0.8 },
+  slick:    { j: 0.12, p1: 0.09, e1: 70,  p2: 0.9,  e2: 20, sky: 0.012, edge: 0.2,  glint: 0,    lump: 0.35 } };
+const f2 = (x) => (+x).toFixed(4);
+function addHair(shader, kind) {
+  const H = HAIRP[kind] || HAIRP.soft;
+  if (Q.has('hairview')) { const c = { coil: '1.0, 0.2, 0.2', straight: '0.2, 1.0, 0.2', slick: '0.2, 0.4, 1.0' }[kind] || '1.0, 1.0, 1.0'; shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n\tdiffuseColor.rgb = vec3(' + c + ');      /* ?hairview: coil red, straight green, slick blue, unknown white */'); }
   shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vClothPos;\nvarying vec3 vHairT;').replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvClothPos = position;')
     .replace('#include <skinnormal_vertex>', `#include <skinnormal_vertex>
-	{ vec3 hT = vec3(0.0, -1.0, 0.0);      /* hair lies down the head: the strands' direction, carried with the head as it turns */
+	{ vec3 hT = normalize(vec3(0.0, -0.65, -0.76));      /* hair lies down and back over the head (a body faces +z): front to back on top, downward at the sides, carried with the head as it turns */
 	  #ifdef USE_SKINNING
 	  hT = (skinMatrix * vec4(hT, 0.0)).xyz;
 	  #endif
 	  vHairT = (modelViewMatrix * vec4(hT, 0.0)).xyz; }`);
   if (HAIRSHINE) shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
 	{ vec3 hV = normalize(vViewPosition), hT = vHairT - normal * dot(vHairT, normal); hT = length(hT) > 1e-4 ? normalize(hT) : vec3(0.0, 1.0, 0.0);
-	  float hJit = (cNoise(vClothPos * vec3(1.0, 0.3, 1.0) / 0.004) - 0.5) * 0.5;      /* strands and locks do not all lie the same way: the shine breaks up */
+	  float hJit = (cNoise(vClothPos * vec3(1.0, 0.3, 1.0) / 0.004) - 0.5) * ${f2(H.j)};      /* strands and locks do not all lie the same way: the shine breaks up */
 	  vec3 hT1 = normalize(hT + normal * (hJit - 0.12)), hT2 = normalize(hT + normal * (hJit + 0.18));
-	  float hBreak = mix(0.35, 1.0, hMix);
+	  float hBreak = mix(0.35, 1.0, hMix), hGlint = smoothstep(0.74, 0.92, cNoise(vClothPos / 0.0016)) * (1.0 - smoothstep(0.0008, 0.0025, cFw));      /* a coil's turns catch the light one by one: small sparks, only where they are a pixel or more */
 	  /* the two shines of real hair (Kajiya and Kay, Marschner): a soft white band that runs across the strands, and a wider, warmer one in the hair's own colour */
 	  #if NUM_DIR_LIGHTS > 0
 	  for (int i = 0; i < NUM_DIR_LIGHTS; i++) { vec3 hL = directionalLights[i].direction, hH = normalize(hL + hV); float hN = smoothstep(-0.1, 0.4, dot(normal, hL));
 	    float t1 = dot(hT1, hH), t2 = dot(hT2, hH);
-	    reflectedLight.directSpecular += directionalLights[i].color * hN * hBreak * (vec3(0.12) * pow(sqrt(max(0.0, 1.0 - t1 * t1)), 90.0) + diffuseColor.rgb * 1.2 * pow(sqrt(max(0.0, 1.0 - t2 * t2)), 18.0)); }
+	    reflectedLight.directSpecular += directionalLights[i].color * hN * hBreak * (vec3(${f2(H.p1)}) * pow(sqrt(max(0.0, 1.0 - t1 * t1)), ${f2(H.e1)}) + diffuseColor.rgb * ${f2(H.p2)} * pow(sqrt(max(0.0, 1.0 - t2 * t2)), ${f2(H.e2)}) + vec3(${f2(H.glint)}) * hGlint * pow(max(0.0, dot(normal, hH)), 24.0)); }
 	  #endif
 	  { vec3 hL = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz), hH = normalize(hL + hV); float t1 = dot(hT1, hH);      /* the sky's own soft shine on the top of the head */
 	    vec3 hIrr = reflectedLight.indirectDiffuse / max(diffuseColor.rgb, vec3(0.04));
-	    reflectedLight.indirectSpecular += hIrr * 0.018 * hBreak * pow(sqrt(max(0.0, 1.0 - t1 * t1)), 30.0) * smoothstep(0.0, 0.5, dot(normal, hL)); }
+	    reflectedLight.indirectSpecular += hIrr * ${f2(H.sky)} * hBreak * pow(sqrt(max(0.0, 1.0 - t1 * t1)), 30.0) * smoothstep(0.0, 0.5, dot(normal, hL)); }
 	  float hEdge = pow(1.0 - clamp(dot(normal, hV), 0.0, 1.0), 3.0);      /* a soft edge: at the outline the hair thins and the light comes through it, so it is not a hard cap */
-	  reflectedLight.indirectDiffuse += (reflectedLight.indirectDiffuse + reflectedLight.directDiffuse) * hEdge * 0.45 * mix(0.5, 1.0, hFine); }`);
+	  reflectedLight.indirectDiffuse += (reflectedLight.indirectDiffuse + reflectedLight.directDiffuse) * hEdge * ${f2(H.edge)} * mix(0.5, 1.0, hFine); }`);
   shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\n' + CLOTH_GLSL + '\nvarying vec3 vHairT;')
     .replace('#include <color_fragment>', `#include <color_fragment>
 	float cFw = length(fwidth(vClothPos));
 	vec3 hP = vClothPos * vec3(1.0, 0.5, 1.0);      /* strands run down the head: the pattern is longer that way */
 	float hFine = mix(0.5, cNoise(hP / 0.0035), 1.0 - smoothstep(0.0012, 0.003, cFw));      /* curls and strands, only where they are a few pixels across */
 	float hClump = cNoise(vClothPos * vec3(1.0, 0.38, 1.0) / 0.0075) * 0.65 + cNoise(vClothPos / 0.022) * 0.35;      /* locks and the lie of the hair: these still show at talking distance */
-	float hMix = hFine * 0.34 + hClump * 0.66, hShow = 1.0 - smoothstep(0.008, 0.02, cFw);
+	float hMix = 0.5 + (hFine * 0.34 + hClump * 0.66 - 0.5) * ${f2(H.lump)}, hShow = 1.0 - smoothstep(0.008, 0.02, cFw);
 	diffuseColor.rgb *= 1.0 + 1.5 * (hMix - 0.5) * hShow;
 	diffuseColor.rgb += vec3(0.07, 0.065, 0.06) * smoothstep(0.52, 0.8, hMix) * hShow;      /* the tops of the locks catch a little light, so black hair is not one flat black */`)
     .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 	{ float hAmp = (1.0 - smoothstep(0.0012, 0.003, cFw)) * 0.0009, hAmp2 = (1.0 - smoothstep(0.004, 0.01, cFw)) * 0.0022;
-	  if (hAmp + hAmp2 > 0.0) normal = cBump(-vViewPosition, normal, hAmp * hFine + hAmp2 * hClump); }`);
+	  if (hAmp + hAmp2 > 0.0) normal = cBump(-vViewPosition, normal, (hAmp * hFine + hAmp2 * hClump) * ${f2(H.lump)}); }`);
 }
 const HANDS = !Q.has('nohands') && !OLD, FOLDS = !Q.has('nofolds') && !OLD, SHEEN = !Q.has('nosheen') && !OLD;
 function addSkin(shader) {
@@ -323,8 +337,8 @@ function addEye(shader) {
 	{ vec3 eV = normalize(vViewPosition), eL = normalize(vec3(-0.35, 0.55, 0.75)), eH = normalize(eV + eL);      /* a catchlight from above and to one side of the camera, as a film light gives */
 	  reflectedLight.directSpecular += vec3(0.85) * pow(max(dot(normal, eH), 0.0), 260.0); }`);
 }
-function addCloth(shader, kind) {
-  if (kind === 3) { addHair(shader); return; }
+function addCloth(shader, kind, mat) {
+  if (kind === 3) { addHair(shader, mat && mat.userData && mat.userData.hairKind); return; }
   if (kind === 4) { addSkin(shader); return; }
   if (kind === 5) { addEye(shader); return; }
   shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vClothPos;' + (FOLDS ? '\nvarying float vFold;' : '')).replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvClothPos = position;');
@@ -380,7 +394,7 @@ function addGrain(shader) {
 const TM = { now: -1 };
 export const lookKey = () => '|tm' + TM.now;   /* for a material with its own shader key (engine/surfaces.js) */
 const ckPrev = THREE.Material.prototype.customProgramCacheKey;
-THREE.Material.prototype.customProgramCacheKey = function () { const k = clothKind(this); return ckPrev.call(this) + (k ? '|cloth' + k : grainOK(this) ? '|grain' : '') + '|tm' + TM.now; };
+THREE.Material.prototype.customProgramCacheKey = function () { const k = clothKind(this); return ckPrev.call(this) + (k ? '|cloth' + k + (k === 3 ? (this.userData.hairKind || '') : '') : grainOK(this) ? '|grain' : '') + '|tm' + TM.now; };
 
 /* ---------- 2. the colour grade ---------- */
 /* a gentle grade over the finished picture, on every device, worked out from the place's own lights each frame and eased between moods: a low, warm sun gives
