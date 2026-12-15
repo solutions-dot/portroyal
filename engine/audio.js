@@ -177,6 +177,12 @@ export function shipCreak() { if (sfx('ship_creak', { pan: Math.random() - 0.5, 
   const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 18 + Math.random() * 14; lg.gain.value = 0.04; lfo.connect(lg); lg.connect(g.gain); o.connect(bp); bp.connect(g); g.connect(d); o.start(t0); lfo.start(t0); o.stop(t0 + dur + 0.05); lfo.stop(t0 + dur + 0.05); }
 export function hammer() { const pan = Math.random() * 1.6 - 0.8, n = 2 + (Math.random() * 3 | 0); if (sfxHas('hammer')) { for (let i = 0; i < n; i++) sfx('hammer', { pan, delay: i * 0.42, vol: 0.85 }); return; } for (let i = 0; i < n; i++) { noiseHit(900 + Math.random() * 300, 6, 0.12, 0.09, pan, i * 0.42); tone(260, 220, 0.12, 'triangle', 0.02, pan, i * 0.42); } }   /* a cooper hooping a cask down the street */
 export function clink() { if (sfx('clink', { pan: Math.random() * 1.4 - 0.7, vol: 0.8 })) return; const pan = Math.random() * 1.4 - 0.7, f = 1700 + Math.random() * 900; tone(f, f, 0.5, 'sine', 0.035, pan); tone(f * 2.76, f * 2.76, 0.25, 'sine', 0.012, pan); }
+/* a wall or case clock ticking (no free recording of a tick was found: the kit has clock chimes only, 15 December 2026). Call clockTicker(position)
+   once per place and push what it returns to the place's tickers: every second a soft wooden tick, a tock a little lower, heard only within
+   `range` metres and placed with placeAt. Shark Papers' court clock is the first user. */
+export function clockTicker(at, { range = 9, vol = 0.05 } = {}) { let t = 0, n = 0;
+  return (_t, dt) => { if ((t -= dt) > 0) return; t += 1; if (!live()) return; const P = placeAt(at, undefined, { far: range, floor: 0 }); if (P.vol < 0.02) return;
+    const f = n++ % 2 ? 2500 : 3100; noiseHit(f, 9, 0.025, vol * P.vol, P.pan); tone(f * 0.42, f * 0.4, 0.04, 'triangle', vol * 0.35 * P.vol, P.pan); }; }
 export function uiSound(kind) { if (!AU.ctx || !AU.on || AU.ctx.state !== 'running') return;
   if (kind === 'page') { sfx('page', { vol: 0.7 }); tone(660, 660, 0.35, 'sine', 0.07, 0); tone(880, 880, 0.5, 'sine', 0.06, 0, 0.12); tone(1320, 1320, 0.6, 'sine', 0.03, 0, 0.24); }   /* a new journal page */
   else if (kind === 'goal') { tone(523, 523, 0.25, 'triangle', 0.045, 0); tone(784, 784, 0.4, 'triangle', 0.04, 0, 0.1); }

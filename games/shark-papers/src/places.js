@@ -17,7 +17,7 @@ import * as S from "./ships.js";
 import { TASKS } from "./steps.js";
 import { createSea, gulls } from "../../../engine/sea.js";
 import { rowBoat, rowStroke, tossOars } from "../../../engine/boats.js";
-import { AU, tone, noiseHit, shipCreak, gullCry } from "../../../engine/audio.js";
+import { AU, tone, noiseHit, shipCreak, gullCry, clockTicker } from "../../../engine/audio.js";
 import { buildingMat, worldUV, roofUV } from "../../../engine/building-tex.js";
 import { sashWindow } from "../../../engine/house-detail.js";
 import { makeRidges, fbm } from "../../../engine/ridges.js";
@@ -1445,6 +1445,7 @@ function court() {
   plane(0.4, 0.4, new THREE.MeshBasicMaterial({ map: T.clock() }), 0, 0, 0.065, clock);
   box(0.24, 0.7, 0.1, S.SM.woodDark, 0, -0.58, 0, clock);
   add(Q, clock, X - 0.26, 1.8, 2.6, -Math.PI / 2);
+  Q.tickers.push(clockTicker(new THREE.Vector3(X - 0.26, 1.8, 2.6)));   /* it ticks, heard near it (engine/audio.js; sounds.md had it MISSING) */
   add(Q, W.hungCoat(0x2a3050), -X + 0.24, 3.5, 0, Math.PI / 2);
   for (const [x, z, ry] of [[-X + 0.3, -0.8, Math.PI / 2], [X - 0.3, 3.9, -Math.PI / 2], [-2.2, -Z + 0.3, 0], [2.2, -Z + 0.3, 0]]) {
     const sc = grp();
