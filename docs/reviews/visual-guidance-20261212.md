@@ -129,7 +129,7 @@ At step 42, facing away gave zero automatic clicks. Facing the aircraft with a t
 **Follow-up, 15 December 2026.**
 - **Cabin seats (owner: "are they leaning the right way?" and "Puffy? pillows etc?"):** the seat backs were tipped about 7 degrees forward over the cushion. They now lean about 14 degrees back, and the stowed tray, seat pocket and magazine lean with them. The seats are padded like economy seats of about 1970: a deep cushion with a rolled front edge, swells at the small of the back and the shoulders, a rolled top, and a soft headrest under its white cover, with the cover's flap over the top at the back. The aisle stays at its full width (owner). Held, layout and the cabin audit are as before (only the 5 plain cabin walls).
 - **Selassie crowd colours:** two child styles used fixed colour sets, so many children shared one set and the palette check failed. `dressChild` (`engine/child-looks.js`) now takes the child's own shirt and lower colours in the style's cut; Mr Brown calls it as before. Palette faults: 0.
-- **Still open:** in one chapter 6 frame a seated aisle passenger's head passes close in front of the camera as the player walks the aisle.
+- **Mr Clarke's head in the corner (chapter 4, setting down his plate):** the guide sent the player to a spot just past his seat, so his head filled the bottom corner while the player faced away. The spot is now in the aisle in front of his row (owner chose: move the camera), so he is seen from about a metre, in the middle of the view.
 
 ## Wax and Bass
 
