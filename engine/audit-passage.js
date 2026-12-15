@@ -86,6 +86,8 @@ export function passageSpots(Q, { LOOKS = {}, TASKS = {} } = {}) {
   return [
     ...Object.entries(LOOKS).filter(([, l]) => l.place === Q.id && l.at).map(([id, l]) => ({ label: id + ' look', x: l.at[0], z: l.at[1] })),
     ...Object.entries(TASKS).filter(([, t]) => t.place === Q.id).flatMap(([id, t]) => [t.from && { label: id + ' pick', x: t.from[0], z: t.from[1] }, t.to && { label: id + ' place', x: t.to[0], z: t.to[1] }]).filter(Boolean),
-    ...(Q.people || []).filter((n) => n.m?.visible !== false && !n.historical && !n.noTalk).map((n) => ({ label: n.id, x: n.x, z: n.z })),
+    /* a seated person (at a desk, a table, a counter) is talked to across it, so the open ground may be a little further off: 1.9 m, still
+       inside every game's talk reach (2.35 m in most; Sangster's Minister behind his desk, 15 December 2026) */
+    ...(Q.people || []).filter((n) => n.m?.visible !== false && !n.historical && !n.noTalk).map((n) => ({ label: n.id, x: n.x, z: n.z, ...((n.seat || n.kind === 'sit' || n.life?.kind === 'sit' || n.life?.seat || /^Sit/.test(n.anim || '')) && { r: 1.9 }) })),
   ];
 }

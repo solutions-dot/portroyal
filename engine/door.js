@@ -79,7 +79,7 @@ export function makeDoor(opts = {}) {
   if (!o.handle) o.handle = o.kind === 'plank' ? 'latch' : o.kind === 'glazed' ? 'pull' : 'knob';
   const c = new THREE.Color(o.color), dark = c.clone().multiplyScalar(0.72), shade = c.clone().multiplyScalar(0.45);
   const M = { leaf: mat('Door', c.getHex(), o.rough), leaf2: mat('Door', dark.getHex(), o.rough), shade: mat('Door', shade.getHex(), 0.9),
-    frame: mat('DoorFrame', o.frame, 0.8), metal: mat('DoorMetal', o.metal ?? 0x8a7a50, 0.4, 0.7), glass: mat('DoorGlass', o.glass, 0.15, 0.3, { transparent: false }), dark: mat('DoorFrame', 0x1c1a18, 1) };
+    frame: mat('DoorFrame', o.frame, 0.8), metal: mat('DoorMetal', o.metal ?? 0x8a7a50, 0.4, 0.7), glass: mat('DoorGlass', o.glass, 0.15, 0.3, { transparent: false }), dark: mat('DoorFrame', 0x1c1a18, 1) }; M.dark.userData.plain = 'the dark inside of a building, seen round an open or set-back door';
   const g = new THREE.Group(); g.name = 'Door';
   const fw = 0.09, set = o.recess || 0;   /* frame width, and how far the leaf is set back from the wall face (only where the wall has a real opening) */
   /* a real opening: a dark reveal behind and round the leaf, so the door sits in a hole in the wall */

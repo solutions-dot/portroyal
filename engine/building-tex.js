@@ -4,7 +4,7 @@
    The pictures are a subset of Port Royal's town atlas (games/port-royal/site/models/tex_town.js), copied by tools/subset_tex.py into
    shared/textures/tex_1700.js. A game lists "tex_1700" in games/<game>/shared-tex.json and tools/build.mjs copies it into its models.
 
-   buildingMat(kind, opts)      a MeshStandardMaterial with that surface: kind is brick | plaster | stone | wood | clay | shingle, or one drawn in code: render | stucco | block | ashlar | rubble | clapboard | carvel | grain | faint | vinyl (a cabin's embossed lining) | perforated (an acoustic ceiling panel) | drape (a curtain's folds) | facade (a far building's face, a window a storey) | skin (an aircraft's or vehicle's painted metal: panel seams and rivets).
+   buildingMat(kind, opts)      a MeshStandardMaterial with that surface: kind is brick | plaster | stone | wood | clay | shingle, or one drawn in code: render | stucco | block | ashlar | rubble | clapboard | carvel | grain | faint | vinyl (a cabin's embossed lining) | perforated (an acoustic ceiling panel) | drape (a curtain's folds) | facade (a far building's face, a window a storey) | skin (an aircraft's or vehicle's painted metal: panel seams and rivets) | rock (the face of a stone, for engine/rocks.js).
                                 opts: { tint (a colour multiplied in), rough, side, repeat: [x, y] for a surface with its own 0..1
                                 coordinates (a room's floor) }. It can be made before the file has loaded:
                                 its pictures appear when they arrive.
@@ -52,7 +52,7 @@ function tex(key, color) {
    colours them truly: render (smooth cement render with trowel marks and faint stains), stucco (a rough sand finish), block (concrete hollow blocks
    in running bond, 20 by 40 cm), ashlar (cut pale limestone), rubble (rough laid stone, deep joints), clapboard (painted lapped boards, 15 cm) and carvel (a ship's flush planking, 22 cm strakes, caulked seams, staggered butts).
    One tile covers 2.4 m by worldUV's default, so blocks and boards come out at their real size. Seamless: nothing crosses the tile's edge. */
-const PROC = new Set(['render', 'stucco', 'block', 'ashlar', 'rubble', 'clapboard', 'carvel', 'grain', 'faint', 'vinyl', 'perforated', 'drape', 'facade', 'skin']);
+const PROC = new Set(['render', 'stucco', 'block', 'ashlar', 'rubble', 'clapboard', 'carvel', 'grain', 'faint', 'vinyl', 'perforated', 'drape', 'facade', 'skin', 'rock']);
 const procCache = {};
 function procCanvas(key) {
   if (procCache[key]) return procCache[key];
@@ -178,13 +178,22 @@ function drawProc(kind, N) {
         for (let j = y0 + 3; j < y0 + ph; j += 6) { x.fillStyle = 'rgba(90,94,100,0.14)'; x.fillRect((xs + 3) % N, j, 1.4, 1.4); } }
     }
     speckle(500, 228, 250, 0.002); bumpK = 1.0;
+  } else if (kind === 'rock') {   /* the face of a stone: mottled light and dark, fine grit, a few hairline cracks and a little lichen-grey; for engine/rocks.js
+       (15 December 2026: shaped rocks still read as plain clay without a picture) */
+    base(214);
+    for (let q = 0; q < 60; q++) { const i = rnd() * N, j = rnd() * N, r = 8 + rnd() * 28, g2 = x.createRadialGradient(i, j, 0, i, j, r), a = 0.08 + rnd() * 0.12, d = rnd() < 0.55;
+      g2.addColorStop(0, d ? `rgba(70,64,58,${a})` : `rgba(255,252,244,${a})`); g2.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g2;
+      for (const [ox, oy] of [[0, 0], [N, 0], [-N, 0], [0, N], [0, -N]]) x.fillRect(i - r + ox, j - r + oy, 2 * r, 2 * r); bump(i | 0, j | 0, 4, 4, d ? -0.6 : 0.6); }
+    for (let q = 0; q < 14; q++) { let i = rnd() * N, j = rnd() * N; x.strokeStyle = 'rgba(40,36,32,0.35)'; x.lineWidth = 1; x.beginPath(); x.moveTo(i, j);
+      for (let k = 0; k < 8; k++) { i += (rnd() - 0.5) * 18; j += rnd() * 10; x.lineTo(i, j); h[((((j | 0) % N) + N) % N) * N + ((((i | 0) % N) + N) % N)] -= 1.5; } x.stroke(); }   /* hairline cracks */
+    speckle(7000, 150, 250, 0.01); bumpK = 2.0;
   }
   return { canvas: c, height: h, bump: bumpK };
 }
 function procTex(key, color) {
   const t = new THREE.CanvasTexture(procCanvas(key)); t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = color ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 4; return t;
 }
-const ROUGH = { skin: 0.4, facade: 0.92, vinyl: 0.7, perforated: 0.85, drape: 1, faint: 0.9, grain: 0.75, render: 0.95, stucco: 1, block: 0.95, ashlar: 0.9, rubble: 0.95, clapboard: 0.85, carvel: 0.8, brick: 0.95, plaster: 1, stone: 0.92, wood: 0.9, clay: 0.9, shingle: 0.95 };
+const ROUGH = { rock: 0.95, skin: 0.4, facade: 0.92, vinyl: 0.7, perforated: 0.85, drape: 1, faint: 0.9, grain: 0.75, render: 0.95, stucco: 1, block: 0.95, ashlar: 0.9, rubble: 0.95, clapboard: 0.85, carvel: 0.8, brick: 0.95, plaster: 1, stone: 0.92, wood: 0.9, clay: 0.9, shingle: 0.95 };
 /* procMaps(kind): one of the pictures drawn in code and its normal map, made once and shared by every material that asks (so meshes that use them still
    merge in engine/batch.js); procMean(kind): its mean colour, in linear, to tint by so a surface keeps the game's own colour on average */
 const _pm = {}, _pmean = {};
@@ -198,10 +207,10 @@ export function procMean(kind) {
 /* kitMat(kind, colour, opts): a material in one of the drawn surfaces that keeps `colour` on average (its picture's mean is divided out), made once per
    kind, colour and options so every mesh that asks shares it and still merges (engine/batch.js). opts: { rough, normal (normal-map strength), side, metal (metalness) } */
 const _kit = new Map();
-export function kitMat(kind, colour, { rough = ROUGH[kind] ?? 0.9, normal = 0.5, side = THREE.FrontSide, metal = 0 } = {}) {
-  const key = [kind, colour, rough, normal, side, metal].join('|'); if (_kit.has(key)) return _kit.get(key);
+export function kitMat(kind, colour, { rough = ROUGH[kind] ?? 0.9, normal = 0.5, side = THREE.FrontSide, metal = 0, vertex = false } = {}) {
+  const key = [kind, colour, rough, normal, side, metal, vertex].join('|'); if (_kit.has(key)) return _kit.get(key);
   const { map, normalMap } = procMaps(kind), c = new THREE.Color(colour);
-  const m = new THREE.MeshStandardMaterial({ color: c, roughness: rough, metalness: metal, side });
+  const m = new THREE.MeshStandardMaterial({ color: c, roughness: rough, metalness: metal, side, vertexColors: vertex });   /* vertex: keep a merged model's own painted colours (engine/boats.js) under the picture */
   if (map) { const mean = procMean(kind); m.map = map; m.normalMap = normalMap; m.normalScale = new THREE.Vector2(normal, normal); m.color.setRGB(c.r / mean[0], c.g / mean[1], c.b / mean[2]); }
   _kit.set(key, m); return m;
 }
@@ -215,7 +224,7 @@ export function skinRoot(root, { kind = 'skin', tile = 2, minLight = 0.35, norma
     if (m.emissive && m.emissive.r + m.emissive.g + m.emissive.b > 0.05) return;
     const hsl = {}; m.color.getHSL(hsl); if (hsl.l < minLight) return;
     if (!uv.has(o.geometry)) uv.set(o.geometry, worldUV(o.geometry, tile));
-    o.geometry = uv.get(o.geometry); o.material = kitMat(kind, m.color.getHex(), { rough: m.roughness ?? 0.4, metal: m.metalness || 0, normal, side: m.side }); n++;
+    o.geometry = uv.get(o.geometry); o.material = kitMat(kind, m.color.getHex(), { rough: m.roughness ?? 0.4, metal: m.metalness || 0, normal, side: m.side, vertex: !!m.vertexColors }); n++;
   });
   return n;
 }

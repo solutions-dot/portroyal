@@ -145,7 +145,10 @@ function scene(Q, { deck = false, later = false } = {}) {
   add(Q, cart, -17.5, -2.5, 0, 0.2);
   wall(Q, -18.4, -3.0, -16.6, -2.0);
   const clutter = [cart];   /* what the ground crew clear away before the first flight rolls (Q.films.takeoff below): the power cart, the chocks and the cones */
-  for (const dx of [-0.5, 0.5]) clutter.push(add(Q, P.chock(), mainWX + dx * 1.3, APRON.plane.z + G0.mainZ + 0.9, 0, 0));
+  /* against the outer tyres, fore and aft of the bogie: across the tyre, just clear of its tread (bogieX: half the gap between the axles,
+     bogieZ: how far out the outer tyre is from the leg) */
+  const chockR = G0.wheel, meet = Math.sqrt(chockR * chockR - (chockR - 0.13) ** 2);   /* how far the round tyre reaches at the chock's top edge (0.14 m high) */
+  for (const dx of [-1, 1]) clutter.push(add(Q, P.chock(), mainWX + dx * ((G0.bogieX ?? 0.67) + meet + 0.1), APRON.plane.z + G0.mainZ + (G0.bogieZ ?? 0.37), 0, Math.PI / 2));
   for (const [x, z] of [[6.0, 14.5], [17.0, 14.5], [-14.5, -1.4], [3.5, -2.2]]) clutter.push(add(Q, P.cone(), x, z, 0, 0));
   for (const o of clutter) if (o) P.dynamic(o);   /* left unmarked, the place's merge would freeze them where they stand */
   /* the jets, the steps and the ground gear are many plain pieces the game only moves, opens, shows and hides: drawn together, one draw call per material

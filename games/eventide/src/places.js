@@ -11,6 +11,7 @@
      - Impression: the layout, sizes and colours, the Myers Ward's verandas, the street, the shops.
      - The monument follows a 2025 photograph (Jamaica Observer): a white concrete triangle on a low tiled base in a round brick circle,
        with a black triangular plaque. The plaque's small emblem is not shown because it cannot be made out. */
+import { kitMat, worldUV } from '../../../engine/building-tex.js';
 import { clothesLine } from '../../../engine/laundry.js';   /* washing that looks like washing, one builder for every game */
 import { yardDog } from '../../../engine/dogs.js';
 import * as THREE from 'three';
@@ -363,7 +364,7 @@ export function buildWard(g) {
   const floor = plane(2 * HX, 2 * HZ, std(T.plank([150, 118, 84], 10, [10, 3], true))); floor.rotation.x = -Math.PI / 2; g.add(floor);
   const inside = std(wrap(T.plank(CREAM, 5, [1, 1], true), 10, 3), 0.95), win = std(louvre(), 0.8), glow = new THREE.MeshBasicMaterial({ color: 0xfff1cc });
   box(2 * HX, H, 0.12, inside, 0, H / 2, -HZ - 0.06, g); box(2 * HX, H, 0.12, inside, 0, H / 2, HZ + 0.06, g); box(0.12, H, 2 * HZ, inside, -HX - 0.06, H / 2, 0, g); box(0.12, H, 2 * HZ, inside, HX + 0.06, H / 2, 0, g);
-  const ceil = plane(2 * HX, 2 * HZ, solid(0xd8ceb4, 1, 0, DS)); ceil.rotation.x = Math.PI / 2; ceil.position.y = H; g.add(ceil);
+  const ceil = plane(2 * HX, 2 * HZ, Object.assign(kitMat('faint', 0xd8ceb4, { rough: 1, normal: 0.22 }).clone(), DS)); ceil.geometry = worldUV(ceil.geometry, 2.5); ceil.rotation.x = Math.PI / 2;   /* a painted ceiling (the shared kit's faint paint) */ ceil.position.y = H; g.add(ceil);
   for (let x = -12.75; x < 13; x += 3) for (const s of [-1, 1]) { box(1.0, 1.3, 0.03, glow, x, 1.95, s * (HZ - 0.02), g); box(0.44, 1.3, 0.05, win, x - 0.74, 1.95, s * (HZ - 0.03), g); box(0.44, 1.3, 0.05, win, x + 0.74, 1.95, s * (HZ - 0.03), g); }
   door(g, 'jalousie', { w: 1.6, h: 2.3 }, -HX, 0, 0, Math.PI / 2);   /* the same louvred pair, seen from inside the ward */
   for (let x = -12; x <= 12; x += 6) { cyl(0.012, 0.012, 0.7, solid(0x2a2a2a), x, H - 0.35, 0, g); mesh(new THREE.SphereGeometry(0.12, 10, 8), new THREE.MeshBasicMaterial({ color: 0xfff0c8 }), x, H - 0.75, 0, g); }

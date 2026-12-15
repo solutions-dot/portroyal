@@ -135,7 +135,9 @@ export function buildStreet(root) {
   const KINDS = ['a', 'b', 'c', 'a', 'b'];
   [-17, -8.5, 0, 8.5, 17].forEach((x, i) => house(x, -1, KINDS[i], i));   /* the north side */
   [-17, -8.5, 0, 8.5, 17].forEach((x, i) => house(x, 1, KINDS[(i + 2) % 5], i + 5));   /* the south side */
-  for (const [x, s, seed] of [[-14.4, 1, 2], [-5.9, -1, 6], [2.6, 1, 8], [11.1, -1, 3]]) { const tz = s * (WALL_Z + 1.3), t = poinciana(4.8, seed); t.position.set(x, 0, tz); g.add(t); treeList.push(t); wall(x - 0.3, tz - 0.3, x + 0.3, tz + 0.3); }   /* a flowering tree in four front gardens (owner, 8 December 2026: the trees belong in the yards, not on the pavements) */
+  for (const [x, s, seed] of [[-14.4, -1, 2], [-5.9, -1, 6], [2.6, -1, 8], [11.1, -1, 3]]) { const tz = s * (WALL_Z + 1.3), t = poinciana(4.8, seed); t.position.set(x, 0, tz); g.add(t); treeList.push(t); wall(x - 0.3, tz - 0.3, x + 0.3, tz + 0.3); }   /* a flowering tree in four front gardens (owner, 8 December 2026: the trees belong in the yards, not on the pavements) */
+  /* every tree is in the yards on the north side, away from the power lines on the south pavement (owner, 15 December 2026: "the trees going
+     through the line": from the road, a crown on the wire side sat right behind the wires) */
   /* a 1960s car at the north kerb (engine/cars.js: a Morris Oxford, a family saloon of the years) */
   const kerbCar = car('morrisOxford', { colour: 0x335e45 }); { const c = kerbCar; c.position.set(-14.4, 0, -ROAD + 0.95); c.rotation.y = 0; g.add(c); wall(-16.6, -ROAD + 0.1, -12.2, -ROAD + 1.8); }
   /* utility poles on the south pavement, three wires between them, and a street lamp at each pole */

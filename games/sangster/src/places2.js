@@ -277,7 +277,7 @@ function crowdClip(Q, tag, clip, on) {
   }
 }
 /* a room's shell: floor, ceiling, four walls with their windows and doors, and the walking walls round it */
-function shell(Q, { X0, X1, Z0, Z1, H, T = 0.3, floor, ceiling = solid(0xf2efe6, 0.95, 0, { userData: { noSurface: true } }), wallM, gaps = {} }) {
+function shell(Q, { X0, X1, Z0, Z1, H, T = 0.3, floor, ceiling = solid(0xf2efe6, 0.95, 0, { userData: { noSurface: true, paint: true } }), wallM, gaps = {} }) {
   Q.group.add(W.room({ x0: X0, z0: Z0, x1: X1, z1: Z1, h: H, floor, ceiling, beams: false }));
   W.wallRun(Q.group, [X0, Z0, X1, Z0], H, wallM, gaps.n || [], T);
   W.wallRun(Q.group, [X1, Z0, X1, Z1], H, wallM, gaps.e || [], T);
@@ -302,7 +302,7 @@ function office() {
   Q.light = { top: 0x9ab8c8, hor: 0xece4cc, fog: [0xdcd8c8, 40, 200], sun: [0xfff2d8, 1.3, 10, 30, 10], hemi: [0xfffaf0, 0x9a927e, 2.6], fill: 1.5 };
   Q.view = { pos: [3.8, 2.4, 3.6], look: [-0.5, 1.2, -3] };
   const WIN = { w: 1.3, h: 1.45, sill: 0.9 }, east = [-2.0, 0.6, 3.0];
-  shell(Q, { X0, X1, Z0, Z1, H, floor: std(TX.plank([150, 104, 66], 8, [5, 5]), 0.45), wallM: solid(0xe8e2cc, 0.9, 0, { userData: { noSurface: true } }),
+  shell(Q, { X0, X1, Z0, Z1, H, floor: std(TX.plank([150, 104, 66], 8, [5, 5]), 0.45), wallM: solid(0xe8e2cc, 0.9, 0, { userData: { noSurface: true, paint: true } }),
     gaps: { e: east.map((z) => ({ at: z - Z0, ...WIN })), n: [{ at: -2.6 - X0, ...WIN }, { at: 2.6 - X0, ...WIN }] } });
   for (const z of east) add(Q, O.louvreWindow(WIN.w, WIN.h), X1, z, WIN.sill + WIN.h / 2, -Math.PI / 2);
   for (const x of [-2.6, 2.6]) add(Q, O.louvreWindow(WIN.w, WIN.h), x, Z0, WIN.sill + WIN.h / 2, 0);
@@ -529,7 +529,7 @@ function hall() {
   Q.beds = { room: 0.06, crowd: 0.05 };
   Q.light = { top: 0x9ab8c8, hor: 0xe6dcc0, fog: [0xd6d0bc, 40, 200], sun: [0xfff0d0, 1.2, 10, 30, 10], hemi: [0xfff8ea, 0x8f8470, 2.6], fill: 1.5 };
   Q.view = { pos: [5, 3, 4], look: [-1, 1.4, -4] };
-  const wallM = solid(0xe6dcc0, 0.9, 0, { userData: { noSurface: true } }), HIGH = { w: 1.6, h: 1.3, sill: 2.9 }, sideZ = [-6, -2.5, 1, 4.5];
+  const wallM = solid(0xe6dcc0, 0.9, 0, { userData: { noSurface: true, paint: true } }), HIGH = { w: 1.6, h: 1.3, sill: 2.9 }, sideZ = [-6, -2.5, 1, 4.5];
   shell(Q, { X0, X1, Z0, Z1, H, floor: std(TX.plank([140, 100, 64], 8, [8, 9]), 0.55), wallM,
     gaps: { w: sideZ.map((z) => ({ at: Z1 - z, ...HIGH })), e: sideZ.map((z) => ({ at: z - Z0, ...HIGH })), s: [{ at: X1 - 0, w: 1.8, h: 2.4 }] } });
   for (const z of sideZ) {
@@ -742,12 +742,12 @@ function valeroyal() {
   Q.light = EVE;
   Q.view = { pos: [3.2, 1.8, 2.6], look: [-2, 1.4, -2] };
   const WIN = { w: 1.0, h: 1.8, sill: 0.6 };
-  const floor = std(TX.plank([120, 78, 46], 7, [6, 5]), 0.4), wallM = solid(0xf0ebdc, 0.9, 0, { userData: { noSurface: true } });
+  const floor = std(TX.plank([120, 78, 46], 7, [6, 5]), 0.4), wallM = solid(0xf0ebdc, 0.9, 0, { userData: { noSurface: true, paint: true } });
   /* the ceiling has a well over the stairs */
   Q.group.add(W.room({ x0: X0, z0: Z0, x1: X1, z1: Z1, h: H, floor, ceiling: null, beams: false }));
   /* the ceiling, with a well over the stairs (x -6 to -3.6, z -5 to 3.4); a little light of its own so it reads pale in the lamplight */
   const ceil = new THREE.MeshStandardMaterial({ color: 0xf4f0e6, roughness: 0.95, emissive: 0x6a6458 });
-  ceil.userData.noSurface = true;
+  ceil.userData.noSurface = true; ceil.userData.paint = true;
   /* every piece of the ceiling and the well stops at the inside face of the outer walls (15 cm in), so nothing cuts into a wall */
   const IX0 = X0 + 0.15, IX1 = X1 - 0.15, IZ0 = Z0 + 0.15, IZ1 = Z1 - 0.15, WW = -3.6 - IX0, WX = (IX0 - 3.6) / 2;
   box(IX1 + 3.6, 0.1, IZ1 - IZ0, ceil, (IX1 - 3.6) / 2, H + 0.05, 0, Q.group);
@@ -956,7 +956,7 @@ function ward() {
   const WIN = { w: 1.5, h: 1.55, sill: 0.85 }, WX = 1.9;
   const BX = -0.5, BZ = -2.6;   /* the bed's middle */
   /* walls: cream above, a hospital green below a wooden dado rail, a dark skirting; speckled linoleum tiles */
-  const cream = solid(0xeeeadc, 0.9, 0, { userData: { noSurface: true } }), green = solid(0xb4c8b0, 0.85, 0, { userData: { noSurface: true } });
+  const cream = solid(0xeeeadc, 0.9, 0, { userData: { noSurface: true, paint: true } }), green = solid(0xb4c8b0, 0.85, 0, { userData: { noSurface: true, paint: true } });
   const lino = std(cv(256, 256, (x, w, h) => {
     for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { x.fillStyle = (i + j) % 2 ? "#d6d2c4" : "#c4c8bc"; x.fillRect(i * 64, j * 64, 64, 64); }
     let sd = 7; const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);

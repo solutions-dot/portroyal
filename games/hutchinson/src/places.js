@@ -3,6 +3,7 @@
    Every place lists its people with something to do (engine/ambient.js behaviours), its walking walls, what the story changes in it
    (Q.reveal, Q.enter), its part in a camera scene (Q.films) and, for the castle, where you can be seen and where you are in cover (Q.danger).
    Story people: person(). Background people: crowd(), each a body made for the year and the place (tools/hutchinson/people). */
+import { groundTex } from "../../../engine/ground.js";
 import * as THREE from "three";
 import { hillRange } from "../../../engine/hills.js";
 import { hangingNoose } from "../../../engine/rope-wind.js";
@@ -170,7 +171,7 @@ function road() {
   for (const [x, z] of [[11.9, -7.6], [12.2, -5.0]]) add(Q, sack(0xa8946a), x, z);
   wall(Q, 12.05, -6.3, 0.7, 3.2);
   /* the pond, dry: cracked mud in a pale rim. You test it with a stick. */
-  add(Q, S.patch(4.6, 3.1, solid(0xb9ab8a, 1), 3, 0.011), -9.4, -7.2);
+  add(Q, S.patch(4.6, 3.1, new THREE.MeshStandardMaterial({ map: groundTex('dirt', [2, 2], [185, 171, 138]), roughness: 1 }), 3, 0.011), -9.4, -7.2);   /* trodden dust (engine/ground.js) */
   add(Q, S.patch(3.9, 2.5, std(S.mudTex([2, 1.3]), 1), 5, 0.017), -9.4, -7.2);   /* the stick goes in well inside the cracked mud */
   for (const [x, z, s] of [[-13.6, -9.2, 0.5], [-6.4, -9.4, 0.4], [-12.8, -5.0, 0.35]]) add(Q, W.rocks(s, x + 40, 2), x, z);
   const stick = cyl(0.014, 0.018, 1.05, W.WM.wood, -8.2, 0.42, -6.6, Q.group, 5);

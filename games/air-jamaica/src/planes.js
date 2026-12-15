@@ -58,7 +58,7 @@ export const DC8 = {
   wing: { root: [3.0, -7.5], tip: [-9.0, -11.8], span: 21.2, y: 2.3, tilt: 0.05, thick: 0.34 },
   engines: { kind: "wing", z: [7.4, 13.2], y: 1.1, len: 4.0, r: 0.62 },
   tail: { fin: [[-13.0, 1.85], [-13.0, 8.55], [-23.3, 8.55], [-23.3, 1.85]], finTop: 8.55, stab: { y: 1.8, pts: [[-18.5, 0], [-22.0, 7.4], [-24.0, 7.4], [-24.0, 0]] }, tee: false }, /* the model's fin and tailplane (their extent: the painted picture is laid over the fin by it) */
-  gear: { noseX: 17.0, mainX: -3.0, mainZ: 3.6, bogie: 4, wheel: 0.62, noseWheel: 0.46 },
+  gear: { noseX: 18.2, mainX: -0.37, mainZ: 3.07, bogie: 4, wheel: 0.55, noseWheel: 0.44, bogieX: 0.67, bogieZ: 0.37 }, /* measured on the model's own wheels (15 December 2026): the old numbers put the chocks, the wheel shadows and the take-off's turn about the main wheels 2.6 m off */
   band: { roundel: [-19.9, 6.0], r: 1.3, phi: 40, R: 3.0 }, /* on the model's fin: near the top of its front, the stripes climbing the leading edge to it */
   finBox: [-23.3, 1.85, -13.0, 8.55], /* the model fin's extent in side view (x0, H0, x1, H1 above Y0), for its painted picture */ /* where the stripes climb the fin and end in the roundel, near the top of the fin's front (ref-1969-crew-and-dc8) */
   stripeEnd: 17.6, roofEnd: 18.3, /* both begin just behind the forward door, the cockpit area all white (photograph of 6Y-JGB, 25 November 2026; they ran on round the windscreen). Earlier: where the orange stripe and the yellow roof band stop; the nose beyond is white (photograph 6Y-JIJ, Airliners Gallery image 102905) */
@@ -623,6 +623,12 @@ function jetFromModel(S, opts, MODEL) {
     g.updateMatrixWorld(true);
     const tyres = []; P.traverse((o) => { if (o.isMesh && o.material === M.tyre) tyres.push(o); });
     const wheels = tyres.flatMap((o) => splitWheels(o));
+    g.updateMatrixWorld(true);
+    /* the model's tyres are plain black rings: a hub face on each side (the shared hub picture, engine/aircraft.js) so a rolling wheel is seen
+       to roll, as on the planes built in code (owner, 15 December 2026) */
+    { const HUB = hubMat();
+      for (const o of wheels) { const b = new THREE.Box3().setFromObject(o), c = g.worldToLocal(b.getCenter(new THREE.Vector3())), r = o.userData.radius || S.gear.wheel, hw = (b.max.z - b.min.z) / 2;
+        for (const sd of [-1, 1]) { const h = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.58, r * 0.58, 0.012, 20), HUB); h.rotation.x = Math.PI / 2; h.position.set(c.x, c.y, c.z + sd * (hw + 0.004)); g.add(h); o.attach(h); } } }
     g.updateMatrixWorld(true);
     const mid = (S.gear.noseX + S.gear.mainX) / 2, at = (o) => g.worldToLocal(o.getWorldPosition(new THREE.Vector3()));
     const nose = wheels.filter((o) => at(o).x > mid);

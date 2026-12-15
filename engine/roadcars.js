@@ -25,7 +25,7 @@ export { car, carFor, MODELS };
    Each returns a Group; userData.size = [length, height, width]. */
 
 export const PAINT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.48, metalness: 0.12 }); PAINT.name = 'vehiclePaint';
-export const GLASS = new THREE.MeshStandardMaterial({ color: 0x18242c, roughness: 0.16, metalness: 0.45, side: THREE.DoubleSide }); GLASS.name = 'vehicleGlass';
+export const GLASS = new THREE.MeshStandardMaterial({ color: 0x18242c, roughness: 0.16, metalness: 0.45, side: THREE.DoubleSide }); GLASS.name = 'vehicleGlass'; GLASS.userData.plain = 'glass reads by its reflections';
 const TYRE = 0x151617, DARK = 0x1c1d20, CHROME = 0xc9ccd0, STEEL = 0x8f9499, LAMP = 0xf6f0d4, AMBER = 0xe08a1a, RED = 0xb01c16, PLATE = 0xe9e6da;
 
 /* a kit collects coloured shapes and glass and merges them at the end */

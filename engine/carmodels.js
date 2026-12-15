@@ -64,6 +64,7 @@ function vpainted(geo, hex, spec) {
 }
 export function realCar(key, colour) {
   const src = got[key], R = REAL[key]; if (!src) return null; const g = src.clone(true);
+  g.userData.plain = "a car's glossy paint, chrome and glass read by their reflections";   /* engine/plain-audit.js */
   if (colour !== undefined && R.vpaint) g.traverse((o) => { if (o.isMesh && o.geometry.attributes.color) { o.geometry = vpainted(o.geometry, colour, R.vpaint); o.material = o.material.clone(); o.material.vertexColors = true; o.material.color.set(0xffffff); o.material.roughness = 0.38; o.material.metalness = 0.2; } });
   if (colour !== undefined && (R.paint || R.tint)) g.traverse((o) => { if (!o.isMesh) return; if (R.paint && o.material.name === 'paint') o.material = coloured(o.material, colour, 'paint'); else if (R.tint && (o.material.map || o.material.vertexColors)) o.material = coloured(o.material, colour, 'tint'); });
   if (R.lamps) for (const [x, y, z, r] of R.lamps) {   /* a round headlamp: a chrome rim and a pale lens that glows a little, facing the nose (+x) */

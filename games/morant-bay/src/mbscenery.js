@@ -8,6 +8,8 @@
    - Market sheds, a two-storey house with a louvred upper floor (the engraving), a school-house of boards. */
 import * as THREE from "three";
 import { T, std, solid, mesh, box, cyl, plane, grp, rng, cv } from "./gfx.js";
+import { groundTex } from "../../../engine/ground.js";
+let _ash = null; const ASH = () => _ash || (_ash = new THREE.MeshStandardMaterial({ map: groundTex("gravel", [2, 2], [62, 58, 54]), roughness: 1 }));
 import { dugOut, rowBoat } from "../../../engine/boats.js";
 import { candleFlame } from "../../../engine/flame.js";
 import { hangingNoose } from "../../../engine/rope-wind.js";
@@ -109,7 +111,7 @@ export function wattleHouse(w = 4.6, d = 3.4, { h = 2.1, seed = 1, burnt = false
       p.rotation.z = Math.PI / 2 - 0.15 + r() * 0.3;
       p.rotation.y = r() * 3;
     }
-    const ash = mesh(new THREE.CircleGeometry(1, 14), solid(0x3a3632, 1), 0, 0.02, 0, g);
+    const ash = mesh(new THREE.CircleGeometry(1, 14), ASH(), 0, 0.02, 0, g);   /* grey ash and grit (the shared gravel picture, dark) */
     ash.rotation.x = -Math.PI / 2;
     ash.scale.set(w * 0.5, d * 0.5, 1);
   }
@@ -463,6 +465,7 @@ export function caveMouth(seed = 4) {
   const hole = mesh(new THREE.CircleGeometry(1.75, 16, 0, Math.PI), W.WM.dark, 0, 0.02, -0.2, g);
   hole.scale.y = 1.15;
   const inner = mesh(new THREE.CylinderGeometry(1.7, 1.7, 3.2, 14, 1, true, Math.PI / 2, Math.PI), new THREE.MeshStandardMaterial({ color: 0x15120f, side: THREE.BackSide, roughness: 1 }), 0, 0, -1.8, g);
+  inner.userData.plain = 'the dark inside of a cave, seen only as a shadow';
   inner.rotation.x = Math.PI / 2;
   g.userData.cave = true;
   return g;

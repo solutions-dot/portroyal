@@ -1,6 +1,7 @@
 /* games/melissa/src/houses.js: houses whose roofs can be whole, half gone or off; the wreckage a hurricane leaves; and the things people use to get ready.
    Each builder returns a THREE.Group standing on y = 0 at its own origin. A house faces +z (its door and veranda are on the +z side).
    Roofs are made of separate zinc sheets on rafters, so the storm can lift them one by one and the "after" places can leave some missing. */
+import { groundTex } from '../../../engine/ground.js';
 import * as THREE from 'three';
 import { T, std, solid, flat, mesh, box, cyl, plane, grp, rng, cv } from './gfx.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -244,7 +245,7 @@ export function fallenTree({ len = 7.5, seed = 1 } = {}) {   /* a big tree on it
     rootOut(0.06 + r() * 0.16, 0.015 + r() * 0.03, from, new THREE.Vector3(-1, -0.25 + (r() - 0.5) * 0.4, (r() - 0.5) * 0.4));
   }
   for (let i = 0; i < 6; i++) { const st = new THREE.Mesh(new THREE.DodecahedronGeometry(0.06 + r() * 0.07, 0), solid(0x8a8478, 0.9)); st.position.set(RX - 0.32 - r() * 0.1, RY - 0.4 + r() * 1.2, (r() - 0.5) * 1.8); g.add(st); }   /* stones in the earth */
-  const pit = new THREE.Mesh(new THREE.CircleGeometry(1.0, 20), solid(0x2e2016, 1)); pit.rotation.x = -PI / 2; pit.scale.set(0.75, 1.35, 1); pit.position.set(RX - 0.95, 0.025, 0); g.add(pit);   /* the hole it came out of */
+  const pit = new THREE.Mesh(new THREE.CircleGeometry(1.0, 20), new THREE.MeshStandardMaterial({ map: groundTex('dirt', [1, 1], [70, 52, 38]), roughness: 1 }));   /* wet dark earth (engine/ground.js) */ pit.rotation.x = -PI / 2; pit.scale.set(0.75, 1.35, 1); pit.position.set(RX - 0.95, 0.025, 0); g.add(pit);   /* the hole it came out of */
   /* clods of wet earth still clinging to the root face: the tree look shakes them loose and they drop to the ground (userData.clods; each has its .top and .bottom height) */
   const soil = solid(0x4a3422, 1); g.userData.clods = [[-0.35, 0.5], [0.2, -0.6], [-0.1, 0.9], [0.4, 0.2]].map(([dy, dz]) => { const c = mesh(new THREE.IcosahedronGeometry(0.12, 0), soil, RX - 0.36, RY + dy, dz, g); c.userData.top = c.position.y; c.userData.x0 = c.position.x; c.userData.bottom = 0.08; return c; });
   return g;

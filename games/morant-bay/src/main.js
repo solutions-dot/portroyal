@@ -677,6 +677,7 @@ async function lookAt(id) {
      no pop-up card covers the thing (owner, 27 November 2026) */
   /* cuts: more angles, each a hard cut on a story line; cast: who does the thing in the shot ({ who, clip, line }) (engine/lookshot.js) */
   const cast = (lk.cast || []).map((c) => ({ body: Q.people.find((n) => n.id === c.who)?.m, clip: c.clip, line: c.line })).filter((c) => c.body);
+  Q.lookOn = () => LS.on;   /* a place's reveal can ask whether its look is still open (the shells look keeps Miss Ada and the dust for its lines) */
   await LS.play({ view: lk.view, act: lk.act, cuts: lk.cuts, cast, line: 1.6, sound: lk.sound, lines: SV.lookLines(lk), reveal: (k) => Q.reveal[id]?.(k) });
   if (S.stage !== st) return;
   if (openPanel()) {

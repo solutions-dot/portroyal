@@ -8,6 +8,7 @@
    What is real: the town's height, its 140 houses, the one narrow path, the trenches and forked sticks (seen at a Windward town in 1739), yams and plantains, the horn.
    What is our own picture: the layout of every place, the huts, the plants. See docs/games/nanny.md. */
 import * as THREE from 'three';
+import { kitMat, worldUV } from "../../../engine/building-tex.js";
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { T, std, solid, flat, mesh, box, cyl, grp, rng } from './gfx.js';
 import { makeGround, landMesh, ribbon, trailMat, streamMesh, fbm, smooth, pathLength, pathAt, PALETTE, ENV, smoothPath } from './land.js';
@@ -36,7 +37,8 @@ function fenceSolid(solids, x0, z0, x1, z1) { const L = Math.hypot(x1 - x0, z1 -
 const trails = (g, G) => { for (const t of G.trails) if (!t.plain) g.add(ribbon(t.dense, t.w + 0.4, G.h, trailMat(), { dy: 0.015, vrep: 2.6 })   /* 1.5 cm over the land (its material is drawn in front of the land anyway): at 7 cm, feet on a path stood 7 cm deep in it */); };
 const sAt = (dense, test) => { let s = 0; for (let i = 1; i < dense.length; i++) { if (test(dense[i])) return s; s += Math.hypot(dense[i][0] - dense[i - 1][0], dense[i][1] - dense[i - 1][1]); } return s; };
 /* many plain huts across a hillside, as one drawn shape: each sits a little into the slope and faces downhill-ish */
-function farHuts(g, G, n, area, seed, ok) { const sp = spotsOn(G, n, area, seed, (x, z, y, r) => ok(x, z, y, r) && !G.walkable(x, z, -3.1), { smin: 0.85, smax: 1.15, tries: 40, room: 2.5 }); for (const p of sp) p.y = seat(G, p.x, p.z, p.ry, 4 * p.s, 3.2 * p.s, 0.45) - 0.04;   /* level: cut a little into the hill behind and built up a little in front, so no house stands on a tall block of earth (owner, 17 November 2026) */ const im = plant(g, hutGeo(), new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1 }), sp, { vary: 0.1, sink: 0, name: 'hut' }); return { im, spots: sp }; }   /* a hut is 4 m by 3.2 m (up to 15% bigger): it stands at least 3.1 m from any ground you can walk on, so nobody on a path walks through a wall */
+function farHuts(g, G, n, area, seed, ok) { const sp = spotsOn(G, n, area, seed, (x, z, y, r) => ok(x, z, y, r) && !G.walkable(x, z, -3.1), { smin: 0.85, smax: 1.15, tries: 40, room: 2.5 }); for (const p of sp) p.y = seat(G, p.x, p.z, p.ry, 4 * p.s, 3.2 * p.s, 0.45) - 0.04;   /* level: cut a little into the hill behind and built up a little in front, so no house stands on a tall block of earth (owner, 17 November 2026) */ const hm = kitMat('faint', 0xffffff, { rough: 1, normal: 0.45, vertex: true }); hm.flatShading = true;   /* daub and thatch with a grain to them, in the hut's own painted colours */
+  const im = plant(g, worldUV(hutGeo(), 1.5), hm, sp, { vary: 0.1, sink: 0, name: 'hut' }); return { im, spots: sp }; }   /* a hut is 4 m by 3.2 m (up to 15% bigger): it stands at least 3.1 m from any ground you can walk on, so nobody on a path walks through a wall */
 /* a flame you can see from far away, and a warm light that flickers */
 function glowSprite(size = 3, color = 0xff8a30) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: T.flame(), color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); s.scale.set(size, size * 1.2, 1); return s; }
 

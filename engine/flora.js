@@ -386,7 +386,15 @@ export function makeTree(opts = {}) {
   if (P.leaves) { const m = new THREE.Mesh(P.leaves, leafMat()); m.name = g.name + ' leaves'; m.castShadow = true; m.receiveShadow = false; m.userData.leaves = m.userData.floraPart = m.userData.veg = true; g.add(m); }
   if (P.fruit) { const m = new THREE.Mesh(P.fruit, fruitMat()); m.userData.floraPart = true; m.name = g.name + ' fruit'; m.castShadow = false; g.add(m); }
   g.userData.veg = true; g.userData.flora = kind; g.userData.crown = P.crown; g.userData.height = P.height;
+  /* the tree's own box (in its own space), kept because a game may batch its meshes away into one big mesh: a check that later measures the
+     group itself (a tree touching a power line, for one) would find it empty and pass. treeBox(tree) gives it in world space. */
+  g.userData.box = new THREE.Box3().setFromObject(g);
   return g;
+}
+/* the world-space box of a tree from makeTree (or any object that kept userData.box), even after its meshes were batched away */
+export function treeBox(tree) {
+  tree.updateWorldMatrix(true, false);
+  return tree.userData.box ? tree.userData.box.clone().applyMatrix4(tree.matrixWorld) : new THREE.Box3().setFromObject(tree);
 }
 export const tree = (h = 5.5, seed = 1, tone = 0, opts = {}) => makeTree({ kind: 'broad', h, seed, tone, ...opts });
 export const mangoTree = (h = 6.5, seed = 1) => makeTree({ kind: 'mango', h, seed });
@@ -396,3 +404,18 @@ export const casuarina = (h = 13, seed = 1) => makeTree({ kind: 'casuarina', h, 
 export const planeTree = (h = 7, seed = 2) => makeTree({ kind: 'plane', h, seed });
 export const palm = (h = 6.5, seed = 1) => makeTree({ kind: 'palm', h, seed });
 export const bush = (seed = 1, s = 1) => makeTree({ kind: 'bush', h: s, seed });
+/* droughtTint(root, k): a dry season for every plant in a place (Morant Bay's "No rain for two years", 15 December 2026). Every leaf, by its
+   colour (clearly green) or by being a cut-out leaf picture (alphaTest), is turned k of the way to a dusty olive and yellowed; people, water and
+   anything already dry are left alone. Each material is cloned once, so the same plant elsewhere keeps its green. Call it once the place is built. */
+const DRY_LEAF = new THREE.Color(0x8c8a4a);
+export function droughtTint(root, k = 0.45) {
+  if (!root) return 0; const done = new Map(); let n = 0;
+  root.traverse((o) => {
+    if (!o.isMesh || o.isSkinnedMesh || o.userData.water) return; const m = o.material; if (!m || Array.isArray(m) || !m.color) return;
+    if (done.has(m)) { o.material = done.get(m); return; }
+    const leaf = isLeafGreen(m.color) || (m.map && m.alphaTest > 0); if (!leaf) return;
+    const d = m.clone(); if (m.map && !isLeafGreen(m.color)) d.color.multiply(new THREE.Color(1, 0.92, 0.62).lerp(new THREE.Color(1, 1, 1), 1 - k)); else d.color.lerp(DRY_LEAF, k);
+    done.set(m, d); o.material = d; n++;
+  });
+  return n;
+}

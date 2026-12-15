@@ -7,6 +7,7 @@
 import * as THREE from "three";
 import { grp, mesh, box, cyl, solid, cv, plane } from "./gfx.js";
 import { kitDress } from "../../../engine/building-tex.js";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
 const M = {
   panel: solid(0x1c1f20, 0.8),
@@ -217,6 +218,7 @@ function instruments(pan, meta) {
 }
 export function buildCockpit() {
   const g = grp();
+  const rbox = (w, h, d, mat, x, y, z, r) => { const m = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 2, Math.min(r, h / 2 - 0.001, w / 2 - 0.001, d / 2 - 0.001)), mat); m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; };
   /* the shell: floor, ceiling, back wall with the door; the nose and its windscreen, the side walls with their windows */
   /* The nose, as in the 1969 photograph of a DC-8 flight deck (Finnair OH-LFV; docs/games/air-jamaica.md, "Cockpit"): the room narrows toward the front,
      and the windscreen is six panes round it on slanting posts: two facing ahead, two angled each side, and the pilot's sliding window behind those.
@@ -297,7 +299,18 @@ export function buildCockpit() {
   const flap = grp(quad, 0.27, 0.02, 0.06); box(0.014, 0.16, 0.014, M.metal, 0, 0.08, 0, flap); mesh(new THREE.SphereGeometry(0.022, 10, 8), solid(0xe8e6dc, 0.5), 0, 0.17, 0, flap); flap.rotation.x = 0.2;
   const sbk = grp(quad, -0.27, 0.02, 0.08); box(0.014, 0.15, 0.014, M.metal, 0, 0.075, 0, sbk); mesh(new THREE.SphereGeometry(0.024, 10, 8), M.red, 0, 0.16, 0, sbk); sbk.rotation.x = 0.25;
   g.userData.setThrottles = (k, brake = 0) => { for (const t of throttles) t.rotation.x = -0.05 - 0.55 * k; sbk.rotation.x = 0.25 + 0.6 * brake; };   /* k: 0 idle (back) to 1 full power (forward) */
-  for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) cyl(0.017, 0.017, 0.02, M.knob, -0.2 + c * 0.1, 0.66 + r * 0.008, -0.86 + r * 0.14, g, 8);
+  /* the radio panels behind the throttles, one unit to a row (as in the photograph): COMM 1 and 2, NAV 1 and 2, with each unit's frequency in a small
+     lit window between its two tuning knobs (15 December 2026: they were rows of knobs on a bare top) */
+  { const RAD = ["COMM 1", "COMM 2", "NAV 1", "NAV 2"], FQ = ["118.30", "126.90", "114.70", "109.10"];
+    const t = cv(256, 448, (x, W, H) => { x.fillStyle = "#1c1f20"; x.fillRect(0, 0, W, H);
+      RAD.forEach((nm, r) => { const y = 60 + r * 112; x.fillStyle = "#2b2f31"; x.fillRect(8, y - 46, W - 16, 92); x.strokeStyle = "#5a6062"; x.lineWidth = 2; x.strokeRect(8, y - 46, W - 16, 92);
+        x.fillStyle = "#d8d8d0"; x.font = "bold 15px sans-serif"; x.textAlign = "center"; x.fillText(nm, W / 2, y - 26);
+        x.fillStyle = "#050606"; x.fillRect(70, y - 16, 116, 34); x.fillStyle = "#f0e6b0"; x.font = "bold 26px monospace"; x.fillText(FQ[r], W / 2, y + 10);
+        x.fillStyle = "#d8d8d0"; x.font = "11px sans-serif"; x.fillText("OFF  VOL", 36, y + 36); x.fillText("MHz", W - 36, y + 36); });
+      x.fillStyle = "#d8d8d0"; x.font = "bold 13px sans-serif"; x.textAlign = "center"; x.fillText("ATC  TRANSPONDER", W / 2, H - 6); });
+    const rp = new THREE.Mesh(new THREE.PlaneGeometry(0.54, 0.56), new THREE.MeshStandardMaterial({ map: t, roughness: 0.6, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.12 }));
+    rp.rotation.x = -Math.PI / 2; rp.position.set(0, 0.0215, 0.325); top.add(rp);   /* on the pedestal's top, its rows under the knobs */
+    for (let r = 0; r < 4; r++) for (const c of [-0.2, 0.2]) cyl(0.017, 0.017, 0.02, M.knob, c, 0.66 + r * 0.008, -0.86 + r * 0.14, g, 10); }
   const tw = cyl(0.07, 0.07, 0.03, M.trim, 0.31, 0.62, -0.7, g, 14); tw.rotation.z = Math.PI / 2;
   /* control columns, a wheel on each; rudder pedals under the panel; seats; the overhead panel */
   for (const s of [-1, 1]) {
@@ -314,14 +327,48 @@ export function buildCockpit() {
     for (const dx of [-0.08, 0.08]) box(0.1, 0.18, 0.02, M.metal, x + dx, 0.12, -1.55, g).rotation.x = -0.4;
     /* the seat: a cushion, a back with a headrest, two arms, a post to the floor */
     const sx = x, sz = PILOT_Z;   /* slid forward, as a pilot sets his seat to fly, so the wheel is close to his chest (owner, 25 November 2026: the reach to it bent the arm unnaturally) */
-    box(0.5, 0.12, 0.5, M.seat, sx, 0.5, sz, g);
-    box(0.5, 0.72, 0.1, M.seat, sx, 0.9, sz + 0.27, g);
-    box(0.3, 0.2, 0.08, M.seatDark, sx, 1.34, sz + 0.28, g);
+    rbox(0.5, 0.12, 0.5, M.seat, sx, 0.5, sz, 0.04);   /* padded and rounded, in a woven cloth (15 December 2026: "if the cockpit can be more detailed") */
+    rbox(0.5, 0.72, 0.1, M.seat, sx, 0.9, sz + 0.27, 0.04);
+    rbox(0.3, 0.2, 0.08, M.seatDark, sx, 1.34, sz + 0.28, 0.03);
+    for (const dy of [0.72, 0.9, 1.08]) box(0.42, 0.012, 0.012, M.seatDark, sx, dy, sz + 0.216, g);   /* the stitched rolls across the back */
     for (const dx of [-0.27, 0.27]) box(0.05, 0.05, 0.4, M.metal, sx + dx, 0.7, sz, g);
     cyl(0.06, 0.08, 0.44, M.metal, sx, 0.22, sz, g, 8);
   }
+  /* a console along each side wall under the sliding window (photographs: MK Airlines DC-8, Finnair OH-LFV): on the captain's side the nose-wheel steering
+     tiller, the small wheel he steers with on the ground (the wheels in engine/aircraft.js answer to it), and on both an oxygen mask in its box, an ashtray
+     and a clip for the charts (15 December 2026) */
+  for (const s of [-1, 1]) {
+    const cx = s * 1.29;
+    rbox(0.24, 0.1, 0.85, M.panelLight, cx, 0.74, -0.8, 0.02);
+    box(0.2, 0.004, 0.78, M.panel, cx, 0.792, -0.8, g);
+    const ox = rbox(0.14, 0.07, 0.16, solid(0xd8d6cc, 0.7), cx, 0.83, -0.48, 0.015); void ox;   /* the oxygen mask's box, cream, its lid with a red tab */
+    box(0.03, 0.012, 0.03, M.red, cx - s * 0.075, 0.86, -0.48, g);
+    cyl(0.03, 0.026, 0.02, M.metal, cx, 0.805, -1.08, g, 12);   /* the ashtray */
+    box(0.16, 0.008, 0.22, solid(0xe9e5d4, 0.85), cx, 0.799, -0.78, g).rotation.y = 0.08;   /* a chart under its clip */
+    box(0.16, 0.012, 0.025, M.metal, cx, 0.806, -0.88, g);
+    if (s < 0) {   /* the tiller: a small wheel on a short post, a knob on its rim */
+      const tl = grp(g, cx + 0.03, 0.83, -0.98);
+      cyl(0.012, 0.012, 0.05, M.metal, 0, -0.015, 0, tl, 8);
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.065, 0.011, 8, 22), M.black); rim.rotation.x = Math.PI / 2; rim.position.y = 0.012; tl.add(rim);
+      for (let k = 0; k < 3; k++) { const sp = box(0.12, 0.008, 0.008, M.black, 0, 0.012, 0, tl); sp.rotation.y = (k * Math.PI) / 3; }
+      cyl(0.012, 0.012, 0.035, M.knob, 0.06, 0.03, 0, tl, 8);
+      g.userData.tiller = tl;
+    }
+  }
+  /* the ledge under each angled side pane, from the side wall to the panel's end: without it the sky showed through a gap at the sill, a pale blue
+     sliver behind the captain (15 December 2026) */
+  for (const s of [-1, 1]) {
+    const sh = new THREE.Shape(); [[-1.47, -1.2], [-1.16, -1.93], [-1.0, -1.84], [-1.22, -1.2]].forEach(([x, z], i) => (i ? sh.lineTo(s * x, -z) : sh.moveTo(s * x, -z)));
+    const lg = new THREE.Mesh(new THREE.ShapeGeometry(sh), M.wall); lg.rotation.x = -Math.PI / 2; lg.position.y = SILL - 0.005; lg.material.side = THREE.DoubleSide; g.add(lg);
+  }
+  /* the standby compass, hung from the top of the windscreen's middle post, its card facing the pilots */
+  { const cp = grp(g, 0, 1.6, -2.18);
+    const hs = new THREE.Mesh(new RoundedBoxGeometry(0.09, 0.07, 0.07, 2, 0.012), M.black); cp.add(hs);
+    const card = cv(64, 48, (x, W, H) => { x.fillStyle = "#f2eedc"; x.fillRect(0, 0, W, H); x.fillStyle = "#111"; x.font = "bold 14px sans-serif"; x.textAlign = "center"; x.fillText("33  N  3", W / 2, 30); x.fillRect(W / 2 - 1, 34, 2, 12); });
+    const win = new THREE.Mesh(new THREE.PlaneGeometry(0.06, 0.035), new THREE.MeshStandardMaterial({ map: card, roughness: 0.4, emissive: 0xffffff, emissiveMap: card, emissiveIntensity: 0.15 })); win.position.set(0, 0, 0.0355); cp.add(win);
+    box(0.012, 0.06, 0.012, M.metal, 0, 0.06, -0.01, cp); }
   /* the flight engineer: a seat behind the first officer turned to face the side panel, and the panel on the right-hand wall */
-  box(0.46, 0.12, 0.46, M.seat, 0.68, 0.5, 0.55, g);
+  rbox(0.46, 0.12, 0.46, M.seat, 0.68, 0.5, 0.55, 0.04);
   box(0.1, 0.7, 0.28, M.seat, 0.46, 0.9, 0.55, g); /* narrow, so his arm swings past it as he reaches for the switches (the sweep, 26 November 2026: the right upper arm went 2 cm into a back 46 cm wide); */ /* the back behind him, on the side away from his panel (it stood on the panel side, so he faced his own seat back) */
   cyl(0.06, 0.08, 0.44, M.metal, 0.68, 0.22, 0.55, g, 8);
   /* his panel fills the wall from the desk to the ceiling (Douglas photograph of a DC-8-63's flight engineer's station), clear of the sliding window */
@@ -404,8 +451,7 @@ export function buildCockpit() {
     const clock = cyl(0.07, 0.07, 0.02, solid(0xf3f1e6, 0.5), s * 0.45, 1.03, -1.95, g, 16);
     clock.rotation.x = Math.PI / 2 - 0.3;
   }
-  box(0.44, 0.1, 0.28, M.panelLight, 0, 0.58, -0.42, g);
-  for (let i = 0; i < 4; i++) cyl(0.018, 0.018, 0.02, M.knob, -0.15 + i * 0.1, 0.64, -0.42, g, 8);
+  /* (the radio stack box that stood here covered the last radio rows; the radios are now drawn on the pedestal's top) */
   /* (the fire handles are now at the overhead panel's forward end, as in the photographs; the row of red handles under it is gone) */
   /* a pair of sun visors above the windscreen, two wipers on its sill, a checklist on the pedestal */
   for (const x of [-0.95, 0.95]) {
@@ -443,7 +489,7 @@ export function buildCockpit() {
   box(0.4, 0.06, 0.34, M.seat, -0.9, 0.55, 2.1, g);
   g.userData.parts = { pedestal: [0, 0.5, -1.0] };
   g.userData.noSurface = true; /* painted and trimmed metal, not a wall: the engine's plaster picture made the ceiling speckled (engine/surfaces.js) */
-  kitDress(g, [[M.wall, "vinyl", 0.45, { normal: 0.22 }], [M.ceiling, "perforated", 0.6, { normal: 0.4 }], [M.floor, "vinyl", 0.6, { normal: 0.3 }]]);   /* the flight deck's lining, ceiling and floor mat (engine/building-tex.js) */
+  kitDress(g, [[M.wall, "vinyl", 0.45, { normal: 0.22 }], [M.ceiling, "perforated", 0.6, { normal: 0.4 }], [M.floor, "vinyl", 0.6, { normal: 0.3 }], [M.seat, "drape", 0.3, { normal: 0.35 }], [M.seatDark, "drape", 0.3, { normal: 0.35 }], [M.panelLight, "faint", 0.4, { normal: 0.2 }]]);   /* the flight deck's lining, ceiling and floor mat (engine/building-tex.js) */
   return g;
 }
 export const SEATS = { captain: { x: -0.7, z: PILOT_Z, top: 0.56 }, first: { x: 0.7, z: PILOT_Z, top: 0.56 }, engineer: { x: 0.68, z: 0.55, top: 0.56 } };

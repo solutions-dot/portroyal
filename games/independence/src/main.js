@@ -16,6 +16,7 @@ import { standSpot } from '../../../engine/placement.js';
    (engine/loader.js queued, engine/laterclips.js). STILL TO DO (docs/games/independence.md, "Build status"): voices, the island map of the bells, the audits of
    CLAUDE.md rule 8 other than ?test=audit and ?test=flow. */
 import * as THREE from 'three';
+import { treeBox } from '../../../engine/flora.js';
 import { mixers, loadClips, animate, groundFeet } from '../../../engine/anim.js';
 import { soundPref, setSound, audioInit, stepSound, uiSound, mixBeds, bedLoop, chirp, dogFar, hornFar, AU } from '../../../engine/audio.js';
 import { model, onLoadFail, queued } from '../../../engine/loader.js';
@@ -611,7 +612,7 @@ function syncSound() { $('snd').setAttribute('aria-pressed', AU.on); $('snd').se
 $('snd').onclick = () => { setSound(!AU.on); syncSound(); };
 goalSetup({ started: () => state.started && !busy, tap: null });
 addExit({ url: '../../../menu/', save, key: SAVE });   /* Exit, right of the Journal button, with an "are you sure" (engine/exit.js) */
-addRecap({ restart: erase, items: [{ icon: '🕛', label: 'Midnight, 6 August 1962', page: 'midnight' }, { icon: '🏳️', label: 'How the flag was chosen', page: 'flag' }, { icon: '📖', label: 'After independence', page: 'after' }], open: () => { closeAll(); showJournal(); }, title: 'Chapter 8 is finished!' });   /* the shared end screen, as in every game (engine/recap.js): three journal pages, Read your journey, Chapters, Start The Story Over, Exit */
+addRecap({ restart: erase, items: [{ icon: '🕛', label: 'Midnight, 6 August 1962', page: 'midnight', img: 'recap/midnight.jpg' }, { icon: '🏳️', label: 'How the flag was chosen', page: 'flag', img: 'recap/flag.jpg' }, { icon: '📖', label: 'After independence', page: 'after', img: 'recap/after.jpg' }], open: () => { closeAll(); showJournal(); }, title: 'Chapter 8 is finished!' });   /* the shared end screen, as in every game (engine/recap.js): three journal pages, Read your journey, Chapters, Start The Story Over, Exit */
 
 /* ---------- loading: the first place's bodies and clips first; chapters 4 to 8's people, clips and places later, in quiet moments (docs/ENGINE.md, "Loading in turn") ---------- */
 const LATE_BG = new Set(['sel_police66_lo', 'girl_small', 'girl_small_b_lo', 'girl_small_c_lo', 'girl_b_lo', 'sel_boy66_c_crowd', 'sg_mp63a_crowd', 'sg_mp63b_crowd']);   /* the 2027 school's girls; the two suited men at the stadium (chapter 4) */
@@ -718,7 +719,7 @@ async function devTests() {
       const acts = Object.entries(ACTS).filter(([, a]) => a.pl.includes(place)).map(([k, a]) => ({ label: k + ' look', x: a.at[0], z: a.at[1], r: a.r }));
       const r = auditPlace({ passage: false, props: false, id: place + (ch === 'w' || ch === 'n' || ch === 'v' || ch === 'm' || ch === 'b' ? '/' + ch : ''), snap: snapMeshes(PL.group, { shown: true }), npcs: people, people, walls: PL.WALLS, groundAt: () => 0, bounds: PL.bounds || BOUNDS, start: { x: PL.spots.start[0], z: PL.spots.start[1] }, actions: [...acts, ...people.map((p) => ({ label: 'talk ' + p.id, x: p.x, z: p.z, r: 2.6 }))] });
       PL.group.updateMatrixWorld(true);   /* a tree must never touch a power line (owner, 8 December 2026): every wire point against every tree's box, with a 0.4 m margin */
-      const touch = []; for (const tr of PL.trees) { const bb = new THREE.Box3().setFromObject(tr).expandByScalar(0.4); for (const wl of PL.wires) { const a = wl.geometry.attributes.position; for (let q = 0; q < a.count; q++) if (bb.containsPoint(new THREE.Vector3().fromBufferAttribute(a, q).applyMatrix4(wl.matrixWorld))) { touch.push('a tree at ' + tr.position.x.toFixed(1) + ',' + tr.position.z.toFixed(1) + ' touches a power line'); q = a.count; break; } } }
+      const touch = []; for (const tr of PL.trees) { const bb = treeBox(tr).expandByScalar(0.4);   /* treeBox: the tree's own box, kept before its meshes were batched (engine/flora.js) */ for (const wl of PL.wires) { const a = wl.geometry.attributes.position; for (let q = 0; q < a.count; q++) if (bb.containsPoint(new THREE.Vector3().fromBufferAttribute(a, q).applyMatrix4(wl.matrixWorld))) { touch.push('a tree at ' + tr.position.x.toFixed(1) + ',' + tr.position.z.toFixed(1) + ' touches a power line'); q = a.count; break; } } }
       /* no two people with one face or one outfit side by side (docs/PEOPLE.md 5b): the story people and the place's background people, each over where it goes */
       const W = Object.fromEntries((BG_SPEC[place] ? BG_SPEC[place].who : []).map((w) => [w.id, w]));
       const faces = faceCheck([...Object.values(P).filter((p) => p.m.visible).map((p) => ({ id: p.id, face: CAST[p.id].base, x: p.m.position.x, z: p.m.position.z, m: p.m, story: true, who: CAST[p.id].who })),

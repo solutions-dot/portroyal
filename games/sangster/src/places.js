@@ -54,8 +54,8 @@ function ministry() {
       x.beginPath(); x.moveTo(0, i * 64); x.lineTo(w, i * 64); x.stroke();
     }
   }, [(X1 - X0) / 1.2, (Z1 - Z0) / 1.2]);
-  const wallM = solid(0xece2c6, 0.9, 0, { userData: { noSurface: true } });   /* smooth cream gloss paint (NLJ office photographs of the time): kept out of the engine's limewash pictures (engine/surfaces.js) */
-  Q.group.add(W.room({ x0: X0, z0: Z0, x1: X1, z1: Z1, h: H, floor: std(tiles, 0.6), ceiling: solid(0xf2efe6, 0.95, 0, { userData: { noSurface: true } }), beams: false }));   /* a smooth painted ceiling */
+  const wallM = solid(0xece2c6, 0.9, 0, { userData: { noSurface: true, paint: true } });   /* smooth cream gloss paint (NLJ office photographs of the time): kept out of the engine's limewash pictures (engine/surfaces.js) */
+  Q.group.add(W.room({ x0: X0, z0: Z0, x1: X1, z1: Z1, h: H, floor: std(tiles, 0.6), ceiling: solid(0xf2efe6, 0.95, 0, { userData: { noSurface: true, paint: true } }), beams: false }));   /* a smooth painted ceiling */
   /* outer walls: louvre windows along the north (back) and east walls */
   const WIN = { w: 1.2, h: 1.35, sill: 0.95 };
   const north = [-4.1, -1.7, 0.6, 3.8], east = [-4.0, 0.0, 2.6];
@@ -228,7 +228,7 @@ function gordon() {
   Q.light = { top: 0x9ab8c8, hor: 0xe6dcc0, fog: [0xd6d0bc, 40, 200], sun: [0xfff0d0, 1.2, 10, 30, 10], hemi: [0xfff8ea, 0x8f8470, 2.6], fill: 1.5 };
   Q.view = { pos: [5.2, 2.2, 4.0], look: [-1, 1.3, -3] };
   const panelM = buildingMat("wood", { tint: 0xd8b48a, repeat: [6, 1] });
-  const upper = solid(0xf0ebdd, 0.9, 0, { userData: { noSurface: true } });   /* smooth white upper walls (the 2005 photograph; docs/games/sangster.md), not limewash (engine/surfaces.js) */
+  const upper = solid(0xf0ebdd, 0.9, 0, { userData: { noSurface: true, paint: true } });   /* smooth white upper walls (the 2005 photograph; docs/games/sangster.md), not limewash (engine/surfaces.js) */
   Q.group.add(W.room({ x0: -X, z0: Z0, x1: X, z1: Z1, h: H, floor: buildingMat("wood", { tint: 0x8a6446, repeat: [8, 8] }), ceiling: solid(0xf0ece2, 1), beams: false }));
   /* walls: high windows of glass louvres along both sides, letting in the daylight over the members' heads */
   const HIGH = { w: 1.6, h: 1.4, sill: 3.4 }, sideZ = [-5.5, -2.5, 0.5, 3.5];
