@@ -330,28 +330,6 @@
   "stem": "c-2cfb52aa"
  },
  {
-  "key": "The man from the Gleaner|Help me sort what you saw from what you heard.",
-  "who": "The man from the Gleaner",
-  "text": "Help me sort what you saw from what you heard.",
-  "spoken": "Help me sort what you saw from what you heard.",
-  "voice": "3c0f09d6-e0d7-499c-a594-70c5b7b93048",
-  "voiceName": "gleaner",
-  "emotion": "neutral",
-  "speed": 0.97,
-  "stem": "c-9d1287c6"
- },
- {
-  "key": "The man from the Gleaner|Thank you. I will only print what you saw.",
-  "who": "The man from the Gleaner",
-  "text": "Thank you. I will only print what you saw.",
-  "spoken": "Thank you. I will only print what you saw.",
-  "voice": "3c0f09d6-e0d7-499c-a594-70c5b7b93048",
-  "voiceName": "gleaner",
-  "emotion": "neutral",
-  "speed": 0.97,
-  "stem": "c-e4455104"
- },
- {
   "key": "Miss Ivy|Have you seen my father? Zeke?",
   "who": "Miss Ivy",
   "text": "Have you seen my father? Zeke?",
@@ -438,17 +416,6 @@
   "emotion": "content",
   "speed": 1,
   "stem": "c-85980920"
- },
- {
-  "key": "Miss Grant|Good question. Let us sort what we know.",
-  "who": "Miss Grant",
-  "text": "Good question. Let us sort what we know.",
-  "spoken": "Good question. Let us sort what we know.",
-  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
-  "voiceName": "grant",
-  "emotion": "content",
-  "speed": 0.97,
-  "stem": "c-0518475c"
  },
  {
   "key": "Miss Grant|Now, what happened after that night?",
@@ -680,5 +647,49 @@
   "emotion": "content",
   "speed": 0.93,
   "stem": "c-e486fa7e"
+ },
+ {
+  "key": "The man from the Gleaner|Some saw it. Some only heard it.",
+  "who": "The man from the Gleaner",
+  "text": "Some saw it. Some only heard it.",
+  "spoken": "Some saw it. Some only heard it.",
+  "voice": "3c0f09d6-e0d7-499c-a594-70c5b7b93048",
+  "voiceName": "gleaner",
+  "emotion": "neutral",
+  "speed": 0.97,
+  "stem": "c-aa0efa75"
+ },
+ {
+  "key": "The man from the Gleaner|I will only print what people saw.",
+  "who": "The man from the Gleaner",
+  "text": "I will only print what people saw.",
+  "spoken": "I will only print what people saw.",
+  "voice": "3c0f09d6-e0d7-499c-a594-70c5b7b93048",
+  "voiceName": "gleaner",
+  "emotion": "neutral",
+  "speed": 0.97,
+  "stem": "c-c28bb4a0"
+ },
+ {
+  "key": "Miss Grant|Good question. Nobody knows for sure.",
+  "who": "Miss Grant",
+  "text": "Good question. Nobody knows for sure.",
+  "spoken": "Good question. Nobody knows for sure.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "voiceName": "grant",
+  "emotion": "content",
+  "speed": 0.97,
+  "stem": "c-3d508768"
+ },
+ {
+  "key": "Miss Grant|People had guesses. Nobody proved them.",
+  "who": "Miss Grant",
+  "text": "People had guesses. Nobody proved them.",
+  "spoken": "People had guesses. Nobody proved them.",
+  "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
+  "voiceName": "grant",
+  "emotion": "content",
+  "speed": 0.97,
+  "stem": "c-b1225e07"
  }
 ]

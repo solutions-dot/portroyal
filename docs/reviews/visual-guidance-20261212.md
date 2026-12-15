@@ -581,7 +581,8 @@ Every line, card, look and film of the six chapters shot (279 frames, 0 errors),
 
 Fixed:
 - Films (midnight, the tram rolling out, the ride, the special train) left the goal flag, the controls tip and "Leave Zeke's story" on screen. They now hide in every film, as in the other games.
-- Look words (the notice board, the Tube looks) sat across the middle of the picture, over the board's pictures. They now sit at the foot of the picture, above the black bar.
+- Look words (the notice board, the Tube looks) sat across the middle of the picture, over the board's pictures. In a close-up look they now sit at the foot of the picture, above the black bar (only in looks: in the Tube's dark scenes the foot would cover the torch hand, which the layout check caught).
+- The two sorts (the Gleaner man's saw-it or heard-it, Miss Grant's know-it or guess) left the story and are Activities now (owner, 15 December 2026: "Move to Activities"). Four new lines, recorded in the Gleaner man's and Miss Grant's voices, carry their point in the talk. Checked: chapters 5 and 6 run with no quiz stop, and the Activities list shows both.
 - Rudy's notebook flickered (its pages sat 2 mm inside the cover). The pages now sit 4 mm inside; the re-shoot of chapters 1 and 2 found 0 flickers.
 - The sound sheet listed the resting mules as MISSING. They bray through the shared mule (`engine/beasts.js`); the sheet now says so (checked in the code, not listened to).
 
