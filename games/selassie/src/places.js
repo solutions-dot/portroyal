@@ -143,7 +143,7 @@ function yard() {
       u = Math.max(0, Math.min(1, (+k - 0.05) / 0.6));
     if (t) t.userData.lid.rotation.x = -1.6 * u * u * (3 - 2 * u);   /* just past upright, resting on its hinge */
   };
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; i < 3; i++) {   /* three, not eight: the yard felt crowded (owner, 14 December 2026) */
     const x = i % 2 ? -7 : 12,
       z = 2 + i * 1.8;
     Q.ambient.push({

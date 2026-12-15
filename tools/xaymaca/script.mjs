@@ -21,7 +21,7 @@ for (const ch of C.CHAPTERS) {
     }
     for (const n of row.needs?.do || []) {
       const id = typeof n === "string" ? n : n.id, L = LOOKS[id], T = TASKS[id];
-      if (L) out.push(`*Close-up: ${L.title}.* ${L.say.join(" ")}`, "", ...L.lines.map((x) => `- ${x}`), "");
+      if (L) out.push(`*Close-up: ${L.title}.* ${(L.say || []).join(" ")}`, "", ...L.lines.map((x) => `- ${x}`), "");
       if (T) out.push(`*Carry:* ${T.label}, then ${T.put.toLowerCase()}.`, "");
     }
     if (row.card === "quiz") out.push(`*Quiz: ${C.QUIZ.title}*`, "", ...C.QUIZ.items.map((q) => `- ${q.q} (${q.opts.find((o) => o.ok).t}. ${q.why})`), "");

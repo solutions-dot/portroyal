@@ -75,7 +75,7 @@ Could not confirm: what happened at the house in the rebellion; when the "tomb" 
 
 - Begun in 1774, built of ashlar, white limestone from a local source; the chancel has a Venetian window (Wikipedia, "St James Parish Church, Jamaica": https://en.wikipedia.org/wiki/St_James_Parish_Church,_Jamaica).
 - The Rosa Palmer monument, marble, John Bacon the elder, 1794, commissioned by her husband John Palmer, "stands to the left of the altar" (Victorian Web: https://victorianweb.org/sculpture/baconsenior/jamaica.html and https://victorianweb.org/sculpture/baconsenior/4.html). Cundall, quoted there, called it the best of the church's monuments.
-- Not found: a description of the monument's figures. The game's mourning woman by an urn on a pointed dark ground is a general picture of a Bacon wall monument, not a copy. The photograph page (Victorian Web, above) should be checked by eye and the model brought closer.
+- The monument is now modelled on two photographs (14 December 2026): Victorian Web, https://victorianweb.org/sculpture/baconsenior/4.jpg (its caption wrongly names the Dwarris monument; the picture is the Palmer one), and Jamaica Great Houses, https://jamaicagreathouses.com/rosehall/images/rosapalmer-memorial.jpg (photo February 2020). Used as references only; neither picture is in the game. What they show and the game now has: a dark grey pointed arch with a pale veined panel and a covered lamp on top; a veiled woman, head bowed, leaning to her left over a fat urn, her left forearm across its top and her right hand on the flower garland; a woman's head in relief on the urn, turned to the right, hair drawn back (Cundall, 1915: "in all probability the head on the vase represents the features of Rosa Palmer"); garlands down both sides; a square pedestal; a bird with raised wings on a woven basket at the right and flowers and fruit spilled at the left; and the tablet with the **full inscription, read from the stone** (Wikipedia's copy has two errors: the stone says "Reverend" and "and of his gratitude"). The woman is a game body posed and baked in marble (`engine/statue.js`), so her drapery is simpler than the carving. The sculptor's small signature on the plinth cannot be read in the photographs and is left off.
 
 ## Places: what each is modelled on (22 November 2026)
 
@@ -103,7 +103,7 @@ No rose-hall body was rebuilt in this pass (the new builder keys are not used he
 
 ## Still to do
 
-- Bring the monument closer to its photograph, and check the Jamaica Archives building date.
+- Check the Jamaica Archives building date. (The monument now follows its photographs: see the church sources.)
 - Cloth, skin and walkers checks; a hand play on a phone; timing of each chapter; sound for the shadow show.
 
 ## Second pass, 22 November 2026

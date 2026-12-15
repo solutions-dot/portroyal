@@ -55,7 +55,7 @@ import { CHAPTERS, GOALS, TALK_TARGETS, NEXT_AFTER_TALK, CHAPTER_END, TALK, LATE
 import { tunePixels } from '../../../engine/perf.js';
 import { setQuiet, work, warm, release } from '../../../engine/preload.js';   /* the next chapter made ready while you read, the last one let go (engine/preload.js) */
 import { touchFirst, liveHint } from '../../../engine/device.js';
-import { addExit } from '../../../engine/exit.js';
+import { addExit, freshStart } from '../../../engine/exit.js';
 const SV = createStoryVoice();   /* every spoken line, card and look line goes through one engine module (engine/storyvoice.js, owner rule 17) */
 const DC = createDialogueCast({ voiceBusy: SV.busy, moods: LINE_MOOD });   /* gestures that match the words, one model for every game (engine/gesture.js, docs/ENGINE.md "Dialogue cast") */
 const NARR = SV.narrator;   /* title cards and captions */
@@ -745,7 +745,7 @@ function audioTick(t) {
 }
 
 /* ---------- loading and starting ---------- */
-applySave(loadGame());
+{ const d = loadGame(), again = freshStart(d); applySave(again ? { ...d, stage: 0, story: {}, talked: [], flow: null, laneCleared: false } : d); if (again) hasSave = false; }   /* left from the end screen: the story starts again, the journal pages and the chapters stay (engine/exit.js) */
 holdCars(true);   /* the real car (0.8 MB) waits until Start is ready: the places are built with the code-made car, swapped for the real one as it arrives (engine/carmodels.js, 7 December 2026) */
 { let done = 0; const tick = () => { done++; $('bar').style.width = (done / 3 * 100) + '%'; };
   const P = buildPlace('slipe'); P.group.visible = true; cur = 'slipe'; setEnv(ENV.day); tick();   /* the gate and the avenue, as a backdrop for the title card */
@@ -1029,6 +1029,6 @@ function devViews() {
 }
 hudTidy();   /* the toast keeps clear of the action button and wraps its words (engine/hud.js) */
 addRecap({ restart: eraseAll, items: [{ icon: '\uD83C\uDFE0', label: 'The Eventide Home', page: 'home', img: 'recap/home.jpg' }, { icon: '\uD83E\uDD1D', label: 'The helpers', page: 'helpers', img: 'recap/helpers.jpg' }, { icon: '\uD83D\uDD6F\uFE0F', label: 'The monument', page: 'remember', img: 'recap/remember.jpg' }], open: (pg) => { hideCard(); openJournal(pg); }, title: 'The End', unlocked: () => unlocked });   /* three tappable journal pages on the last card (engine/recap.js) */
-addExit({ url: '../../../menu/', save: () => saveGame() });   /* Exit, right of the Journal button, with an "are you sure" (engine/exit.js) */
+addExit({ url: '../../../menu/', save: () => saveGame(), key: SAVE_KEY });   /* Exit, right of the Journal button, with an "are you sure" (engine/exit.js) */
 
 if (!__DEV__) window.PastPortProgress = () => ({ chapter: chapterOf(stage) + 1, step: stage });

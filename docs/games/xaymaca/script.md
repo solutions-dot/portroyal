@@ -8,16 +8,13 @@ Made from `games/xaymaca/src/content.js` and `steps.js` by `node tools/xaymaca/s
 
 *Maima, above St Ann's Bay · June 1503.* Morning in Maima. Down on the bay, something strange is coming.
 
-**Step 8.** Goal: Something is coming into the bay.
+**Step 8.** Goal: 
 
 *Camera scene: Two ships.* Card: Two broken ships sail slowly into the bay. Their crews run them onto the sand.
 
-- (0 s) Maima, on the hill above the bay. June 1503.
-- (6 s) Something is coming round the point.
-- (11 s) Two ships. Their sails are torn.
-- (17 s) They sit low in the water. They are sinking.
-- (23 s) The crews run them onto the sand.
-- (29 s) Side by side, and propped up with poles.
+- (4 s) Two ships. Their sails are torn, and they’re riding low in the water.
+- (16 s) Watch. The sailors are steering them straight onto the sand.
+- (22 s) Side by side, and propped up with poles.
 
 Read instead: In June 1503 two worm-eaten ships came slowly into the bay below Maima. They were sinking. Their crews ran them onto the sand, side by side, and propped them up so they could not fall over.
 
@@ -26,8 +23,6 @@ Read instead: In June 1503 two worm-eaten ships came slowly into the bay below M
 - **Grandmother:** Did you see them? Two great canoes, with cloth wings.
 - **You:** Are they canoes, Grandmother?
 - **Grandmother:** Bigger than any canoe. And full of water, I think.
-- **Grandmother:** They will need food. Everyone needs food.
-- **Grandmother:** Come. Turn the bread for me first.
 
 **Step 11.** Goal: Turn the cassava bread on the griddle.
 
@@ -35,21 +30,17 @@ Read instead: In June 1503 two worm-eaten ships came slowly into the bay below M
 
 - Grandmother grated the cassava root and squeezed out its juice.
 - Now the cake bakes on the hot clay griddle.
-- One side is golden. Now the other.
 
 **Step 12.** Goal: Find Cousin at the edge of the hill.
 
 - **Cousin:** There you are! Have you seen the strangers?
 - **You:** From up here. They look tired, like their ships.
-- **Cousin:** They ran the ships onto the sand. On purpose.
-- **Cousin:** Go and look from the rock. You can see them working.
 
 **Step 13.** Goal: Look down at the ships from the rock.
 
-*Close-up: The two ships.* Far below, men are busy on the ships.
+*Close-up: The two ships.* 
 
 - They are tying straw roofs onto the decks.
-- The ships sit in the water, side by side.
 - They will never sail again.
 
 **Step 14.** Goal: Carry the cassava bread to Cousin's basket.
@@ -58,10 +49,17 @@ Read instead: In June 1503 two worm-eaten ships came slowly into the bay below M
 
 **Step 15.** Goal: Talk to Cousin.
 
-- **Cousin:** They are building roofs on their ships. Like houses!
 - **You:** So they are staying.
 - **Cousin:** For a while. And they have nothing to eat.
 - **Cousin:** Tomorrow we take bread down to them. You can help.
+
+**Step 16.** Goal: Look at Grandmother's zemi in her house.
+
+*Close-up: Grandmother's zemi.* You lift the cloth. The zemi looks back at you.
+
+- Its eyes and teeth are made of shell.
+- The Taino believed a zemi held a spirit.
+- Grandmother keeps it safe while the strangers are here.
 
 ## 2. Bread for bells (July 1503)
 
@@ -69,11 +67,9 @@ Read instead: In June 1503 two worm-eaten ships came slowly into the bay below M
 
 **Step 20.** Goal: Talk to Cousin by the canoe.
 
-- **Cousin:** The strangers stay on their ships. They do not come ashore.
 - **Cousin:** So we go out to them, in the canoe.
 - **You:** What will they give us for bread?
 - **Cousin:** Beads. Bells. Strange shining things.
-- **Cousin:** Bring the basket of bread to the canoe.
 
 **Step 21.** Goal: Carry the basket of bread to the canoe.
 
@@ -84,7 +80,6 @@ Read instead: In June 1503 two worm-eaten ships came slowly into the bay below M
 *Camera scene: Out to the ships.* Card: Cousin paddles the bread out to the ships. Sailors lean over the side to trade.
 
 - (0 s) Cousin pushes the canoe out.
-- (5 s) Out to the ships, with the bread.
 - (11 s) Sailors lean over the side.
 - (16 s) Bread for beads. Red and yellow glass.
 - (22 s) And for a big basket, a little bell.
@@ -95,13 +90,10 @@ Read instead: The Taino paddled out to the ships with food. Two men on the ships
 
 *Close-up: A hawk's bell.* A little round thing. You shake it. Ting-ting-ting!
 
-- The sailors gave it for the big basket of bread.
 - Nobody here has heard a sound like it.
-- Cousin also got red and yellow glass beads.
 
 **Step 25.** Goal: Talk to the man from the ships.
 
-- **The interpreter:** Do not be afraid. I speak your words.
 - **You:** You look like us. But you came on their ship.
 - **The interpreter:** I come from the big island to the east.
 - **The interpreter:** The Spanish call it Hispaniola. I sail with them.
@@ -111,11 +103,12 @@ Read instead: The Taino paddled out to the ships with food. Two men on the ships
 **Step 26.** Goal: Talk to Diego Mendez.
 
 - **The interpreter:** This is Diego Mendez. He is brave, they say.
-- **Diego Mendez:** I must cross the sea to Hispaniola. In a canoe.
+- **Diego Mendez:** Debo cruzar el mar hasta La Española, en canoa.
+- **The interpreter:** He says: I must cross the sea to Hispaniola, in a canoe.
 - **The interpreter:** He needs strong paddlers. Ten for each canoe.
 - **You:** That sea is wide. People die out there.
-- **Diego Mendez:** I know. That is why I need the best.
-- **The interpreter:** He says he will pay the paddlers well.
+- **Diego Mendez:** Lo sé. Por eso necesito a los mejores.
+- **The interpreter:** He knows. That is why he needs the best.
 
 **Step 27.** Goal: Talk to Cousin.
 
@@ -135,7 +128,6 @@ Read instead: The Taino paddled out to the ships with food. Two men on the ships
 - **Grandmother:** His grandfather was the same.
 - **You:** Will he come back, Grandmother?
 - **Grandmother:** The sea decides that. Not us.
-- **Grandmother:** Take him his calabash of water. Fill it at the stream.
 
 **Step 31.** Goal: Fill Cousin's calabash at the stream, and bring it to him.
 
@@ -143,20 +135,15 @@ Read instead: The Taino paddled out to the ships with food. Two men on the ships
 
 **Step 33.** Goal: Say goodbye to Cousin.
 
-- **Cousin:** Water and cassava. Now I have all I need.
 - **You:** Come back soon.
 - **Cousin:** Watch the sea for me. I will watch the moon.
-- **Cousin:** When the moon is round, think of me paddling.
 
 **Step 34.** Goal: The canoes set off.
 
 *Camera scene: The canoes set off.* Card: At dawn the two canoes set off along the coast. Cousin is in one of them.
 
-- (0 s) Dawn. The two canoes are ready.
-- (5 s) Six Spaniards and ten paddlers in each.
-- (11 s) They push off from the sand.
-- (17 s) East along the coast, to the end of the island.
-- (23 s) Cousin does not look back.
+- (5 s) East along the coast, to the end of the island.
+- (10 s) Cousin does not look back.
 
 Read instead: In July 1503 two canoes left St Ann's Bay. Each had six Spaniards and ten Taino paddlers. They went east along the coast to the end of the island, to wait for a calm sea.
 
@@ -164,13 +151,10 @@ Read instead: In July 1503 two canoes left St Ann's Bay. Each had six Spaniards 
 
 *Camera scene: What Mendez wrote.* Card: The canoes cross the open sea toward Hispaniola. Mendez wrote that it was very hot, and the water ran out. One paddler died of thirst. Nothing is shown.
 
-- (0 s) This is what Diego Mendez later wrote.
-- (5 s) The open sea. No land anywhere.
-- (10 s) So hot. The water is gone too soon.
-- (16 s) The second night. Everyone is weak.
-- (22 s) The moon rises. Something covers it.
-- (28 s) A little island! Navassa.
-- (34 s) Did Cousin reach it? Nobody wrote it down.
+- (0 s) Diego Méndez later wrote that their drinking water ran out.
+- (12 s) On the second night, the moon rose behind a little island.
+- (18 s) Navassa.
+- (22 s) Did Cousin reach it? Nobody wrote it down.
 
 Read instead: Out on the open sea it was very hot. The paddlers jumped in the water to cool off. Soon the drinking water was gone. On the second night the moon rose behind a tiny island. It was Navassa. There they found rainwater in the rocks.
 
@@ -192,18 +176,14 @@ Read instead: On 2 January 1504 a crowd of Spaniards shouted against their leade
 **Step 42.** Goal: Talk to Grandmother.
 
 - **Grandmother:** Did you hear the shouting? Half of them have gone.
-- **Grandmother:** They took ten canoes. Canoes our people made.
-- **You:** Where are they going?
-- **Grandmother:** East, where Cousin went. To cross the sea.
-- **Grandmother:** Pull our canoe up under the trees. Hide it well.
+- **Grandmother:** Take the cassava bread into the house. Keep it safe.
 
-**Step 43.** Goal: Carry the cassava bread into the house.
+**Step 43.** Goal: Carry the cassava bread to the basket in the house.
 
-*Carry:* Take the cassava bread, then put it inside the house.
+*Carry:* Take the cassava bread, then put it in the storage basket.
 
 **Step 44.** Goal: Talk to the cacique.
 
-- **The cacique:** The strangers eat and eat. Their bellies have no bottom.
 - **The cacique:** One of them eats as much as twenty of us.
 - **You:** Our gardens are getting empty.
 - **The cacique:** Yes. So we will bring them less from now on.
@@ -211,7 +191,6 @@ Read instead: On 2 January 1504 a crowd of Spaniards shouted against their leade
 
 **Step 45.** Goal: A runner has come from the east. Talk to him.
 
-- **A runner:** I ran from the east. Two days without stopping.
 - **A runner:** The men who left are taking food by force.
 - **You:** Did they cross the sea?
 - **A runner:** No. The waves sent them back.
@@ -225,7 +204,6 @@ Read instead: On 2 January 1504 a crowd of Spaniards shouted against their leade
 
 **Step 50.** Goal: Talk to the interpreter by the fire.
 
-- **The interpreter:** The Admiral called your leaders today. I spoke his words.
 - **The interpreter:** He said his God is angry with you.
 - **The interpreter:** Because you bring less food.
 - **The interpreter:** He said tonight the moon will show that anger.
@@ -244,29 +222,23 @@ Read instead: On 2 January 1504 a crowd of Spaniards shouted against their leade
 - **Grandmother:** It comes back. It always comes back.
 - **You:** But he said it would happen tonight.
 - **Grandmother:** That is the strange part. How did he know?
-- **Grandmother:** Come. It is rising.
 
 **Step 53.** Goal: The moon is rising.
 
 *Camera scene: The red moon.* Card: The full moon rises dark, and turns deep red. People are frightened. Nobody is hurt.
 
-- (0 s) The night of 29 February 1504.
 - (5 s) The moon is rising. Something is wrong with it.
-- (11 s) A bite is gone from its edge.
-- (17 s) The shadow grows.
-- (23 s) Now it is red. Red as a coal.
-- (29 s) People run down the path with food.
+- (11 s) Look at the edge of the moon. The shadow is growing.
+- (23 s) Now it’s red. Red as a coal.
 - (36 s) And slowly, slowly, the shadow slides away.
 
 Read instead: That evening the full moon rose already darkened. As it climbed, the shadow grew, until the moon was a dull red. People hurried down to the ships with food. Later the shadow slid away, and the moon was white again.
 
 **Step 55.** Goal: Talk to Grandmother.
 
-- **Grandmother:** You see? It came back, as I said.
 - **You:** Everyone ran down with food.
 - **Grandmother:** Yes. They were frightened. I was too, a little.
 - **Grandmother:** Not of the moon. Of a man who knows it so well.
-- **Grandmother:** Now. Bed.
 
 ## 6. When the ships left (June 1504)
 
@@ -277,8 +249,6 @@ Read instead: That evening the full moon rose already darkened. As it climbed, t
 - **Grandmother:** The strangers fought each other on the hill. Here, by Maima.
 - **You:** Did our people fight too?
 - **Grandmother:** No. We stood with our spears and watched.
-- **Grandmother:** We did not take a side. It was their quarrel.
-- **Grandmother:** Now look. Another ship has come into the bay.
 
 **Step 61.** Goal: Look at the new ship from the rock.
 
@@ -292,17 +262,14 @@ Read instead: That evening the full moon rose already darkened. As it climbed, t
 
 *Camera scene: The ships sail.* Card: The new ship sails away with all the strangers. The old wrecks stay on the sand.
 
-- (0 s) 28 June 1504.
 - (5 s) The new ship lifts its sails.
 - (11 s) Every stranger is on board.
 - (17 s) The old ships stay on the sand.
-- (23 s) The bay is quiet again.
 
 Read instead: On 28 June 1504 the new ship sailed away, with every one of the strangers on board. The two old ships stayed on the sand, where they had been for a year.
 
 **Step 64.** Goal: Talk to Grandmother.
 
-- **Grandmother:** They are gone. All of them.
 - **You:** Cousin did not come back.
 - **Grandmother:** No. Not yet.
 - **Grandmother:** Maybe he stayed on the big island.
@@ -315,7 +282,6 @@ Read instead: On 28 June 1504 the new ship sailed away, with every one of the st
 
 **Step 70.** Goal: Talk to Miss Sharon, the guide.
 
-- **Miss Sharon:** Welcome to Seville Heritage Park, St Ann's Bay.
 - **Miss Sharon:** Before the Spanish town, there was a Taino village here.
 - **Miss Sharon:** Archaeologists think it was Maima.
 - **You:** The village that fed Columbus's men?
@@ -331,11 +297,11 @@ Read instead: On 28 June 1504 the new ship sailed away, with every one of the st
 
 **Step 72.** Goal: Read the sign about the Taino.
 
-*Close-up: Words from the Taino.* You read the sign by the path.
+*Close-up: The Legacy of the Taino.* 
 
-- Canoe, hammock, hurricane and barbecue all come from Taino words.
-- Xaymaca was their name for this island.
-- It is often said to mean land of wood and water.
+- Bammy, barbecue and yam hills all come from the Taino.
+- Fishermen still make dugout canoes from the silk cotton tree.
+- Canoe, hammock and hurricane come from Taino words too.
 
 **Step 73.** Goal: Talk to Miss Sharon.
 
@@ -344,26 +310,21 @@ Read instead: On 28 June 1504 the new ship sailed away, with every one of the st
 - **Miss Sharon:** Within a few lifetimes, most of them had died.
 - **You:** So nobody remembers them?
 - **Miss Sharon:** We remember them. Some Jamaicans are proud of Taino roots.
-- **Miss Sharon:** And every time you eat bammy, you eat their bread.
 
 **Step 74.** Goal: What do you remember?
 
 *Quiz: What do you remember?*
 
 - Why did Columbus run his ships onto the sand? (They were sinking. Shipworms had eaten holes in them.)
-- What did the Taino trade for glass beads? (Cassava bread. Two or three beads bought a cake of cassava bread.)
-- How many Taino paddlers went in each canoe? (Ten. Ten paddlers and six Spaniards in each canoe.)
 - Why did the moon turn red? (It was an eclipse. Columbus only knew it was coming from a book of tables.)
-- What Jamaican food comes from Taino cassava bread? (Bammy. Bammy is cassava bread, as the Taino made it.)
 
 **Step 75.** Goal: The story is told.
 
 *End card: Xaymaca.*
 
-- For a year, Maima fed the strangers on the ships.
-- Taino paddlers crossed the sea to fetch help.
-- A man who could read the moon frightened a whole island.
-- We know their story only from the strangers' side.
+- For a year, the people of Maima fed the strangers on those ships.
+- The written accounts we have come from the Spanish.
+- Every time we eat bammy, we taste something the Taíno passed down.
 
 ## Journal pages
 
@@ -388,7 +349,7 @@ Dig deeper:
 Dig deeper:
 
 - The griddle is called a buren. At Maima, pieces of burens were found by the houses.
-- The juice of bitter cassava is poisonous, so it was squeezed out before baking.
+- The juice of bitter cassava is poisonous. It was squeezed out in a long sack woven of palm leaves, twisted hard.
 - Ferdinand Columbus calls the bread 'zabi'. The village of Maima fed the Spanish with it for a year.
 
 ### Cousin
@@ -400,6 +361,20 @@ Dig deeper:
 
 - Cousin in this game is fictional.
 - The words canoe and hammock came into English from Taino languages.
+
+### Zemis
+
+- A zemi was a carving that held a spirit.
+- The Taino made zemis of wood, stone and shell.
+- Grandmother's zemi in this game is imagined.
+
+Dig deeper:
+
+- Three wooden zemis were found in a cave in the Carpenter's Mountains, Jamaica, in June 1792.
+- They are carved from guayacan, a very hard wood, polished black. One has a bird-like head with teeth of inlaid shell.
+- They are called Bird Man, Boinayel and the Man with the Canopy. They are now in the British Museum in London.
+- Jamaica has asked for them back. Plaster copies were given to Jamaica in 1939.
+- Taino people used zemis in ceremonies. This game shows the zemi, not the ceremonies.
 
 ### The two ships
 
@@ -438,13 +413,14 @@ Dig deeper:
 
 ### The interpreter
 
-- A Taino man from Hispaniola sailed with the ships.
-- He spoke for the Spanish.
+- A Taino man from Hispaniola sailed with the Spanish ships.
+- He spoke for the Spanish, and for the Taino.
 
 Dig deeper:
 
-- He was real, but no record gives his name.
-- His words in this game are imagined, except where he passes on what the Admiral said. That part follows Ferdinand Columbus's account.
+- He was real, but no record gives his name. Ferdinand Columbus calls him "an Indian of Hispaniola" who was on board.
+- The Taino of Hispaniola and Jamaica spoke closely related languages, so he could talk to the villagers.
+- His words in this game are imagined, except where he passes on what the Admiral said. That part follows Ferdinand's account.
 - His shirt is imagined too.
 
 ### Diego Mendez
@@ -454,6 +430,7 @@ Dig deeper:
 
 Dig deeper:
 
+- Mendez spoke Spanish. In the game his few Spanish lines are imagined, and the interpreter says them in English.
 - His words in this game are imagined. In real life he spoke Spanish, and the interpreter passed his words on.
 - Mendez wrote about the journey years later, in his will.
 - He traded a brass helmet, a coat and a shirt for a good canoe.
@@ -548,6 +525,9 @@ Dig deeper:
 
 - Miss Sharon, the guide, is fictional.
 - The Jamaica National Heritage Trust looks after the park.
+- Today it has model Taino houses, a museum in the old Great House, and the ruins of the Spanish town.
+- A UNESCO plaque there says Columbus and his son Fernando found refuge here from June 1503 to June 1504.
+- The museum says New Seville "has seen continuous habitation for over one thousand years".
 - Archaeologists dug at Maima in 2014 and 2015.
 
 ### A Taino house

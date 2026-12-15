@@ -19,6 +19,7 @@ import { clone as cloneBody } from "three/addons/utils/SkeletonUtils.js";
 import { loadClips, animate, groundFeet, CL, idleOK, lookEnd } from "../../../engine/anim.js";
 import { hudTidy } from "../../../engine/hud.js";
 import { model, modelVariant, onLoadFail } from "../../../engine/loader.js";
+import { setPropModels } from "../../../engine/prop-models.js";
 import { grip, gripTick, spreadArms } from "../../../engine/grip.js";
 import { createAmbient, onKeepOff } from "../../../engine/ambient.js";
 import {
@@ -99,7 +100,7 @@ import {
 import { createDirector } from "./director.js";
 import { tunePixels } from '../../../engine/perf.js';
 import { setQuiet, stepPlaces } from '../../../engine/preload.js';
-import { addExit, askExit } from '../../../engine/exit.js';
+import { addExit, askExit, freshStart } from '../../../engine/exit.js';
 import { createDialogueCast } from "../../../engine/gesture.js";
 import { holdFlora, releaseFlora } from "../../../engine/flora.js";
 const KEY = "selassie-save-v1",
@@ -179,6 +180,10 @@ const S = {
   teacher: false,
 };
 if (saved) S.best = saved.best || 0;
+if (freshStart(saved)) {   /* left from the end screen: the story starts again, the journal and the chapters stay (engine/exit.js) */
+  Object.assign(S, { best: saved.best || 0, journal: Array.isArray(saved.journal) ? saved.journal : [] });
+  saved = null;
+}
 try {
   S.teacher = localStorage.getItem("selassie-teacher") === "on";
 } catch {}
@@ -1690,6 +1695,7 @@ onLoadFail((name) => {
     ready = true;
     $("start").disabled = false;
     releaseFlora();
+    model("mb_radio").then((g) => setPropModels({ radio: g.scene }), () => {});   /* the real 1950s wooden radio (a CC BY model, engine/prop-models.js), after the first place: the built stand-ins show until it arrives */
     $("start").textContent = saved ? "Continue" : "Start";
     $("tchap").hidden = false;
     $("savenote").hidden = !saved;
@@ -1718,6 +1724,7 @@ onLoadFail((name) => {
         DIR,
         skip: () => (skipIntro = true),
         begin: () => {
+          nextPending = null;   /* a chapter-end offer still waiting from before must not pop up in the chapter the checks open */
           S.started = true;
           $("title").hidden = true;
           $("hud").hidden = false;
@@ -1741,6 +1748,6 @@ onLoadFail((name) => {
 })();
 hudTidy();   /* the toast keeps clear of the action button and wraps its words (engine/hud.js) */
 addRecap({ restart: eraseAll, items: [{ icon: '\uD83D\uDC51', label: 'A king in Ethiopia', page: 'coronation', img: 'recap/coronation.jpg' }, { icon: '\u2708\uFE0F', label: 'Palisadoes Airport', page: 'airport', img: 'recap/airport.jpg' }, { icon: '\uD83D\uDCC5', label: 'Remembering the day', page: 'grounation', img: 'recap/grounation.jpg' }], open: () => { closeAll(); showJournal(); }, title: 'A new memory in the tin', unlocked: null });   /* three tappable journal pages on the last card (engine/recap.js) */
-addExit({ url: '../../../menu/', save: () => save() });   /* Exit, right of the Journal button, with an "are you sure" (engine/exit.js) */
+addExit({ url: '../../../menu/', save: () => save(), key: KEY });   /* Exit, right of the Journal button, with an "are you sure" (engine/exit.js) */
 
 if (!__DEV__) window.PastPortProgress = () => ({ chapter: chapterOf(S.stage) + 1, step: S.stage });

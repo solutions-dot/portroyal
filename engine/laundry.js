@@ -65,9 +65,24 @@ function paint(kind, colour, cut) {   /* the cloth's picture: weave, folds, and 
   if (cut) { c.restore(); c.strokeStyle = rgb(col, 0.45, 0.8); c.lineWidth = 1.2; c.beginPath(); D[kind].poly.forEach(([x, y], i) => (i ? c.lineTo(x * W, y * H) : c.moveTo(x * W, y * H))); c.closePath(); c.stroke(); }   /* the hem all round */
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
+/* thin cloth lets the sun through: the side of a hanging shirt or sheet turned away from the sun still shows its colour, more softly (owner,
+   14 December 2026: "all the clothes on the line look the same", every colour gone dark brown with the sun behind the line). Only real light
+   does this, so nothing glows at night. One shader for every laundry cloth in every game. */
+const THROUGH = 0.6;
+/* the shader change on its own, for a game that gives the cloth a shader of its own as well (call it inside that onBeforeCompile) */
+export function thinClothShader(sh) { sh.fragmentShader = sh.fragmentShader.replace('#include <lights_physical_pars_fragment>', THIN_CHUNK()); }
+let thinChunk = null;
+const THIN_CHUNK = () => thinChunk || (thinChunk = THREE.ShaderChunk.lights_physical_pars_fragment.replace('float dotNL = saturate( dot( geometryNormal, directLight.direction ) );',
+  `float dotNL = max( saturate( dot( geometryNormal, directLight.direction ) ), ${THROUGH.toFixed(2)} * saturate( - dot( geometryNormal, directLight.direction ) ) );`));
+function thinCloth(m) {
+  m.onBeforeCompile = thinClothShader;
+  m.customProgramCacheKey = () => 'thinCloth';
+  m.userData.thinCloth = true;
+  return m;
+}
 function material(kind, colour, cut = true) {
   const key = kind + ':' + colour + ':' + cut; let m = cache.get(key);
-  if (!m) { m = new THREE.MeshStandardMaterial({ map: paint(kind, colour, cut), roughness: 0.95, side: cut ? THREE.DoubleSide : THREE.FrontSide, alphaTest: cut ? 0.5 : 0 }); cache.set(key, m); }
+  if (!m) { m = new THREE.MeshStandardMaterial({ map: paint(kind, colour, cut), roughness: 0.95, side: cut ? THREE.DoubleSide : THREE.FrontSide, alphaTest: cut ? 0.5 : 0 }); if (cut) thinCloth(m); cache.set(key, m); }
   return m;
 }
 
@@ -76,7 +91,7 @@ export function garment(kind = 'shirt', colour = LAUNDRY_COLOURS[0], seed = 1) {
   const geo = new THREE.PlaneGeometry(d.w, d.h, 10, 12), p = geo.attributes.position, folds = 2 + r() * 2, ph = r() * 6.283, amp = 0.018 + r() * 0.02;
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), k = (d.h / 2 - y) / d.h; p.setZ(i, Math.sin(x / d.w * 6.283 * folds / 2 + ph) * amp * (0.25 + 0.75 * k)); }   /* folds that grow towards the hem, none at the pegs */
   geo.translate(0, -d.h / 2, 0); geo.computeVertexNormals();
-  const m = new THREE.Mesh(geo, material(kind, colour)); m.userData.noAudit = true; m.userData.laundry = kind; g.add(m);
+  const m = new THREE.Mesh(geo, material(kind, colour)); m.userData.noAudit = true; m.userData.laundry = kind; m.userData.noReceive = true; m.castShadow = true;   /* throws a shadow, takes none (engine/sunshadow.js) */ g.add(m);
   if (!pegGeo) { pegGeo = new THREE.BoxGeometry(0.032, 0.1, 0.045); pegMat = new THREE.MeshStandardMaterial({ color: 0xc9a46a, roughness: 0.8 }); }
   for (const u of d.pegs) { const pg = new THREE.Mesh(pegGeo, pegMat); pg.position.set((u - 0.5) * d.w, -0.01, 0); pg.userData.noAudit = true; g.add(pg); }
   g.rotation.set(0, (r() - 0.5) * 0.18, (r() - 0.5) * 0.06); g.userData.size = [d.w, d.h];
@@ -89,7 +104,7 @@ export function hangLine(parent, { x = 0, y = 2, z = 0, length = 4, along = 'x',
   while (true) {
     const kind = kinds[(i + Math.floor(r() * kinds.length)) % kinds.length], w = D[kind].w;
     if (at + w > length + 0.001) break;
-    const colour = kind === 'sheet' ? [0xf0ece0, 0xe8dcc0, 0xf4e8c8][i % 3] : colours[(i * 5 + Math.floor(r() * colours.length)) % colours.length];   /* a sheet is pale */
+    const colour = kind === 'sheet' ? [0xf4f2ec, 0xc9dceb, 0xefd3d0, 0xe8dcc0, 0xd6e6c8][(i + seed) % 5] : colours[(i * 5 + Math.floor(r() * colours.length)) % colours.length];   /* a sheet is pale */
     const g = garment(kind, colour, seed * 31 + i);
     const s = at + w / 2, u = (from + s) / span, dy = sag ? -4 * sag * u * (1 - u) : 0;
     g.position.set(along === 'x' ? x + s : x, y + dy, along === 'x' ? z : z + s); if (along === 'z') g.rotation.y += Math.PI / 2;
@@ -124,7 +139,7 @@ export function clothesLine(parent, { x = 0, z = 0, length = 5, along = 'x', hei
     hangLine(g, { x: AX ? x + 0.25 : x + o, y: height - 0.01, z: AX ? z + o : z + 0.25, length: length - 0.5, along, seed: seed + k * 17, sag: sg, span: length, from: 0.25, kinds, colours });
     cloths.push(...g.children.slice(before));
   });
-  g.traverse((m) => { if (m.isMesh && !m.userData.laundry) m.castShadow = true; });
+  g.traverse((m) => { if (m.isMesh) m.castShadow = true; });
   return { group: g, posts, cloths, wireY };
 }
 

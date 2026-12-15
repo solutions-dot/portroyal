@@ -2,9 +2,13 @@
    which chapters are done, and where you are in the chapter you are playing (who you have talked to), so Continue on the title brings you back there.
    The journal has "simple" lines for everyone and "Dig deeper" lines (a closed <details>) for older readers. Pages come from content.js; nothing here is invented. */
 import { CHAPTERS, JOURNAL, PAGES_FOR } from './content.js';
+import { freshStart } from '../../../engine/exit.js';
 
-const KEY = 'tivoli-save', $ = (id) => document.getElementById(id);
+export const KEY = 'tivoli-save';
+const $ = (id) => document.getElementById(id);
 let SAVE = { unlocked: [], done: [], cur: null, unseen: 0 }; try { const t = JSON.parse(localStorage.getItem(KEY) || 'null'); if (t && Array.isArray(t.unlocked) && Array.isArray(t.done)) SAVE = { cur: null, unseen: 0, ...t }; } catch (e) { /* a fresh start */ }
+/* left from the end screen (engine/exit.js freshStart): the title says Start and the story begins at chapter 1; the pages and the chapters stay */
+let again = freshStart(SAVE); delete SAVE.leftAtEnd; if (again) SAVE.cur = null;
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) { /* ignore */ } };
 let H = null;
 let unseen = Number.isInteger(SAVE.unseen) ? SAVE.unseen : 0;   /* pages found since the journal was last opened: the Journal button glows and shows how many */
@@ -14,9 +18,9 @@ const notice = () => { const b = $('jbtn'), c = $('jcount'); if (!b || !c) retur
 export const isUnlocked = (id) => SAVE.unlocked.includes(id), isDone = (ch) => SAVE.done.includes(ch);
 export function nextChapter() { if (SAVE.cur && CHAPTERS.some((x) => x.id === SAVE.cur.ch)) return SAVE.cur.ch; const c = CHAPTERS.find((x) => x.playable && !isDone(x.id)); return (c || CHAPTERS.find((x) => x.playable)).id; }
 /* a saved game: any page, any chapter done, or a chapter in progress (the title then says Continue) */
-export const hasSave = () => SAVE.unlocked.length > 0 || SAVE.done.length > 0 || !!SAVE.cur;
+export const hasSave = () => !again && (SAVE.unlocked.length > 0 || SAVE.done.length > 0 || !!SAVE.cur);
 /* where you are in the chapter you are playing: its number and who you have talked to (null when no chapter is open) */
-export function saveProgress(ch, talked) { SAVE.cur = ch ? { ch, talked: talked.slice() } : null; store(); }
+export function saveProgress(ch, talked) { again = false; SAVE.cur = ch ? { ch, talked: talked.slice() } : null; store(); }
 export function savedTalked(ch) { return SAVE.cur && SAVE.cur.ch === ch ? SAVE.cur.talked.slice() : []; }
 export const saveData = () => JSON.parse(JSON.stringify(SAVE));   /* dev only (?test=all): what is saved now */
 export function loadData(d) { if (d && Array.isArray(d.unlocked) && Array.isArray(d.done)) { SAVE = { cur: null, unseen: 0, ...JSON.parse(JSON.stringify(d)) }; store(); unseen = SAVE.unseen || 0; notice(); refreshJournal(); refreshChapters(); } }

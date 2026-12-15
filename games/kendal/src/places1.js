@@ -3,6 +3,7 @@
    people, background figures and the spots the game's actions use. Coordinates are metres; yaw 0 looks toward -z. */
 import * as THREE from 'three';
 import { horse } from '../../../engine/beasts.js';
+import { dressSurfaces } from '../../../engine/surfaces.js';
 import { propWall } from '../../../engine/placement.js';
 import { flutter } from '../../../engine/cloth-wind.js';
 import { T, std, solid, flat, mesh, box, cyl, plane, grp, rng } from './gfx.js';
@@ -71,6 +72,7 @@ function terminus45(shedH) {
     box(L - 0.8, H - 0.2, 0.05, dark, 0, (H - 0.2) / 2, -D / 2 + 0.43, shedH); box(L - 0.8, 0.05, D - 1, dark, 0, 0.03, 0, shedH);   /* the dark shed inside, seen through the arches */
     const pitch = 0.32, half = D / 2 + 0.8, sl = half / Math.cos(pitch); for (const sz of [-1, 1]) { const r = box(L + 1.4, 0.14, sl, roofM, 0, H + Math.tan(pitch) * half / 2 + 0.05, sz * half / 2, shedH); r.rotation.x = sz * pitch; }   /* a low roof with deep eaves */
     for (const sx of [-1, 1]) { const tri = new THREE.Shape(); tri.moveTo(-D / 2, 0); tri.lineTo(D / 2, 0); tri.lineTo(0, Math.tan(pitch) * D / 2); tri.lineTo(-D / 2, 0); const t = mesh(new THREE.ShapeGeometry(tri), plaster, sx * (L / 2 - 0.02), H, 0, shedH); t.rotation.y = sx * PI / 2; t.material.side = THREE.DoubleSide; } }   /* the gable at each end */
+  dressSurfaces(shedH);   /* the arcade is shown in the ride's opening view too, where nothing is batched: its walls get their pictures here (engine/surfaces.js) */
 }
 
 export function buildStation45() {

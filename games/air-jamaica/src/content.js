@@ -7,10 +7,10 @@ export const GAME = {
   title: { place: "apron", pos: [-3, 1.6, 20], look: [-6, 3.2, -8] },
   fiction: "You are Dee, aged nine. You are fictional. The airline, its planes and its first day were real.",
   recap: [
-    { icon: "🐦", label: "The Love Bird", page: "lovebird" },
-    { icon: "👗", label: "The first crew", page: "uniforms" },
-    { icon: "✈️", label: "The first jets", page: "plane" },
-    { icon: "🛬", label: "The last flight home", page: "lastflight" },
+    { icon: "🐦", label: "The Love Bird", page: "lovebird", img: "recap/lovebird.jpg" },
+    { icon: "👗", label: "The first crew", page: "uniforms", img: "recap/uniforms.jpg" },
+    { icon: "✈️", label: "The first jets", page: "plane", img: "recap/plane.jpg" },
+    { icon: "🛬", label: "The last flight home", page: "lastflight", img: "recap/lastflight.jpg" },
   ],
 };
 export const CHAPTERS = [

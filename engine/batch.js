@@ -96,6 +96,15 @@ function plain(g, k) { const a = g.attributes[k]; if (!a.isInterleavedBufferAttr
    shows, hides or recolours later) and everything see-through (still sorted one by one, as before) stay apart; a lone mesh is never batched. */
 export function batchStill(root, keep = [], opts = {}) { if (!root || root.isMesh) return null; for (const o of keep) if (o) o.userData.noBatch = true;
   root.traverse((o) => { if (o.isMesh && [].concat(o.material).some((m) => m && m.transparent)) o.userData.noBatch = true; }); return batchStatic(root, opts); }
+/* batchPlay(root, keep, opts): what a place does with its still scenery, the same in every game (14 December 2026). In play: every hidden mesh and
+   everything in keep stays apart, the rest is merged (batchStill). In a test view (?test=...) or with ?nobatch nothing is merged, so the audits
+   still see each part, but the big plain surfaces still get their pictures (dressSurfaces), so the audits see the surfaces players see (Mr Brown
+   reported 108 bare surfaces that were dressed in play). */
+export function batchPlay(root, keep = [], opts = {}) {
+  if (typeof location !== 'undefined' && /[?&](test|nobatch)\b/.test(location.search)) { dressSurfaces(root); return null; }
+  root.traverse((o) => { if (o.isMesh && !o.visible) o.userData.noBatch = true; });
+  return batchStill(root, keep, opts);
+}
 function addMesh(root, g, mat) { const m = new THREE.Mesh(g, mat); m.userData.batched = true; m.matrixAutoUpdate = false; root.add(m); return m; }
 /* several materials alike but for colour: one mesh, colours in its points, watched */
 function joinColours(root, group) {

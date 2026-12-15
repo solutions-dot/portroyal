@@ -1,11 +1,13 @@
 /* games/tivoli/src/bake.js: merge everything static in a built place into one mesh per material, and map textures by WORLD position (a material with
    userData.tile = metres per repeat), so a wall never stretches whatever its size. Used by street.js and backowall.js. */
+import { dressSurfaces } from '../../../engine/surfaces.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { settleFights } from '../../../engine/depthfight.js';
 import { lookKey } from '../../../engine/batch.js';
 
 export function bake(g, noShadow = []) {
+  dressSurfaces(g);   /* big plain surfaces get the engine's pictures first (engine/surfaces.js), as engine/batch.js does for the other games */
   settleFights(g);   /* surfaces in one plane settled first, so nothing flickers (engine/depthfight.js, as engine/batch.js does for the other games) */
   const buckets = new Map(), keep = []; g.updateMatrixWorld(true);
   const live = []; g.traverse((o) => { if (o.userData.liveSwap) live.push(o); });   /* a car whose real model arrives later (engine/carmodels.js) stays a group of its own */

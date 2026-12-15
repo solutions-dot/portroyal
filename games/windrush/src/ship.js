@@ -125,7 +125,7 @@ function band(kind, len) {
 function superTier(g, x0, x1, y, h, w, kind, white) {
   box(x1 - x0, h, w, white, (x0 + x1) / 2, y + h / 2, 0, g);
   for (const s of [-1, 1]) {
-    const p = plane(x1 - x0 - 0.6, h * 0.55, band(kind, x1 - x0), (x0 + x1) / 2, y + h * 0.55, s * (w / 2 + 0.02), g);
+    const p = plane(x1 - x0 - 0.6, h * 0.55, band(kind, x1 - x0), (x0 + x1) / 2, y + h * 0.55, s * (w / 2 + 0.05), g);   /* 5 cm off the wall: at 2 cm the windows flickered against it from the quay (flicker probe, 14 December 2026) */
     if (s < 0) p.rotation.y = Math.PI;
   }
   box(x1 - x0 + 1.2, 0.22, w + 1.4, solid(0xd8d4c8, 0.8), (x0 + x1) / 2, y + h + 0.11, 0, g);

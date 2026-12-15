@@ -50,14 +50,16 @@ function tex(key, color) {
 /* more wall surfaces, drawn in code (4 December 2026, owner: "we need more wall textures for the buildings ... this look is used far too much"): the
    stained limewash picture above is the only plaster the town atlas has, and it was on nearly every wall. These six are pale and neutral, so a tint
    colours them truly: render (smooth cement render with trowel marks and faint stains), stucco (a rough sand finish), block (concrete hollow blocks
-   in running bond, 20 by 40 cm), ashlar (cut pale limestone), rubble (rough laid stone, deep joints) and clapboard (painted lapped boards, 15 cm).
+   in running bond, 20 by 40 cm), ashlar (cut pale limestone), rubble (rough laid stone, deep joints), clapboard (painted lapped boards, 15 cm) and carvel (a ship's flush planking, 22 cm strakes, caulked seams, staggered butts).
    One tile covers 2.4 m by worldUV's default, so blocks and boards come out at their real size. Seamless: nothing crosses the tile's edge. */
-const PROC = new Set(['render', 'stucco', 'block', 'ashlar', 'rubble', 'clapboard']);
+const PROC = new Set(['render', 'stucco', 'block', 'ashlar', 'rubble', 'clapboard', 'carvel', 'grain', 'faint']);
 const procCache = {};
 function procCanvas(key) {
   if (procCache[key]) return procCache[key];
   const normal = key.endsWith('_n'), kind = normal ? key.slice(0, -2) : key, N = 256;
-  const A = procCache[kind] || (procCache[kind] = drawProc(kind, N));   /* the picture and its height, made once */
+  const A = procCache['@' + kind] || (procCache['@' + kind] = drawProc(kind, N));   /* the picture and its height, made once, kept apart from the canvases
+     (until 14 December 2026 both shared one key: once the picture was made, the normal map was built from the canvas instead of the heights and came
+     out black, which lit every code-drawn surface from behind) */
   if (!normal) return (procCache[key] = A.canvas);
   const c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), im = x.createImageData(N, N), h = A.height, k = A.bump;
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
@@ -103,13 +105,56 @@ function drawProc(kind, N) {
       for (let j = y0; j < y0 + bh; j++) for (let i = 0; i < N; i++) h[j * N + i] = (j - y0) / bh * 2;   /* each board stands out at its lower edge */
       for (let q = 0; q < 6; q++) { x.fillStyle = 'rgba(90,80,70,0.07)'; x.fillRect(rnd() * N, y0 + 2 + rnd() * (bh - 5), 20 + rnd() * 80, 1); }   /* faint grain along it */ }
     speckle(500, 205, 240, 0.003); bumpK = 1.6;
+  } else if (kind === 'carvel') {   /* a ship's side, planked flush (carvel): strakes about 22 cm wide laid fore and aft, caulked seams between them, butt joints staggered
+       from strake to strake, a little grain and a few treenail heads, all under paint, so a hull drawn in bands of colour still reads as planks (owner, 14 December 2026) */
+    const rows = 11, rh = N / rows;
+    base(226);
+    for (let r = 0; r < rows; r++) {
+      const y0 = Math.round(r * rh), y1 = Math.round((r + 1) * rh), tone = 222 + rnd() * 16 - 6;
+      x.fillStyle = grey(tone); x.fillRect(0, y0, N, y1 - y0);
+      for (let q = 0; q < 9; q++) { x.fillStyle = `rgba(80,70,60,${0.04 + rnd() * 0.05})`; x.fillRect(rnd() * N, y0 + 2 + rnd() * (y1 - y0 - 4), 30 + rnd() * 110, 1); }   /* grain along the plank */
+      x.fillStyle = 'rgba(30,24,20,0.8)'; x.fillRect(0, y1 - 2, N, 2);   /* the caulked seam under it */
+      x.fillStyle = 'rgba(255,255,255,0.10)'; x.fillRect(0, y0, N, 1);
+      for (let j = y1 - 2; j < y1; j++) for (let i = 0; i < N; i++) h[(j % N) * N + i] -= 1.2;
+      const butt = ((r * 3) % 7) / 7 * N + rnd() * 10, seg = N / 2;   /* two butts per tile on each strake, staggered */
+      for (const bx of [butt, butt + seg]) { const xb = Math.round(bx) % N; x.fillStyle = 'rgba(30,24,20,0.7)'; x.fillRect(xb, y0, 2, y1 - y0);
+        for (let j = y0; j < y1; j++) for (let i = xb; i < xb + 2; i++) h[j * N + (i % N)] -= 1;
+        for (const dy of [0.3, 0.7]) { x.fillStyle = 'rgba(50,40,32,0.35)'; x.fillRect((xb + 5) % N, y0 + Math.round((y1 - y0) * dy), 2, 2); x.fillRect((xb + N - 6) % N, y0 + Math.round((y1 - y0) * dy), 2, 2); } }   /* treenails by the butt */
+    }
+    speckle(400, 200, 240, 0.003); bumpK = 1.8;
+  } else if (kind === 'grain') {   /* plain wood grain running up the tile, pale so a tint colours it: for one board or piece, a door leaf, a frame, a
+       table top, laid one tile to the piece (a box's own UVs); 14 December 2026, the plain-surface audit (owner: "flat plain surfaces dont help with the realism") */
+    base(244);
+    for (let q = 0; q < 70; q++) { const i = rnd() * N, w = 1 + rnd() * 2.5, a = 0.04 + rnd() * 0.09, wob = rnd() * 6, ph = rnd() * 6.28;
+      x.fillStyle = `rgba(92,72,50,${a})`;
+      for (let j = 0; j < N; j += 2) { const xi = (i + Math.sin(j / N * 6.283 * 2 + ph) * wob + N) % N; x.fillRect(xi, j, w, 2); h[j * N + (xi | 0)] -= a * 4; } }   /* the lines of the grain, a little wavy, seamless top to bottom */
+    for (let q = 0; q < 3; q++) { const cx = rnd() * N, cy = rnd() * N; for (let r = 7; r > 1; r -= 1.5) { x.strokeStyle = 'rgba(90,66,44,0.12)'; x.beginPath(); x.ellipse(cx, cy, r * 0.6, r * 1.8, 0, 0, 6.283); x.stroke(); } }   /* a knot or two */
+    speckle(600, 215, 245, 0.003); bumpK = 1.1;
+  } else if (kind === 'faint') {   /* a gentle finish for a big surface that is neither wall nor wood: a roof face, a painted hull or body, a curved shape. Broad soft
+       weathering and fine speckle, low in contrast, so it keeps its colour and still never reads as one flat colour (the owner wanted roofs "almost solid", 24 November 2026) */
+    base(236);
+    for (let q = 0; q < 26; q++) { const i = rnd() * N, j = rnd() * N, r = 14 + rnd() * 40, g = x.createRadialGradient(i, j, 0, i, j, r), a = 0.04 + rnd() * 0.05, d = rnd() < 0.5;
+      g.addColorStop(0, d ? `rgba(110,100,86,${a})` : `rgba(255,255,255,${a})`); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g;
+      for (const [ox, oy] of [[0, 0], [N, 0], [-N, 0], [0, N], [0, -N]]) { x.save(); x.translate(ox, oy); x.fillRect(i - r, j - r, 2 * r, 2 * r); x.restore(); } }   /* drawn again across each edge, so the tile has no seam */
+    speckle(3200, 214, 250, 0.004); bumpK = 0.8;
   }
   return { canvas: c, height: h, bump: bumpK };
 }
 function procTex(key, color) {
   const t = new THREE.CanvasTexture(procCanvas(key)); t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = color ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 4; return t;
 }
-const ROUGH = { render: 0.95, stucco: 1, block: 0.95, ashlar: 0.9, rubble: 0.95, clapboard: 0.85, brick: 0.95, plaster: 1, stone: 0.92, wood: 0.9, clay: 0.9, shingle: 0.95 };
+const ROUGH = { faint: 0.9, grain: 0.75, render: 0.95, stucco: 1, block: 0.95, ashlar: 0.9, rubble: 0.95, clapboard: 0.85, carvel: 0.8, brick: 0.95, plaster: 1, stone: 0.92, wood: 0.9, clay: 0.9, shingle: 0.95 };
+/* procMaps(kind): one of the pictures drawn in code and its normal map, made once and shared by every material that asks (so meshes that use them still
+   merge in engine/batch.js); procMean(kind): its mean colour, in linear, to tint by so a surface keeps the game's own colour on average */
+const _pm = {}, _pmean = {};
+export function procMaps(kind) { if (typeof document === 'undefined' || !PROC.has(kind)) return {}; return _pm[kind] || (_pm[kind] = { map: procTex(kind, true), normalMap: procTex(kind + '_n', false) }); }
+export function procMean(kind) {
+  if (_pmean[kind]) return _pmean[kind]; if (typeof document === 'undefined') return [1, 1, 1];
+  const c = procCanvas(kind), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, t = [0, 0, 0], lin = (v) => Math.pow(v / 255, 2.2);
+  for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) t[k] += lin(d[i + k]);
+  return (_pmean[kind] = t.map((v) => v / (d.length / 4)));
+}
+export const grainMaps = () => procMaps('grain');   /* the wood grain, for builders that make their own materials (engine/door.js) */
 export function buildingMat(kind, { tint = 0xffffff, rough = ROUGH[kind] ?? 0.95, side = THREE.FrontSide, repeat = null } = {}) {
   const isProc = PROC.has(kind) && typeof document !== 'undefined', map = isProc ? procTex(kind, true) : tex(kind, true), normalMap = isProc ? procTex(kind + '_n', false) : tex(kind + '_n', false);
   if (repeat) for (const t of [map, normalMap]) t.repeat.set(repeat[0], repeat[1]);

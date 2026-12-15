@@ -1,3 +1,4 @@
+import { lightSkin } from "../../../engine/skin.js";   /* skin that reads in every light (owner rule 9) */
 import { dressHistoricalChild } from '../../../engine/child-looks.js';
 import { autoLook } from "../../../engine/auto-look.js";
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
@@ -47,7 +48,7 @@ import { tunePixels } from '../../../engine/perf.js';
 import { sunShadow } from '../../../engine/sunshadow.js';
 import { setQuiet, stepPlaces } from '../../../engine/preload.js';
 import { laterClips } from '../../../engine/laterclips.js';   /* the clips only later chapters play (engine/laterclips.js) */
-import { addExit, askExit } from '../../../engine/exit.js';
+import { addExit, askExit, freshStart } from '../../../engine/exit.js';
 
 const KEY = GAME.id + "-save-v1",
   q = new URLSearchParams(location.search),
@@ -105,6 +106,10 @@ try {
 } catch {}
 const S = { stage: FIRST, best: 0, x: 0, z: 0, yaw: 0, pitch: 0, started: false, journal: [], newPages: 0, completed: {}, placed: {}, found: {}, hand: null, teacher: false };
 if (saved) S.best = saved.best || 0;
+if (freshStart(saved)) {   /* left from the end screen: the story starts again, the journal and the chapters stay (engine/exit.js) */
+  Object.assign(S, { best: saved.best || 0, journal: Array.isArray(saved.journal) ? saved.journal : [] });
+  saved = null;
+}
 try {
   S.teacher = localStorage.getItem(GAME.id + "-teacher") === "on";
 } catch {}
@@ -142,6 +147,10 @@ function loadBase(id) {
             throw e;
           }));
 }
+/* adults stand 8% taller than their recipes build them (owner, 14 December 2026: "we are at a higher height looking over people"): the body
+   maker's mostly Asian proportions gave grown men and women eyes about 1.45 m up, under the view of 1.58 m that every game shares for child and
+   adult alike (owner, 12 December 2026), so the player looked down on the tops of their heads. Children keep their own heights. */
+const ADULT = 1.08;
 function body(spec) {
   const m = skClone(bases[spec.bodyId || spec.base].scene);
   m.traverse((o) => {
@@ -150,11 +159,11 @@ function body(spec) {
     o.frustumCulled = true;
     o.material = o.material.clone();
     o.material.forceSinglePass = true;
-    if (o.material.name === "Skin") o.material.color.setScalar(1.55);   /* owner rule 9: skin reads in every light (Hair stays at 1) */
+    if (o.material.name === "Skin") lightSkin(o.material, { skin: spec.skin || 1, owner: o });   /* engine/skin.js (owner rule 9): lightened, with a glow that follows the light, so faces read at night and in the crossing (review, 14 December 2026: 29 too dark) */
     if (o.material.name === "Hair") o.material.color.setScalar(1);
   });
   dressHistoricalChild(m, spec, 'xaymaca');
-  m.scale.setScalar((spec.scale || 1) * (m.userData.childHeight || 1));
+  m.scale.setScalar((spec.scale || 1) * (m.userData.childHeight || 1) * (m.userData.childHeight || (spec.scale || 1) < 1 ? 1 : ADULT));
   m.position.set(spec.x, spec.ground || 0, spec.z);
   m.rotation.y = spec.ry || 0;
   m.userData.ground = spec.ground || 0;
@@ -639,7 +648,7 @@ async function lookAt(id) {
   /* a framing from the look itself, or from the place when it depends on how the place was built (a ship out in the harbour) */
   /* the story lines, then what it means, one at a time in the lower bar over the close shot, each read aloud and held until it is finished;
      no pop-up card covers the thing (owner, 27 November 2026) */
-  await LS.play({ view: lk.view || Q.lookViews?.[id], act: lk.act, line: 1.6, sound: lk.sound, lines: SV.lookLines(lk), reveal: (k) => Q.reveal[id]?.(k) });
+  await LS.play({ view: lk.view || Q.lookViews?.[id], cuts: lk.cuts, act: lk.act, line: 1.6, sound: lk.sound, lines: SV.lookLines(lk), reveal: (k) => Q.reveal[id]?.(k) });
   if (S.stage !== st) return;
   if (openPanel()) {
     LS.cancel();
@@ -708,6 +717,7 @@ function showJournal() {
 function begin() {
   if (!S.started) startHint(phone);   /* the controls tip, for a few seconds at the start of play */
   S.started = true;
+  nextPending = null;   /* a chapter-end offer still waiting from before must not pop up in the chapter now starting (the checks adapter opens chapters through begin) */
   $("title").hidden = true;
   $("hud").hidden = false;
 }
@@ -998,7 +1008,7 @@ function tick(dt, now = performance.now()) {
   const lifeStill = (openPanel() && !talking) || DIR.paused;   /* background people keep living through a look scene or a change of place (busy holds only the player's input); they stop only for a panel or a pause (docs/CAST_MOTION.md: a look's cast must move) */
   const W = { px: S.x, pz: S.z, talking, story: Q.people.filter((n) => n.m.visible && story.marked(n.id)), view: { x: camera.position.x, z: camera.position.z, yaw: S.yaw } };
   const t = now / 1000;
-  if (!frozen) for (const f of Q.tickers) f(t, dt, camera);
+  if (!lifeStill) for (const f of Q.tickers) f(t, dt, camera);   /* the place's effects (water, smoke, steam, fire) run through a look shot too, as in Golden Table: a look shows the thing moving (rule 13) */
   Q.life.tick(lifeStill ? 0 : dt, W);
   Q.storyLife.tick(lifeStill ? 0 : dt, { ...W, story: [] });
   for (const n of Q.people)
@@ -1115,6 +1125,6 @@ onLoadFail(() => {
 })();
 hudTidy();   /* the toast keeps clear of the action button and wraps its words (engine/hud.js) */
 addRecap({ restart: eraseAll, items: GAME.recap, open: () => { closeAll(); showJournal(); }, title: CARDS.end.title, unlocked: null });   /* three tappable journal pages on the last card (engine/recap.js) */
-addExit({ url: '../../../menu/', save: () => save() });   /* Exit, right of the Journal button, with an "are you sure" (engine/exit.js) */
+addExit({ url: '../../../menu/', save: () => save(), key: KEY });   /* Exit, right of the Journal button, with an "are you sure" (engine/exit.js) */
 
 if (!__DEV__) window.PastPortProgress = () => ({ chapter: chapterOf(S.stage) + 1, step: S.stage });

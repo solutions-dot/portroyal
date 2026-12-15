@@ -18,6 +18,7 @@ const HAZE = 0xd6d1b8;   /* the scene fog's colour (main.js) */
 import { createSea, gulls } from "../../../engine/sea.js";
 import { steamer, schooner, dugOut } from "../../../engine/boats.js";
 import { cutFrond } from "../../../engine/flora.js";
+import { yardDog } from "../../../engine/dogs.js";
 import { T, std, solid, flat, glow, box, cyl, plane, grp, mesh, rng } from "./gfx.js";
 import { tree, hillRing, crate, bench, marketBasket, yamBasket, hamper, suitcase, flowers, bush, sack, cart as countryCart } from "./period-props.js";
 import * as P from "./props.js";
@@ -182,7 +183,7 @@ export function downtown(K) {
   Q.props.bag = K.item(Q, "bag", P.bag(), -3.0, -34.55, 0.485);
   // parked cars, a bicycle against a column, crates and sacks outside the shops
   put(Q, K6.car(0x6e2b28, "P 2318"), -2.6, -12.8, Math.PI / 2, rect(-2.6, -12.8, 2.0, 4.8));
-  put(Q, K6.car(0x2f4f6a, "P 5106"), 2.6, 3.4, -Math.PI / 2, rect(2.6, 3.4, 2.0, 4.8));
+  put(Q, K6.car(0xd8cdaa, "P 5106"), 2.6, 3.4, -Math.PI / 2, rect(2.6, 3.4, 2.0, 4.8));   /* cream: the dark blue read as the same teal as the car across the street in the warm light (owner, 14 December 2026) */
   put(Q, K6.car(0x2d6a78, "P 1784"), -2.6, 16.2, Math.PI / 2, rect(-2.6, 16.2, 2.0, 4.8));
   put(Q, K6.bicycle(0x1f3f5f), 3.3, 15.4, Math.PI / 2, rect(3.3, 15.4, 0.4, 1.3));
   put(Q, crate(0.55), -5.9, -9.2, 0.2, rect(-5.9, -9.2, 0.6, 0.6));
@@ -195,6 +196,10 @@ export function downtown(K) {
   put(Q, K6.streetLamp(4.4, false), -3.75, -24.0, 0, rect(-3.75, -24.0, 0.25, 0.25));
   put(Q, K6.streetLamp(4.4, false), 3.75, -6.6, Math.PI, rect(3.75, -6.6, 0.25, 0.25));
 
+  /* a brown street dog wanders the middle of the road between the parked cars and stands a while, looking about (engine/dogs.js; owner, 14 December 2026:
+     "is there a dog walking downtown? we need one") */
+  { const dog = yardDog({ points: [[0.6, 8.0], [-0.9, 11.6], [1.1, 13.8], [0.2, 5.6], [-1.2, 1.0]], seed: 5 }); Q.group.add(dog); let last = null;
+    (Q.tickers ||= []).push((t) => { const dt = last === null ? 0 : Math.min(0.1, t - last); last = t; dog.userData.tick?.(t, dt); }); }
   K.person(Q, "mum", -4.9, 9.6, Math.PI / 2);
   K.person(Q, "levi", 3.25, -5.7, -Math.PI / 2 - 0.3);
   K.person(Q, "adina", -1.5, -32.6, 0.2);

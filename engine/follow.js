@@ -78,6 +78,7 @@ function stepTo(n, tx, tz, v, dt, W, keepOut) {
 }
 export function tick(n, dt, W) {
   const f = n.fol; if (!f || !n.m || n.m.visible === false) return;
+  if (!dt) { if (f.moving || n.walking) { f.moving = false; gait(n, null); } return; }   /* the game is held (a card, a talk): stand, never walk on the spot until it goes on (Windrush, the card at the front gate, 14 December 2026) */
   if (n.pinned) return;   /* a look or a film has stood them on their spot for its shots (n.pinned = true; false lets them follow on): they wait there */
   // Match actual player movement, including touch controls. Ignore jumps between scenes.
   const speed = dt > 0 && f.lastPlayerX != null ? Math.hypot(W.px - f.lastPlayerX, W.pz - f.lastPlayerZ) / dt : 0;
@@ -209,7 +210,10 @@ function pathMove(n, f, diff, gap, dt, W, sp) {
   if (f.mode === 'follow' && Math.hypot(x - W.px, z - W.pz) < f.space && diff > 0) { f.moving = false; gait(n, null); facePlayer(n, W, dt); return; }   /* a follower never walks into you */
   if (f.keepAhead && Math.hypot(x - W.px, z - W.pz) < f.space && Math.hypot(x - W.px, z - W.pz) < Math.hypot(n.x - W.px, n.z - W.pz)) { f.moving = false; gait(n, null); return; }
   if (!freeAt(W, x, z, 0, n) && freeAt(W, n.x, n.z, 0, n)) { gait(n, null); return; }   /* someone is in the way on the path: wait for them */
-  f.s = s; n.x = x; n.z = z; f.moving = true; gait(n, run || 'Walk', v); turn(n, diff > 0 ? hd : hd + Math.PI, dt, 6);
+  const stepLen = Math.hypot(x - n.x, z - n.z);
+  f.s = s; n.x = x; n.z = z;
+  if (stepLen < (n.walking ? 0.1 : 0.3) * v * dt) { f.moving = false; gait(n, null); turn(n, diff > 0 ? hd : hd + Math.PI, dt, 6); return; }   /* held where they stand (a leader waiting on the circle round you): stand, never walk on the spot (Windrush's anim check, 14 December 2026) */
+  f.moving = true; gait(n, run || 'Walk', dt > 0 ? Math.min(stepLen / dt, v * 1.6) : v); turn(n, diff > 0 ? hd : hd + Math.PI, dt, 6);   /* paced to the step really taken: on a bend the side offset makes it longer than v (Nanny Town's back trail, 14 December 2026: a girl moved 1.95 m/s on a run paced for 1.35) */
 }
 /* someone sent to a spot */
 function goTick(n, f, dt, W) {

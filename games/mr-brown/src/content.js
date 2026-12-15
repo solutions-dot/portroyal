@@ -211,7 +211,7 @@ export const STEPS = {
 /* the looks (owner rule 13: a close-up action, engine/lookshot.js). view.p is the camera, view.look the point it looks at; say: the story lines while the
    thing moves; lines: what it means; bed: the quiet score under a look that is a story film of its own (rule 16; scores/score-<bed>.mp3). The John Crow is a stand-in made of simple shapes (src/yard.js); nothing here says there is a coffin. */
 export const LOOKS = {
-  paper: { label: 'Read the paper', sound: 'paper', view: { p: [-0.6, 1.45, 2.9], look: [-0.6, 0.95, 4.3], fov: 44 }, act: 2.6, line: 3,
+  paper: { label: 'Read the paper', sound: 'paper', view: { p: [-0.6, 1.22, 3.5], look: [-0.6, 1.05, 4.7], fov: 50 }, act: 2.6, line: 3,
     say: ['Tiny holds out the morning paper. The ink is still fresh.', 'THOUSANDS HUNT A COFFIN THAT NOBODY SAW.'], lines: ['This newspaper is made up for the game. The real reports are in the journal.'], page: 'paper' },
   sky: { bed: 'story', sound: 'wind', view: { p: [0, 1.6, 4.5], look: [0, 12.5, -2.5], fov: 58 }, act: 6, line: 3.4,
     say: ['The school day begins. Overhead, John Crows turn slowly over Kingston.', 'They are only birds. They are always only birds.'], lines: [] },
@@ -219,7 +219,7 @@ export const LOOKS = {
     say: ['Weeks later, a shop radio crackles. A bass line walks in, and a drum.', 'A musician heard the story and wrote a song about it.'], lines: [], page: 'song' },
   tracks: { label: 'Look at the wheel marks', sound: 'wind', view: { p: [8.6, 1.0, 2.3], look: [10.6, 0.05, 0], fov: 42 }, act: 3.2, line: 3,
     say: ['In the dust of the road there are wheel marks.', 'One line. Then three. Then none.'], lines: ['Wheel marks in a road can mean many things. A cart, a bicycle, a barrow.'], page: 'record' },
-  dusk: { bed: 'dusk', sound: 'wind', view: { p: [9.9, 3.0, -1.8], look: [9.9, 3.4, 4.7], fov: 50 }, act: 5, line: 3.2,
+  dusk: { bed: 'dusk', sound: 'wind', view: { p: [9.9, 2.7, -3.0], look: [9.9, 3.9, 4.7], fov: 50 }, act: 5, line: 3.2,
     say: ['By dusk the road is quiet. The John Crows settle on a roof, very ordinary.', 'One of them turns and looks at you. It does not say a word.'], lines: [] },
   surge: { bed: 'chase', sound: 'surge', view: { p: [8.7, 1.8, 4.7], look: [3.7, 1.0, -1.3], fov: 52 }, act: 10, line: 2.2,
     say: ['The whole crowd turns at once.', 'Down the road it rolls like water: shoes, hats, a barrow, a laughing bus conductor.', 'Then, for a moment, everything goes quiet.'], lines: [] },
@@ -227,12 +227,12 @@ export const LOOKS = {
     say: ['This is how the crowd tells it.', 'A coffin on three wheels. Three John Crows in coats.', 'The little crow in red takes off his hat. "Excuse me. Do you know Mr Brown?"', 'A wheel rolls over a boy\'s foot. "Oh! So sorry."', 'Then the colour comes back. It is only a road.'], lines: [] },
   shoe: { label: 'Look at the shoe', sound: 'wind', view: { p: [21.5, 0.8, 2.9], look: [21.55, 0.06, 1.5], fov: 42 }, act: 2.6,
     say: ['A single shoe lies in the road. Nobody came back for it.'], lines: ['Where the crowd went, it left shoes and a barrow of oranges.'], page: 'crowd' },
-  crow: { label: 'Look at the John Crow', sound: 'wind', view: { p: [4.7, 2.75, 7.9], look: [5.5, 2.55, 10], fov: 32 }, act: 2.6,
+  crow: { label: 'Look at the John Crow', sound: 'wind', view: { p: [4.55, 2.05, 7.7], look: [5.5, 2.15, 10], fov: 36 }, act: 2.6,
     say: ['A John Crow sits on the fence. It has been listening too.'], lines: ['John Crows are real birds. They keep towns clean.'] },
   washing: { label: 'Look at the washing line', sound: 'cloth', view: { p: [-8.1, 1.75, -0.9], look: [-11, 2.0, 0.3], fov: 48 }, act: 4.2, line: 2.8,
     say: ['A breeze lifts Auntie Dell\'s washing.', 'A big black shape slides across the sheets.', 'You look up. Nothing is there.'], lines: ['When people are afraid, every shadow looks like something.'],
     cast: [{ who: 'dell', clip: 'LookAround', line: 2 }] },   /* Auntie Dell looks up and round with you */
-  ripple: { bed: 'ripple', sound: 'doorsopen', first: { p: [-14.2, 1.55, -0.2], look: [-16.9, 1.15, 3.5], fov: 50, hold: 2.2, share: 0.17 }, view: { p: [-15, 14, 0.3], look: [4, 0, 0], fov: 54 }, act: 8, line: 2.7,
+  ripple: { bed: 'ripple', sound: 'doorsopen', first: { p: [-14.2, 1.55, -0.2], look: [-16.9, 1.15, 3.5], fov: 50, hold: 2.2, share: 0.17 }, view: { p: [-15.5, 3.6, 0.2], look: [4, 1.3, 0], fov: 52 }, act: 8, line: 2.7,   /* low down the lane, so the doors swinging open on both sides show (it was 14 m up, over the roofs) */
     say: ['Your word goes from door to door.', 'Doors swing open all along the lane.', 'By noon, the whole lane is talking about Mr Brown.'], lines: [] },
   bell: { bed: 'story', sound: 'schoolbell', view: { p: [-3.0, 2.6, 0.6], look: [-0.95, 2.5, -2], fov: 40 }, act: 3.4,
     say: ['The school bell rings. Every head turns to the road.', 'Far off, something low and heavy is rumbling.'], lines: [] },

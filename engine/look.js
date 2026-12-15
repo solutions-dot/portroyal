@@ -149,8 +149,25 @@ function toneInPass(mat, shader, r) {
   shader.fragmentShader = out.replace('#include <colorspace_fragment>', '#include <colorspace_fragment>\n\tgl_FragColor = sRGBTransferOETF( gl_FragColor );');
 }
 /* the sea (engine/sea.js) has its own shader hook, so it calls this for the haze toward the sun (or it showed plain fog beside the hazed land) and the tone mapping above */
-export function lookHaze(shader, r, mat) { if (shader.uniforms && 'fogColor' in shader.uniforms) Object.assign(shader.uniforms, HAZE); if (mat) toneInPass(mat, shader, r); }
+export function lookHaze(shader, r, mat) { if (shader.__lookHaze) return; shader.__lookHaze = shader.__look = true; if (shader.uniforms && 'fogColor' in shader.uniforms) Object.assign(shader.uniforms, HAZE); if (mat) toneInPass(mat, shader, r); }
 { const p2 = THREE.Material.prototype.onBeforeCompile; THREE.Material.prototype.onBeforeCompile = function (shader, r) { p2.call(this, shader, r); const k = clothKind(this); if (k) addCloth(shader, k); else if (grainOK(this)) addGrain(shader); toneInPass(this, shader, r); }; }
+/* every material gets the haze and the extra pass's colour, even one with a shader hook of its own (14 December 2026). The extra pass needs each material to
+   tone map and turn its colour into display colour itself (toneInPass above); a material given its own onBeforeCompile replaced the default hook, so on
+   computers it was drawn in linear colour: dark and over-strong (Mr Brown's washing came out brown whatever its colour; the same held for every own hook
+   that did not call lookHaze). Now any hook a material is given is wrapped: it runs, then the haze and the colour step run once (a hook that already
+   called lookHaze or the default is not done twice). The wrapper reports the hook's own source, so three.js still tells different hooks apart. */
+{ const DEF0 = THREE.Material.prototype.onBeforeCompile;
+  let def = function (shader, r) { if (shader.__look) return; shader.__look = true; DEF0.call(this, shader, r); };
+  const wrap = (f) => {
+    if (typeof f !== 'function' || f.__lookWrap) return f;
+    const w = function (shader, r) { f.call(this, shader, r); if (!shader.__look) { shader.__look = true; lookHaze(shader, r, this); } };
+    w.__lookWrap = true; w.toString = () => f.toString(); return w;
+  };
+  const own = (m, f) => { let w = wrap(f); Object.defineProperty(m, 'onBeforeCompile', { configurable: true, enumerable: true, get: () => w, set: (g) => { w = wrap(g); } }); };
+  Object.defineProperty(THREE.Material.prototype, 'onBeforeCompile', { configurable: true,
+    get() { return def; },
+    set(f) { if (this === THREE.Material.prototype) def = f; else own(this, f); } });
+}
 
 /* ---------- 7. cloth with a weave ---------- */
 /* clothes read as cloth, not plastic: a fine weave and a little unevenness of colour, drawn by the shader from each point's place on the body at rest (the

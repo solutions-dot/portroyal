@@ -53,9 +53,21 @@ Also sampled four chapter 5 street captions with the opening fade cleared. The f
 
 Sampled conversation openings and 45 frames across four films. Miss Bryan now leads on steps 13 and 15, with a prompt to talk on arrival.
 
+**Full review, 14 December 2026.** The whole story was shot (727 frames to the end card) and looked through. Fixed: window and ground flicker at the great house; the arrival film's lost line about the 1971 restoration; four lines that did not match the screen (Tia's quiz line, "Stay close to me", the mirror look, the guide at the table); the newspaper and deed drawn as flat papers; the shadow show drawn with the shared candle shadows (`engine/wall-shadow.js`); people cleared from the monument close-up; and Rosa Palmer's monument rebuilt from two photographs, with the full inscription (see `docs/games/rose-hall.md`). Audits: 0 in the house, estate and archive; the church shows only its plain red runner, left for the plain-surfaces work. Still open: the two narrated clips re-recorded today have no lip or word timings yet.
+
 ## Mr Brown
 
 Sampled 17 conversation openings, six Look actions and six films. Verified automatic radio activation. The Parade crowd used 15 Run and 11 RunSprint animations. Checked that runners resumed their assigned gait after stumbling. Winnie stayed ahead during the staged chase.
+
+**Full review (14 December 2026).** Every line, card, look and film shot with `story-shots.mjs` (chapters 1 to 6, 388 frames, 0 page errors), then chapters 1 to 5 shot again after the fixes. HELD 0, LAYOUT 0; the place audit's 108 are all plain surfaces (waiting on the surfaces work, by the owner's order). Fixed:
+- **The washing looked all one brown** (owner). Two engine faults. Every material with its own shader hook skipped the colour step of the extra pass on computers and was drawn dark and over-strong (`engine/look.js` now wraps any hook; this also lightened Kemp's Hill's ship hulls and the Helsinki stand's raised arms). And the shared sun shadow made each thin two-sided sheet shade itself (`engine/sunshadow.js` honours `userData.noReceive`; washing throws a shadow but takes none). Light now comes through the cloth from behind, and sheets come in five pale colours.
+- **The John Crows in flight** (owner: "the bird models need to be fixed ... and not zoom in too close"). The flier stand-in is rebuilt: a tapered body, a rounded tail, wings a real 1.7 m span held in a shallow V with upturned fingers. At dusk the birds circle down in wide rings behind the roof, banked into the turn, flare, beat twice and land; nothing flies at the camera, and the camera stands further back. No downloadable model of a turkey vulture in flight was found (Sketchfab searched); the perched birds stay dgred's scan.
+- **The crow on the fence** framed so it sits on the post above the pickets.
+- **The tale ran ahead of its words**: it is now tied to its lines, with the coffin in frame for each, and **the boy** the line names ("A wheel rolls over a boy's foot") is there: he stands at the roadside, hops back as the wheel passes and nods to "So sorry". Only in the tale's grey-gold light.
+- **"Doors swing open all along the lane"** was shot from 14 m up, over the roofs; it is now at door height down the lane.
+- **The newspaper's headline** was cut off at the top; now whole.
+- **Sound**: the far rumble after the school bell (the kit's far thunder, a stand-in) and the dusk radio's crackle are wired (`docs/games/mr-brown/sounds.md`).
+Still open: the paper rises by itself and hangs beside Tiny while the line says "Tiny holds out the morning paper"; the washing look opens on a blank wall for a moment; children's voices in the yard and the coffin's rolling wheels have no sound (MISSING in the kit); the end screen uses icons, not pictures.
 
 ## Nanny Town sprint follow-up
 
@@ -431,6 +443,125 @@ Still open, seen by eye:
 
 **Automated checks.** Place audit, layout and held items 0 in every place, the held test now with a musket and stick sweep for every carrier (`musketCheck`; it first found the new meeting men and a runner standing on story paths, a runner 28 cm from the constable and the tied man inside the post's box; all moved). `?test=all`: only the 12 expected resume items (a resume at a chapter's opening film moves on into that film); journal, links, faces, flicker, camera, sound, continuity, autoplay and errors 0 (the journal check first named five fictional people sharing one "So are..." sentence; reworded, now 0). `npm test`: 454 pass, 0 fail, lint 0 new. Story shots: 1,040 shots, 0 errors, flicker 0, the only stall at the end card.
 
+## Tacky's War, 1760
+
+**Visual review (14 December 2026).** All six chapters were played through `tools/review/story-shots.mjs` with the flicker probe on every frame (857 frames, no errors, flicker 0). Each fix below was then looked at again in film frames (`?shot=film&key=<film>&at=<s>`), several moments a film.
+
+- **The valley (owner: "this water doesnt move.. they should be splashing as they walking along", then "they are walking on top of the water").** The stream was a flat painted strip, and the men walked on its top. It is now the shared running stream (`createStream`, ripples, glints and streaks running downstream, a wet bank, two pools), and people in it wade shin deep with spray and rings at each step: new `engine/wade.js` (`createWading`), for any game with people in water. It lowers the body's floor (`userData.ground`, which `groundFeet` stands the soles on), so the legs go into the water. No grass grows in the stream bed now (`tufts` takes a `skip(x, z)`).
+- **The valley chase.** "Far off, men chase along the stream" played over Tacky's own followers, running backwards, and nobody chasing. Now two of the militia with muskets and two Maroons run up the valley behind Tacky (the record: a party under Charles Sweigle and parties from the free Black towns), all facing the way they run, and Tacky and his men walk off the stream and out of the frame when he "goes on", instead of vanishing in view.
+- **Faces (owner: "all the faces look deformed").** Film extras were the far-off crowd copies, whose faces smear into dark blotches close up. An extra with a part in a film (`film:`) is now the full body on a computer or tablet; phones keep the phone copy.
+- **The night.** "A line of people walks out of the estate" showed nobody: the camera aimed where the line would be four seconds later, and the road shots were blocked by the hut at (-6, 15). The line now starts at once, the camera stands clear of the hut, and each shot follows the line through the yard, the gate and down the road.
+- **Spring Path.** "A fire is lit" came over a fire burning since the first frame (the fire had no way to be lit), "Four women are led forward" had arrived before its words, the light jumped from sunset orange to grey in mid-glide, and the rise "to the smoke and the first stars" stayed on the wall with no smoke. The shared `hearthFire` now has `setLevel(k)` (logs alone at 0, embers and flames growing to 1; `engine/flame.js`); the fire lights with its caption, the women walk forward slowly under theirs, night falls at a cut, and the camera rises past the wall to a thin column of smoke and the stars.
+- **Looks run their effects (engine, every game).** Steam, smoke, water and fire froze during every look close-up in all but two games, because the place's tickers stopped while the player's input was held. They now run through a look, as Golden Table and Star Ariel already did (rule 13: the thing visibly does something).
+- **The week before:** the first shot opened inside a palm crown; "People talk low" played over an empty yard (two pairs now talk by the houses).
+- **The pans:** four lines over one still shot with no worker; two cuts closer in.
+- **The powder:** the cloth was never put back; it now slides home on the last line.
+- **The torches:** the walkers passed through the lens, and the dark was not empty at "Then the dark is empty"; the rider passed through the lens and vanished in view.
+- **The hanged shape and the glade riders:** hidden behind scattered trees; the trees are kept off those lines of sight.
+- **Into the hills:** both captions ("Soldiers, militia and Maroons are out", "Many families have run into the hills") played over empty woods; a patrol now walks up the path and a family climbs among the rocks.
+- **The rocks:** Mama stood inside a boulder in her talk.
+- **Port Maria, after:** the clerk's caption played over the bay, and a glide went through the sand; a cut to the clerk.
+- **Tests (engine, every game).** A chapter opened by the checks could show an old "Chapter N is finished!" card: `begin()` now clears a waiting chapter-end offer in every game.
+
+Talks were seen for every speaker in the story frames, at eye level with hands above the box.
+
+Still open, seen by eye:
+- **The valley:** "a rocky valley" is a stream across flat parkland, not a valley between steeps; and Tacky is about 12 m off when he "looks up at the rocks, straight at you", so his wrapped arm and face are small.
+- **The pans look:** the copper pans read as terracotta bowls (model quality).
+- **The night film's road shots:** a hut still fills the right third of the frame; the line is clear of it.
+- **Chapter 3, steps 34 and 35** are at dawn by design.
+
+**Automated checks.** Place audit, layout and held items 0 in every place. `?test=all` (716 s, so run it with `--secs 1800`): every check 0 except `steps`, which lists the expected resume items. A save made on a film's card comes back on that film: stages 8, 30, 40, 50 and 60, as in Morant Bay. And at step 55, the valley film's card, Tacky is in the film's first frame before the save but not yet after the reload. Two faults this pass found are fixed:
+- The flicker check crashed. `engine/flicker.js` cloned the camera, and three copies `userData` through JSON. Fourteen games' dev builds keep the place in `camera.userData.checkPlace`, so the clone tried to copy every body's mixer. It now clones without `userData`. Any other game whose flicker check crashed this way was hiding a flicker.
+- The flicker behind it: Kingston's four dirt patches lay 6 mm over the Parade ground. They are lifted to 2.2 cm.
+- The journal check wanted Tacky listed as real (`real: ["Tacky"]`). His page already says his words are imagined.
+
+## Windrush: Two Places Called Home
+
+**Visual review (14 December 2026).** All eight chapters were played through `tools/review/story-shots.mjs` with the flicker probe on every frame (451 frames, then chapters 7 and 8 again after the fix below: 45 frames, no errors). Each fix was looked at again in film frames (`?shot=film&key=<film>&at=<s>`).
+
+- **The departure: "Pearl waves from the quay."** The words came at 9 s over a wide shot, her waves at 10 and 21 s, and the camera held on her only from 15 s, so she never waved on screen. The words now come with her shot, the camera holds on her from 15 to 19 s, and she waves twice in it.
+- **The arrival: "Passengers come ashore from Empire Windrush."** The words came at 10 s, while the ship was still out on the river, and the gangway stayed empty once she berthed. The five people of the queue at the welfare table now come down the gangway one after another under those words, then walk to their places, and stand there when play begins (`walks` in the film, `director.js`). The film is 4 s longer for it.
+- **The envelope.** Carried to the post box, the letter and the postal order lay on top of the envelope, so the player walked down the road behind loose papers reading "Postal order". They are inside it now.
+- **The ship's windows flickered** against the white deckhouse walls from the quay: the window bands were 2 cm off the wall. They are 5 cm off now (`ship.js`, both harbours and the deck).
+- **"Read the letter with Iris" stalled the review tool** (not the game). The game offers the close-up by its own button; the shared review helper talked to Iris again, which only asked for the look again. `engine/story-next.js` now presses a waiting look button, for every game that offers one.
+- **Shot view (dev).** `?shot=film` now runs each person's clips up to the moment, so a wave or a walk shows in a posed frame.
+
+Talks were seen for every speaker in the story frames: eye level, hands above the box. The notice in the window, the letter look (the paper slides out and the postal order with it), the memory table and the end card were looked at.
+
+Still open, seen by eye:
+- Things carried are shown large at the bottom of the screen (the framed photo, the envelope), as in the other games built this way; they read as cards on the ground more than things in the hand.
+
+- **Animation faults the check had been hiding.** Windrush's `anim` check crashed on a step that no longer exists (40: the porter talk is 41 since the arrival film took its place), so it never ran. Run again it found five faults, now fixed in the shared engine:
+  - Iris walked on the spot at the front gate while the chapter card was up: a held follower now stands (`engine/follow.js`).
+  - A small girl playing tag ran her Run clip at 1.86 times its speed, and her feet swung 47 degrees in a frame: a background run is capped at 1.6 times, with the runner slowed to match, and turns are capped at 7 rad/s (`engine/ambient.js`).
+  - Samuel's kneeling repair pose brings his head near hip height, as it should. The check now allows that for kneeling work only; a lost head is still caught.
+
+**Automated checks.** Place audit, layout, held items and the animation check 0 in every place (131 people sampled). `?test=all` (1,250 s; run it with `--secs 1800`): every check 0 except `budget`, which reports 34.9 MB downloaded against a 30 MB budget. It counts everything fetched by the time it runs, from a test server that does not compress files; it used to pass because the flicker check before it crashed early (see Tacky) and fewer places had loaded. Still open: measure what a player really downloads, compressed, and trim it (the three 1948 cars are 0.85 to 1.2 MB each).
+
+## Nanny Town 1734: The Narrow Path
+
+**Visual review (14 December 2026).** All six chapters were played through `tools/review/story-shots.mjs` with the flicker probe on every frame (427 frames, no errors, no flicker), then chapters 3 to 5 again with a longer time limit, so the fight and the dawn films were seen to the end (`--stall 900`; the first run stopped there on its time limit, not on a fault). This needed a review adapter: Nanny Town now has `?review=1` like the story-kit games (`games/nanny/src/main.js`), and is off the not-yet list in `tests/review-adapter.mjs`.
+
+Seen and fixed:
+- **"Far below, soldiers stand in the town." and "Our house is burning."** From the ridge at dawn the camera looked into the forest canopy: no soldiers, no fire, only a faint glow. The trees in the line of sight from the ridge to the clearing are gone (`sightLine` in `places.js`), and the three nearest burning houses now burn with flames and smoke from the shared fire (`engine/blaze.js`). In the film the town shows below, the houses burn and the soldiers stand among them.
+- **A villager who looked like Nanny up close.** Village women's head-ties could be a red almost the same as Nanny's, and one stood at the front of the dawn shot. Nanny is only ever seen far off (rule 2 of the game), so the villagers' red is now an ochre.
+- **"Smoke and thunder. Stay low!"** The guns in the bush and the soldiers' return fire left only faint puffs at this distance. Each shot now makes a black-powder cloud you can see from the rock.
+
+Looked at and right: every talk (eye level, hands above the box), the narrow path, the horn game, the high rock (Nanny far off, never speaking), the yams, the forked sticks and trenches, the leaf cloak, the fight (the soldiers turn back, the hillside full of people when the bush falls away, nobody hurt or falling, the "This fight is fictional" card), the night of the guns and the walk with Phibba, the paper look (the cloth comes back, the real words) and the end cards. No warning card plays before the fight or the guns (`SHOW_CARD = false`).
+
+Still open, seen by eye:
+- At 640 by 360 the soldiers in the dawn film and the people on the hillside are small figures; they read at full screen size.
+- **Faults the full test pass found** (`?test=all`), all there before this review:
+  - Two carriers and a boy at play ran on the spot in the morning town: a person placed with a walk clip stood in it while waiting to set off. Fixed in `engine/ambient.js`, for every game: they wait in an idle.
+  - A girl fleeing up the back trail slid her feet (1.95 m/s on a run paced for 1.35): on a bend the path's side offset made her step longer than the speed her clip was paced for. `engine/follow.js` now paces a path walker to the step it really takes.
+  - Mama's and Quamin's faces at night on the estate measured 71 and 74 of the 75 the face check needs: their skin is a little lighter (`skin` in `cast.js`).
+
+**Automated checks.** Place audit, layout and held items 0 in every place. `?test=all`: every check 0 but `budget` (6, listed in `docs/TODO.md`: the town's 428 draw calls against the phone budget of 220, and too many triangles in view in three places; known before, in the game's doc). Unit tests: 492 pass, 0 fail.
+
+## Xaymaca, 1503
+
+**Visual review (14 December 2026).** All seven chapters were played through `tools/review/story-shots.mjs` with the flicker probe on every frame (739 frames, no errors, no flicker; `--stall 900`), and every frame was looked at in sheets of twelve.
+
+Seen and fixed:
+- **"Pull our canoe up under the trees. Hide it well."** Grandmother said this in chapter 4, but the task that follows is to carry the cassava bread into the house: no canoe is pulled anywhere. Her line is now "Take the cassava bread into the house. Keep it safe.", recorded in her own voice (Faye), balanced to -19 LUFS, with its lip track and word times. The chapter's description in `docs/games/xaymaca.md` says the same, and the generated script (`docs/games/xaymaca/script.md`, from `tools/xaymaca/script.mjs`, which failed on a look with no spoken line and now does not) is up to date.
+- **"They are tying straw roofs onto the decks."** From the rock, the near wreck showed one sailor standing still. Four men now work on its open deck, at the near rail where the hill can see them (two picking up, one kneeling, one standing), and two stay on the far wreck.
+- **The red moon came too soon.** The moon was all red by 12 seconds, while the words still said "Look at the edge of the moon. The shadow is growing." It now rises with a bite out of it (Ferdinand: "in part obscured"), the shadow grows steadily across it, a bright edge is still there at 17 seconds, and it is all red as "Now it's red. Red as a coal." is said at 23 seconds. It slides away from 34 seconds, as before.
+- **The round house look stayed on a wall** while the words named the centre pole and the door. Two camera cuts now show them (the shared `cuts` of `engine/lookshot.js`, passed through by the game): in at the door to the centre pole, then the door from outside, between the two small houses. That close look also showed a fault in the model: both wall rails ran straight across the doorway, because their gap was turned to the back of the house. The gap is at the door now.
+
+Looked at and right: every talk (eye level, hands above the box), the cassava work and the buren, the arrival and the trade, the canoes leaving (Cousin pushes off with his paddle while seated, the owner's choice of 27 November), the calabash on its cord, the bell, the ten canoes, the cacique's council, the runner, the new ship from Hispaniola and the sailing home, Grandmother at the sea, and the park today with Miss Sharon, the sign and the round houses.
+
+Still open, seen by eye:
+- At 640 by 360 the sailors on the wrecks and on the rescue ship are small figures; they read at full screen size.
+- "Its door faced west" is shown on the model's door; whether the park's real replica faces west is not checked (the park is a general picture, as the game's doc says).
+- **One paddler's face sits on the bar of the faces check** (`xa_man_d` in the crossing: brightness 75 against 75, rounded). The sky light makes no difference to it (the shared night skin evens it out), and in the film the crew reads clearly by the moon. Left as it is rather than change every game's night skin for one body.
+
+Seen and fixed in the checks: the faces check found 29 faces too dark at night and on the crossing; Xaymaca now lightens skin with the shared `lightSkin` (`engine/skin.js`) instead of its own `setScalar(1.55)`, and 1 is left (above). The camera check stood the camera in the sea behind the shore: the sea wall now has its height. The journal check named Diego Mendez as a real person without a source line: he is listed as real in `checktables.js`.
+
+Automated checks (14 December 2026): `?test=all` gives ALL 2: the expected resume of the opening film at step 40 (it starts again at 41) and the one face above; journal, links, a11y, keys, chapters, map, flicker, budget, autoplay, camera, rule4, sound, continuity and errors are 0. `held`, `audit` and `layout` are 0. `npm test`: 492 pass, 0 fail.
+
+## Tivoli
+
+**Visual review (14 December 2026).** Tivoli now hands out the shared review hooks (`?review=1`), so `tools/review/story-shots.mjs` can play it. All eight chapters were played with the flicker probe on every frame (331 frames, then chapter 2 again with its title card and opening film, 80 frames; no errors), and every frame was looked at in sheets of twelve.
+
+Seen and fixed:
+- **The radio flickered** in Gran Ivy's flat: its dial and its grille were two flat cards at the same depth. They now sit side by side on the radio's face (`src/film.js`); the flicker probe finds 0 pairs.
+- **Ivy's gran was hidden in the moving-day film.** The last shot is meant to show Ivy, her gran and the handcart, but her gran stood behind the cart's rails. She now stands beside its wheel, where her face shows.
+- **The review hooks** open each chapter without waiting for its opening film, so the title card and the film are seen and checked like the rest of the chapter.
+
+Looked at and right: every talk (eye level, hands above the box), Back-o-Wall and the bulldozer on the cleared ground, the new flats, the community centre, the sound system, the May 2010 street scene (the helicopter, soldiers and police in cover, nobody hit, seen from a safe place), the neighbours holding hands, the Commission's report, the Prime Minister's apology of December 2017 in his own words, the mural at sunrise, Kemesha, the waterfront film and the end card.
+
+Still open, seen by eye:
+- **A thin blue line along the kerb** in the street at some camera angles. It comes from the soft-shadow pass (`?noao` and `?nopost` both clear it); marking the kerb's road marks and drains to skip the pass did not clear it, so it needs a fix in `engine/look.js`, not in the game.
+- **Rings on the flat's wall** round the lamp in the night film. They are probably the software renderer used for screenshots; to look at on a real screen.
+- At the end of chapter 1 the lane opens onto an empty field. It reads as the edge of the yard and is left as it is.
+
+Seen and fixed in the checks:
+- **Chapters 6, 7 and 8 did not open** after the street scene (chapter 5): a walking chapter opened while the scene was still on left it running, so the game still counted itself in chapter 5. `startChapter` now ends the street scene first (the same path the Chapters list takes).
+- **The camera stood in the stage wall** of the community centre for all of chapters 3 and 7 in the checks' play-through. The steps check before it drives the clock itself and left it stepped, so the frame loop skipped every frame and the camera never moved. The play-through now runs in real time from its start. A player never met this.
+
+Automated checks (14 December 2026): `?test=all` gives ALL 0 for chapters, steps, autoplay and camera after the two fixes; the full run before them had every other check at 0 (journal, links, a11y, keys, map, faces, flicker, budget, rule4, sound, continuity, errors, heads). `held`, `audit` and `layout` are 0.
+
 ## Remaining review
 
-Wax and Bass, Selassie, Independence, Sangster, Eventide, Garvey, Star Ariel, The Golden Table, Hurricane Melissa, Kendal, Hutchinson, Kemp's Hill and Morant Bay are reviewed above. Still to review: Tacky, then the model-quality pass over the games reviewed earlier. These games have not yet received this complete review. Their existing build/smoke results must not be reported as full visual approval.
+Wax and Bass, Selassie, Independence, Sangster, Eventide, Garvey, Star Ariel, The Golden Table, Hurricane Melissa, Kendal, Hutchinson, Kemp's Hill, Morant Bay, Tacky, Windrush, Nanny Town and Xaymaca are reviewed above. Still to review: Tivoli, Rose Hall, Mr Brown, Port Royal, Helsinki 1952, Bog Walk, Pirates of Negril, Shark Papers and Air Jamaica (only sampled before), then the model-quality pass over the games reviewed earlier. These games have not yet received this complete review. Their existing build/smoke results must not be reported as full visual approval.

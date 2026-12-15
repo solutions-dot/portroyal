@@ -385,10 +385,12 @@ export function boardHouse(
   ])
     cyl(0.13, 0.16, 0.3, solid(0x9a968a, 1), x, 0.1, z, g, 8);
   box(w + 0.8, 0.1, 0.2, TM2, 0, h + rise + 0.04, 0, g);
-  box(0.5, 0.16, 0.12, wf, 0, h + 0.5, d / 2 + 0.02, g);
+  box(0.5, 0.16, 0.12, wf, 0, h - 0.25, d / 2 + 0.02, g);   /* the vent board over the door, on the wall (it was at h + 0.5, above the wall top, floating under the eaves: owner, 14 December 2026) */
   if (porch) {
-    box(1.5, 0.18, 0.5, M.woodDark, 0, 0.09, d / 2 + 1.85, g);
-    box(1.2, 0.18, 0.4, M.woodDark, 0, 0.24, d / 2 + 1.6, g);
+    /* two even steps up to the veranda floor (its top at 0.27, its front edge at d / 2 + 1.6): each 9 cm up and 30 cm deep, the upper one
+       against the floor's edge. The upper step stood 6 cm above the floor and into it (owner, 14 December 2026: "the steps also look off") */
+    box(1.4, 0.18, 0.3, M.woodDark, 0, 0.09, d / 2 + 1.75, g);
+    box(1.5, 0.09, 0.3, M.woodDark, 0, 0.045, d / 2 + 2.05, g);
     for (let x = -w / 2 + 0.2; x < w / 2; x += 0.28)
       box(0.04, 0.22, 0.04, wf, x, 2.44, d / 2 + 1.5, g);
   }

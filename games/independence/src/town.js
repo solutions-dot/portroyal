@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { buildingMat, worldUV } from '../../../engine/building-tex.js';
 import { groundTex, pavementTex } from '../../../engine/ground.js';
 import { car } from '../../../engine/cars.js';
-import { batchStill } from '../../../engine/batch.js';
+import { batchPlay } from '../../../engine/batch.js';
 import { louvreWindow, panelDoor, utilityPole, wire, solid, tradeSign, shopWindow, rollShutter, zincAwning } from './details.js';
 import { printery, zincTex } from './shop.js';
 import { shopDetail, streetDetail, townEnds } from './town-detail.js';
@@ -138,6 +138,6 @@ export function buildTown(root) {
     lay: (k) => { oldNote.visible = k > 0.001; oldNote.position.y = 0.002 + 0.12 * (1 - Math.min(1, k)); } };
 
   /* the still scenery is joined into a few meshes (engine/batch.js); the print shop's radio stays apart. Dev test views leave it alone. */
-  if (!/[?&](test|nobatch)\b/.test(location.search)) { g.traverse((o) => { if (o.isMesh && !o.visible) o.userData.noBatch = true; }); batchStill(g, [...P.keep, money, gleaner, press, board], { lines: true }); }
+  batchPlay(g, [...P.keep, money, gleaner, press, board], { lines: true });
   return { group: g, wires, trees, ground: floor, WALLS, spots: { start: [-17.5, 0] }, reveal, dog: { userData: {} }, flagWave: () => {}, bounds: { x0: -22, x1: 22, z0: -4.3, z1: 4.3 }, ROAD: TOWN_ROAD, WALL_Z: 4.4, yards: [] };
 }

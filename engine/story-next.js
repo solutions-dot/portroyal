@@ -9,14 +9,23 @@
 import { needList } from './story.js';
 import { useSpot } from './placement.js';
 import { flickerProbe } from './flicker.js';
+/* screenBusy(): the screen is in a film, a look close-up or a chapter title card (#fade.on, engine/cine.js playChapterFade), so a review tool waits
+   rather than starting the next thing under it. Port Royal's review hook once started a look in the tavern under the 1670 title, and the flashback
+   then began beneath the close-up (14 December 2026). Every game's review hook uses this, hand-made or from storyNext. */
+export function screenBusy() {
+  if (typeof document === 'undefined') return false;
+  return ['look-on', 'ls-cine', 'cine'].some((c) => document.body.classList.contains(c)) || !!document.querySelector('#fade.on');
+}
 export function storyNext(A, STEPS) {
   let filmed = -1;
   const face = (x, z) => { if ('yaw' in A.S) A.S.yaw = Math.atan2(-(x - A.S.x), -(z - A.S.z)); if ('pitch' in A.S) A.S.pitch = 0; };
   return {
     flicker: (o) => flickerProbe(undefined, o),   /* surfaces that flicker in the view now (engine/flicker.js), for story-shots.mjs --flicker */
-    busy: () => !!(A.DIR && A.DIR.on) || !!(A.LS && (typeof A.LS === 'function' ? A.LS() : A.LS)?.on) ||   /* a film, or a look close-up (engine/lookshot.js: .on while it plays) */
-      (typeof document !== 'undefined' && ['look-on', 'ls-cine', 'cine'].some((c) => document.body.classList.contains(c))),
+    busy: () => !!(A.DIR && A.DIR.on) || !!(A.LS && (typeof A.LS === 'function' ? A.LS() : A.LS)?.on) || screenBusy(),   /* a film, or a look close-up (engine/lookshot.js: .on while it plays) */
     next: () => {
+      /* a look the game is offering by its own button (engine/auto-look.js createLookRequest: Windrush's "Read the letter"): press it, as a child would.
+         Talking again only asked for the same look again, so the review stalled there (14 December 2026). */
+      if (A.lookRequest?.pending && A.lookRequest.activate()) return 'look request';
       const row = STEPS ? STEPS[A.S.stage] : null, n = row && needList(row).find((x) => A.story.needs(x.id));
       if (!n) {   /* a step that only plays a film: the checks adapter's openChapter stops the film, so start the step again once to play it */
         if (row && row.film && typeof A.go === 'function' && filmed !== A.S.stage) { filmed = A.S.stage; A.go(A.S.stage); return 'film ' + row.film; }

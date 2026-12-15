@@ -613,3 +613,7 @@ Opening chapter 5 from the Chapters list on a fresh load left the title screen's
 ## Loading and drawing less (8 December 2026)
 
 The bake (`games/tivoli/src/bake.js`) buckets scenery by how a material looks (`lookKey` in `engine/batch.js`), so the clones `settleFights` makes for settled faces join their bucket again, and the 39 electric wires are one `LineSegments` in `street.js`. Draw calls, phone size, headless: the street 235 to 86, Back-o-Wall (chapter 1) 402 to 221, geometries there 531 to 198. Screenshots match main. See `docs/ENGINE.md`, "Load and draw less".
+
+## Review, 14 December 2026
+
+The whole story was played through the shared review tool (`?review=1`, now wired) and every frame looked at; the findings are in `docs/reviews/visual-guidance-20261212.md`, "Tivoli". Fixed: the radio's dial and grille flickered (they now sit side by side); Ivy's gran was hidden behind the handcart in the moving-day film (she now stands by its wheel); chapters 6 to 8 did not open after the street scene; the checks' play-through ran with the clock stepped. Still open: a thin blue line along the street's kerb from the soft-shadow pass (`engine/look.js`), and rings on the flat's wall in the night film (to look at on a real screen).

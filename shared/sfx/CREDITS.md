@@ -363,6 +363,7 @@ Page: https://archive.org/details/GOLD_TAPE_35_Gun_Shots. Licence: CC0 1.0.
 Page: https://archive.org/details/GOLD_TAPE_39_Miscellaneous. Licence: CC0 1.0.
 
 - `G39-17-Flashbulb.mp3`, used for flashbulb
+- `G39-14-Rubber Plunger.mp3`, used for mud_suck
 
 ## GOLD_TAPE_40_Motors (USC Cinema and Sunset Editorial Collection, "Gold Tape" sound effects)
 
@@ -414,6 +415,7 @@ Page: https://archive.org/details/GOLD_TAPE_16_17_18_Ambience. Licence: CC0 1.0.
 
 - `G16-12-Marketplace Ambience.mp3`, used for crowd_market
 - `G16-08-Large Factory Ambience.mp3`, used for factory
+- `G16-04-Kids Play at Beach..mp3`, used for children_play
 
 ## ASimulationOfAnOldEmptyVinylRecordforCd (impulse.0000, "A Simulation Of An Old Empty Vinyl Record")
 
@@ -512,3 +514,9 @@ Page: https://archive.org/details/SSE_Library_VEHICLES. Licence: CC0 1.0.
 Page: https://commons.wikimedia.org/wiki/File:Last_Post_bugle_call.ogg. Licence: public domain (work of the US federal government, PD-USGov-Military-Marines).
 
 - `Last_Post_bugle_call.ogg`, used for last_post
+
+## GOLD_TAPE_52_Wagons (USC Cinema and Sunset Editorial Collection, "Gold Tape" sound effects)
+
+Page: https://archive.org/details/GOLD_TAPE_52_Wagons. Licence: CC0 1.0.
+
+- `G52-04-Wagon Wheels.mp3`, used for cart_wheels

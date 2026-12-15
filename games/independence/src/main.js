@@ -1,4 +1,5 @@
 import { dressHistoricalChild } from '../../../engine/child-looks.js';
+import { sceneWarning } from '../../../engine/scene-warning.js';   /* every film starts through the shared scene card (off: it plays at once) */
 import { autoLook } from "../../../engine/auto-look.js";
 import '../../../engine/textfit.js';   // first: every sign's words fit their board (engine/textfit.js)
 import { releaseOnBlur, useInteractionKey } from '../../../engine/input.js';
@@ -26,7 +27,8 @@ import { createLookShot } from '../../../engine/lookshot.js';
 import { cineBars } from '../../../engine/cinebars.js';
 import { lookSound } from '../../../engine/look-sounds.js';
 import { sfx } from '../../../engine/sfx.js';
-import { addExit } from '../../../engine/exit.js';
+import { addRecap } from '../../../engine/recap.js';
+import { addExit, freshStart } from '../../../engine/exit.js';
 import { tunePixels } from '../../../engine/perf.js';
 import { makeSky } from '../../../engine/sky.js';
 import { renderFramed } from '../../../engine/cine.js';
@@ -46,7 +48,7 @@ import { buildYard } from './yard.js';
 import { buildStadium } from './stadium.js';
 import { buildSchool } from './school.js';
 import { playAnthem, playBand, playSong, stopAnthem, preloadAnthem, VERSE2, LENGTH } from './anthem.js';
-import { setPropModels } from './props.js';
+import { setPropModels } from '../../../engine/prop-models.js';
 import { clone as cloneBody } from 'three/addons/utils/SkeletonUtils.js';
 import { CAST, HOPES, TALKS1, TALKS2, TALKS3, TALKS4, TALKS6, TALKS7, TALKS8, TALKS8b, FLAVOUR, FLAVOUR7, STEPS, NAMES, LOOKS, JOURNAL, CHAPTERS, GAME, QUIZZES, chapterOf } from './content.js';
 holdCars(true);   /* the real cars wait until Start is ready; the code-made shapes show meanwhile (as Mr Brown does) */
@@ -61,7 +63,7 @@ onLoadFail((name) => { $('loadnote').textContent = 'Could not load ' + name + '.
 const SAVE = 'independence-save-v1';
 const S = { journal: [], seen: 0 };
 try { const d = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (d && Array.isArray(d.journal)) S.journal = d.journal.filter((id) => JOURNAL.some((p) => p.id === id)); } catch (e) { /* no storage: play on */ }
-let saved = null; try { const d = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (d && d.prog && Number.isFinite(d.prog.stage)) saved = d.prog; } catch (e) { /* no storage: play on */ }   /* where the story was left: the chapter and the step in it, so Start becomes Continue */
+let saved = null; try { const d = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (d && d.prog && Number.isFinite(d.prog.stage) && !freshStart(d)) saved = d.prog; }   /* freshStart: left from the end screen, so the story starts again; the journal and the chapters stay (engine/exit.js) */  catch (e) { /* no storage: play on */ }   /* where the story was left: the chapter and the step in it, so Start becomes Continue */
 let progress = () => null;   /* set once the story exists */
 const save = () => { try { localStorage.setItem(SAVE, JSON.stringify({ journal: S.journal, prog: progress(), board, best: bestNow() })); } catch (e) { /* ignore */ } };
 function unlock(id) { if (!id || S.journal.includes(id)) return; S.journal.push(id); S.seen++; showCount(S.seen); newPage(id); save(); }
@@ -301,7 +303,7 @@ function enter(n, instant = false) {
 function setStage(n) {
   stage = n; STORY.sync(n); handSync(n); if (state.started) save();
   if (P.cissie) animate(P.cissie.m, n === 12 ? 'WaveSlow' : (CAST.cissie.idle || 'Idle'));   /* when the paper is to go to her, Grandma waves from her gate so you can see where she is */
-  const film1 = (fn) => { if (!restoring) setTimeout(fn, 600); };
+  const film1 = (fn) => { if (!restoring) setTimeout(() => sceneWarning(card, { what: [], scary: false, watch: fn }), 600); };
   if (n === 14) film1(() => film('memory', 15)); if (n === 15) { unlock('trevor'); chapterEnd(1); }
   if (n === 20) { setLight('night'); film1(() => film('bells', 21, 'noon')); }   /* "Night", the words say */
   if (n === 24) chapterEnd(2);
@@ -341,7 +343,7 @@ const LS = createLookShot({ scene,
   camera, fov: () => camera.fov, setFov: (f) => { camera.fov = f; camera.updateProjectionMatrix(); },
   bars: (on) => { cineBars(on); if (!on) { $('sub').textContent = ''; $('sub').classList.add('dim'); } },
   say: (t) => { $('sub').textContent = t || ''; $('sub').classList.toggle('dim', !t); },
-  speak: SV.look.speak, voiceBusy: SV.look.voiceBusy, freeze: (on) => { busy = on; if (on) keys.clear(); },
+  ...SV.look, freeze: (on) => { busy = on; if (on) keys.clear(); },
   sound: (n) => (OWN[n] ? OWN[n]() : lookSound(n)), quick: () => AUTO, reduced: false, home: homeEye,
   level: (face) => { state.pitch = 0; if (face && Number.isFinite(face.yaw)) state.yaw = face.yaw; },
 });
@@ -602,7 +604,8 @@ $('reset').onclick = () => card('Start again?', ['This wipes everything, even yo
 function syncSound() { $('snd').setAttribute('aria-pressed', AU.on); $('snd').setAttribute('aria-label', AU.on ? 'Sound on. Tap to turn off.' : 'Sound off. Tap to turn on.'); $('sndon').hidden = !AU.on; $('sndoff').hidden = AU.on; }
 $('snd').onclick = () => { setSound(!AU.on); syncSound(); };
 goalSetup({ started: () => state.started && !busy, tap: null });
-addExit({ url: '../../../menu/', save });   /* Exit, right of the Journal button, with an "are you sure" (engine/exit.js) */
+addExit({ url: '../../../menu/', save, key: SAVE });   /* Exit, right of the Journal button, with an "are you sure" (engine/exit.js) */
+addRecap({ restart: erase, items: [{ icon: '🕛', label: 'Midnight, 6 August 1962', page: 'midnight' }, { icon: '🏳️', label: 'How the flag was chosen', page: 'flag' }, { icon: '📖', label: 'After independence', page: 'after' }], open: () => { closeAll(); showJournal(); }, title: 'Chapter 8 is finished!' });   /* the shared end screen, as in every game (engine/recap.js): three journal pages, Read your journey, Chapters, Start The Story Over, Exit */
 
 /* ---------- loading: the first place's bodies and clips first; chapters 4 to 8's people, clips and places later, in quiet moments (docs/ENGINE.md, "Loading in turn") ---------- */
 const LATE_BG = new Set(['sel_police66_lo', 'girl_small', 'girl_small_b_lo', 'girl_small_c_lo', 'girl_b_lo', 'sel_boy66_c_crowd', 'sg_mp63a_crowd', 'sg_mp63b_crowd']);   /* the 2027 school's girls; the two suited men at the stadium (chapter 4) */

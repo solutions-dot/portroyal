@@ -8,7 +8,8 @@ import { auditPassage, passageSpots } from "../../../engine/audit-passage.js";
 import { headCheck } from "./headcheck.js";
 import { actionCheck } from "./actioncheck.js";
 import { checkFlow, needList } from "../../../engine/story.js";
-import { routeIssues, walkRoute } from "../../../engine/placement.js";
+import { routeIssues, walkRoute, standSpot } from "../../../engine/placement.js";
+import { storyNext } from "../../../engine/story-next.js";
 import { ambientCheck } from "../../../engine/ambient.js";
 import { faceCheck } from "../../../engine/faces.js";
 import { exteriorTrim, outsideTrimRelation } from "./trim-audit.js";
@@ -68,6 +69,13 @@ export async function dev(A) {
   window.__CL = CL;
   A.checkAdapter = makeAdapter(A);
   A.checkTables = CHECK_TABLES;
+  /* where a child walks up to talk (engine/placement.js standSpot), and next() and busy() for the review tools, as every step-table game (engine/story-next.js) */
+  A.standNear = (n) => {
+    const Q = world(),
+      at = standSpot({ x: n.x, z: n.z, ry: n.m.rotation.y }, (x, z, r) => blocked(Q, x, z, r), [...Q.people, ...(Q.extras || [])].filter((o) => o !== n));
+    if (at) [S.x, S.z] = at;
+  };
+  Object.assign(A.checkAdapter, storyNext(A, STEPS));
   window.__adapter = A.checkAdapter;
   window.__tables = CHECK_TABLES;
   if (q.get("test") === "all") {

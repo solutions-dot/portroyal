@@ -10,9 +10,9 @@ import { paintedBoards } from '../../../engine/house-detail.js';
 import { groundTex, pavementTex } from '../../../engine/ground.js';
 import { mangoTree, palm, bush, poinciana } from '../../../engine/flora.js';
 import { yardDog } from '../../../engine/dogs.js';
-import { batchStill } from '../../../engine/batch.js';
+import { batchPlay } from '../../../engine/batch.js';
 import { car } from '../../../engine/cars.js';
-import { bikeHolder } from './props.js';
+import { bikeHolder } from '../../../engine/prop-models.js';
 import { louvreWindow, panelDoor, jamaicaFlag, fretValance, utilityPole, wire, solid, tradeSign, buntingStrip } from './details.js';
 const mat = (c, r = 0.9, x = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...x });
 const ROAD = 3.0, WALL_Z = 4.4;   /* the roadway is 6 m wide; the garden walls stand at 4.4 m from the middle; the player walks on the road and the pavements */
@@ -164,6 +164,6 @@ export function buildStreet(root) {
   const dog = yardDog({ points: [[14, ROAD + 0.8], [18, ROAD + 0.9], [16, 1.6]], seed: 3 }); g.add(dog);
   const spots = { start: [-17.5, 0] };
   /* the still scenery is joined into a few meshes by material (engine/batch.js; Mr Brown's lane went from 727 draw calls to 309 this way, 8 December 2026). What the game moves, shows or recolours stays apart; dev test views leave it alone, as Mr Brown's do. */
-  if (!/[?&](test|nobatch)\b/.test(location.search)) { g.traverse((o) => { if (o.isMesh && !o.visible) o.userData.noBatch = true; }); batchStill(g, [dog, kerbCar, bunting, flagPole, fireG, ...yards.map((y) => y.gate).filter(Boolean)], { lines: true }); }
+  batchPlay(g, [dog, kerbCar, bunting, flagPole, fireG, ...yards.map((y) => y.gate).filter(Boolean)], { lines: true });
   return { group: g, trees: treeList, wires: wireList, ground: grass, WALLS, spots, reveal, dog, kerbCar, yards, flagWave, bounds: { x0: -22, x1: 22, z0: -4.4, z1: 4.4 }, ROAD, WALL_Z };
 }

@@ -198,15 +198,15 @@
   "stem": "c-cd3d8eb9"
  },
  {
-  "key": "Tia|I am holding your arm. Do not laugh.",
+  "key": "Tia|Stay close to me. Do not laugh.",
   "who": "Tia",
-  "text": "I am holding your arm. Do not laugh.",
-  "spoken": "I am holding your arm. Do not laugh.",
+  "text": "Stay close to me. Do not laugh.",
+  "spoken": "Stay close to me. Do not laugh.",
   "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
   "voiceName": "tia",
   "emotion": "sad",
   "speed": 0.97,
-  "stem": "c-6ab71e43"
+  "stem": "c-c3f9ca85"
  },
  {
   "key": "Tia|Shapes can still be scary.",
@@ -759,15 +759,15 @@
   "stem": "c-6fed0752"
  },
  {
-  "key": "Tia|My turn. I will test you.",
+  "key": "Tia|I wrote some questions for you. Find them in Activities.",
   "who": "Tia",
-  "text": "My turn. I will test you.",
-  "spoken": "My turn. I will test you.",
+  "text": "I wrote some questions for you. Find them in Activities.",
+  "spoken": "I wrote some questions for you. Find them in Activities.",
   "voice": "dad7a35f-9f07-4f22-9834-5be3db014d36",
   "voiceName": "tia",
   "emotion": "content",
   "speed": 1.03,
-  "stem": "c-9ffe6afd"
+  "stem": "c-74c56628"
  },
  {
   "key": "Tia|Legend or record? Answer fast.",

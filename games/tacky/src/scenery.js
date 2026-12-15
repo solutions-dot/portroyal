@@ -164,7 +164,7 @@ export function stonePound(w = 7, d = 6, h = 1.3, seed = 2) {
 }
 /* grass in tufts: n clumps over an area as one mesh of crossed cards. tint multiplies the green (dry Guinea grass is gold). */
 const TUFT = () => keep("m-tuft", () => new THREE.MeshStandardMaterial({ map: T.tuft(), alphaTest: 0.4, side: THREE.DoubleSide, vertexColors: true, roughness: 1 }));
-export function tufts(n, area, { seed = 1, clear = [], h = 0.6, tint = [1.25, 0.98, 0.6], round = null } = {}) {
+export function tufts(n, area, { seed = 1, clear = [], h = 0.6, tint = [1.25, 0.98, 0.6], round = null, skip = null } = {}) {   /* skip(x, z): true where no grass grows (a stream bed) */
   const r = rng(seed),
     P = [],
     U = [],
@@ -177,6 +177,7 @@ export function tufts(n, area, { seed = 1, clear = [], h = 0.6, tint = [1.25, 0.
       z = area[1] + r() * (area[3] - area[1]);
     if (clear.some((c) => x > c[0] && x < c[2] && z > c[1] && z < c[3])) continue;
     if (round && Math.hypot(x - round[0], z - round[1]) > round[2]) continue;
+    if (skip && skip(x, z)) continue;
     placed++;
     const s = h * (0.7 + r() * 0.7),
       w = s * (0.8 + r() * 0.5),

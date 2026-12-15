@@ -167,7 +167,7 @@ export function airport(Q, { deck = false, later = false } = {}) {
   /* every runway surface is a flat sheet on the ground (no sides): a long thin box's edges broke into dashes along the horizon in the picture's post pass */
   const flat2 = (w, d, mat, x, y, z) => { const m = plane(w, d, mat, x, y, z, g); m.rotation.x = -Math.PI / 2; return m; };
   flat2(1800, 42, solid(0x2b2d2e, 0.95), 0, 0.006, -83);
-  const paintW = solid(0xeceae0, 0.85);
+  const paintW = solid(0xeceae0, 0.85); paintW.userData.plain = 'painted runway marking: flat white paint on the tarmac';
   for (let x = -860; x < 860; x += 22) flat2(8, 0.25, paintW, x, 0.012, -83);
   for (const x of [-840, 840]) for (let z = -100; z < -66; z += 2.2) flat2(15, 0.8, paintW, x, 0.012, z);
   for (const z of [-104, -62])
@@ -178,7 +178,7 @@ export function airport(Q, { deck = false, later = false } = {}) {
   for (let x = -70; x < 40; x += 8) box(5, 0.008, 0.14, solid(0xd5b44e), x, 0.025, -22, g);
   /* the runway's other markings: white edge stripes, the runway numbers at each end (12 and 30: runway 12/30, Wikipedia), touchdown bars and the two
      aiming-point blocks; the numbers face the pilot landing over them */
-  const white = solid(0xeceae0, 0.8);
+  const white = solid(0xeceae0, 0.8); white.userData.plain = 'painted runway marking: flat white paint on the tarmac';
   for (const z of [-103.2, -62.8]) flat2(1720, 0.9, white, 0, 0.012, z);
   const number = (txt) => {
     const tex = cv(256, 512, (x, W, H) => { x.clearRect(0, 0, W, H); x.fillStyle = "#eceae0"; x.font = "bold 300px Arial, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(txt, W / 2, H / 2); });
