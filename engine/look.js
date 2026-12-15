@@ -1,4 +1,4 @@
-import { drawConversation } from './composition.js';
+import { drawConversation, talkShotOf } from './composition.js';
 /* engine/look.js: light from the sky and soft shading in corners, for every game (owner, 24 November 2026: "Lets do 1 and 2 for now graphics upgrade").
      draw(renderer, scene, camera)   in place of renderer.render(scene, camera) for the game's main picture (engine/cine.js renderFramed calls it)
      LOOK                            what is on: LOOK.sky, LOOK.ao (and why AO went off, LOOK.aoOff)
@@ -25,6 +25,7 @@ import { isPhone, PERF } from './perf.js';
 import { AU } from './audio.js';   /* every game draws through draw(): the camera is also the listener for sounds with a place (engine/audio.js placeAt, engine/sfx.js) */
 import { contactShadows } from './contact.js';
 import { givesLight } from './lightkind.js';
+import './hands.js';   /* every body's skin learns where its nails, palms and finger creases are (drawn by addSkin below) */
 
 const Q = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams();
 export const SKY_SHARE = 0.6;
@@ -150,8 +151,47 @@ function toneInPass(mat, shader, r) {
 }
 /* the sea (engine/sea.js) has its own shader hook, so it calls this for the haze toward the sun (or it showed plain fog beside the hazed land) and the tone mapping above */
 export function lookHaze(shader, r, mat) { if (shader.uniforms && 'fogColor' in shader.uniforms) Object.assign(shader.uniforms, HAZE); if (mat) toneInPass(mat, shader, r); }
-{ const p2 = THREE.Material.prototype.onBeforeCompile; THREE.Material.prototype.onBeforeCompile = function (shader, r) { p2.call(this, shader, r); const k = clothKind(this); if (k) addCloth(shader, k); else if (grainOK(this)) addGrain(shader); toneInPass(this, shader, r); }; }
+{ const p2 = THREE.Material.prototype.onBeforeCompile; THREE.Material.prototype.onBeforeCompile = function (shader, r) { p2.call(this, shader, r); const k = clothKind(this); if (k) addCloth(shader, k); else if (grainOK(this)) addGrain(shader); if (this.isMeshStandardMaterial) addTalkLight(shader); toneInPass(this, shader, r); }; }
 
+/* ---------- 10. film light in a talk ---------- */
+/* while a talk is on, the people in it are lit as a film lights its actors (owner, 15 December 2026, a trial): a big soft light from above and to one side
+   of the camera, so a face has a lit side and a softer side instead of the flat light of the place, and a faint light from behind and above that draws a thin
+   bright edge round the head, hair and shoulders so they stand out from what is behind them. Only bodies take it (skinned meshes: walls and furniture do
+   not light up), and only near the speaker's head (within about a metre), so the person talking and anyone beside them. How strong follows the place's own
+   sky light (dim at night, as a lamp-lit face would be), and it eases in and out with the talk. No light is added to the scene, so no shader is rebuilt when a
+   talk starts. ?notalklight to compare. */
+const TALK_U = { talkKey: { value: new THREE.Vector4() }, talkHead: { value: new THREE.Vector4() }, talkCol: { value: new THREE.Color(1, 0.95, 0.88) } };
+const TALK = { k: 0, head: new THREE.Vector3(), has: false };
+function addTalkLight(shader) {
+  if (Q.has('notalklight') || OLD || !shader.fragmentShader.includes('#include <lights_fragment_end>')) return;
+  Object.assign(shader.uniforms, TALK_U);
+  shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\n#ifdef USE_SKINNING\nuniform vec4 talkKey, talkHead; uniform vec3 talkCol;\n#endif')
+    .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+	#ifdef USE_SKINNING
+	if (talkKey.w > 0.001) { vec3 tP = -vViewPosition; float tF = 1.0 - smoothstep(0.45, 1.25, distance(tP, talkHead.xyz));
+	  if (tF > 0.0) { vec3 tL = normalize(talkKey.xyz - tP), tV = normalize(vViewPosition);
+	    float tD = max(0.0, (dot(normal, tL) + 0.3) / 1.3);      /* a big light wraps a little round the face */
+	    vec3 tR = normalize(vec3(0.45, 0.65, -0.62));      /* the light behind them, in the camera's frame */
+	    float tE = pow(1.0 - clamp(abs(dot(normal, tV)), 0.0, 1.0), 2.5) * max(0.0, dot(normal, tR));
+	    reflectedLight.directDiffuse += talkCol * tF * (diffuseColor.rgb * tD * talkKey.w + (diffuseColor.rgb * 0.7 + 0.06) * tE * talkHead.w); } }
+	#endif`);
+}
+function talkLight(camera, st, dt) {
+  const shot = talkShotOf(camera), on = !!(shot && shot.head && shot.T && shot.T.on && !shot.T.held);
+  if (on) { TALK.head.copy(shot.head); TALK.has = true; }
+  TALK.k += ((on ? 1 : 0) - TALK.k) * Math.min(1, dt * 2.2);
+  if (!TALK.has || TALK.k < 0.002) { TALK_U.talkKey.value.w = 0; TALK_U.talkHead.value.w = 0; return; }
+  const hemi = st.hemi, sun = st.sun, lum = (l) => (l ? l.intensity * (0.2126 * l.color.r + 0.7152 * l.color.g + 0.0722 * l.color.b) : 0);
+  lightTalk(camera, TALK.head, Math.min(1.1, Math.max(0.12, 0.42 * lum(hemi) + 0.08 * lum(sun))) * TALK.k);      /* the place's own light: a talk at night stays a night scene */
+}
+/* the film light on whoever's head is at `head`, seen from `camera`, at strength `level` (0 off); talks set it each frame, a review tool may call it itself */
+export function lightTalk(camera, head, level) {
+  if (!head || !(level > 0.001)) { TALK_U.talkKey.value.w = 0; TALK_U.talkHead.value.w = 0; return; }
+  camera.updateMatrixWorld(); const v = camera.matrixWorldInverse, r = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
+  const key = camera.position.clone().addScaledVector(r, 0.75).add(new THREE.Vector3(0, 0.6, 0)).applyMatrix4(v);
+  TALK_U.talkKey.value.set(key.x, key.y, key.z, level);
+  const hd = head.clone().applyMatrix4(v); TALK_U.talkHead.value.set(hd.x, hd.y - 0.12, hd.z, 0.9 * level);
+}
 /* ---------- 7. cloth with a weave ---------- */
 /* clothes read as cloth, not plastic: a fine weave and a little unevenness of colour, drawn by the shader from each point's place on the body at rest (the
    clothes have no texture coordinates), so it stays on the cloth as it bends. Wool (coats, jackets, waistcoats, breeches, caps): a diagonal twill and a
@@ -169,8 +209,9 @@ const HAIR = /^(Hair|HairLong|Moustache|Beard|Bun|Puffs|Locs|Brows)/;
    a sheen that varies a little from point to point; and the light that passes into skin and comes out again: a soft warm band where the light turns to
    shadow, and thin edges (ears, the nose) that glow a little with the light behind them. The eyes (MakeHuman's "Human.low-poly", the only textured part)
    were as matte as the skin; they are wet now, with the sky shining in them and a small catchlight. ?noskinlook to compare. */
+const OLD = Q.has('oldlook');   /* every part of the 15 December 2026 trial off at once: the skin, eyes, hands, folds, sheen, hair shine and talk light, to compare */
 const SKINM = /^Skin$/, EYEM = /^(Human\.low-poly|Eyes?)$/;
-const clothKind = (m) => (!m || !m.isMeshStandardMaterial ? 0 : SKINM.test(m.name) ? (Q.has('noskinlook') ? 0 : 4) : EYEM.test(m.name) ? (Q.has('noskinlook') ? 0 : 5) : HAIR.test(m.name) ? (Q.has('nohair') ? 0 : 3) : Q.has('noweave') ? 0 : WOOL.test(m.name) ? 1 : LINEN.test(m.name) ? 2 : 0);
+const clothKind = (m) => (!m || !m.isMeshStandardMaterial ? 0 : SKINM.test(m.name) ? (Q.has('noskinlook') || OLD ? 0 : 4) : EYEM.test(m.name) ? (Q.has('noskinlook') || OLD ? 0 : 5) : HAIR.test(m.name) ? (Q.has('nohair') ? 0 : 3) : Q.has('noweave') ? 0 : WOOL.test(m.name) ? 1 : LINEN.test(m.name) ? 2 : 0);
 const CLOTH_GLSL = `
 varying vec3 vClothPos;
 float cHash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
@@ -187,9 +228,32 @@ vec3 cBump(vec3 pos, vec3 n, float h) {
   vec3 r1 = cross(dpy, n), r2 = cross(n, dpx); float det = dot(dpx, r1);
   vec3 g = sign(det) * (dhx * r1 + dhy * r2); return normalize(abs(det) * n - g);
 }`;
+const HAIRSHINE = !Q.has('nohairshine') && !OLD;
 function addHair(shader) {
-  shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vClothPos;').replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvClothPos = position;');
-  shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\n' + CLOTH_GLSL)
+  shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vClothPos;\nvarying vec3 vHairT;').replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvClothPos = position;')
+    .replace('#include <skinnormal_vertex>', `#include <skinnormal_vertex>
+	{ vec3 hT = vec3(0.0, -1.0, 0.0);      /* hair lies down the head: the strands' direction, carried with the head as it turns */
+	  #ifdef USE_SKINNING
+	  hT = (skinMatrix * vec4(hT, 0.0)).xyz;
+	  #endif
+	  vHairT = (modelViewMatrix * vec4(hT, 0.0)).xyz; }`);
+  if (HAIRSHINE) shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+	{ vec3 hV = normalize(vViewPosition), hT = vHairT - normal * dot(vHairT, normal); hT = length(hT) > 1e-4 ? normalize(hT) : vec3(0.0, 1.0, 0.0);
+	  float hJit = (cNoise(vClothPos * vec3(1.0, 0.3, 1.0) / 0.004) - 0.5) * 0.5;      /* strands and locks do not all lie the same way: the shine breaks up */
+	  vec3 hT1 = normalize(hT + normal * (hJit - 0.12)), hT2 = normalize(hT + normal * (hJit + 0.18));
+	  float hBreak = mix(0.35, 1.0, hMix);
+	  /* the two shines of real hair (Kajiya and Kay, Marschner): a soft white band that runs across the strands, and a wider, warmer one in the hair's own colour */
+	  #if NUM_DIR_LIGHTS > 0
+	  for (int i = 0; i < NUM_DIR_LIGHTS; i++) { vec3 hL = directionalLights[i].direction, hH = normalize(hL + hV); float hN = smoothstep(-0.1, 0.4, dot(normal, hL));
+	    float t1 = dot(hT1, hH), t2 = dot(hT2, hH);
+	    reflectedLight.directSpecular += directionalLights[i].color * hN * hBreak * (vec3(0.12) * pow(sqrt(max(0.0, 1.0 - t1 * t1)), 90.0) + diffuseColor.rgb * 1.2 * pow(sqrt(max(0.0, 1.0 - t2 * t2)), 18.0)); }
+	  #endif
+	  { vec3 hL = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz), hH = normalize(hL + hV); float t1 = dot(hT1, hH);      /* the sky's own soft shine on the top of the head */
+	    vec3 hIrr = reflectedLight.indirectDiffuse / max(diffuseColor.rgb, vec3(0.04));
+	    reflectedLight.indirectSpecular += hIrr * 0.018 * hBreak * pow(sqrt(max(0.0, 1.0 - t1 * t1)), 30.0) * smoothstep(0.0, 0.5, dot(normal, hL)); }
+	  float hEdge = pow(1.0 - clamp(dot(normal, hV), 0.0, 1.0), 3.0);      /* a soft edge: at the outline the hair thins and the light comes through it, so it is not a hard cap */
+	  reflectedLight.indirectDiffuse += (reflectedLight.indirectDiffuse + reflectedLight.directDiffuse) * hEdge * 0.45 * mix(0.5, 1.0, hFine); }`);
+  shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\n' + CLOTH_GLSL + '\nvarying vec3 vHairT;')
     .replace('#include <color_fragment>', `#include <color_fragment>
 	float cFw = length(fwidth(vClothPos));
 	vec3 hP = vClothPos * vec3(1.0, 0.5, 1.0);      /* strands run down the head: the pattern is longer that way */
@@ -202,8 +266,11 @@ function addHair(shader) {
 	{ float hAmp = (1.0 - smoothstep(0.0012, 0.003, cFw)) * 0.0009, hAmp2 = (1.0 - smoothstep(0.004, 0.01, cFw)) * 0.0022;
 	  if (hAmp + hAmp2 > 0.0) normal = cBump(-vViewPosition, normal, hAmp * hFine + hAmp2 * hClump); }`);
 }
+const HANDS = !Q.has('nohands') && !OLD, FOLDS = !Q.has('nofolds') && !OLD, SHEEN = !Q.has('nosheen') && !OLD;
 function addSkin(shader) {
-  shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vClothPos;').replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvClothPos = position;');
+  shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vClothPos;' + (HANDS ? '\nattribute vec3 handW;\nvarying vec3 vHandW;' : ''))
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvClothPos = position;' + (HANDS ? '\n\tvHandW = handW;' : ''));
+  if (HANDS) shader.fragmentShader = 'varying vec3 vHandW;\n' + shader.fragmentShader;
   shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\n' + CLOTH_GLSL)
     .replace('#include <color_fragment>', `#include <color_fragment>
 	float sFw = length(fwidth(vClothPos));
@@ -212,9 +279,14 @@ function addSkin(shader) {
 	float sMot = cNoise(vClothPos / 0.008) * 0.55 + cNoise(vClothPos / 0.028) * 0.45;
 	float sRed = smoothstep(0.45, 0.85, cNoise(vClothPos / 0.018 + 7.0)) * sMid;
 	diffuseColor.rgb *= 1.0 + 0.16 * (sMot - 0.5) * sMid + 0.05 * (sPore - 0.5) * sFine;
-	diffuseColor.rgb *= mix(vec3(1.0), vec3(1.045, 0.975, 0.965), sRed * 0.7);      /* warmer patches, as blood shows under skin; no darker on average */`)
+	diffuseColor.rgb *= mix(vec3(1.0), vec3(1.045, 0.975, 0.965), sRed * 0.7);      /* warmer patches, as blood shows under skin; no darker on average */
+	${HANDS ? `vec3 sH = clamp(vHandW, 0.0, 1.0);      /* engine/hands.js: x nail, y palm, z crease */
+	diffuseColor.rgb *= mix(vec3(1.0), vec3(1.17, 1.09, 1.05), sH.y * 0.8);      /* palms are paler than the back of the hand */
+	diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.2, 1.08, 1.06) + vec3(0.04, 0.025, 0.025), sH.x * 0.85);      /* nails: paler and pinker */
+	diffuseColor.rgb *= 1.0 - 0.24 * sH.z * sH.z;      /* the lines across a bending finger */${Q.has('handview') ? '\n\tdiffuseColor.rgb = sH;      /* ?handview: where the nails (red), palms (green) and creases (blue) are */' : ''}` : ''}`)
     .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-	roughnessFactor = clamp(roughnessFactor - 0.1 + 0.18 * (sPore - 0.5) * sFine + 0.12 * (sMot - 0.5) * sMid, 0.38, 0.9);      /* a soft sheen that breaks up, never one even shine */`)
+	roughnessFactor = clamp(roughnessFactor - 0.1 + 0.18 * (sPore - 0.5) * sFine + 0.12 * (sMot - 0.5) * sMid, 0.38, 0.9);      /* a soft sheen that breaks up, never one even shine */
+	${HANDS ? 'roughnessFactor = mix(roughnessFactor, 0.26, sH.x);      /* nails shine */' : ''}`)
     .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 	{ float sA = sFine * 0.00007, sB = sMid * 0.00028;
 	  if (sA + sB > 0.0) normal = cBump(-vViewPosition, normal, sA * (sPore * 0.65 + sLine * 0.35) + sB * sMot); }`)
@@ -224,7 +296,7 @@ function addSkin(shader) {
 	  for (int i = 0; i < NUM_DIR_LIGHTS; i++) { vec3 sL = directionalLights[i].direction; float sN = dot(normal, sL);
 	    float sWrap = max(0.0, (sN + 0.45) / 1.45) - max(0.0, sN);      /* just past where the light ends: light that went into the skin comes out warm */
 	    float sBack = pow(max(0.0, dot(-sV, sL)), 4.0) * pow(1.0 - abs(dot(normal, sV)), 2.0);      /* edges with the light behind them */
-	    reflectedLight.directDiffuse += directionalLights[i].color * diffuseColor.rgb * (vec3(0.72, 0.42, 0.3) * sWrap * 0.3 + vec3(0.9, 0.4, 0.26) * sBack * 0.3); } }
+	    reflectedLight.directDiffuse += directionalLights[i].color * diffuseColor.rgb * (vec3(0.7, 0.45, 0.35) * sWrap * 0.22 + vec3(0.85, 0.45, 0.32) * sBack * 0.15); } }
 	#endif`);
 }
 function addEye(shader) {
@@ -238,17 +310,29 @@ function addCloth(shader, kind) {
   if (kind === 3) { addHair(shader); return; }
   if (kind === 4) { addSkin(shader); return; }
   if (kind === 5) { addEye(shader); return; }
-  shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vClothPos;').replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvClothPos = position;');
-  shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\n' + CLOTH_GLSL)
+  shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vClothPos;' + (FOLDS ? '\nvarying float vFold;' : '')).replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvClothPos = position;');
+  if (FOLDS) shader.vertexShader = shader.vertexShader.replace('#include <skinning_vertex>', `#include <skinning_vertex>
+	vFold = 0.0;
+	#ifdef USE_SKINNING
+	{ vec3 fA = normalize(boneMatX[1].xyz), fB = normalize(boneMatY[1].xyz);      /* how far this joint is bent from the rest pose, where two bones share the point */
+	  vFold = clamp((1.0 - dot(fA, fB)) * 1.8, 0.0, 1.0) * clamp(4.0 * skinWeight.x * skinWeight.y, 0.0, 1.0); }
+	#endif`);
+  shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\n' + CLOTH_GLSL + (FOLDS ? '\nvarying float vFold;' : ''))
     .replace('#include <color_fragment>', `#include <color_fragment>
 	float cFw = length(fwidth(vClothPos));
+	float cFold = ${FOLDS ? 'smoothstep(0.04, 0.5, vFold)' : '0.0'}, cRidge = smoothstep(0.25, 0.75, cNoise(vClothPos * vec3(1.0, 2.4, 1.0) / 0.022));      /* cloth bunches where a joint bends */
+	diffuseColor.rgb *= 1.0 - 0.22 * cFold * (1.0 - cRidge);      /* the hollows of the folds */
 	float cMot = mix(0.5, cNoise(vClothPos / 0.006), 1.0 - smoothstep(0.0015, 0.004, cFw)) * 0.5 + cNoise(vClothPos / 0.025) * 0.5;      /* uneven threads and slubs, the fine ones only where they are several pixels across (finer, they sparkled) */
 	diffuseColor.rgb *= 1.0 + ${kind === 1 ? '0.12' : '0.06'} * (cMot - 0.5) * (1.0 - smoothstep(0.008, 0.02, cFw));`)
     .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 	{ float cK = ${kind}.0, cPer = cK < 1.5 ? 0.0026 : 0.0018;
 	  float cAmp = (1.0 - smoothstep(cPer * 0.08, cPer * 0.16, cFw)) * 0.00012;      /* only where a thread is eight pixels or more: finer, the weave beat against the pixels in moire bands */
 	  float cSl = (1.0 - smoothstep(0.0015, 0.004, cFw)) * 0.0003;      /* the slubs, as soft bumps, where they are several pixels across */
-	  if (cAmp + cSl > 0.0) normal = cBump(-vViewPosition, normal, cAmp * cWeave(vClothPos, cK) + cSl * cMot); }`);
+	  if (cAmp + cSl > 0.0) normal = cBump(-vViewPosition, normal, cAmp * cWeave(vClothPos, cK) + cSl * cMot);
+	  if (cFold > 0.01) normal = cBump(-vViewPosition, normal, cFold * 0.0028 * cRidge * (1.0 - smoothstep(0.003, 0.009, cFw))); }`)      /* folds as bumps only where they are many pixels across; further off, just their shading */
+    .replace('#include <lights_fragment_end>', SHEEN ? `#include <lights_fragment_end>
+	{ float cNV = clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0);      /* cloth's soft sheen: the fibres catch light at a glancing angle, more on wool */
+	  reflectedLight.indirectDiffuse += (reflectedLight.directDiffuse + reflectedLight.indirectDiffuse) * pow(1.0 - cNV, 3.0) * ${kind === 1 ? '0.55' : '0.3'}; }` : '#include <lights_fragment_end>');
 }
 /* ---------- 6. grain on plain surfaces ---------- */
 /* every plain-coloured surface of a place (no picture of its own, not see-through, not glowing, not metal, not a body; a place's surfaces merged by engine/batch.js count) gets a gentle grain from its place in
@@ -511,6 +595,8 @@ const _white = new THREE.Color(1, 1, 1);
 
 /* ---------- the frame ---------- */
 export function draw(renderer, scene, camera) {
+  const st = ST.get(renderer), now = performance.now(), dt = Math.min(0.1, (now - (TALK.last || now)) / 1000); TALK.last = now;
+  if (st) talkLight(camera, st, dt);   /* before drawConversation takes the talk's shot */
   return drawConversation(camera, scene, () => drawFrame(renderer, scene, camera));
 }
 function drawFrame(renderer, scene, camera) {
