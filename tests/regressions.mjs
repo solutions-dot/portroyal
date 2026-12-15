@@ -582,3 +582,5 @@ import './depthfight.mjs';
 import './sea.mjs';
 import './coat-fit.mjs';
 import './child-looks.mjs';
+import './hats.mjs';
+import './lapels.mjs';
