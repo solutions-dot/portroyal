@@ -115,6 +115,8 @@ Views: `?shot=work&c=-12,2.2,-1.8&l=-22,1.9,2` (the bus), `?shot=yard&c=-2,1.7,1
 
 ## Characters, animation and performance (first version)
 
+**A full beard (15 December 2026).** The elder of 2018 (`wr_elder18`) now wears a trimmed grey full beard and moustache in the shape of Haile Selassie's in The Emperor's Arrival (shared builder piece `tools/people/beard.py`, recipe key `"beard": {"style": "full"}`), at the owner's request ("i like the beard on selassie.. i would like to give it to a few random characters in our games"). He is fictional; the beard is a common style, not taken from a source for him. The body was rebuilt with the shared builder of that day.
+
 The notes below describe the first version and are kept for history; the review above replaces them where they differ.
 
 The shared builder and packer are used without modification. Game-only finishing (`finish_person.py`) joins the standing render surfaces into one painted mesh plus the eyes, and preserves hidden garment measurements for shared hand clearance. Raw material-separated inspection bodies remain available. Focus copies target 32k total triangles; crowd copies 6,200 and phone copies 3,200. Missing clips from the owner's wishlist are listed in `tools/windrush/animation-plan.md`; no unrelated action is relabelled as sweeping, hammering, hoeing, washing or selling.

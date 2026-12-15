@@ -1,4 +1,4 @@
-{
+{"beard": {"style": "full"}, 
  "name": "rh_elder",
  "era": 2018,
  "body": {
@@ -12,7 +12,7 @@
   "weight": 0.5,
   "height": 0.5
  },
- "garments": {
+ "garments": {"moustache": 0.012, "moustachedroop": 0.4, 
   "shoes": true,
   "trousers": true,
   "hairvol": 0.25,

@@ -8,6 +8,8 @@ const pending = new WeakMap();
 const scenes = new WeakMap();
 export const sceneOf = (camera) => scenes.get(camera);
 export function queueConversation(camera, shot) { pending.set(camera, shot); }
+/* the talk this camera is about to draw, if any, without taking it (engine/look.js lights the speaker from it) */
+export const talkShotOf = (camera) => pending.get(camera);
 
 export function cancelConversation(camera) {
   const shot = pending.get(camera);

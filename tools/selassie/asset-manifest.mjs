@@ -37,7 +37,7 @@ const report = {
     : null,
   finishingSHA256: hash("tools/selassie/finish_person.py"),
   uniformSHA256: hash("tools/selassie/imperial_uniform.py"),
-  faceSHA256: hash("tools/selassie/imperial_face.py"),
+  faceSHA256: hash("tools/people/beard.py"),
   models: [],
 };
 for (const f of readdirSync("games/selassie/site/models")
@@ -67,7 +67,7 @@ for (const f of readdirSync("games/selassie/site/models")
       }
     }
   }
-  const name = f.replace(/(_lo|_focus|_crowd|_phone)?\.js$/, ""),
+  const name = f.replace(/(_lo|_focus|_crowd|_phone)?\.js$/, "").replace(/_[a-z]$/, ""),      // a crowd variant (sel_boy66_b) is built from its base recipe
     recipe = "tools/selassie/people/" + name + ".json";
   report.models.push({
     file: f,

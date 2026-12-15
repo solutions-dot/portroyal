@@ -12,6 +12,7 @@ import { segmentHitsWall, walkRoute } from './placement.js';
 import { tapTargetIssues, contrastIssues, focusOrderIssues } from './ui-audit.js';
 import { skinProbe } from './skinprobe.js';
 import { flickerProbe, flickerLines } from './flicker.js';
+import { hatIssue } from './audit.js';
 
 /* ---------- shared tables ---------- */
 
@@ -370,6 +371,10 @@ export const CHECKS = [
       for (const f of await g.faces()) { const r = skinProbe(g.renderer(), g.scene(), f.body); res.push({ id: f.id, where: id + (light ? ' (' + light + ')' : ''), ...r }); }
     }
     return faceIssues(res, T.faces || {}); } },
+  { id: 'hats', needs: ['places', 'goPlace', 'faces'], async run(g) {   /* nobody wears two hats (owner, 15 December 2026: Grandpa Trevor in Independence showed elderman2025's straw hat and its cap at once) */
+    const out = [];
+    for (const id of await g.places()) { await g.goPlace(id); for (const f of await g.faces()) { const l = hatIssue(f.body); if (l) out.push(`${id}: ${f.id} ${l}`); } }
+    return out; } },
   { id: 'flicker', needs: ['places', 'goPlace', 'flicker'], async run(g, T) {   /* surfaces that flicker (z-fighting) in each place's opening view, from real renders (engine/flicker.js) */
     const out = [];
     for (const id of await g.places()) { await g.goPlace(id); await sleep(T.settle ?? 200); if (g.frame) await g.frame(1 / 30); for (const l of flickerLines(await g.flicker())) out.push(id + ': ' + l); }
@@ -418,7 +423,7 @@ export const CHECKS = [
 ];
 
 /* the order they run in: checks that read what others collected (continuity, camera, rule4, sound) come after them; errors last */
-export const ORDER = ['journal', 'links', 'a11y', 'keys', 'chapters', 'steps', 'map', 'faces', 'flicker', 'budget', 'autoplay', 'camera', 'rule4', 'sound', 'continuity', 'errors'];
+export const ORDER = ['journal', 'links', 'a11y', 'keys', 'chapters', 'steps', 'map', 'faces', 'hats', 'flicker', 'budget', 'autoplay', 'camera', 'rule4', 'sound', 'continuity', 'errors'];
 
 /* run every check whose hooks the adapter has (each may take up to opts.timeout or tables.timeout, 15 minutes by default); opts.only = ['journal', 'map'] limits the list (also ?checks=journal,map in the URL) */
 /* wireChecks(adapter, tables, ready): the one way a game hands its checks adapter out (dev builds only). It sets window.__adapter and window.__tables,
