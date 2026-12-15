@@ -42,7 +42,7 @@ function crowdClothingIssues(people) {
     if (!n.colors) continue;
     const expected = ["shirt", "legs"].map(key => n.colors[key] === undefined ? null : new Color(n.colors[key]));
     const found = [false, false];
-    const bad = [false, false];
+    const bad = [false, false], hits = [0, 0], seen = [0, 0];
     n.m.traverse(mesh => {
       const tint = mesh.geometry?.getAttribute("_tint");
       const color = mesh.geometry?.getAttribute("color");
@@ -53,9 +53,16 @@ function crowdClothingIssues(people) {
         const tone = expected[part];
         if (!tone) continue;
         found[part] = true;
+        if (n.m.userData.childLook != null) {   /* a child's clothes are shaded (x 0.78 to 1) and may carry the style's accent: the plain parts must be the palette colour, shaded */
+          const k = (color.getX(i) + color.getY(i) + color.getZ(i)) / Math.max(1e-4, tone.r + tone.g + tone.b);
+          if (k > 0.76 && k < 1.02 && Math.max(Math.abs(color.getX(i) - tone.r * k), Math.abs(color.getY(i) - tone.g * k), Math.abs(color.getZ(i) - tone.b * k)) < 0.01) hits[part]++;
+          seen[part]++;
+          continue;
+        }
         if (Math.max(Math.abs(color.getX(i) - tone.r), Math.abs(color.getY(i) - tone.g), Math.abs(color.getZ(i) - tone.b)) > 0.008) bad[part] = true;
       }
     });
+    for (let i = 0; i < 2; i++) if (seen[i] && hits[i] < seen[i] * 0.4) bad[i] = true;   /* most of a child's garment is its own colour */
     for (const [i, part] of ["shirt", "lower garment"].entries())
       if (expected[i] && (!found[i] || bad[i])) issues.push(n.id + " " + part + " does not match its palette");
   }
@@ -77,6 +84,7 @@ export async function dev(A) {
   };
   Object.assign(A.checkAdapter, storyNext(A, STEPS));
   window.__adapter = A.checkAdapter;
+  window.__SEL = { world };   /* dev only: the place, for probes */
   window.__tables = CHECK_TABLES;
   if (q.get("test") === "all") {
     // this game's own check, run after the shared ones: heads and necks, the cinematic's camera and the walk down the steps

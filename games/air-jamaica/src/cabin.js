@@ -87,23 +87,36 @@ function skyTexture(dusk) {
 /* a rounded, padded block: the corners eased and the edges bevelled, so a seat reads as upholstery and not a box (owner, 30 November 2026: "make the
    interior of the plane look detailed as well.. more polished") */
 const _pad = new Map();
-function padGeo(w, h, d, r = 0.03) {
-  const key = [w, h, d, r].join(","); if (_pad.has(key)) return _pad.get(key);
+function padGeo(w, h, d, r = 0.03, bv = 0.012) {
+  const key = [w, h, d, r, bv].join(","); if (_pad.has(key)) return _pad.get(key);
   const sh = new THREE.Shape(), a = w / 2, b = h / 2;
   sh.moveTo(-a + r, -b); sh.lineTo(a - r, -b); sh.quadraticCurveTo(a, -b, a, -b + r); sh.lineTo(a, b - r); sh.quadraticCurveTo(a, b, a - r, b); sh.lineTo(-a + r, b); sh.quadraticCurveTo(-a, b, -a, b - r); sh.lineTo(-a, -b + r); sh.quadraticCurveTo(-a, -b, -a + r, -b);
-  const geo = new THREE.ExtrudeGeometry(sh, { depth: Math.max(0.005, d - 0.024), bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 2, curveSegments: 4 }); geo.translate(0, 0, -(d - 0.024) / 2);
+  const geo = new THREE.ExtrudeGeometry(sh, { depth: Math.max(0.005, d - 2 * bv), bevelEnabled: true, bevelThickness: bv, bevelSize: bv, bevelSegments: bv > 0.015 ? 4 : 2, curveSegments: 4 }); geo.translate(0, 0, -(d - 2 * bv) / 2);
   _pad.set(key, geo); return geo;
 }
-const pad = (parent, w, h, d, mat, x, y, z, r) => { const m = new THREE.Mesh(padGeo(w, h, d, r), mat); m.position.set(x, y, z); parent.add(m); return m; };
+const pad = (parent, w, h, d, mat, x, y, z, r, bv) => { const m = new THREE.Mesh(padGeo(w, h, d, r, bv), mat); m.position.set(x, y, z); parent.add(m); return m; };
 const cloth = solid(0xf3f1ea, 0.95), seamMat = solid(0x14264e, 0.9);
+const SOFT = new THREE.SphereGeometry(1, 16, 10), ROLL = new THREE.CapsuleGeometry(0.05, 0.32, 4, 10);   /* the seats' soft swellings and rolls, shared */
+const RECLINE = 0.24;   /* the seat back's lean, rad: an economy seat upright for landing sits about 14 degrees back from vertical */
 function seat(g, x, z, trayDown = false) {
   const s = grp(g, x, 0, z);
-  const cush = pad(s, 0.44, 0.46, 0.12, M.seat, 0, CABIN.seatTop - 0.06, 0, 0.05); cush.rotation.x = Math.PI / 2;   /* the cushion, its front edge rolled */
-  const back = pad(s, 0.44, 0.72, 0.09, M.seat, 0, 0.84, 0.25, 0.08); back.rotation.x = -0.12;   /* the back, its top corners rounded */
-  const hr = pad(s, 0.34, 0.2, 0.075, M.seat, 0, 1.12, 0.215, 0.07); hr.rotation.x = -0.12;   /* a headrest, standing a little proud of the back */
-  const hc = pad(s, 0.38, 0.22, 0.012, cloth, 0, 1.12, 0.176, 0.02); hc.rotation.x = -0.12;   /* the white head cloth */
-  box(0.006, 0.6, 0.004, seamMat, 0, 0.8, 0.205, s).rotation.x = -0.12;   /* the seam down the back's middle */
-  for (const t of [-0.12, 0.12]) box(0.006, 0.5, 0.004, seamMat, t, 0.82, 0.2, s).rotation.x = -0.12;
+  /* a puffy economy seat of about 1970 (owner, 15 December 2026: "do they look like plane seats? Puffy? pillows etc?"): a deep cushion with a rolled
+     front edge, a back that swells at the small of the back and the shoulders, a rolled top, and a soft headrest under its white cover, with the
+     cover's flap hanging over the top at the back. The swellings are part of the upholstery, so they sit into the back on purpose */
+  const soft = (parent, sx, sy, sz, mat, x, y, z) => { const m = new THREE.Mesh(SOFT, mat); m.scale.set(sx, sy, sz); m.position.set(x, y, z); parent.add(m); return m; };
+  const roll = (parent, r, len, mat, x, y, z) => { const m = new THREE.Mesh(ROLL, mat); m.scale.set(r / 0.05, len / 0.42, r / 0.05); m.rotation.z = Math.PI / 2; m.position.set(x, y, z); parent.add(m); return m; };
+  const cush = pad(s, 0.44, 0.46, 0.13, M.seat, 0, CABIN.seatTop - 0.065, 0, 0.06, 0.035); cush.rotation.x = Math.PI / 2;   /* the cushion, soft at every edge */
+  roll(s, 0.05, 0.4, M.seat, 0, CABIN.seatTop - 0.07, -0.205);   /* its rolled front edge under the knees */
+  /* the back leans back, about 14 degrees off upright, turning about its foot at the back of the cushion; everything on it goes with it
+     (owner, 15 December 2026: "are they leaning the right way?": it was tipped 7 degrees forward, over the cushion and the person sitting on it) */
+  const bk = grp(s, 0, CABIN.seatTop, 0.25); bk.rotation.x = RECLINE;
+  pad(bk, 0.44, 0.66, 0.1, M.seat, 0, 0.34, 0, 0.08, 0.03);   /* the back */
+  soft(bk, 0.19, 0.13, 0.03, M.seat, 0, 0.2, -0.045);   /* the swell at the small of the back */
+  soft(bk, 0.2, 0.12, 0.022, M.seat, 0, 0.44, -0.045);   /* and at the shoulders */
+  roll(bk, 0.055, 0.42, M.seat, 0, 0.67, 0);   /* the rolled top */
+  pad(bk, 0.3, 0.17, 0.06, cloth, 0, 0.6, -0.055, 0.06, 0.025);   /* the headrest, a soft pillow under its white cover */
+  const flap = box(0.26, 0.1, 0.008, cloth, 0, 0.66, 0.059, bk); flap.userData.rests = true;   /* the cover's flap, hanging over the top at the back */
+  box(0.006, 0.44, 0.004, seamMat, 0, 0.32, -0.051, bk);   /* the seam down the back's middle */
   for (const sx of [-1, 1]) {   /* a padded arm each side, on its post: the seats in a row share the arm between them, drawn for each so the end ones have both */
     const arm = pad(s, 0.06, 0.4, 0.05, M.seatDark, sx * 0.235, CABIN.seatTop + 0.14, 0.04, 0.02); arm.rotation.x = Math.PI / 2;
     box(0.04, 0.2, 0.05, M.dark, sx * 0.235, CABIN.seatTop + 0.02, 0.06, s);
@@ -112,10 +125,10 @@ function seat(g, x, z, trayDown = false) {
   box(0.4, 0.04, 0.34, M.dark, 0, 0.02, 0.02, s);   /* its foot on the floor rails */
   const belt = box(0.05, 0.012, 0.3, solid(0x6a7488, 0.6), -0.1, CABIN.seatTop + 0.005, -0.02, s); belt.rotation.y = 0.15;   /* the seat belt lying across the cushion */
   box(0.05, 0.016, 0.07, M.metal, 0.1, CABIN.seatTop + 0.008, -0.1, s);   /* its buckle */
-  box(0.36, 0.24, 0.012, M.seatDark, 0, 0.5, 0.345, s);   /* the seat pocket on the back, where the magazine is kept */
-  box(0.36, 0.012, 0.05, M.seatDark, 0, 0.385, 0.325, s);
+  box(0.36, 0.24, 0.012, M.seatDark, 0, 0.02, 0.051, bk);   /* the seat pocket on the back, where the magazine is kept */
+  box(0.36, 0.012, 0.05, M.seatDark, 0, -0.095, 0.031, bk);
   if (trayDown) { box(0.38, 0.02, 0.26, M.tray, 0, 0.84, 0.42, s); box(0.38, 0.022, 0.012, M.metal, 0, 0.84, 0.552, s); }   /* 84 cm up: over the thighs and the hands resting on them, with room; a bright rim at its edge */
-  else { const t = box(0.34, 0.26, 0.02, M.tray, 0, 0.9, 0.31, s); t.rotation.x = -0.12; box(0.05, 0.02, 0.012, M.metal, 0, 1.0, 0.322, s).rotation.x = -0.12; }   /* the stowed tray and its latch */
+  else { box(0.34, 0.26, 0.02, M.tray, 0, 0.42, 0.055, bk); box(0.05, 0.02, 0.012, M.metal, 0, 0.52, 0.067, bk); }   /* the stowed tray and its latch, on the back */
   return s;
 }
 /* a plate of food: a white plate and the dish on it, made of small soft pieces in the dish's colours */
@@ -272,7 +285,7 @@ export function lidPlace(i, k) {
    cover the owner sent); the cover painting and the two story pages are made for this game, and the journal page says so. The facts on the page are the sourced ones of the earlier chapters. */
 /* the magazine's places follow the seats: the pocket and the tray on the back of the aisle seat of row 4 on the left (it was fixed to the old seat positions) */
 const _X0 = CABIN.seatX[0], _RZ = CABIN.rows[3];
-export const MAG = { page: [0.19, 0.25], tray: [-_X0, 0.852, _RZ + 0.42], pocket: [-(_X0 + 0.095), 0.56, _RZ + 0.333] };
+export const MAG = { page: [0.19, 0.25], tray: [-_X0, 0.852, _RZ + 0.42], pocket: [-(_X0 + 0.095), 0.549, _RZ + 0.307] };   /* in the pocket of the leaning seat back (seat: RECLINE) */
 function magTexture(kind) {
   return cv(608, 800, (x, W, H) => {
     const text = (t, px, py, size, color = "#1d2a44", weight = "bold", align = "left", font = "Georgia, serif") => { x.fillStyle = color; x.font = weight + " " + size + "px " + font; x.textAlign = align; x.fillText(t, px, py); };
@@ -408,6 +421,6 @@ export function magazineAt(mag, k) {
   else if (k < 0.45) { const t = sm((k - 0.25) / 0.2); pos = lerp(out, up, t); flat = t; }
   else { pos = lerp(up, T, sm((k - 0.45) / 0.15)); flat = 1; }
   mag.position.set(...pos);
-  mag.rotation.set((Math.PI / 2) * (1 - flat), 0, 0);
+  mag.rotation.set((Math.PI / 2 + RECLINE) * (1 - flat), 0, 0);   /* in the pocket it leans back with the seat */
   mag.userData.pivot.rotation.z = Math.PI * sm((k - 0.6) / 0.4);
 }

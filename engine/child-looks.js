@@ -11,7 +11,7 @@ const palettes = [
 const variants = new WeakMap();
 const point = new Vector3();
 
-export function dressChild(root, model, identity) {
+export function dressChild(root, model, identity, colors = null) {   /* colors: { shirt, legs } (hex): the child's own clothes, in the style's cut and pattern (Selassie gives each extra its own; 15 December 2026: two styles wore one fixed palette, so every child in them was dressed alike) */
   if (!/^sel_(boy|girl)66(_[bc])?_(crowd|phone|focus)$/.test(model) || root.userData.childLook != null) return;
   let key=0;
   for (const ch of String(identity)) key=(Math.imul(key,31)+ch.charCodeAt(0))|0;
@@ -27,10 +27,11 @@ export function dressChild(root, model, identity) {
     if (!o.isSkinnedMesh) return;
     const src=o.geometry, trim=o.name==='PeriodTrim', face=/^Face_[12]$/.test(o.name);
     const {position:p,color:c,_tint:mask,skinIndex:j}=src.attributes;
-    if (!c || !(trim || face || (mask && o.name==='base'))) return;
+    if (!c || !(trim || face || (mask && /^base(_\d+)?$/.test(o.name)))) return;
     let cache=variants.get(src);
-    if (!cache) variants.set(src,cache=[]);
-    if (cache[style]) { o.geometry=cache[style]; return; }
+    if (!cache) variants.set(src,cache={});
+    const ck=colors ? style+'|'+colors.shirt+'|'+colors.legs : style;
+    if (cache[ck]) { o.geometry=cache[ck]; return; }
     // Share indices, normals, joint weights and expression targets across outfits.
     const g=new BufferGeometry();
     g.attributes={...src.attributes}; g.index=src.index; g.userData={...src.userData};
@@ -40,7 +41,8 @@ export function dressChild(root, model, identity) {
     const position=g.attributes.position=p.clone();
     const sk=o.skeleton, world=new Matrix4().multiplyMatrices(sk.bones[0].matrixWorld,sk.boneInverses[0]);
     const local=world.clone().invert(), headIndex=sk.bones.indexOf(head);
-    const [shirt,lower,accent]=palettes[style], cloth=new Color();
+    const [ps,pl,accent]=palettes[style], cloth=new Color();
+    const shirt=colors&&colors.shirt!=null ? new Color(colors.shirt) : ps, lower=colors&&colors.legs!=null ? new Color(colors.legs) : pl;
     for(let i=0;i<p.count;i++){
       point.fromBufferAttribute(p,i).applyMatrix4(world).sub(centre);
       const {x,y,z}=point;
@@ -76,7 +78,7 @@ export function dressChild(root, model, identity) {
       point.add(centre).applyMatrix4(local);
       position.setXYZ(i,point.x,point.y,point.z);
     }
-    o.geometry=cache[style]=g;
+    o.geometry=cache[ck]=g;
   });
 }
 

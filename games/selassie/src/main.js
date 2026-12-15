@@ -286,12 +286,12 @@ function recolour(o, colors) {
 }
 function body(spec) {
   const m = cloneBody(bases[spec.bodyId || spec.base].scene);
-  if (spec.look != null) dressChild(m, spec.bodyId || spec.base, spec.look);
+  if (spec.look != null) dressChild(m, spec.bodyId || spec.base, spec.look, spec.colors);   /* a child keeps the style's cut and pattern, in their own colours (engine/child-looks.js) */
   m.traverse((o) => {
     if (!o.isMesh) return;
     if (o.userData.measureOnly || /^SkirtSeat/.test(o.name)) o.visible = false;
     o.frustumCulled = true;
-    if ((m.userData.childLook == null || m.userData.childLook === 0 || m.userData.childLook === 3) && spec.colors && o.material.name === "Crowd") recolour(o, spec.colors);
+    if (m.userData.childLook == null && spec.colors && o.material.name === "Crowd") recolour(o, spec.colors);   /* a child was dressed in their colours by dressChild */
     o.material = o.material.clone();
     o.material.forceSinglePass = true;
     const nm = o.material.name;

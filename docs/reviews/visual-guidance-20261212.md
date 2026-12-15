@@ -125,6 +125,12 @@ At step 42, facing away gave zero automatic clicks. Facing the aircraft with a t
 
 **Still open.** Check ordinary walking approaches, other Look locations, full-speed rendering on devices and spoken delivery by ear. Check the final tail logo in sunset light on a phone. It was dark in the browser sample.
 
+
+**Follow-up, 15 December 2026.**
+- **Cabin seats (owner: "are they leaning the right way?" and "Puffy? pillows etc?"):** the seat backs were tipped about 7 degrees forward over the cushion. They now lean about 14 degrees back, and the stowed tray, seat pocket and magazine lean with them. The seats are padded like economy seats of about 1970: a deep cushion with a rolled front edge, swells at the small of the back and the shoulders, a rolled top, and a soft headrest under its white cover, with the cover's flap over the top at the back. The aisle stays at its full width (owner). Held, layout and the cabin audit are as before (only the 5 plain cabin walls).
+- **Selassie crowd colours:** two child styles used fixed colour sets, so many children shared one set and the palette check failed. `dressChild` (`engine/child-looks.js`) now takes the child's own shirt and lower colours in the style's cut; Mr Brown calls it as before. Palette faults: 0.
+- **Still open:** in one chapter 6 frame a seated aisle passenger's head passes close in front of the camera as the player walks the aisle.
+
 ## Wax and Bass
 
 **Visual review.** Captured all 85 lines of the 22 conversations at 640 by 360, every film at its camera keys, about 1.5 seconds after each caption and at the end (8 films, 58 frames, then retakes of the changed ones), and the 13 Looks during the close-up. These were stepped Chromium captures. Characters animated between steps, but continuous motion and portrait framing were not checked. Nobody listened to the voices.
