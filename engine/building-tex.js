@@ -4,7 +4,7 @@
    The pictures are a subset of Port Royal's town atlas (games/port-royal/site/models/tex_town.js), copied by tools/subset_tex.py into
    shared/textures/tex_1700.js. A game lists "tex_1700" in games/<game>/shared-tex.json and tools/build.mjs copies it into its models.
 
-   buildingMat(kind, opts)      a MeshStandardMaterial with that surface: kind is brick | plaster | stone | wood | clay | shingle, or one drawn in code: render | stucco | block | ashlar | rubble | clapboard.
+   buildingMat(kind, opts)      a MeshStandardMaterial with that surface: kind is brick | plaster | stone | wood | clay | shingle, or one drawn in code: render | stucco | block | ashlar | rubble | clapboard | carvel | grain | faint | vinyl (a cabin's embossed lining) | perforated (an acoustic ceiling panel) | drape (a curtain's folds).
                                 opts: { tint (a colour multiplied in), rough, side, repeat: [x, y] for a surface with its own 0..1
                                 coordinates (a room's floor) }. It can be made before the file has loaded:
                                 its pictures appear when they arrive.
@@ -52,7 +52,7 @@ function tex(key, color) {
    colours them truly: render (smooth cement render with trowel marks and faint stains), stucco (a rough sand finish), block (concrete hollow blocks
    in running bond, 20 by 40 cm), ashlar (cut pale limestone), rubble (rough laid stone, deep joints), clapboard (painted lapped boards, 15 cm) and carvel (a ship's flush planking, 22 cm strakes, caulked seams, staggered butts).
    One tile covers 2.4 m by worldUV's default, so blocks and boards come out at their real size. Seamless: nothing crosses the tile's edge. */
-const PROC = new Set(['render', 'stucco', 'block', 'ashlar', 'rubble', 'clapboard', 'carvel', 'grain', 'faint']);
+const PROC = new Set(['render', 'stucco', 'block', 'ashlar', 'rubble', 'clapboard', 'carvel', 'grain', 'faint', 'vinyl', 'perforated', 'drape']);
 const procCache = {};
 function procCanvas(key) {
   if (procCache[key]) return procCache[key];
@@ -137,13 +137,31 @@ function drawProc(kind, N) {
       g.addColorStop(0, d ? `rgba(110,100,86,${a})` : `rgba(255,255,255,${a})`); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g;
       for (const [ox, oy] of [[0, 0], [N, 0], [-N, 0], [0, N], [0, -N]]) { x.save(); x.translate(ox, oy); x.fillRect(i - r, j - r, 2 * r, 2 * r); x.restore(); } }   /* drawn again across each edge, so the tile has no seam */
     speckle(3200, 214, 250, 0.004); bumpK = 0.8;
+  } else if (kind === 'vinyl') {   /* the embossed vinyl of a vehicle's or an aircraft cabin's lining: a fine pebbled grain, even and pale so a tint colours
+       it (owner, 15 December 2026: "add more detail to the interior plane") */
+    base(238);
+    for (let q = 0; q < 5200; q++) { const i = rnd() * N, j = rnd() * N, r = 0.5 + rnd() * 0.7, v = rnd() < 0.5 ? 0.05 : -0.04;
+      x.fillStyle = v > 0 ? 'rgba(255,255,255,0.07)' : 'rgba(80,76,70,0.05)'; x.beginPath(); x.arc(i, j, r, 0, 6.283); x.fill(); bump(i | 0, j | 0, 2, 2, v * 9); }
+    speckle(600, 226, 246, 0.002); bumpK = 0.9;
+  } else if (kind === 'perforated') {   /* an acoustic ceiling panel: rows of small holes in a pale sheet, a seam at the tile's edge */
+    base(240);
+    const step = N / 16;
+    for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) { const cx = (i + 0.5) * step, cy = (j + 0.5) * step; x.fillStyle = 'rgba(70,66,60,0.45)'; x.beginPath(); x.arc(cx, cy, 1.6, 0, 6.283); x.fill(); bump((cx - 1) | 0, (cy - 1) | 0, 3, 3, -1); }
+    x.fillStyle = 'rgba(90,86,80,0.35)'; x.fillRect(0, 0, N, 2); for (let i = 0; i < N; i++) { h[i] -= 1; h[N + i] -= 1; }
+    speckle(500, 222, 248, 0.002); bumpK = 1.2;
+  } else if (kind === 'drape') {   /* a hanging curtain's soft folds, running up the tile and seamless across it, with a fine weave */
+    base(232);
+    const folds = 8;
+    for (let i = 0; i < N; i++) { const f = Math.sin(i / N * folds * 6.283), v = 232 + f * 18; x.fillStyle = grey(v); x.fillRect(i, 0, 1, N); for (let j = 0; j < N; j++) h[j * N + i] = f * 2.4; }
+    for (let j = 0; j < N; j += 2) { x.fillStyle = 'rgba(0,0,0,0.035)'; x.fillRect(0, j, N, 1); }   /* the weave */
+    speckle(600, 200, 240, 0.002); bumpK = 1.6;
   }
   return { canvas: c, height: h, bump: bumpK };
 }
 function procTex(key, color) {
   const t = new THREE.CanvasTexture(procCanvas(key)); t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = color ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 4; return t;
 }
-const ROUGH = { faint: 0.9, grain: 0.75, render: 0.95, stucco: 1, block: 0.95, ashlar: 0.9, rubble: 0.95, clapboard: 0.85, carvel: 0.8, brick: 0.95, plaster: 1, stone: 0.92, wood: 0.9, clay: 0.9, shingle: 0.95 };
+const ROUGH = { vinyl: 0.7, perforated: 0.85, drape: 1, faint: 0.9, grain: 0.75, render: 0.95, stucco: 1, block: 0.95, ashlar: 0.9, rubble: 0.95, clapboard: 0.85, carvel: 0.8, brick: 0.95, plaster: 1, stone: 0.92, wood: 0.9, clay: 0.9, shingle: 0.95 };
 /* procMaps(kind): one of the pictures drawn in code and its normal map, made once and shared by every material that asks (so meshes that use them still
    merge in engine/batch.js); procMean(kind): its mean colour, in linear, to tint by so a surface keeps the game's own colour on average */
 const _pm = {}, _pmean = {};

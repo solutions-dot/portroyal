@@ -1356,6 +1356,9 @@ Owner: "we need more wall textures for the buildings in our game.. this look is 
 
 `carvel` (14 December 2026) is a ship's side planked flush: strakes about 22 cm wide, caulked seams, butt joints staggered from strake to strake, faint grain and treenail heads. The Shark Papers' hulls use it under their painted bands (`hullMat` in `games/shark-papers/src/ships.js`: vertex colours for the paint, the carvel picture and its normal map for the planks, a little sheen). A hull needs uv: u along the length and v up the side, both in metres divided by 2.4 (one tile).
 
+The shared texture kit (`engine/building-tex.js`) also draws three surfaces for vehicle and aircraft interiors (15 December 2026): `vinyl` (an embossed lining), `perforated` (an acoustic ceiling panel) and `drape` (a curtain's folds). Use them with `procMaps(kind)` and `worldUV(geo, tile)`, tinting by `procMean(kind)` so a surface keeps its colour; Air Jamaica's cabin (`dressCabin`) is the example.
+
+
 ### Plain surfaces are an audit fault (owner, 14 December 2026)
 Owner: "flat plain surfaces dont help with the realism of the game.. that should be in our audit as well". `engine/plain-audit.js` `plainLines(root)` is part of every place's audit (`snapMeshes` / `auditPlace` in `engine/audit.js`, beside the cloth check): a lit, opaque mesh at least 2.5 m by 1.2 m whose material has no picture and no shader of its own is reported as a plain surface. Colours painted on the corners (vertex colours) do not count as a texture. Give it one from `buildingMat` (brick, plaster, stone, wood, clapboard, carvel and the rest), or say why it stays plain with `userData.plain = 'a short reason'` on the mesh or a parent (far scenery with `userData.far` is left out too). People, glows, glass and the sea are never judged.
 

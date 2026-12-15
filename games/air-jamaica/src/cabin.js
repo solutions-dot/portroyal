@@ -8,6 +8,7 @@
 import * as THREE from "three";
 import { grp, mesh, box, cyl, solid, cv } from "./gfx.js";
 import { drawBird } from "./planes.js";
+import { procMaps, procMean, worldUV } from "../../../engine/building-tex.js";
 
 export const CABIN = {
   half: 1.95, // the side walls: 3.9 m across, a little wider than a real A320's 3.7 m, so the aisle can be wider (owner, 25 November 2026: "the cabin needs a bit more space to move")
@@ -98,28 +99,29 @@ const pad = (parent, w, h, d, mat, x, y, z, r, bv) => { const m = new THREE.Mesh
 const cloth = solid(0xf3f1ea, 0.95), seamMat = solid(0x14264e, 0.9);
 const SOFT = new THREE.SphereGeometry(1, 16, 10), ROLL = new THREE.CapsuleGeometry(0.05, 0.32, 4, 10);   /* the seats' soft swellings and rolls, shared */
 const RECLINE = 0.24;   /* the seat back's lean, rad: an economy seat upright for landing sits about 14 degrees back from vertical */
-function seat(g, x, z, trayDown = false) {
+function seat(g, x, z, trayDown = false, firstInBlock = false) {
   const s = grp(g, x, 0, z);
   /* a puffy economy seat of about 1970 (owner, 15 December 2026: "do they look like plane seats? Puffy? pillows etc?"): a deep cushion with a rolled
      front edge, a back that swells at the small of the back and the shoulders, a rolled top, and a soft headrest under its white cover, with the
      cover's flap hanging over the top at the back. The swellings are part of the upholstery, so they sit into the back on purpose */
   const soft = (parent, sx, sy, sz, mat, x, y, z) => { const m = new THREE.Mesh(SOFT, mat); m.scale.set(sx, sy, sz); m.position.set(x, y, z); parent.add(m); return m; };
   const roll = (parent, r, len, mat, x, y, z) => { const m = new THREE.Mesh(ROLL, mat); m.scale.set(r / 0.05, len / 0.42, r / 0.05); m.rotation.z = Math.PI / 2; m.position.set(x, y, z); parent.add(m); return m; };
-  const cush = pad(s, 0.44, 0.46, 0.13, M.seat, 0, CABIN.seatTop - 0.065, 0, 0.06, 0.035); cush.rotation.x = Math.PI / 2;   /* the cushion, soft at every edge */
-  roll(s, 0.05, 0.4, M.seat, 0, CABIN.seatTop - 0.07, -0.205);   /* its rolled front edge under the knees */
+  const cush = pad(s, 0.4, 0.46, 0.13, M.seat, 0, CABIN.seatTop - 0.065, 0, 0.06, 0.035); cush.rotation.x = Math.PI / 2;   /* the cushion, soft at every edge */
+  roll(s, 0.05, 0.36, M.seat, 0, CABIN.seatTop - 0.07, -0.205);   /* its rolled front edge under the knees */
   /* the back leans back, about 14 degrees off upright, turning about its foot at the back of the cushion; everything on it goes with it
      (owner, 15 December 2026: "are they leaning the right way?": it was tipped 7 degrees forward, over the cushion and the person sitting on it) */
   const bk = grp(s, 0, CABIN.seatTop, 0.25); bk.rotation.x = RECLINE;
-  pad(bk, 0.44, 0.66, 0.1, M.seat, 0, 0.34, 0, 0.08, 0.03);   /* the back */
-  soft(bk, 0.19, 0.13, 0.03, M.seat, 0, 0.2, -0.045);   /* the swell at the small of the back */
-  soft(bk, 0.2, 0.12, 0.022, M.seat, 0, 0.44, -0.045);   /* and at the shoulders */
-  roll(bk, 0.055, 0.42, M.seat, 0, 0.67, 0);   /* the rolled top */
+  pad(bk, 0.4, 0.66, 0.1, M.seat, 0, 0.34, 0, 0.08, 0.03);   /* the back: 40 cm on 45 cm spacing, so a gap shows between one seat and the next (owner, 15 December 2026: "without a line inbetween, it reads like a bench") */
+  soft(bk, 0.17, 0.13, 0.03, M.seat, 0, 0.2, -0.045);   /* the swell at the small of the back */
+  soft(bk, 0.18, 0.12, 0.022, M.seat, 0, 0.44, -0.045);   /* and at the shoulders */
+  roll(bk, 0.055, 0.38, M.seat, 0, 0.67, 0);   /* the rolled top */
   pad(bk, 0.3, 0.17, 0.06, cloth, 0, 0.6, -0.055, 0.06, 0.025);   /* the headrest, a soft pillow under its white cover */
   const flap = box(0.26, 0.1, 0.008, cloth, 0, 0.66, 0.059, bk); flap.userData.rests = true;   /* the cover's flap, hanging over the top at the back */
   box(0.006, 0.44, 0.004, seamMat, 0, 0.32, -0.051, bk);   /* the seam down the back's middle */
-  for (const sx of [-1, 1]) {   /* a padded arm each side, on its post: the seats in a row share the arm between them, drawn for each so the end ones have both */
-    const arm = pad(s, 0.06, 0.4, 0.05, M.seatDark, sx * 0.235, CABIN.seatTop + 0.14, 0.04, 0.02); arm.rotation.x = Math.PI / 2;
-    box(0.04, 0.2, 0.05, M.dark, sx * 0.235, CABIN.seatTop + 0.02, 0.06, s);
+  for (const sx of firstInBlock ? [-1, 1] : [1]) {   /* a padded arm in the gap on each side, on its post: neighbours share the arm between them, so each seat draws the one on its +x side and the first in a block also its -x one (two arms in one place flickered) */
+    const arm = pad(s, 0.045, 0.4, 0.05, M.seatDark, sx * 0.225, CABIN.seatTop + 0.14, 0.04, 0.02); arm.rotation.x = Math.PI / 2;
+    box(0.03, 0.2, 0.05, M.dark, sx * 0.225, CABIN.seatTop + 0.02, 0.06, s);
+    const tray = box(0.03, 0.005, 0.06, M.metal, sx * 0.225, CABIN.seatTop + 0.167, -0.06, s); tray.userData.rests = true;   /* the ashtray's lid in the arm: smoking was allowed on flights then */
   }
   box(0.36, 0.42, 0.11, M.seatDark, 0, 0.21, 0.02, s);   /* the pedestal under the cushion */
   box(0.4, 0.04, 0.34, M.dark, 0, 0.02, 0.02, s);   /* its foot on the floor rails */
@@ -209,6 +211,10 @@ export function buildCabin(opts = {}) {
     /* the overhead bins: a deep box over the seats with a curved door; a reading-light strip under them */
     box(0.82, 0.42, len - 1.6, M.bin, s * (H - 0.41), 1.83, mid + 0.4, g);
     box(0.5, 0.05, len - 1.6, M.dark, s * (H - 0.62), 1.6, mid + 0.4, g);
+    for (const z of CABIN.rows) {   /* a latch on each rack door, over each row, and the seat rails on the floor under the row of seats */
+      box(0.012, 0.03, 0.12, M.metal, s * (H - 0.825), 1.7, z + 0.1, g);
+    }
+    for (const rx of [CABIN.seatX[0] - 0.12, CABIN.seatX[2] + 0.12]) box(0.035, 0.01, CABIN.rows[4] - CABIN.rows[0] + 1.0, M.metal, s * rx, 0.005, (CABIN.rows[0] + CABIN.rows[4]) / 2, g);
     /* the passenger service unit over each seat: a reading light, an air nozzle and a call button, on a pale strip under the bin; and a lit seat-number plate on the bin edge */
     for (const z of CABIN.rows) for (const sx of CABIN.seatX) {
       const px = s * sx;
@@ -227,7 +233,7 @@ export function buildCabin(opts = {}) {
       const sp = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.08), new THREE.MeshBasicMaterial({ map: sign })); sp.position.set(0, 2.08, z + 0.042); g.add(sp); sp.userData.noGlow = true; } }
   /* the seats: five rows, three each side; the tray is down in front of Mr Clarke (row 2, aisle seat on the right), for his plate, and in front of Tia's seat (row 5, aisle seat on the left), for the magazine */
   for (const [r, z] of CABIN.rows.entries())
-    for (const s of [-1, 1]) for (const x of CABIN.seatX) seat(g, s * x, z, x === CABIN.seatX[0] && ((r === 0 && s === 1) || (r === 3 && s === -1))); /* trays down: Mr Clarke's, and Tia's (the magazine is read on it) */
+    for (const s of [-1, 1]) for (const x of CABIN.seatX) seat(g, s * x, z, x === CABIN.seatX[0] && ((r === 0 && s === 1) || (r === 3 && s === -1)), s * x === Math.min(...CABIN.seatX.map((v) => s * v))); /* trays down: Mr Clarke's, and Tia's (the magazine is read on it) */
   /* the front: a bulkhead wall with the galley, a counter and lockers, ovens; the trolley stands in front of it */
   box(H * 2, 2.2, 0.06, M.wall, 0, 1.1, L, g);
   const C = CABIN.counter;
@@ -269,7 +275,27 @@ export function buildCabin(opts = {}) {
   lamp.position.set(0, 2.0, -3.6);
   g.add(lamp);
   g.userData.noSurface = true;   /* a plastic lining, not plastered walls (the engine's plaster picture speckled them: engine/surfaces.js) */
+  dressCabin(g);
   return g;
+}
+/* the cabin's surfaces (owner, 15 December 2026: "if you can add more detail to the interior plane, please do"): the lining, the racks and the
+   bulkheads in an embossed vinyl, the ceiling in perforated panels, the curtain in soft folds, from the shared texture kit, each keeping its own
+   colour on average. Each plain material gets one textured copy, so the merged cabin still draws one piece per material */
+const DRESS = [[M.wall, "vinyl", 0.45], [M.bin, "vinyl", 0.45], [M.ceiling, "perforated", 0.6], [M.curtain, "drape", 0.9]];
+const dressed = new Map();
+function dressMat(base, kind) {
+  if (dressed.has(base)) return dressed.get(base);
+  const { map, normalMap } = procMaps(kind); if (!map) return base;
+  const m = base.clone(); m.map = map; m.normalMap = normalMap; const k = kind === "vinyl" ? 0.22 : 0.45; m.normalScale = new THREE.Vector2(k, k);
+  const mean = procMean(kind); m.color = base.color.clone(); m.color.r /= mean[0]; m.color.g /= mean[1]; m.color.b /= mean[2];
+  dressed.set(base, m); return m;
+}
+function dressCabin(g) {
+  g.traverse((o) => {
+    if (!o.isMesh || o.material.map) return;
+    const d = DRESS.find(([b]) => b === o.material); if (!d) return;
+    o.geometry = worldUV(o.geometry, d[2]); o.material = dressMat(d[0], d[1]);
+  });
 }
 /* where each lid goes when it is lifted: off the plate, up, and set down in a row on the galley counter behind */
 export function lidPlace(i, k) {
