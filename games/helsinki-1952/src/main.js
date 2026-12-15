@@ -17,6 +17,7 @@ import { soundPref, setSound, audioInit, stepSound, uiSound, mixBeds, AU } from 
 import { model, onLoadFail } from '../../../engine/loader.js';
 import { registerActivities, openActivities, hasActivities } from '../../../engine/activities.js';
 import { createDialogueCast } from '../../../engine/gesture.js';
+import { makeStopwatch } from '../../../engine/stopwatch.js';
 import { createStory } from '../../../engine/story.js';
 import { createGuide } from '../../../engine/guide.js';
 import { walkRoute, standSpot } from '../../../engine/placement.js';
@@ -120,7 +121,7 @@ function addFans(P0, pl) {
     if (LITE && i % 2) return; const men = names.filter((n) => /m\d?$/.test(n) && !NO_CLAP.test(n)), base = men[(i * 3 + 1) % men.length] || names[0], g = BY[base + FAN_TIER]; if (!g) return;   /* the press and officials of 1948 and 1952 were men */
     const m = makeBody(cloneBody(g.scene)); m.position.set(st[0], st[1], st[2]); m.rotation.y = st[3]; m.scale.setScalar(0.98 + ((i * 29) % 7) * 0.01); P0.group.add(m);
     const ctl = animate(m, st[4] === 'photo' ? 'Idle' : 'IdleM'); ctl.mx.update((i * 0.41) % 1.5);
-    if (st[4] === 'coach') { const sw = new THREE.Group(), steel = new THREE.MeshStandardMaterial({ color: 0xc8ccd2, roughness: 0.3, metalness: 0.7 }), face = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.02, 16), steel); face.rotation.x = Math.PI / 2; const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.03, 8), steel); knob.position.set(0, 0.06, 0); sw.add(face, knob); sw.position.set(-0.17, 1.12, 0.26); m.add(sw); }   /* Coach Leo Johnson with his stopwatch (Illinois) */
+    if (st[4] === 'coach') { const sw = makeStopwatch(); sw.scale.setScalar(1.5); sw.rotation.x = Math.PI / 2; sw.position.set(-0.17, 1.12, 0.26); m.add(sw); }   /* Coach Leo Johnson with his stopwatch (Illinois) */
     if (st[4] === 'photo') {
       const cam = new THREE.Group(), dark = new THREE.MeshStandardMaterial({ color: 0x232426, roughness: 0.6 }), lens = new THREE.MeshStandardMaterial({ color: 0x9aa3ad, roughness: 0.3, metalness: 0.6 });
       const body = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.15, 0.12), dark), tube = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, 0.12, 10), lens), refl = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.03, 0.06, 12), lens);
@@ -273,7 +274,8 @@ const LS = createLookShot({ scene,
 });
 async function lookAt(id) {
   const L = LOOKS[id]; $('act').hidden = true;
-  await LS.play({ view: L.view, bed: L.bed, reveal: () => {}, sound: L.sound, act: L.act, line: L.line, lines: SV.lookLines(L), cast: [] });
+  const sw = id === 'stopwatch' && PLACES.school && PLACES.school.group.getObjectByName('stopwatch');   /* the watch starts as you look (rule 13) */
+  await LS.play({ view: L.view, bed: L.bed, reveal: (k) => { if (sw) sw.userData.press(k); }, sound: L.sound, act: L.act, line: L.line, lines: SV.lookLines(L), cast: [] });
   await LS.back(); unlock(L.page); STORY.done(id); save();
 }
 /* ---- the runners: borrowed bodies placed along the lanes of the place's track ---- */
@@ -441,8 +443,8 @@ function tapeAt(P0, id, K, B) {
     const mk = (sgn) => { const piv = new THREE.Group(); piv.position.set(P0.tape.position.x, P0.tape.position.y, P0.tape.position.z + sgn * len / 2); const m = new THREE.Mesh(new THREE.BoxGeometry(g.width, g.height, len / 2), mat); m.position.z = -sgn * len / 4; m.userData.still = 'the finish tape, torn'; piv.add(m); G.add(piv); return piv; };
     P0.tapeG = G; P0.tapeA = mk(-1); P0.tapeB = mk(1); P0.tape.parent.add(G); G.visible = false;
   }
-  /* a relay crosses the line at every changeover: the tape is stretched only for the last leg (owner, 14 December 2026: "the final lap tape on every lap") */
-  if (/4 X 400/.test(B.ev) && K < 0.75) { P0.tape.visible = false; P0.tapeG.visible = false; P0.tapeBroke = false; return; }
+  /* a relay crosses the line at every changeover: the tape is stretched only for the last leg, once its runner is clear of the line where the batons change (owner, 14 December 2026: "the final lap tape on every lap") */
+  if (/4 X 400/.test(B.ev) && K < 0.82) { P0.tape.visible = false; P0.tapeG.visible = false; P0.tapeBroke = false; return; }
   const breaks = B.win !== false, kw = winKOf(id), t = breaks && K > kw ? Math.min(1, (K - kw) / 0.03) : 0;
   if (t <= 0) { P0.tape.visible = true; P0.tapeG.visible = false; P0.tapeBroke = false; return; }
   P0.tape.visible = false; P0.tapeG.visible = true;
@@ -502,6 +504,8 @@ let filmGen = 0;   /* a chapter opened mid-film stops the whole film: LS.cancel 
 async function playFilm(id) {
   const gen = ++filmGen, F = FILMS[id]; busy = true; makeRunners(); stepsOn = true;
   applyKit(id); placeRace(id, 0); FV.syncScore(id, () => 0);
+  const offTrack = Object.values(P).filter((p) => p.m.visible); for (const p of offTrack) p.m.visible = false;   /* nobody of the story stands on the track while a race runs (owner, 14 December 2026: "people standing around on track") */
+  const backOn = () => { for (const p of offTrack) p.m.visible = true; };
   sfx('crowd', { vol: 0.7 }); filmFx.length = 0; const field = setInterval(() => sfx('crowd', { vol: 0.5 }), 5200);   /* the stadium murmur under the whole film (the place bed was inaudible under the narration) */
   const RNG = shotRanges(F, RACES[id]);
   for (const [i, sh] of F.shots.entries()) {
@@ -515,7 +519,7 @@ async function playFilm(id) {
     await LS.play({ view, reveal: (k) => placeRace(id, a + (b - a) * Math.min(1, k / (sh.runFrac || 1))), sound: sh.sound ?? (i === 0 ? F.open : null), act: dur, line: dur / Math.max(1, sh.say.length), lines: SV.lookLines({ say: sh.say, lines: [] }), ease: i ? 0.05 : 0.9, push });   /* a cut, not a glide: the clock stands still while the camera glides, so runners ran on the spot at each change */
   }
   if (gen !== filmGen) { clearInterval(field); PACE = 1; stopFilmFx(); return; }
-  clearInterval(field); PACE = 1; stopFilmFx(); hideRunners(); FV.stopScore(); await LS.back(); busy = false; unlock(F.page); if (F.next) setStage(F.next); else { unlock('home'); chapterEnd(6); }
+  clearInterval(field); PACE = 1; stopFilmFx(); hideRunners(); backOn(); FV.stopScore(); await LS.back(); busy = false; unlock(F.page); if (F.next) setStage(F.next); else { unlock('home'); chapterEnd(6); }
 }
 /* the things you look at by pressing the look button */
 let actShown = null;   /* the look the button names right now: the press does that one (a second look in range cannot swap it) */

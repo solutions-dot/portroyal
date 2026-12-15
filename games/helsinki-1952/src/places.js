@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { groundTex, groundShape } from '../../../engine/ground.js';
 import { buildingMat, worldUV } from '../../../engine/building-tex.js';
+import { makeStopwatch } from '../../../engine/stopwatch.js';
 import { windCloth } from '../../../engine/cloth-wind.js';
 import { makeCrowd } from '../../../engine/crowd.js';
 import { makeTree } from '../../../engine/flora.js';
@@ -74,18 +75,18 @@ function edgeDetails(g, box, o, { HX, RI, RO }) {
   /* the finish: two white posts with a dark band at each end of the line, and a photo-finish camera tower on the infield opposite the finish (the 1952 Report, p.58, names "a camera tower opposite the finish": its shape here is a stand-in) */
   { const post = solid(0xf4f1e8, 0.7), band = solid(0x1c1c1c, 0.8);
     for (const z of [RI - 0.45, RO + 0.35]) { box(0.1, 1.6, 0.1, T.fx, 0.8, z, post); box(0.11, 0.3, 0.11, T.fx, 1.25, z, band); }
-    const wood = solid(0x7a6a52, 0.9), tz = RI - 3.2, ty = 3.1;
+    const wood = solid(0x7a6a52, 0.9), tz = RI - 9, ty = 3.1;   /* 9 m in, so the cameras that follow the relay on the infield (6 m in) stand in front of it, not behind it */
     for (const [dx, dz] of [[-0.55, -0.55], [0.55, -0.55], [-0.55, 0.55], [0.55, 0.55]]) box(0.09, ty, 0.09, T.fx + dx, ty / 2, tz + dz, wood);
     box(1.5, 0.08, 1.5, T.fx, ty + 0.04, tz, wood); box(0.5, 0.42, 0.7, T.fx, ty + 0.34, tz + 0.05, solid(0x2c2e30, 0.7)); box(0.2, 0.2, 0.3, T.fx, ty + 0.36, tz + 0.5, solid(0x111111, 0.4)); }
   /* the finish tape: a thin white worsted tape across every lane between the posts, breast high; the game lifts it when the winner reaches it (src/main.js boardAt) */
   { const tape = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.07, RO - RI + 0.74), new THREE.MeshStandardMaterial({ color: 0xf6f3ea, roughness: 0.9 })); tape.position.set(T.fx, 1.22, (RI + RO) / 2 - 0.05); tape.userData.still = 'a taut finish tape'; g.add(tape); o._tape = tape; }
   /* field events on the infield (general pictures): a long-jump runway and sand pit, and a shot-put and a discus circle */
-  { const sand = new THREE.MeshStandardMaterial({ color: 0xd8c898, roughness: 1 }), wood = solid(0xf1eee6, 0.8), run = solid(0x9a4a38, 1), conc = solid(0xa3a39c, 1), pz = -4.2;
-    box(28, 0.012, 1.22, -9, 0.022, pz, run);   /* the runway */
+  { const sand = buildingMat('stucco', { tint: 0xd8c898, rough: 1 }), wood = solid(0xf1eee6, 0.8), run = buildingMat('grain', { tint: 0x9a4a38, rough: 1 }), conc = buildingMat('render', { tint: 0xa3a39c, rough: 1 }), pz = -4.2;   /* raked sand, a cinder runway and a concrete circle, each with its grain (engine/building-tex.js) */
+    { const r = box(28, 0.012, 1.22, -9, 0.022, pz, run); r.geometry = worldUV(r.geometry, 1.5); }   /* the runway */
     box(0.2, 0.014, 1.22, 5.9, 0.024, pz, wood);   /* the take-off board */
-    box(9, 0.02, 2.75, 10.5, 0.02, pz, sand);   /* the pit */
+    { const p = box(9, 0.02, 2.75, 10.5, 0.02, pz, sand); p.geometry = worldUV(p.geometry, 1.2); }   /* the pit */
     for (const [w, d, x, z] of [[9.2, 0.1, 10.5, pz - 1.42], [9.2, 0.1, 10.5, pz + 1.42], [0.1, 2.95, 6, pz], [0.1, 2.95, 15, pz]]) box(w, 0.05, d, x, 0.025, z, wood);   /* the pit's edge boards */
-    for (const [r, x, z] of [[1.0675, -19, 4.4], [1.25, -12.5, 4.4]]) { const d = new THREE.Mesh(new THREE.CircleGeometry(r, 28), conc); d.rotation.x = -Math.PI / 2; d.position.set(x, 0.022, z); d.receiveShadow = true; g.add(d);
+    for (const [r, x, z] of [[1.0675, -19, 4.4], [1.25, -12.5, 4.4]]) { const d = new THREE.Mesh(worldUV(new THREE.CircleGeometry(r, 28), 1.2), conc); d.rotation.x = -Math.PI / 2; d.position.set(x, 0.022, z); d.receiveShadow = true; g.add(d);
       const rg = new THREE.Mesh(new THREE.RingGeometry(r, r + 0.06, 28), wood); rg.rotation.x = -Math.PI / 2; rg.position.set(x, 0.026, z); g.add(rg); } }
   /* worn lanes: the inner two lanes are a little darker and scuffed, and the line itself is trodden (soft, low contrast) */
   { const wear = canvasTex(256, 64, (c, w, h) => { c.clearRect(0, 0, w, h); for (let i = 0; i < 120; i++) { c.fillStyle = `rgba(48,20,12,${0.05 + Math.random() * 0.09})`; c.fillRect(Math.random() * w, Math.random() * h, 8 + Math.random() * 60, 1 + Math.random() * 2); } c.fillStyle = 'rgba(40,16,10,0.10)'; c.fillRect(0, 0, w, h); });
@@ -257,7 +258,7 @@ function schoolFans() {   /* where the real people stand: two loose rows outside
   return f;
 }
 function schoolDay(g, k) {
-  const wood = solid(0x7a5a38, 0.9), pale = solid(0xe8e2cf, 0.95), sand = solid(0xd9c28a, 1), grp = (x, z, ry = 0) => { const o = new THREE.Group(); o.position.set(x, 0, z); o.rotation.y = ry; g.add(o); return o; };
+  const wood = solid(0x7a5a38, 0.9), pale = solid(0xe8e2cf, 0.95), sand = buildingMat('stucco', { tint: 0xd9c28a, rough: 1 }), grp = (x, z, ry = 0) => { const o = new THREE.Group(); o.position.set(x, 0, z); o.rotation.y = ry; g.add(o); return o; };
   /* a rope on posts round the outside of the track (the lane for the crowd), a post every 4 m on the straights and every 5 degrees round the bends */
   { const post = solid(0xf0ead6, 0.9), rope = solid(0x9a7a4a, 1); let last = null;
     const pts = []; for (let x = -20; x <= 20; x += 4) pts.push([x, 13.45]); for (let a = 8; a <= 172; a += 14) pts.push([20 + Math.sin(a * Math.PI / 180) * 13.45, Math.cos(a * Math.PI / 180) * 13.45]); for (let x = 20; x >= -20; x -= 4) pts.push([x, -13.45]); for (let a = 8; a <= 172; a += 14) pts.push([-20 - Math.sin(a * Math.PI / 180) * 13.45, -Math.cos(a * Math.PI / 180) * 13.45]);
@@ -266,14 +267,12 @@ function schoolDay(g, k) {
   /* the judges' table in the infield, with the stopwatch (the look "stopwatch") */
   { const t = grp(-3, -6.8); k.box(1.6, 0.05, 0.7, 0, 0.8, 0, wood, t); for (const [dx, dz] of [[-0.7, -0.28], [0.7, -0.28], [-0.7, 0.28], [0.7, 0.28]]) k.box(0.06, 0.78, 0.06, dx, 0.39, dz, wood, t);
     const cloth = k.box(1.5, 0.012, 0.6, 0, 0.831, 0, pale, t); cloth.userData.rests = true;
-    const watch = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.022, 20), solid(0xc9ccd0, 0.3, { metalness: 0.8 })); watch.position.set(-0.2, 0.848, 0.03); watch.userData.rests = true; t.add(watch);
-    const face = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.002, 20), solid(0xf6f2e4, 0.6)); face.position.set(-0.2, 0.86, 0.03); face.userData.rests = true; t.add(face);
-    const crown = k.box(0.014, 0.02, 0.014, -0.2, 0.866, -0.04, solid(0x9a9ca0, 0.4, { metalness: 0.8 }), t); crown.userData.rests = true;
+    const watch = makeStopwatch(); watch.position.set(-0.2, 0.837, 0.03); watch.rotation.y = 0.35; watch.userData.rests = true; t.add(watch);   /* Mr Bennett's stopwatch (engine/stopwatch.js): it starts when you look at it */
     const jug = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.06, 0.22, 12), solid(0x6a8fa8, 0.5)); jug.position.set(0.45, 0.947, 0); jug.userData.rests = true; t.add(jug);
     const book = k.box(0.28, 0.025, 0.2, 0.1, 0.848, 0.12, solid(0x2c3f5f, 0.8), t); book.userData.rests = true;
     k.wall(-3.9, -7.2, -2.1, -6.4); }
   /* a long-jump runway and sand pit, and a high-jump mat with two posts and a bar */
-  { k.box(9, 0.012, 1.1, 5.5, 0.018, 0.5, solid(0xb98a5e, 1)); const pit = k.box(3.2, 0.03, 1.8, 11.8, 0.02, 0.5, sand); pit.castShadow = false; for (const z of [-0.45, 1.45]) k.box(3.4, 0.08, 0.1, 11.8, 0.04, z, wood);
+  { k.box(9, 0.012, 1.1, 5.5, 0.018, 0.5, solid(0xb98a5e, 1)); const pit = k.box(3.2, 0.03, 1.8, 11.8, 0.02, 0.5, sand); pit.geometry = worldUV(pit.geometry, 1.2); pit.castShadow = false; for (const z of [-0.45, 1.45]) k.box(3.4, 0.08, 0.1, 11.8, 0.04, z, wood);
     const mat = k.box(3, 0.45, 2.2, -11, 0.225, -2.6, solid(0x3d5f8a, 0.85)); mat.castShadow = true;
     for (const z of [-3.9, -1.3]) { const po = grp(-11, z); k.cyl(0.025, 0.025, 1.6, 0, 0.8, 0, solid(0xd8d8d0, 0.5, { metalness: 0.4 }), po, 8); }
     const bar = k.box(0.03, 0.03, 2.6, -11, 1.2, -2.6, solid(0xf2ede0, 0.8)); bar.castShadow = false; k.wall(-12.6, -4.0, -9.4, -1.2); }

@@ -5,7 +5,7 @@ import { lightBeat } from '../../../engine/look.js';
 import { loadMule } from "../../../engine/mule.js";
 import { addRecap } from '../../../engine/recap.js';   /* three things you learned, on the last card */
 import '../../../engine/textfit.js';   // first: every sign's words fit their board (engine/textfit.js)
-import { offerNextChapter } from '../../../engine/chapter-end.js';
+import { offerNextChapter, afterTitle } from '../../../engine/chapter-end.js';
 import { renderFramed, showCinematicSkip, configureCinematicBed, nextCinematicBed } from '../../../engine/cine.js';   /* camera scenes framed for a phone held upright (engine/cine.js) */
 import { createDialogueCast } from '../../../engine/gesture.js';
 import { createStoryVoice } from '../../../engine/storyvoice.js';
@@ -489,7 +489,8 @@ async function chapterFade(title, sub, fn) { if (afterYou(() => chapterFade(titl
   chapterChime('open');   /* the bell every chapter title rings (engine/audio.js) */
   const finish = (ms) => { captionOff(); fadeTo('#000', 0, ms); hideHud(false); fading = false; };   /* no skip X on a chapter title card (engine/cine.js, playChapterFade) */
   fading = true; hideHud(true); fadeTo('#000', 1, 800);
-  NARR.hold(); await wait(0.9); fn(); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); caption(title, sub); NARR.title(title + '. ' + sub);   /* the words and the voice start together, once it is dark and the place is built (engine/cine.js playChapterFade does the same for the other games) */
+  NARR.hold(); await wait(0.9); caption(title, sub); NARR.title(title + '. ' + sub);   /* the words and the voice start together as soon as it is dark (rule 26) */
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); await wait(0.35); fn();   /* then the place is built behind the words while the voice speaks, never before them (15 December 2026: the black sat empty while the place built); still to move onto engine/cine.js playChapterFade */
   await wait(2.6); await NARR.done(); captionOff();
   await wait(0.9); finish(1200);
 }
@@ -755,7 +756,7 @@ const endOffer = (s, show) => offerNextChapter({ still: () => stage === s, clear
 ON[24] = () => endOffer(24, () => card('Chapter 2 is finished', ['That was the first electric tram. Its power came from the Tube at Bog Walk.', 'Now, back to Sunday night, 1904.'], [{ t: 'Into the Tube', go: () => { hideCard(); beginChapter(2); } }]));
 
 /* ---------- chapter 4: the morning after ---------- */
-ON[50] = () => { unlock('morning', true); card('The morning after', ['Of about 61 men in the Tube, 28 came out. 33 did not.'], [{ t: 'Go on', go: () => { hideCard(); refreshGoal(); } }]); };
+ON[50] = () => { unlock('morning', true); afterTitle(() => card('The morning after', ['Of about 61 men in the Tube, 28 came out. 33 did not.'], [{ t: 'Go on', go: () => { hideCard(); refreshGoal(); } }])); };   /* after the chapter's title, never over it (engine/chapter-end.js afterTitle) */
 ON[52] = () => { const a = envNow; tween(8, (k) => setEnv(mixEnv(a, ENV.morning, ease(k)))); };
 ON[53] = () => { showPerson(byId('ivy'), true); };
 ON[54] = async () => {   /* a whistle: the special train comes in at ten to twelve with coffins for the men; the scene fades */

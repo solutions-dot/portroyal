@@ -978,6 +978,12 @@ Owner, 13 December 2026: "always check your model or scene for z-fighting (blink
 
 A pick from the Chapters list calls `chapterJump(i)` (also `window.__chapterJump`, which the review tools call before `openChapter`). It skips the "Who you are" card for any chapter but the first, and puts a dark cover over the screen at once, so the place you left never shows while the new one loads. The cover goes when the chapter's black title card (`#fade`) is fully up, when a film starts (`cine`, `ls-cine`), when a card or a talk shows, or after 8 seconds. While a card or the title black is up, the goal, hint and toast are hidden (`hudQuietCss`), so they never show through. A game's own chapter start calls `goingStraight()` (`engine/chapter-end.js`) before any wait for its people to load. Checked by filming each chapter start (`build/chfade-vid.mjs`, a scratch probe).
 
+**Also (15 December 2026):** a card a chapter opens with waits for the chapter's title to go (`afterTitle(fn)`, `engine/chapter-end.js`), so it never covers the title words; and a read card whose clip has begun but not moved after 1.5 seconds (still loading on a slow line) writes its words at reading pace, never sitting empty (`engine/readcard.js`). Filmed in every game but Independence (no review hook yet): no chapter start shows the old place.
+
+## A stopwatch for every game (`engine/stopwatch.js`, 15 December 2026)
+
+`makeStopwatch()` is a mechanical stopwatch of the 1930s to 1960s: a chrome case 5.5 cm across, a white dial to 60 in fifths of a second, a minute dial, and a winder with a loop on top. It lies face up. `userData.press(k)` drives a look (the winder goes down, then the sweep hand runs: rule 13); `userData.run(seconds)` sets the hands. Helsinki's table and coach use it.
+
 ## Read cards and chapter titles: big words written as they are spoken (`engine/readcard.js`, owner, 10 December 2026)
 
 "For cards that are information and are read we need the text and heading to be bigger, like half the screen, with reading effects, revealing the words as they are read, in a dramatic style", "it should go to the spoken word timing, exactly", and the same for the chapter title card ("The camp on the hill"). One module, loaded by `engine/storyvoice.js`, so **a game changes nothing** (a game never imports it; `tests/read-card.mjs` fails one that tries):

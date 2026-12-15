@@ -67,7 +67,7 @@ Sampled 17 conversation openings, six Look actions and six films. Verified autom
 - **"Doors swing open all along the lane"** was shot from 14 m up, over the roofs; it is now at door height down the lane.
 - **The newspaper's headline** was cut off at the top; now whole.
 - **Sound**: the far rumble after the school bell (the kit's far thunder, a stand-in) and the dusk radio's crackle are wired (`docs/games/mr-brown/sounds.md`).
-Still open: the paper rises by itself and hangs beside Tiny while the line says "Tiny holds out the morning paper"; the washing look opens on a blank wall for a moment; children's voices in the yard and the coffin's rolling wheels have no sound (MISSING in the kit); the end screen uses icons, not pictures.
+Then fixed (15 December 2026): Tiny holds the paper from the start and the look comes closer; the washing look no longer opens on a wall; children's voices in the yard and the coffin's wheels have sound; the end screen has pictures; the place audit is 0, plain surfaces included.
 
 ## Nanny Town sprint follow-up
 
@@ -76,6 +76,15 @@ Mama and Quamin switched to RunSprint on the trail. After that check, sprint pla
 ## Port Royal
 
 Checked objective destinations and sampled dialogue, Look views and earthquake shots. Verified the tavern door and desk letter targets and retook the letter, tent and harbour shots. Some staged conversation views showed walls, including Symon and the surgeon. Recheck those from actual walking approaches. These samples do not cover every line, portrait mode or audio.
+
+**Full review (15 December 2026).** Port Royal now has the shared review hook (`window.__adapter` in `games/port-royal/src/checks.js`), so `story-shots.mjs` drives it like every other game; its own autoplayer is unchanged. Each chapter start was also filmed (a video probe that measures the black between scenes). Fixed:
+- **"Who you are" showed over the desk talk** (owner's picture) when a chapter was opened by a script; and picking a chapter from the list could show a Begin / Not now card first. A pick now goes straight in, and only the first chapter shows "Who you are".
+- **The old place showed through** before a chapter's title card: the wharf flashed while the next chapter's people loaded. The black now comes up first, in the engine (`chapterJump` in `engine/hud.js`, for every game; `docs/ENGINE.md`, "Picking a chapter"), and the goal, hint and toast stay hidden under any card.
+- **Ned's story (1670)** lost its "go straight" mark when its people loaded late; kept now.
+- **"Sit at the desk"** left you standing at the side with the scale out of sight; you now sit behind the desk with the scale, coins and ledger in view.
+- **The end** counts as the last chapter done.
+- **Sound**: the sheet is up to date (`docs/games/port-royal/sounds.md`).
+Filmed after the fixes: all six chapter starts with no flash. Still open: Ned's story shows about 10 seconds of plain black before its 1670 title while its people load in the test browser, with no "Getting ready" note above the black; the tight corner from the quay into the market street (`docs/TODO.md`).
 
 ## Helsinki 1952
 
