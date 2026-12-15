@@ -29,7 +29,8 @@ const CREAM = P.CREAM,
 export const GALLERY = { x0: 34.5, x1: 44, z0: 28.9, z1: 35, top: 4.6, stairX0: 24.5, stairX1: 34.5, stairZ: 29.7, stairW: 1.5 };
 export function airport(Q, { deck = false, later = false } = {}) {
   const g = Q.group;
-  const sea = createSea(g, { kind: "caribbean", y: -0.14, at: [0, 0], size: 300, far: 3000, farDrop: 0.15, swell: 0.5 }).near;
+  /* the sea lies 0.3 m under the grass, not 0.14: its swell rose to 24 mm under the field by the runway, and the two flickered far off in the take-off film (review, 15 December 2026) */
+  const sea = createSea(g, { kind: "caribbean", y: -0.3, at: [0, 0], size: 300, far: 3000, farDrop: 0.15, swell: 0.5 }).near;
   Q.tickers.push((t) => sea?.tick?.(t));
   const land = plane(2600, 110, std(T.grass([260, 12], [129, 141, 105])), 0, -0.04, -83, g);
   land.rotation.x = -Math.PI / 2;

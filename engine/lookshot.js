@@ -137,7 +137,9 @@ export function createLookShot({ scene, camera, fov, setFov, read = null, bars =
       if (close && t >= 0.15 && t <= len + 0.8) return y < t * tv && x < t * th;
       if (t < 0.15 || t > len - 0.1) return false;
       if (t <= Math.min(len * 0.6, len - 0.25)) return y < t * tv && x < t * th; return !moving && y < t * tv / 3 && x < t * th / 3; };
-    const bodies = []; scene.traverseVisible((m) => { if (m.userData && m.userData.anim && !keep.has(m)) bodies.push(m); });
+    /* a body marked userData.subject is what a look is about (Air Jamaica's line of crew, "Look along the line of crew": the rule above hid the whole
+       line, and the shot showed empty bags; 15 December 2026), so it is never hidden */
+    const bodies = []; scene.traverseVisible((m) => { if (m.userData && m.userData.anim && !m.userData.subject && !keep.has(m)) bodies.push(m); });
     for (const m of bodies) {
       m.getWorldPosition(_q); const k = m.getWorldScale(_a).y || 1, y0 = _q.y;
       if ([0.5, 1.0, 1.35, 1.6].some((h) => { _q.y = y0 + h * k; return inShot(_q); })) { m.visible = false; m.userData.lsHidden = true; out.push(m); }   /* lsHidden: a game that shows its own people each frame (Helsinki's runners) leaves this one hidden */

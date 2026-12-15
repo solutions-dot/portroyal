@@ -614,3 +614,19 @@ Still open: the Helsinki-style review run opens "The water" on its own after "In
 - Fixed: Fitton and Wylie are real people, now listed as real in the check table; their pages already say their words are imagined.
 - Sounds: the court clock ticks (code-made, `clockTicker` in `engine/audio.js`), and the catch film has block and sail sounds (stand-ins).
 - Still open: the plain-surface count, for the surfaces work.
+
+## Air Jamaica (15 December 2026)
+
+All 655 story moments of the six chapters were photographed and looked at (`story-shots.mjs air-jamaica 1 9 --flicker`), with chapters 1 and 6 shot again after the fixes.
+
+Fixed:
+- "Look along the line": the crew were hidden by the shared close-shot rule and the shot showed bags and scarves alone. Bodies marked `userData.subject` are never hidden, and the crew get the mark before the look's first frame (`engine/lookshot.js`, `games/air-jamaica/src/places.js`).
+- "Look at the four levers": the levers stood still. The four throttles now go forward and back and the speed brake lifts, over the look's three lines (`Q.reveal.levers`, `act: 11`).
+- The 1994 new-colours film: a cap filled the camera; the camera now stands clear of the crowd.
+- Aunt Marcia's box close-up: the flowers were eight-sided balls; they are now five-petal flowers with a yellow centre.
+- Flicker: the clipboard sheet on its board (drawn a hair forward), Mr Grant's belt on his shirt (every belt and buckle in every game is now drawn a hair forward, `engine/joinbody.js`), and the sea's swell under the grass by the runway (the sea lies 0.3 m down).
+
+Checks: held and layout 0 in all eight places; the place audit reports only plain, untextured surfaces (66, the jets' skins and the taxiway), left for the surfaces work.
+
+Still open: the plane's wheels do not roll and the nose wheel does not steer (being added as a shared engine module for every game with a plane); a passenger's head passes close in front of the camera once in chapter 6 (frame 0491).
+

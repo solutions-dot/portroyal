@@ -130,6 +130,15 @@ function syncMat(mat) { const s = FROM.get(mat); if (!s) return;
 function unjoin(m, w) { m && m.traverse && m.traverse((o) => { if (o.userData._jmask !== undefined) { o.layers.mask = o.userData._jmask; delete o.userData._jmask; } });   /* the pieces go back on the camera: a body that is given up on (noJoin) was left with every piece hidden and vanished (29 November 2026) */
   if (!w) return; for (const j of w.meshes) { if (j.parent) j.parent.remove(j); j.skeleton.dispose(); if (FROM.has(j.material)) j.material.dispose(); }   /* free what this joined mesh owns (its bone texture, a baked material); the cached geometry and the pieces' own materials stay */ for (const o of w.pieces) if (o.userData._jmask !== undefined) { o.layers.mask = o.userData._jmask; delete o.userData._jmask; } w.meshes = []; }
 
+/* a belt and its buckle lie a millimetre or two over the shirt or the skirt band, and at a distance the two flickered (Air Jamaica, Mr Grant
+   seated, 15 December 2026: "Belt_joined / base_joined, 1.6 mm"). They are drawn a hair forward (polygonOffset), so the belt always wins. The
+   offset is part of the material's join signature, so belts still join with belts, and a belt that had a material of its own costs no extra draw. */
+const NUDGE = /^(Belt|Buckle)$/, NUDGED = new WeakMap();
+function nudge(o) {
+  if (!NUDGE.test(o.name || '') || !o.material || Array.isArray(o.material) || o.material.polygonOffset) return;
+  let c = NUDGED.get(o.material); if (!c) { c = o.material.clone(); c.polygonOffset = true; c.polygonOffsetFactor = -1; c.polygonOffsetUnits = -2; NUDGED.set(o.material, c); NUDGED.set(c, c); }
+  o.material = c;
+}
 /* draw this body's pieces as few meshes as the materials allow. Returns how many draw calls it saved. */
 export function joinBody(m) {
   if (!ON || !m || m.userData.noJoin) return 0;
@@ -139,6 +148,7 @@ export function joinBody(m) {
   /* the pieces it watches: a piece with shape keys is never joined (the face, the teeth: engine/face.js shows the teeth only while the mouth is open), so
      showing or hiding it changes nothing here; watching it rebuilt the body on every syllable until it gave up (29 November 2026) */
   const pieces = []; m.traverse((o) => { if (o.isSkinnedMesh && !isJoined(o) && !(o.geometry && o.geometry.morphAttributes && Object.keys(o.geometry.morphAttributes).length)) pieces.push(o); });
+  for (const o of pieces) nudge(o);
   const w = { pieces, snap: snapInto(pieces, new Float64Array(pieces.length * SNAP_N)), meshes: [] }; WATCH.set(m, w);
   const groups = new Map(); for (const o of pieces) { if (!o.visible || !o.material || !o.material.visible || !joinable(o)) continue; const k = sig(o); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(o); }
   let saved = 0;

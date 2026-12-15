@@ -280,7 +280,10 @@ function apron() {
   const scarves = new Map(), _t = new THREE.Vector3(), _d = new THREE.Vector3(), _po = new THREE.Vector3(), _q = new THREE.Quaternion();
   Q.posers.push(() => {
     for (const n of [...Q.people.filter((p) => p.id === "marcia"), ...Q.extras.filter((e) => looks.includes(e.look))]) {
-      if (!n.m || !n.m.visible) continue;
+      if (!n.m) continue;
+      n.m.userData.subject = true;   /* the line of crew is what "Look along the line of crew" is about: engine/lookshot.js never hides them (marked before the visible test: a body the look had already hidden never got the mark) */
+      if (n.m.userData.lsHidden) { n.m.visible = true; n.m.userData.lsHidden = false; }   /* the look clears its frame once as it starts, before this poser has run: a crew member it hid then comes back */
+      if (!n.m.visible) continue;
       let sc = scarves.get(n);
       if (!sc) { sc = P.scarf(scarves.size * 1.7); Q.group.add(sc); scarves.set(n, sc); }
       reachTo(n.m, "Left", n.m.localToWorld(_t.set(0.04, 1.02, 0.3)), _po.set(0.45, -1, -0.45).applyQuaternion(n.m.getWorldQuaternion(_q)));   /* the elbow down, back and a little out (engine/grip.js pole) */   /* the wrist in front of her middle, the forearm across the front of her waist as in the 1969 advertisement. At x -0.03 and 0.2 forward the left arm
@@ -423,8 +426,14 @@ function cockpit() {
     const T = Q.dialT >= 0 ? Q.dialT : 0, F = flight(T), wob = Q.dialT >= 0 ? 0 : 1;
     const th = [0, 1, 2, 3].map((e) => Math.max(0, Math.min(1, F.power + 0.015 * Math.sin(clock * 1.3 + e * 2.1) * wob)));
     inst?.set({ t: clock, alt: F.y + 3.8 + wob * 2 * Math.sin(clock * 0.3), kt: F.v * 1.944, fpm: F.vs * 196.85, hdg: 120 + 1.5 * Math.sin(clock * 0.2), roll: F.roll, pitch: F.pitch, thrust: th, gear: Q.dialT >= 0 ? F.gear : 0, gearT: F.gearT });
-    room.userData.setThrottles?.(F.reverse ? 0 : Math.max(0, (F.power - 0.2) / 0.6), F.reverse ? 1 : 0);
+    if (performance.now() - leverAt > 300) room.userData.setThrottles?.(F.reverse ? 0 : Math.max(0, (F.power - 0.2) / 0.6), F.reverse ? 1 : 0);
   });
+  /* "Look at the four levers": the levers do what the words say (rule 13; review, 15 December 2026: they stood still through "Push them forward"). Over the
+     look's three lines the four throttles go forward together and come back, then the red speed brake lever lifts and goes down again. */
+  let leverAt = -1e9;
+  const bell = (k, a, b) => (k <= a || k >= b ? 0 : Math.sin(((k - a) / (b - a)) * Math.PI));
+  Q.reveal = Q.reveal || {};
+  Q.reveal.levers = (k) => { k = Number(k); leverAt = performance.now(); room.userData.setThrottles?.(0.12 + 0.88 * bell(k, 0.3, 0.68), bell(k, 0.7, 0.98)); };
   /* the engines heard from the flight deck: muffled, rising with the reversers */
   Q.jetLevel = (t) => (t < 0 ? 0 : 0.18 + 0.32 * flight(t).power);
   /* the landing is flown into a low late-afternoon sun ahead, through the windscreen: the sky warms and the glare rises as she comes down */
@@ -541,6 +550,15 @@ function newlook() {
 }
 /* 6. Aunt Marcia's front room in Kingston, April 2010, in the evening: tiled floor, painted walls, a louvre window with a grille, a sofa, a low table
    with her old box on it, a television, pictures. A general picture of a Kingston home of the time, made for the game. */
+/* a flower head seen close in the box look (review, 15 December 2026: the heads were eight-sided balls, faceted lumps in front of the box): five smooth
+   petals opening round a yellow centre, one mesh per flower */
+const _petal = new THREE.SphereGeometry(0.02, 14, 10);
+function bloom(c) {
+  const f = new THREE.Group(), pm = solid(c, 0.8);
+  for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2, pt = new THREE.Mesh(_petal, pm); pt.scale.set(1.25, 0.32, 0.7); pt.position.set(Math.cos(a) * 0.02, 0.004, Math.sin(a) * 0.02); pt.rotation.set(0, -a, 0.25); f.add(pt); }
+  const eye = new THREE.Mesh(new THREE.SphereGeometry(0.009, 10, 8), solid(0xf2c230, 0.7)); eye.position.y = 0.008; f.add(eye);
+  return f;
+}
 export const ROOM = { x0: -2.6, x1: 2.6, z0: -2.2, z1: 2.4, h: 2.7, box: [0.35, 0.47, -0.55] };
 function home() {
   const R = ROOM, Q = base("home", [R.x0 + 0.1, R.z0 + 0.1, R.x1 - 0.1, R.z1 - 0.1], [0.4, 1.9, 0.4]); /* clear of Mum by the door (the audit had her on the start) */
@@ -657,7 +675,7 @@ function home() {
   /* on the table, inside its group: a lace doily with a glass vase of flowers, and two magazines */
   cyl(0.15, 0.15, 0.006, solid(0xf4eedc, 0.95), 0.38, 0.453, 0.14, table, 16);
   cyl(0.045, 0.06, 0.16, solid(0x7fb4b8, 0.3), 0.38, 0.536, 0.14, table, 12).userData.rests = true;
-  for (const [dx, dz, h, c] of [[-0.03, 0.0, 0.22, 0xd8322a], [0.03, 0.02, 0.26, 0xf2c230], [0.0, -0.03, 0.2, 0xf4f0e6], [0.04, -0.02, 0.24, 0xe8742b], [-0.04, 0.03, 0.27, 0xd8322a]]) { cyl(0.004, 0.004, h, solid(0x3f7a3a, 0.8), 0.38 + dx, 0.6 + h / 2 - 0.06 + 0.0, 0.14 + dz, table, 5); const f = new THREE.Mesh(new THREE.SphereGeometry(0.033, 8, 6), solid(c, 0.8)); f.position.set(0.38 + dx * 1.6, 0.6 + h - 0.06, 0.14 + dz * 1.6); table.add(f); }
+  for (const [dx, dz, h, c] of [[-0.03, 0.0, 0.22, 0xd8322a], [0.03, 0.02, 0.26, 0xf2c230], [0.0, -0.03, 0.2, 0xf4f0e6], [0.04, -0.02, 0.24, 0xe8742b], [-0.04, 0.03, 0.27, 0xd8322a]]) { cyl(0.004, 0.004, h, solid(0x3f7a3a, 0.8), 0.38 + dx, 0.6 + h / 2 - 0.06 + 0.0, 0.14 + dz, table, 5); const f = bloom(c); f.position.set(0.38 + dx * 1.6, 0.6 + h - 0.06, 0.14 + dz * 1.6); f.rotation.set(0.5 * dz * 20, dx * 30, 0.4 * dx * 20); table.add(f); }
   box(0.3, 0.012, 0.22, solid(0xd8b060, 0.8), -0.38, 0.456, 0.1, table); box(0.28, 0.012, 0.2, solid(0x5a86a8, 0.8), -0.37, 0.468, 0.11, table).rotation.y = 0.2;
   wall(Q, -0.25, -0.78, 0.95, -0.12);
   const tv = grp(g, 2.2, 0, 0.3);

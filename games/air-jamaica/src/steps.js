@@ -91,7 +91,7 @@ LOOKS.panel = {
 };
 LOOKS.levers = {
   place: "cockpit", at: [0.1, 0.8], label: "Look at the levers", title: "The throttles",
-  sound: "click",
+  sound: "click", act: 11,   /* the levers move over all three lines (places.js Q.reveal.levers): forward with the second, the speed brake with the third */
   say: [],
   lines: ["Each lever with a black knob is for one engine.", "Push them forward and the engines push harder.", "The red knob is for the speed brake."],
 };
