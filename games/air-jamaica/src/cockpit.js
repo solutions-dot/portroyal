@@ -6,6 +6,7 @@
    Local axes: the nose is toward -z, the left seat is -x, the floor is y = 0, the windscreen stands at z = -2.4. */
 import * as THREE from "three";
 import { grp, mesh, box, cyl, solid, cv, plane } from "./gfx.js";
+import { kitDress } from "../../../engine/building-tex.js";
 
 const M = {
   panel: solid(0x1c1f20, 0.8),
@@ -442,6 +443,7 @@ export function buildCockpit() {
   box(0.4, 0.06, 0.34, M.seat, -0.9, 0.55, 2.1, g);
   g.userData.parts = { pedestal: [0, 0.5, -1.0] };
   g.userData.noSurface = true; /* painted and trimmed metal, not a wall: the engine's plaster picture made the ceiling speckled (engine/surfaces.js) */
+  kitDress(g, [[M.wall, "vinyl", 0.45, { normal: 0.22 }], [M.ceiling, "perforated", 0.6, { normal: 0.4 }], [M.floor, "vinyl", 0.6, { normal: 0.3 }]]);   /* the flight deck's lining, ceiling and floor mat (engine/building-tex.js) */
   return g;
 }
 export const SEATS = { captain: { x: -0.7, z: PILOT_Z, top: 0.56 }, first: { x: 0.7, z: PILOT_Z, top: 0.56 }, engineer: { x: 0.68, z: 0.55, top: 0.56 } };

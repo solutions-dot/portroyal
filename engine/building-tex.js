@@ -4,7 +4,7 @@
    The pictures are a subset of Port Royal's town atlas (games/port-royal/site/models/tex_town.js), copied by tools/subset_tex.py into
    shared/textures/tex_1700.js. A game lists "tex_1700" in games/<game>/shared-tex.json and tools/build.mjs copies it into its models.
 
-   buildingMat(kind, opts)      a MeshStandardMaterial with that surface: kind is brick | plaster | stone | wood | clay | shingle, or one drawn in code: render | stucco | block | ashlar | rubble | clapboard | carvel | grain | faint | vinyl (a cabin's embossed lining) | perforated (an acoustic ceiling panel) | drape (a curtain's folds) | facade (a far building's face, a window a storey).
+   buildingMat(kind, opts)      a MeshStandardMaterial with that surface: kind is brick | plaster | stone | wood | clay | shingle, or one drawn in code: render | stucco | block | ashlar | rubble | clapboard | carvel | grain | faint | vinyl (a cabin's embossed lining) | perforated (an acoustic ceiling panel) | drape (a curtain's folds) | facade (a far building's face, a window a storey) | skin (an aircraft's or vehicle's painted metal: panel seams and rivets).
                                 opts: { tint (a colour multiplied in), rough, side, repeat: [x, y] for a surface with its own 0..1
                                 coordinates (a room's floor) }. It can be made before the file has loaded:
                                 its pictures appear when they arrive.
@@ -52,7 +52,7 @@ function tex(key, color) {
    colours them truly: render (smooth cement render with trowel marks and faint stains), stucco (a rough sand finish), block (concrete hollow blocks
    in running bond, 20 by 40 cm), ashlar (cut pale limestone), rubble (rough laid stone, deep joints), clapboard (painted lapped boards, 15 cm) and carvel (a ship's flush planking, 22 cm strakes, caulked seams, staggered butts).
    One tile covers 2.4 m by worldUV's default, so blocks and boards come out at their real size. Seamless: nothing crosses the tile's edge. */
-const PROC = new Set(['render', 'stucco', 'block', 'ashlar', 'rubble', 'clapboard', 'carvel', 'grain', 'faint', 'vinyl', 'perforated', 'drape', 'facade']);
+const PROC = new Set(['render', 'stucco', 'block', 'ashlar', 'rubble', 'clapboard', 'carvel', 'grain', 'faint', 'vinyl', 'perforated', 'drape', 'facade', 'skin']);
 const procCache = {};
 function procCanvas(key) {
   if (procCache[key]) return procCache[key];
@@ -166,13 +166,25 @@ function drawProc(kind, N) {
     x.fillStyle = 'rgba(60,54,46,0.30)'; x.fillRect(wx - 3, wy - 6, ww + 6, 6);   /* under the lintel */
     for (let j = wy; j < wy + wh; j++) for (let i = wx | 0; i < (wx + ww) | 0; i++) h[(j | 0) * N + i] -= 1.5;
     bumpK = 1.2;
+  } else if (kind === 'skin') {   /* an aircraft's or a vehicle's painted metal skin: faint panel seams, staggered, with a row of rivets along each,
+       low in contrast so a livery keeps its colour (lay it about 2 m to the tile: panels about half a metre); 15 December 2026, the plain-surface audit */
+    base(240);
+    const cols = 4, rows = 4, pw = N / cols, ph = N / rows;
+    for (let r = 0; r < rows; r++) {
+      const y0 = Math.round(r * ph); x.fillStyle = 'rgba(70,74,80,0.20)'; x.fillRect(0, y0, N, 1); for (let i = 0; i < N; i++) h[y0 * N + i] -= 0.8;
+      for (let i = 3; i < N; i += 6) { x.fillStyle = 'rgba(90,94,100,0.16)'; x.fillRect(i, (y0 + 3) % N, 1.4, 1.4); }
+      const off = (r % 2) * pw / 2;
+      for (let c2 = 0; c2 < cols; c2++) { const xs = Math.round((c2 * pw + off) % N); x.fillStyle = 'rgba(70,74,80,0.18)'; x.fillRect(xs, y0, 1, Math.round(ph)); for (let j = y0; j < y0 + ph; j++) h[(j % N) * N + xs] -= 0.8;
+        for (let j = y0 + 3; j < y0 + ph; j += 6) { x.fillStyle = 'rgba(90,94,100,0.14)'; x.fillRect((xs + 3) % N, j, 1.4, 1.4); } }
+    }
+    speckle(500, 228, 250, 0.002); bumpK = 1.0;
   }
   return { canvas: c, height: h, bump: bumpK };
 }
 function procTex(key, color) {
   const t = new THREE.CanvasTexture(procCanvas(key)); t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = color ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 4; return t;
 }
-const ROUGH = { facade: 0.92, vinyl: 0.7, perforated: 0.85, drape: 1, faint: 0.9, grain: 0.75, render: 0.95, stucco: 1, block: 0.95, ashlar: 0.9, rubble: 0.95, clapboard: 0.85, carvel: 0.8, brick: 0.95, plaster: 1, stone: 0.92, wood: 0.9, clay: 0.9, shingle: 0.95 };
+const ROUGH = { skin: 0.4, facade: 0.92, vinyl: 0.7, perforated: 0.85, drape: 1, faint: 0.9, grain: 0.75, render: 0.95, stucco: 1, block: 0.95, ashlar: 0.9, rubble: 0.95, clapboard: 0.85, carvel: 0.8, brick: 0.95, plaster: 1, stone: 0.92, wood: 0.9, clay: 0.9, shingle: 0.95 };
 /* procMaps(kind): one of the pictures drawn in code and its normal map, made once and shared by every material that asks (so meshes that use them still
    merge in engine/batch.js); procMean(kind): its mean colour, in linear, to tint by so a surface keeps the game's own colour on average */
 const _pm = {}, _pmean = {};
@@ -184,14 +196,41 @@ export function procMean(kind) {
   return (_pmean[kind] = t.map((v) => v / (d.length / 4)));
 }
 /* kitMat(kind, colour, opts): a material in one of the drawn surfaces that keeps `colour` on average (its picture's mean is divided out), made once per
-   kind, colour and options so every mesh that asks shares it and still merges (engine/batch.js). opts: { rough, normal (normal-map strength), basic } */
+   kind, colour and options so every mesh that asks shares it and still merges (engine/batch.js). opts: { rough, normal (normal-map strength), side, metal (metalness) } */
 const _kit = new Map();
-export function kitMat(kind, colour, { rough = ROUGH[kind] ?? 0.9, normal = 0.5, side = THREE.FrontSide } = {}) {
-  const key = [kind, colour, rough, normal, side].join('|'); if (_kit.has(key)) return _kit.get(key);
+export function kitMat(kind, colour, { rough = ROUGH[kind] ?? 0.9, normal = 0.5, side = THREE.FrontSide, metal = 0 } = {}) {
+  const key = [kind, colour, rough, normal, side, metal].join('|'); if (_kit.has(key)) return _kit.get(key);
   const { map, normalMap } = procMaps(kind), c = new THREE.Color(colour);
-  const m = new THREE.MeshStandardMaterial({ color: c, roughness: rough, side });
+  const m = new THREE.MeshStandardMaterial({ color: c, roughness: rough, metalness: metal, side });
   if (map) { const mean = procMean(kind); m.map = map; m.normalMap = normalMap; m.normalScale = new THREE.Vector2(normal, normal); m.color.setRGB(c.r / mean[0], c.g / mean[1], c.b / mean[2]); }
   _kit.set(key, m); return m;
+}
+/* skinRoot(root, { kind, tile, minLight }): gives every plain, light, solid part under root (an aircraft's or a vehicle's painted panels) the shared
+   `skin` surface in its own colour, laid `tile` metres to the picture; glass, tyres, lights and anything already textured keep theirs. One shared
+   material per colour, so the parts still merge (15 December 2026, the plain-surface audit: Air Jamaica's wings, tails and engine pods) */
+export function skinRoot(root, { kind = 'skin', tile = 2, minLight = 0.35, normal = 0.3 } = {}) {
+  if (typeof document === 'undefined' || !root) return 0; let n = 0; const uv = new Map();
+  root.traverse((o) => {
+    const m = o.material; if (!o.isMesh || o.isSkinnedMesh || Array.isArray(m) || !m || m.map || !m.color || (m.transparent && m.opacity < 0.95) || o.userData.noSurface) return;
+    if (m.emissive && m.emissive.r + m.emissive.g + m.emissive.b > 0.05) return;
+    const hsl = {}; m.color.getHSL(hsl); if (hsl.l < minLight) return;
+    if (!uv.has(o.geometry)) uv.set(o.geometry, worldUV(o.geometry, tile));
+    o.geometry = uv.get(o.geometry); o.material = kitMat(kind, m.color.getHex(), { rough: m.roughness ?? 0.4, metal: m.metalness || 0, normal, side: m.side }); n++;
+  });
+  return n;
+}
+/* kitDress(root, list): list of [material, kind, tile, opts]; every plain mesh under root wearing that material takes the kit surface `kind` in the
+   material's own colour, laid `tile` metres to the picture (an interior's lining, a ceiling, a curtain) */
+export function kitDress(root, list) {
+  if (typeof document === 'undefined' || !root) return 0; let n = 0; const uv = new Map();
+  root.traverse((o) => {
+    if (!o.isMesh || Array.isArray(o.material) || o.material.map) return;
+    const d = list.find(([b]) => b === o.material); if (!d) return;
+    const [b, kind, tile = 2, opts = {}] = d, k = o.geometry.uuid + '|' + tile;
+    if (!uv.has(k)) uv.set(k, worldUV(o.geometry, tile));
+    o.geometry = uv.get(k); o.material = kitMat(kind, b.color.getHex(), { rough: b.roughness ?? 0.9, side: b.side, ...opts }); n++;
+  });
+  return n;
 }
 export const grainMaps = () => procMaps('grain');   /* the wood grain, for builders that make their own materials (engine/door.js) */
 export function buildingMat(kind, { tint = 0xffffff, rough = ROUGH[kind] ?? 0.95, side = THREE.FrontSide, repeat = null } = {}) {

@@ -10,6 +10,7 @@
    z 30 down to the plane, the runway at z -83, the sea beyond it. */
 import * as THREE from "three";
 import { hillRange } from "../../../engine/hills.js";
+import { groundTex } from "../../../engine/ground.js";
 import { makeRidges } from "../../../engine/ridges.js";
 import { terminalDoors } from "./terminal-doors.js";
 import { createSea } from "../../../engine/sea.js";
@@ -167,7 +168,7 @@ export function airport(Q, { deck = false, later = false } = {}) {
   /* the runway: black asphalt (Wikipedia gives the surface as asphalt), 1,800 m long here, with white centre dashes, piano keys at each end, edge lights */
   /* every runway surface is a flat sheet on the ground (no sides): a long thin box's edges broke into dashes along the horizon in the picture's post pass */
   const flat2 = (w, d, mat, x, y, z) => { const m = plane(w, d, mat, x, y, z, g); m.rotation.x = -Math.PI / 2; return m; };
-  flat2(1800, 42, solid(0x2b2d2e, 0.95), 0, 0.006, -83);
+  flat2(1800, 42, new THREE.MeshStandardMaterial({ map: groundTex("asphalt", [450, 10], [43, 45, 46]), roughness: 0.95 }), 0, 0.006, -83);   /* the shared asphalt (engine/ground.js), 4 m to the picture */
   const paintW = solid(0xeceae0, 0.85); paintW.userData.plain = 'painted runway marking: flat white paint on the tarmac';
   for (let x = -860; x < 860; x += 22) flat2(8, 0.25, paintW, x, 0.012, -83);
   for (const x of [-840, 840]) for (let z = -100; z < -66; z += 2.2) flat2(15, 0.8, paintW, x, 0.012, z);
@@ -194,7 +195,7 @@ export function airport(Q, { deck = false, later = false } = {}) {
     for (const z of [-92.5, -73.5]) flat2(45, 6, white, sx * 560, 0.012, z); /* aiming points */
   }
   /* the taxiway from the apron out to the runway: concrete, a yellow centre line, blue edge lights, the way the DC-8 goes in the first flight */
-  const twy = solid(0x8f908a, 0.95), yellow = solid(0xd8b43a, 0.8), blueLamp = new THREE.MeshBasicMaterial({ color: 0x3a6aff });
+  const twy = new THREE.MeshStandardMaterial({ map: groundTex("asphalt", [6, 9], [143, 144, 138]), roughness: 0.95 }),   /* concrete: the shared asphalt picture, pale */ yellow = solid(0xd8b43a, 0.8), blueLamp = new THREE.MeshBasicMaterial({ color: 0x3a6aff });
   blueLamp.userData.glow = true;
   box(23, 0.03, 36, twy, -46, 0.006, -44, g);
   for (let z = -60; z <= -26; z += 3) box(0.18, 0.012, 1.8, yellow, -46, 0.024, z, g);

@@ -5,6 +5,7 @@
    white fin with a yellow and orange sweep and an orange roundel with a white bird (owner's reference photographs: ref-1969-crew-and-dc8,
    ref-gallery2, ref-dc9-6Y-JGB, ref-727-6Y-JMO). Sizes are the published ones for each type. No registration is drawn, so no number is claimed.
    Local axes: the nose points along +x, the left (port) side is -z, the wheels stand on y = 0. The passenger door is forward on the port side. */
+import { skinRoot } from "../../../engine/building-tex.js";
 import * as THREE from "three";
 import { grp, mesh, box, cyl, solid, cv } from "./gfx.js";
 import { finishSurfaces } from "../../../engine/surfaces.js";
@@ -648,6 +649,7 @@ function jetFromModel(S, opts, MODEL) {
     }
     g.userData.hole = { x0: md.x - md.w / 2, x1: md.x + md.w / 2, side: md.side };
   }
+  skinRoot(g);   /* the painted skin: panel seams and rivets on every plain light part (engine/building-tex.js) */
   finishSurfaces(g);   /* wings, tail and engine pods get the engine's faint painted finish (engine/surfaces.js, the vehicle tier only) */
   g.userData.noSurface = true;
   g.traverse((o) => { o.userData.noBatch = true; });
@@ -913,6 +915,7 @@ export function makeJet(S, opts = {}) {
   }
   { const ws = []; g.traverse((o) => { if (o.userData.wheels) ws.push(...o.userData.wheels); });
     gear(g, { nose: ng, wheels: ws.map((w) => ({ objs: [w.g], r: w.r })) }); }   /* the wheels roll and the nose gear steers (engine/aircraft.js) */
+  skinRoot(g);   /* the painted skin: panel seams and rivets on every plain light part (engine/building-tex.js) */
   finishSurfaces(g);   /* wings, tail and engine pods get the engine's faint painted finish (engine/surfaces.js, the vehicle tier only) */
   g.userData.noSurface = true;
   g.traverse((o) => { o.userData.noBatch = true; });
