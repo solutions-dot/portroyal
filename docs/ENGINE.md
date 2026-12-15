@@ -860,6 +860,10 @@ The owner asked for houses that "wow" up close "without sacrificing performance"
 
 `makeBale({ w, h, d, seed, colour, bands, rope })` is a pressed bale of cloth or cotton standing on y = 0, `w` along x: a block wrapped in coarse sacking, its sides bulging a little between the rope bands and drawn in under them, its edges rounded. All bales share one weave texture and one rope material, so a hold full of them is cheap to draw. The rope bands are marked `userData.rests`, so the overlap audit compares them only with their own bale's skin. Pirates of Negril (the hold, the quay) uses it. Port Royal, Windrush and Sound System still build bales as a box with two rope strips; move them over when you touch them (rule 10).
 
+## engine/laid-kit.js: clothes and gear laid out for a close look (15 December 2026)
+
+`foldedJacket({ colour, seed })`, `foldedTrousers({ colour, seed })`, `kerchief({ colour, seed })`, `machete({ seed })` and `pistol({ seed })` each return a group standing on y = 0, built to be looked at close up (a look's close shot), not as slabs: folded cloth with soft edges, pressed fold lines and an uneven top, the same coarse weave as `engine/bale.js` (`weaveTex`), sleeves, collar and brass buttons on a coat, a waistband on breeches; a steel blade with a swelled edge and a riveted wooden grip; a flintlock with lock, barrel bands and a walnut stock. Every part laid on another part of its own piece is marked `userData.rests` and sits on the fold's top (about 1.1 times its height, where the cloth lies unevenly), so the overlap audit stays at 0. Mark a whole piece `rests` when you lay it on another piece (`lay(..., rests = true)` in Pirates of Negril's kit). Pirates of Negril's clothes kit is the first user.
+
 ## engine/sack.js, engine/flame.js; the two new checks in auditPlace (23 November 2026)
 
 - `makeSack({ material, h, r, seed })`: one cloth sack, slumped, folded, tied at the neck. Every game's `sack()` uses it; Port Royal's `sackAt` lays it standing or lying. They were balls (Port Royal) or a cylinder with a cap.

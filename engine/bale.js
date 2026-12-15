@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 
 let weave = null;
-function weaveTex() {
+export function weaveTex() {   /* also used by engine/laid-kit.js for folded cloth */
   if (weave || typeof document === 'undefined') return weave;
   const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
   x.fillStyle = '#d8ccb0'; x.fillRect(0, 0, 128, 128);

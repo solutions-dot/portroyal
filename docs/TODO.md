@@ -256,7 +256,7 @@ The audit and what changed: `docs/reviews/people-20261121.md`. Left to do, in or
 - [ ] Sangster burial: owner to decide the bearers' tunics (Gleaner text says scarlet, the photo looks light, perhaps khaki).
 - [ ] Sangster funeral: replace the hand cart with a real gun carriage.
 - [x] Sangster: a seated typing clip for Miss Gayle's close-up: Mixamo "Typing", uploaded by the owner on 12 December 2026, in the library as `SitType` (`docs/games/sangster.md`, "The typewriter").
-- [ ] Sound MISSING (Pirates of Negril review, 15 December 2026): a pit saw drawn through a log ("hand saw wood CC0", "ripsaw CC0") for the quay's saw pit, and canvas and rigging ("sail flapping CC0", "rope pulley CC0") for the deck. Both scenes are silent but for their beds (`docs/games/pirates-negril/sounds.md`, "Missing sounds").
+- [x] Sound MISSING (Pirates of Negril review, 15 December 2026): done the same day. The deck plays the kit's new `sail_flap` and `rig_block`, and the yard a slow `saw` (a hand saw as a stand-in for a pit saw). Still to do: a real ripsaw recording, and sawyers at the pit so the saw can be placed there (`docs/games/pirates-negril/sounds.md`).
 - [ ] Sound MISSING: children at play (`docs/games/sangster/sounds.md`). The Last Post was found and added to the kit on 10 December 2026.
 - [ ] Run `tools/review/full-check.mjs` on every borrowed body in its Sangster clothes and clips (rule 15).
 

@@ -590,7 +590,7 @@ Fixed:
 
 Seen and fine: the talks, the chapter titles, the Mary taken at Dry Harbour, the clothes kit look, the white pendant, the court and the record, the end screen with its pictures.
 
-Still open: the clothes kit look's jackets and the machete are simple slabs; the verdict film's pan to the dock passes an empty bench for a moment; the pit saw and the sails have no sound (MISSING in the kit, `docs/TODO.md`).
+Fixed after the review (15 December 2026): the clothes kit is laid out from the shared `engine/laid-kit.js` (folded coats with sleeves, collar and buttons, folded breeches, a kerchief, a cutlass-like machete with a riveted grip, a pistol); the verdict film cuts from the Governor to the dock (its director now uses the shared `engine/shotpath.js`, so `cut: true` works); the Navy two-decker rides at her moorings with `sea.moor`; the deck has sail and block sounds, and the yard a slow saw (a stand-in). Still open: nobody works at the saw pit, so the saw is not placed there.
 
 ## Bog Walk 1904 (full review, 15 December 2026)
 

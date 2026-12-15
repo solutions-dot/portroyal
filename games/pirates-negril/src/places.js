@@ -6,6 +6,7 @@
    Story people: person(). Background people: crowd(), each a body made for 1720 (tools/pirates-negril/people). */
 import { pull, strokeLean } from '../../../engine/oarhands.js';
 import { makeBale } from '../../../engine/bale.js';
+import { foldedJacket, foldedTrousers, kerchief, machete, pistol } from '../../../engine/laid-kit.js';
 import * as THREE from "three";
 import { vessel } from "../../../engine/vessel.js";   /* small open things with a real opening */
 import { writtenPage } from "../../../engine/page.js";
@@ -245,6 +246,14 @@ function deck({ night = false } = {}) {
     creakT = 5 + Math.random() * 9;
     Math.random() < 0.6 || night ? shipCreak() : gullCry();
   });
+  /* the canvas and the rigging overhead: the mainsail fills and slats now and then, a block creaks as a sheet or halyard works (the kit's sail_flap and rig_block, 15 December 2026; sounds.md had them MISSING). Quieter at night. */
+  let rigT = 3;
+  Q.tickers.push((t, dt) => {
+    if ((rigT -= dt) > 0 || !sounds()) return;
+    rigT = 6 + Math.random() * 8;
+    if (Math.random() < 0.6) sfx("sail_flap", { vol: night ? 0.45 : 0.6, pan: (Math.random() - 0.5) * 0.6, far: 0.15 });
+    else sfx("rig_block", { vol: night ? 0.4 : 0.55, pan: (Math.random() - 0.5) * 0.8, far: 0.2 });
+  });
 
   /* ---- her one mast and its gaff mainsail, shrouds, stays and head sails ---- */
   const MAIN = -2.4;
@@ -400,21 +409,17 @@ function deck({ night = false } = {}) {
      tied about their heads ... a machete and pistol": three short jackets, long trousers, red handkerchiefs, a machete and a pistol). Seen close at step 31. */
   const kit = grp();
   const cloth = (c) => solid(c, 1, 0, { side: THREE.DoubleSide });
-  for (const [x, z, c, ry] of [[-0.3, -0.35, 0x3a4a6a, 0.3], [0.2, -0.3, 0x6a4a34, -0.2], [0.3, 0.15, 0x4a5a44, 0.5]]) {
-    const j = grp();
-    box(0.42, 0.05, 0.32, cloth(c), 0, 0.025, 0, j);
-    box(0.16, 0.05, 0.28, cloth(c), 0.28, 0.025, 0, j).rotation.y = 0.2;
-    box(0.16, 0.05, 0.28, cloth(c), -0.28, 0.025, 0, j).rotation.y = -0.2;
-    j.position.set(x, 0, z);
-    j.rotation.y = ry;
-    kit.add(j);
-  }
-  for (const [x, z, ry] of [[-0.1, 0.05, 0.1], [0.05, -0.55, -0.2]]) box(0.2, 0.04, 0.55, cloth(0xd8cdb0), x, 0.02, z, kit).rotation.y = ry;
-  for (const [x, z] of [[-0.45, 0.2], [-0.4, 0.45], [0.4, 0.5]]) box(0.22, 0.015, 0.22, cloth(0xb02a2a), x, 0.01, z, kit);
-  box(0.05, 0.02, 0.62, solid(0x9aa0a8, 0.4, 0.7), -0.2, 0.05, -0.1, kit).rotation.y = 0.3;   /* the machete's blade */
-  box(0.05, 0.03, 0.18, WOODDARK, -0.32, 0.05, 0.22, kit).rotation.y = 0.3;
-  box(0.05, 0.05, 0.3, WOODDARK, 0.15, 0.06, 0.4, kit).rotation.y = -0.4;   /* the pistol's stock and barrel */
-  box(0.03, 0.03, 0.22, solid(0x2b2d31, 0.5, 0.4), 0.2, 0.08, 0.28, kit).rotation.y = -0.4;
+  /* engine/laid-kit.js: folded cloth with creases and a weave, a curved machete with a riveted grip, a flintlock pistol (review, 15 December 2026:
+     they were plain boxes). Three jackets, two pairs of trousers, three red kerchiefs, laid so that none lies on another. */
+  const lay = (o, x, z, ry, y = 0, rests = false) => { o.position.set(x, y, z); o.rotation.y = ry; if (rests) o.traverse((m) => m.isMesh && (m.userData.rests = true)); kit.add(o); return o; };   /* the grating is about 1 m square inside its coaming */
+  lay(foldedJacket({ colour: 0x3a4a6a, seed: 1 }), -0.27, -0.3, 0.15);
+  lay(foldedJacket({ colour: 0x6a4a34, seed: 2 }), 0.22, -0.3, -0.1);
+  lay(foldedJacket({ colour: 0x4a5a44, seed: 3 }), 0.26, 0.24, 0.35);
+  lay(foldedTrousers({ colour: 0xd8cdb0, seed: 4 }), -0.12, 0.2, 0.05);
+  lay(foldedTrousers({ colour: 0xcfc2a2, seed: 5 }), -0.11, 0.19, -0.08, 0.046, true);   /* a second pair on the first */
+  lay(kerchief({ colour: 0xb02a2a, seed: 6 }), -0.34, 0.4, 0.25).scale.setScalar(0.7);   /* one red kerchief folded to a triangle */   /* three red handkerchiefs in a pile */
+  lay(machete({ seed: 1 }), -0.38, 0.0, 0.06);
+  lay(pistol({ seed: 1 }), 0.27, 0.2, -0.7, 0.05, true);   /* the pistol on the green coat */
   kit.position.set(0, 0.43, -0.1);
   kit.visible = false;
   Q.group.add(kit);
@@ -732,7 +737,11 @@ function quay() {
   const ab = far(S.twoDecker());
   ab.position.set(-92, SEA + 6.2, -150);
   ab.rotation.y = 1.15;
+  /* she rides at her moorings like every other vessel in the harbour, as in Shark Papers (owner, 15 December 2026: "is this boat modelled like the others ... up and down in water"); she was placed once and stood still */
+  batchStatic(ab, { lines: true });
+  ab.userData.noBatch = true;
   Q.group.add(ab);
+  { const { B, L } = ab.userData.F; Q.tickers.push(() => sea.moor(ab, B, L, 6.2)); }
   /* she makes a signal when you look at her: a hoist of flags runs up (plain colours; no real signal is copied) */
   /* the flags hang on a halyard from the starboard arm of her main topgallant yard (the yard's place as twoDecker builds it) */
   const hoist = dyn(grp()),
@@ -864,8 +873,9 @@ function quay() {
     if ((workT -= dt) > 0 || !sounds()) return;
     workT = 4 + Math.random() * 7;
     const r = Math.random();
-    if (r < 0.5) hammer();
-    else if (r < 0.85) { for (let i = 0; i < 3; i++) sfx("chop", { vol: 0.8, pan: -0.5, delay: i * 0.5 }); }
+    if (r < 0.4) hammer();
+    else if (r < 0.65) { for (let i = 0; i < 3; i++) sfx("chop", { vol: 0.8, pan: -0.5, delay: i * 0.5 }); }
+    else if (r < 0.87) sfx("saw", { vol: 0.75, pan: -0.25, far: 0.35, rate: 0.62 });   /* a long saw drawn slow somewhere in the yard (the kit's hand saw played slower for a pit saw: a stand-in). Not placed at the saw pit, where nobody works yet */
     else sfx("tool", { vol: 0.8, pan: 0.3 });
   });
   /* ---- the dockyard behind the quay ---- */

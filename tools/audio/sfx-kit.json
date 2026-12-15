@@ -295,7 +295,9 @@
     "g39": {
       "archive": "GOLD_TAPE_39_Miscellaneous",
       "files": [
-        "G39-14-Rubber%20Plunger.mp3"
+        "G39-14-Rubber%20Plunger.mp3",
+        "G39-17-Flashbulb.mp3",
+        "G39-19-Parachute%20Swish%20Snap.mp3"
       ],
       "by": "USC Cinema and Sunset Editorial Collection, \"Gold Tape\" sound effects"
     },
@@ -481,6 +483,19 @@
       "archive": "GOLD_TAPE_52_Wagons",
       "files": [
         "G52-04-Wagon%20Wheels.mp3"
+      ],
+      "by": "USC Cinema and Sunset Editorial Collection, \"Gold Tape\" sound effects"
+    },
+    "actions": {
+      "page": "action-sounds",
+      "file": "actions.7z",
+      "dir": "Actions/",
+      "by": "pauliuw"
+    },
+    "g27": {
+      "archive": "GOLD_TAPE_27_Creaks",
+      "files": [
+        "G27-04-Wood%20Pulley%20Creak.mp3"
       ],
       "by": "USC Cinema and Sunset Editorial Collection, \"Gold Tape\" sound effects"
     }
@@ -2387,6 +2402,56 @@
           "ss": 4.0,
           "t": 2.6,
           "fo": 0.5
+        }
+      ]
+    },
+    "saw": {
+      "vol": 0.5,
+      "v": [
+        {
+          "p": "actions",
+          "f": "Saw%201.wav",
+          "ss": 0.2,
+          "t": 2.6,
+          "fo": 0.2
+        }
+      ]
+    },
+    "sail_flap": {
+      "vol": 0.55,
+      "v": [
+        {
+          "p": "g39",
+          "f": "G39-19-Parachute%20Swish%20Snap.mp3",
+          "ss": 4.8,
+          "t": 0.9,
+          "fo": 0.15
+        },
+        {
+          "p": "g39",
+          "f": "G39-19-Parachute%20Swish%20Snap.mp3",
+          "ss": 9.0,
+          "t": 0.9,
+          "fo": 0.15
+        }
+      ]
+    },
+    "rig_block": {
+      "vol": 0.5,
+      "v": [
+        {
+          "p": "g27",
+          "f": "G27-04-Wood%20Pulley%20Creak.mp3",
+          "ss": 0.0,
+          "t": 1.1,
+          "fo": 0.15
+        },
+        {
+          "p": "g27",
+          "f": "G27-04-Wood%20Pulley%20Creak.mp3",
+          "ss": 10.0,
+          "t": 1.1,
+          "fo": 0.15
         }
       ]
     }
