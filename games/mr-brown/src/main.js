@@ -1,4 +1,7 @@
+import { screenBusy } from '../../../engine/story-next.js';
+import { handsOn } from '../../../engine/grip.js';
 import { dressChild } from '../../../engine/child-looks.js';
+import { sceneWarning } from '../../../engine/scene-warning.js';   /* every film starts through the shared scene card (off: it plays at once) */
 import { autoLook } from "../../../engine/auto-look.js";
 import '../../../engine/textfit.js';   // first: every sign's words fit their board (engine/textfit.js)
 import { releaseOnBlur, useInteractionKey } from '../../../engine/input.js';
@@ -9,7 +12,7 @@ import { hudTidy } from '../../../engine/hud.js';
    STILL TO DO (docs/games/mr-brown.md, "Build status"): the Bell as a film with a score, voices, the audits (CLAUDE.md rule 8), chapters 2 to 6. */
 import * as THREE from 'three';
 import { mixers, loadClips, animate, groundFeet, strideOf, topSpeed } from '../../../engine/anim.js';
-import { soundPref, setSound, audioInit, stepSound, uiSound, mixBeds, chirp, dogFar, carFar, hornFar, AU } from '../../../engine/audio.js';
+import { soundPref, setSound, audioInit, stepSound, uiSound, mixBeds, bedLoop, chirp, dogFar, carFar, hornFar, AU } from '../../../engine/audio.js';
 import { runQuiz, sortItems } from '../../../engine/quiz.js';
 import { model, queued, onLoadFail } from '../../../engine/loader.js';
 import { holdCars, releaseCars } from '../../../engine/carmodels.js';
@@ -21,7 +24,8 @@ import { createLookShot } from '../../../engine/lookshot.js';
 import { cineBars } from '../../../engine/cinebars.js';
 import { lookSound } from '../../../engine/look-sounds.js';
 import { sfx } from '../../../engine/sfx.js';
-import { addExit } from '../../../engine/exit.js';
+import { addRecap } from '../../../engine/recap.js';
+import { addExit, freshStart } from '../../../engine/exit.js';
 import { tunePixels } from '../../../engine/perf.js';
 import { makeSky } from '../../../engine/sky.js';
 import { renderFramed } from '../../../engine/cine.js';
@@ -32,13 +36,15 @@ import { hillRange } from '../../../engine/hills.js';
 import { snapMeshes, auditPlace, auditCloth, auditWalk } from '../../../engine/audit.js';
 import { faceCheck } from '../../../engine/faces.js';
 import { flowTest } from '../../../engine/story.js';
+import { flickerProbe } from '../../../engine/flicker.js';
+import { standSpot } from '../../../engine/placement.js';
 import { skinProbe } from '../../../engine/skinprobe.js';
 import { $, SV, dialogue, card, journal, chapters, closeAll, toast, showCount, newPage, goalSetup, setGoal, showHint, startHint, hintTick, createMarks, openPanel } from './ui.js';
 import { buildYard } from './yard.js';
 import { buildLane } from './lane.js';
 import { buildParade } from './parade.js';
 import { setCrowModel, flagWave } from './yard.js';
-import { setPropModels } from './props.js';
+import { setPropModels } from '../../../engine/prop-models.js';
 import { clone as cloneBody } from 'three/addons/utils/SkeletonUtils.js';
 import { CAST, TALKS, TALKS4, TALKS5, TALKS6, WHY, FLAVOUR, STEPS, NAMES, LOOKS, JOURNAL, CLAIMS, CHAPTERS } from './content.js';
 holdCars(true);   /* the real cars wait until Start is ready (they are 3.3 MB; the places below are built first and show the code-made cars meanwhile) */
@@ -54,9 +60,9 @@ onLoadFail((name) => { $('loadnote').textContent = 'Could not load ' + name + '.
 const SAVE = 'mr-brown-save';
 const S = { journal: [], seen: 0 };
 try { const d = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (d && Array.isArray(d.journal)) S.journal = d.journal.filter((id) => JOURNAL.some((p) => p.id === id)); } catch (e) { /* no storage: play on */ }
-let saved = null; try { const d = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (d && d.prog && Number.isFinite(d.prog.stage)) saved = d.prog; } catch (e) { /* no storage: play on */ }   /* where the story was left (3 December 2026: the chapter and the step in it, so Start becomes Continue) */
+let saved = null; try { const d = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (d && d.prog && Number.isFinite(d.prog.stage) && !freshStart(d)) saved = d.prog; }   /* freshStart: left from the end screen, so the story starts again; the journal and the chapters stay (engine/exit.js) */  catch (e) { /* no storage: play on */ }   /* where the story was left (3 December 2026: the chapter and the step in it, so Start becomes Continue) */
 let progress = () => null;   /* set once the story exists */
-const save = () => { try { localStorage.setItem(SAVE, JSON.stringify({ journal: S.journal, prog: progress() })); } catch (e) { /* ignore */ } };
+const save = () => { try { localStorage.setItem(SAVE, JSON.stringify({ journal: S.journal, prog: progress(), best: bestNow() })); } catch (e) { /* ignore */ } };
 function unlock(id) { if (!id || S.journal.includes(id)) return; S.journal.push(id); S.seen++; showCount(S.seen); newPage(id); save(); }
 
 /* ---------- renderer, camera, light: a bright, hot noon ---------- */
@@ -216,7 +222,7 @@ function setStage(n) {
   if (n === 14) { unlock('passing'); chapterEnd(); }
   if (n === 23) setTimeout(rippleFilm, 600);
   if (n === 22) { unlock('chain'); chapterEnd2(); }
-  if (n === 31) setTimeout(surgeThenTale, 500);
+  if (n === 31) setTimeout(() => sceneWarning(card, { what: [], scary: false, watch: surgeThenTale }), 500);
   if (n === 36) { unlock('parade'); chapterEnd3(); }
   if (n === 41) setTimeout(runSort, 600);
   if (n === 43) setTimeout(duskLook, 600);
@@ -233,7 +239,7 @@ const homeEye = () => ({ pos: new THREE.Vector3(state.x, 1.6, state.z), quat: ne
 /* look sounds this game adds on the kit (names not in engine/look-sounds.js) */
 const OWN = {
   riff: () => { sfx('radio_static', { vol: 0.5 }); riff(); },   /* a shop radio crackles, the game's own original riff walks in */
-  schoolbell: () => { [0, 0.5, 1.0].forEach((d) => sfx('bell_small', { delay: d })); },   /* a school hand bell; the far rumble after it is still missing */
+  schoolbell: () => { [0, 0.5, 1.0].forEach((d) => sfx('bell_small', { delay: d })); sfx('thunder', { delay: 2.2, far: 0.9, vol: 0.3 }); },   /* a school hand bell, then far off something low and heavy rumbling (the kit's far thunder, a stand-in) */
   doorsopen: () => { for (let i = 0; i < 8; i++) sfx('door_open', { pan: i % 2 ? 0.45 : -0.45, vol: 0.9 - i * 0.05, delay: 1.6 + i * 0.75 }); [2.4, 2.62].forEach((d) => sfx('bike_bell', { pan: 0.3, delay: d })); },   /* doors swing open down the lane, and a bicycle bell */
   surge: () => { for (let i = 0; i < 5; i++) sfx('step_dirt', { delay: i * 0.5, pan: 0.2, vol: 0.8 }); sfx('crowd', { delay: 0.6, vol: 0.7 }); },   /* a crowd turns and runs: feet and a shout */
 };
@@ -241,7 +247,7 @@ const LS = createLookShot({ scene,
   camera, fov: () => camera.fov, setFov: (f) => { camera.fov = f; camera.updateProjectionMatrix(); },
   bars: (on) => { cineBars(on); if (!on) { $('sub').textContent = ''; $('sub').classList.add('dim'); } },
   say: (t) => { $('sub').textContent = t || ''; $('sub').classList.toggle('dim', !t); },
-  speak: SV.look.speak, voiceBusy: SV.look.voiceBusy, freeze: (on) => { busy = on; if (on) keys.clear(); },
+  ...SV.look, freeze: (on) => { busy = on; if (on) keys.clear(); },
   sound: (n) => (OWN[n] ? OWN[n]() : lookSound(n)), quick: () => AUTO, reduced: false, home: homeEye,
   level: (face) => { state.pitch = 0; if (face && Number.isFinite(face.yaw)) state.yaw = face.yaw; },
 });
@@ -250,8 +256,16 @@ const REVEAL = { crow: Y.reveal.crow, bell: Y.reveal.bell, shoe: PAR.reveal.shoe
 async function lookAt(id) {
   const L = LOOKS[id]; $('act').hidden = true;
   const cast = (L.cast || []).filter((c) => P[c.who] && P[c.who].place === place).map((c) => ({ body: P[c.who].m, clip: c.clip, line: c.line }));   /* who does the thing (a person in the shot) */
+  if (id === 'paper') holdPaper(true);
   await LS.play({ view: L.view, bed: L.bed, reveal: (k) => REVEAL[id](k), sound: L.sound, act: L.act, line: L.line, lines: SV.lookLines(L), cast });
-  await LS.back(); unlock(L.page || 'crows'); STORY.done(id); save();
+  await LS.back(); if (id === 'paper') holdPaper(false); unlock(L.page || 'crows'); STORY.done(id); save();
+}
+/* "Tiny holds out the morning paper" (owner, 14 December 2026: the paper floated in the air beside him): for the look Tiny steps behind his crate,
+   facing you, and both his hands close on the sides of the sheet as it lifts off the stack (engine/grip.js handsOn, after his clip each frame). */
+function holdPaper(on) {
+  const p = P.tiny; if (!p) return;
+  if (on) { p.home = [p.x, p.z, p.m.rotation.y]; p.x = -0.6; p.z = 4.94; p.m.position.x = p.x; p.m.position.z = p.z; p.m.rotation.y = Math.PI; p.pose = true; p.reach = () => handsOn(p.m, Y.paperSheet, 1); }   /* he holds it from the moment he lifts it off the stack */
+  else { if (p.home) { [p.x, p.z] = p.home; p.m.position.x = p.x; p.m.position.z = p.z; p.m.rotation.y = p.home[2]; } p.pose = false; p.reach = null; }
 }
 /* the things you look at by pressing the look button: where you must stand, and in which place */
 const ACTS = { crow: { place: 'yard', at: [5.5, 9.2], r: 3.4 }, shoe: { place: 'parade', at: [21.6, 1.5], r: 3.4 }, tracks: { place: 'parade', at: [10, 1.6], r: 3.4 }, paper: { place: 'yard', at: [-0.6, 3.4], r: 3.2 }, radio: { place: 'lane', at: [-0.4, -0.2], r: 3.4 }, washing: { place: 'lane', at: [-10.2, 0], r: 3.2 } };
@@ -292,6 +306,22 @@ function makeCrowd(byBase) {
   const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.012, 18), felt); hat.add(brim);
   const band = new THREE.Mesh(new THREE.CylinderGeometry(0.101, 0.101, 0.025, 14), new THREE.MeshStandardMaterial({ color: 0x1c1410, roughness: 0.8 })); band.position.y = 0.018; hat.add(band);
   hat.visible = false; PAR.group.add(hat); crowdHat = { m: hat, owner: crowd[9], land: null };
+}
+/* the boy in the crowd's tale ("A wheel rolls over a boy's foot. Oh! So sorry."): he stands at the kerb side of the road watching the coffin come, the near
+   back wheel runs over his toes, he hops back a step, then nods to the crow's "So sorry". Only in the tale (its grey-gold light), so nobody is hurt in the story itself. */
+let taleBoy = null;
+function makeTaleBoy(byBase) {
+  const base = 'sel_boy66_crowd', m = makeBody(cloneBody(byBase[base].scene)); dressChild(m, base, 5);
+  m.scale.setScalar(0.78 * (m.userData.childHeight || 1)); m.position.set(TALE_BOY.x, 0, TALE_BOY.z); m.rotation.y = Math.PI * 0.92; m.visible = false;   /* facing the road, a little toward the coming coffin */
+  PAR.group.add(m); animate(m, 'Idle'); taleBoy = { m, hop: -1, nod: false };
+}
+const TALE_BOY = { x: 13.2, z: 0.42 };   /* the coffin runs along z -0.4, its near back wheel at about z 0; the boy's toes reach that line */
+function taleBoyAt(on) {
+  const B = taleBoy; if (!B) return; B.m.visible = on; if (!on) { B.hop = -1; B.nod = false; B.m.position.set(TALE_BOY.x, 0, TALE_BOY.z); return; }
+  if (B.hop < 0 || performance.now() < B.hop) return;
+  const h = Math.min(1, (performance.now() - B.hop) / 420), e = h * h * (3 - 2 * h);   /* a quick hop back and up, then down on the other foot */
+  B.m.position.set(TALE_BOY.x + 0.05 * e, Math.sin(Math.PI * h) * 0.13, TALE_BOY.z + 0.32 * e);
+  if (h >= 1 && !B.nod) { B.nod = true; const ac = B.m.userData.anim; if (ac) ac.play('Nod', true); }
 }
 let crowdHat = null;
 /* where the hat leaves its owner's head (from the scene's own clock, so a skipped scene puts it in the same place) and its flight: up, over and down
@@ -334,8 +364,14 @@ async function surgeThenTale() {
   await LS.play({ view: S1.view, bed: S1.bed, reveal: surgeAt, sound: S1.sound, act: S1.act, line: S1.line, lines: SV.lookLines(S1) });
   await LS.back(); PAR.crowdRoot.visible = false; surging = false; showLitter(true);
   canvas.style.filter = 'sepia(.75) saturate(.55) contrast(1.08) brightness(.95)';   /* the crowd's tale is told in grey-gold light, so you always know it is the telling (docs/games/folklore.md) */
-  await LS.play({ view: T.view, bed: T.bed, reveal: PAR.reveal.tale, sound: T.sound, act: T.act, line: T.line, lines: SV.lookLines(T) });
-  canvas.style.filter = ''; await LS.back(); busy = false; unlock('crowd'); setStage(33);
+  /* the tale follows its words: each spoken line has its own stretch of the coffin's ride (it rolled on its own 7 s clock and was gone before the
+     little crow lifted his hat), and the colour comes back on the line that says so */
+  /* the coffin's ride, line by line, so each line has it in frame (the camera sees x 10 to 18): it rolls in, the crows ride, it all but stops for the hat,
+     rolls past the boy's toes (x 13.2), then rolls away as the colour comes back */
+  const TS = [0, 0.18, 0.44, 0.6, 0.7, 1]; let tl = 0, t0 = performance.now(); taleRolling = true;
+  const taleAt = () => { const u = Math.min(1, (performance.now() - t0) / 3200); PAR.reveal.tale(TS[tl] + (TS[tl + 1] - TS[tl]) * u); taleBoyAt(true); };   /* the look's own 7 s clock is not used: it reached 1 long before the words did */
+  await LS.play({ view: T.view, bed: T.bed, reveal: taleAt, onLine: (i) => { tl = Math.min(i, 4); t0 = performance.now(); if (i === 3 && taleBoy) taleBoy.hop = performance.now() + 900; if (i === 4) canvas.style.filter = ''; }, sound: T.sound, act: T.act, line: T.line, lines: SV.lookLines(T) });
+  taleRolling = false; canvas.style.filter = ''; await LS.back(); taleBoyAt(false); busy = false; unlock('crowd'); setStage(33);
 }
 let turnRoad = false;   /* the bell rings and every head turns to the road (south, +z) */
 async function ringBell() {
@@ -392,7 +428,11 @@ $('talk').onclick = () => { if (nearP) startTalk(nearP); };
 /* ---------- the Journal, Chapters and the end of the chapter ---------- */
 function showJournal() { journal(S.journal, '', () => { S.seen = 0; showCount(0); }); }
 const erase = () => { try { localStorage.removeItem(SAVE); } catch (e) { /* ignore */ } location.reload(); };
-function showChapters() { const END = [14, 22, 36, 44, 54, 63]; chapters({ best: Math.max(0, END.filter((e) => stage >= e).length), done: (i) => stage >= END[i], teacher: false, choose: (c) => { closeAll(); begin(); ({ gate: startChapter1, lane: startChapter2, chase: startChapter3, nobody: startChapter4, morning: startChapter5, song: startChapter6 })[c.id]?.(); }, toggle: () => {}, erase }); }
+/* the chapters reached are kept for good (as in Independence), so a story played again from the start keeps them all open (engine/exit.js freshStart) */
+const CH_END = [14, 22, 36, 44, 54, 63];
+let bestCh = 0; try { const d = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (d && Number.isFinite(d.best)) bestCh = Math.max(0, Math.min(6, d.best)); } catch (e) { /* no storage: play on */ }
+function bestNow() { bestCh = Math.max(bestCh, CH_END.filter((e) => stage >= e).length); return bestCh; }
+function showChapters() { chapters({ best: bestNow(), done: (i) => bestNow() > i, teacher: false, choose: (c) => { closeAll(); begin(); ({ gate: startChapter1, lane: startChapter2, chase: startChapter3, nobody: startChapter4, morning: startChapter5, song: startChapter6 })[c.id]?.(); }, toggle: () => {}, erase }); }
 function startChapter1() {
   closeAll(); setCast(1); setLight('noon'); Y.setNews(false); setPlace('yard'); claims.length = 0; Y.reveal.crow(0); state.x = Y.spots.start[0]; state.z = Y.spots.start[1]; state.yaw = 0; state.pitch = 0; setStage(10);
 }
@@ -499,7 +539,8 @@ $('reset').onclick = () => card('Start again?', ['This wipes everything, even yo
 function syncSound() { $('snd').setAttribute('aria-pressed', AU.on); $('snd').setAttribute('aria-label', AU.on ? 'Sound on. Tap to turn off.' : 'Sound off. Tap to turn on.'); $('sndon').hidden = !AU.on; $('sndoff').hidden = AU.on; }
 $('snd').onclick = () => { setSound(!AU.on); syncSound(); };
 goalSetup({ started: () => state.started && !busy, tap: null });
-addExit({ url: '../../../menu/', save });   /* Exit, right of the Journal button, with an "are you sure" (engine/exit.js) */
+addExit({ url: '../../../menu/', save, key: SAVE });   /* Exit, right of the Journal button, with an "are you sure" (engine/exit.js) */
+addRecap({ restart: erase, items: [{ icon: '📰', label: 'What the record says', page: 'record', img: 'recap/record.jpg' }, { icon: '🐦', label: 'John Crows', page: 'crows', img: 'recap/crows.jpg' }, { icon: '🎵', label: 'The song', page: 'song', img: 'recap/song.jpg' }], open: () => { closeAll(); showJournal(); }, title: 'Mr Brown is finished!' });   /* the shared end screen, as in every game (engine/recap.js): three journal pages, Read your journey, Chapters, Start The Story Over, Exit */
 
 /* ---------- loading ---------- */
 const BG_KIDS = ['sel_girl66_crowd', 'sel_boy66_crowd', 'sel_girl66_b_crowd', 'sel_boy66_b_crowd'];   /* the crowd's own children keep Selassie's clothes; only Winnie and the two boys in the school yard wear the school shirt (mb_schoolboy70) */
@@ -517,7 +558,7 @@ function placeLoaded() {   /* everyone whose body is here and who is not yet in 
   for (const id of Object.keys(CAST)) if (!placed.has(id) && byBase[CAST[id].base]) { addPerson(id, byBase[CAST[id].base]); placed.add(id); }
   const lifeNow = Object.keys(BG_SPEC).filter((pl) => !LIFE[pl] && BG_SPEC[pl].who.every((w) => byBase[w.base]));
   if (lifeNow.length) makeLife(byBase, lifeNow);
-  if (!crowd && [...CROWD_BASES, ...BG_KIDS].every((b) => byBase[b])) { makeCrowd(byBase); makeDoorFolk(byBase); }
+  if (!crowd && [...CROWD_BASES, ...BG_KIDS].every((b) => byBase[b])) { makeCrowd(byBase); makeDoorFolk(byBase); makeTaleBoy(byBase); }
   SH.prepare(scene);   /* every mesh casts and receives, except faces (people never receive, rule 9) */
 }
 function loadRest() {
@@ -538,7 +579,7 @@ Promise.all([model('anims'), model('mb_vulture'), model('mb_coffin'), model('mb_
   $('bar').style.width = '100%'; $('start').disabled = false; $('start').textContent = canResume(saved) ? 'Continue' : 'Start'; $('loadnote').textContent = ''; $('tchap').hidden = false;
   if (!restDone) loadRest().catch((e) => console.warn('later people', e));   /* the later chapters' people, one or two at a time while the title is up */
   releaseCars();   /* the four real cars come now, while the title is on screen (engine/carmodels.js holdCars): Start did not wait for them */
-  if (DEV) { window.__mb = { setLight, setDusk, at: (x, z, yaw, pitch = 0) => { state.x = x; state.z = z; state.yaw = yaw; state.pitch = pitch; }, dusk: (k) => PAR.reveal.dusk(k), clothFix: (id, poses, extra = 0.003) => {   /* dev: which skin points poke through a cover in these poses, and the way and amount to push each one in (in the model's own units), for engine/clothfix.js */
+  if (DEV) { window.__mb = { scene, P, Y, setLight, setDusk, at: (x, z, yaw, pitch = 0) => { state.x = x; state.z = z; state.yaw = yaw; state.pitch = pitch; }, dusk: (k) => PAR.reveal.dusk(k), clothFix: (id, poses, extra = 0.003) => {   /* dev: which skin points poke through a cover in these poses, and the way and amount to push each one in (in the model's own units), for engine/clothfix.js */
       const m = P[id].m, marks = []; auditCloth(id, m, { poses, played: poses.map((q) => q[0]), marks }); const want = {};
       for (const k of marks) if ((k[3] === 'Body' && k[4] === 'Shirt') || (/^(Skirt|Breeches)$/.test(k[3]) && k[4] === 'Belt')) for (const vi of new Set([k[6], k[7], k[8]])) { const key = k[5].name + ':' + vi; want[key] = Math.max(want[key] || 0, k[9] + extra); }
       const out = {}; for (const [key, d] of Object.entries(want)) { const [name, vi] = [key.slice(0, key.lastIndexOf(':')), +key.slice(key.lastIndexOf(':') + 1)];
@@ -546,7 +587,7 @@ Promise.all([model('anims'), model('mb_vulture'), model('mb_coffin'), model('mb_
         let f = 1; { const idx = g.index.array; let a = idx[0], b = idx[1]; const da = Math.hypot(pa.getX(a) - pa.getX(b), pa.getY(a) - pa.getY(b), pa.getZ(a) - pa.getZ(b)), dr = Math.hypot(rest[a * 3] - rest[b * 3], rest[a * 3 + 1] - rest[b * 3 + 1], rest[a * 3 + 2] - rest[b * 3 + 2]); f = dr / da; }
         const nx = na.getX(vi), ny = na.getY(vi), nz = na.getZ(vi), nl = Math.hypot(nx, ny, nz) || 1, k = d / f / nl;
         (out[name] = out[name] || {})[vi] = [+(-nx * k).toFixed(6), +(-ny * k).toFixed(6), +(-nz * k).toFixed(6)]; }
-      return out; }, body: (id) => (P[id] || Object.values(LIFE).flatMap((l) => l.people).find((q) => q.id === id)).m, clothHits: (id, poses, where = false) => { const pp = P[id] || Object.values(LIFE).flatMap((l) => l.people).find((q) => q.id === id), m = pp.m; m.visible = true; const marks = []; const r = auditCloth(id, m, { poses, played: poses.map((q) => q[0]), marks, where }); return { lines: r.lines, marks: marks.map((k) => [k[0], k[1], k[2], k[3], k[4], k[5].name, k[6], k[7], k[8], k[9]]) }; }, renderInfo: () => ({ ...renderer.info.render, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }), state, STORY, P, PAR, Y, scene, renderer, camera, THREE, LIFE, mixers, strideOf, groundFeet, auditWalk, startTalk: (id) => startTalk(P[id]), crowdInfo: () => ({ n: (crowd || []).length, vis: PAR.crowdRoot.visible, p: (crowd || []).slice(0, 4).map((m) => [m.position.x.toFixed(1), m.position.z.toFixed(1), m.visible, m.scale.x.toFixed(2), m.children.length]) }), setStage, setPlace, startChapter2, startChapter3, startChapter4, startChapter5, startChapter6, get stage() { return stage; }, guide, S, autoplay, surgeAt, crowd: () => crowd, LS, LANE, doorFolk: () => doorFolk }; devTests(); if (AUTO) runAuto(); }
+      return out; }, body: (id) => (P[id] || Object.values(LIFE).flatMap((l) => l.people).find((q) => q.id === id)).m, clothHits: (id, poses, where = false) => { const pp = P[id] || Object.values(LIFE).flatMap((l) => l.people).find((q) => q.id === id), m = pp.m; m.visible = true; const marks = []; const r = auditCloth(id, m, { poses, played: poses.map((q) => q[0]), marks, where }); return { lines: r.lines, marks: marks.map((k) => [k[0], k[1], k[2], k[3], k[4], k[5].name, k[6], k[7], k[8], k[9]]) }; }, renderInfo: () => ({ ...renderer.info.render, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }), state, STORY, P, PAR, Y, scene, renderer, camera, THREE, LIFE, mixers, strideOf, groundFeet, auditWalk, startTalk: (id) => startTalk(P[id]), crowdInfo: () => ({ n: (crowd || []).length, vis: PAR.crowdRoot.visible, p: (crowd || []).slice(0, 4).map((m) => [m.position.x.toFixed(1), m.position.z.toFixed(1), m.visible, m.scale.x.toFixed(2), m.children.length]) }), setStage, setPlace, startChapter2, startChapter3, startChapter4, startChapter5, startChapter6, get stage() { return stage; }, guide, S, autoplay, surgeAt, crowd: () => crowd, LS, LANE, doorFolk: () => doorFolk }; devTests(); if (AUTO) runAuto(); if (new URLSearchParams(location.search).has('review')) reviewHooks(); }
 });
 /* leave the title for play: from Start, Continue or a chapter picked on the title screen */
 function begin() { if (state.started) return; if (TITLE.on) { TITLE.on = false; PAR.reveal.tale(0); } audioInit(); $('title').hidden = true; $('hud').hidden = false; state.started = true; syncSound(); startHint(); showCount(S.seen); canvas.focus(); }
@@ -580,6 +621,31 @@ async function autoplay({ first = 1, one = false, log = [] } = {}) {
     else if (ACTS[pk.id]) { [state.x, state.z] = ACTS[pk.id].at; lookAt(pk.id); }
     else if (pk.id === 'parade') { state.x = 27; state.z = 0; }
   }
+}
+/* dev builds only, ?review=1: the shared review hooks for tools/review/story-shots.mjs (chapters, openChapter, step, next, busy, chapterDone, flicker),
+   in real time (docs/TESTING.md, section 7). next() does what the autoplayer does at each need, but the looks play in full: you stand in front of the
+   person (the shared standSpot rule) facing them, or at the look's spot; the tool clicks the cards, the dialogue and the quiz itself. */
+function reviewHooks() {
+  const starts = [startChapter1, startChapter2, startChapter3, startChapter4, startChapter5, startChapter6], last = CHAPTERS.length - 1;
+  let ended = false;
+  const face = (x, z) => { state.yaw = Math.atan2(-(x - state.x), -(z - state.z)); state.pitch = 0; };
+  window.__adapter = {
+    flicker: (o) => flickerProbe(undefined, o),   /* surfaces that flicker in the view now (engine/flicker.js), for story-shots.mjs --flicker */
+    chapters: () => CHAPTERS.map((c) => ({ name: c.name, first: c.first })),
+    openChapter: (i) => { ended = false; begin(); closeAll(); starts[i](); },
+    /* the last chapter ends on the "Mr Brown is finished" card; the others when the next chapter's first step is reached */
+    chapterDone: (i) => { if (i === last && !$('card').hidden && /^Mr Brown is finished/.test($('ctitle').textContent)) ended = true; return i === last ? ended : stage >= CHAPTERS[i + 1].first; },
+    step: () => stage,
+    busy: () => !!(busy || LS.on || screenBusy()),
+    next: () => {
+      if (busy || LS.on || talking) return '';
+      const pk = STORY.pick(); if (!pk) return '';
+      if (P[pk.id]) { const p = P[pk.id], at = standSpot({ x: p.x, z: p.z, ry: p.m.rotation.y }, () => false) || [p.x + 1.2, p.z]; [state.x, state.z] = at; face(p.x, p.z); startTalk(p); return 'talk ' + pk.id; }
+      if (ACTS[pk.id]) { [state.x, state.z] = ACTS[pk.id].at; const v = LOOKS[pk.id] && LOOKS[pk.id].view; if (v) face(v.look[0], v.look[2]); lookAt(pk.id); return 'look ' + pk.id; }   /* face the thing, as a player who walked up to it does, so the glide does not start on a wall */
+      if (pk.id === 'parade') { state.x = 27; state.z = 0; return 'walk to Parade'; }
+      return '';
+    },
+  };
 }
 async function runAuto() {
   const q = new URLSearchParams(location.search), log = [], t0 = performance.now();
@@ -692,14 +758,17 @@ async function devTests() {
 const BEDS_BY = { yard: { wind: 0.14, traffic: 0.08 }, lane: { wind: 0.1, traffic: 0.07, crowd: 0.04 }, parade: { traffic: 0.2, crowd: 0.1, wind: 0.06 } };
 let nextSound = 4, bedT = 0;
 function ambientSound(now, dt) {
-  bedT -= dt; if (bedT <= 0) { bedT = 0.6; const b = { ...BEDS_BY[place] }; if (lightMode === 'dusk') { b.cricket = 0.3; b.traffic = (b.traffic || 0) * 0.5; } if (surging) b.crowd = 0.4; mixBeds(b, { tc: 0.6 }); }
+  bedT -= dt; if (bedT <= 0) { bedT = 0.6; const b = { ...BEDS_BY[place] }; if (lightMode === 'dusk') { b.cricket = 0.3; b.traffic = (b.traffic || 0) * 0.5; } if (surging) b.crowd = 0.4; mixBeds(b, { tc: 0.6 });
+    bedLoop('kids', 'children_play', place === 'yard' && lightMode !== 'dusk' && !LS.on ? 0.1 : 0, 0.8);   /* children at play across the school yard by day, low (kit: Gold Tape, CC0) */
+    bedLoop('wheels', 'cart_wheels', taleRolling ? 0.45 : 0, 0.3); }   /* the coffin's three wheels on the road, only while it rolls in the tale */
   if (now < nextSound || !state.started || !AU.ctx || !AU.on || AU.ctx.state !== 'running') return; nextSound = now + 5 + Math.random() * 9;   /* only when sound is on and running */
   const r = Math.random();
-  if (lightMode === 'dusk' && place !== 'yard' && r < 0.3) riff(true);   /* a shop radio, far off along the road, low and muffled */
+  if (lightMode === 'dusk' && place !== 'yard' && r < 0.3) { sfx('radio_static', { far: 0.9, vol: 0.25 }); riff(true); }   /* a shop radio, far off along the road, low and muffled, a crackle as it comes on */
   else if (lightMode !== 'dusk' && r < 0.45) chirp(); else if ((place === 'lane' || place === 'parade') && r < 0.6) dogFar(); else if (place === 'parade' && r < 0.75) carFar(); else if (r < 0.85) hornFar();
 }
 const FLOOR = { yard: 'dirt', lane: 'stone', parade: 'stone' };   /* the school yard is earth, the lane and Parade are road */
 let surging = false;   /* true while the Surge look plays: the crowd bed swells */
+let taleRolling = false;   /* true while the coffin rolls in the crowd's tale: its wheels sound */
 
 /* ---------- the frame loop ---------- */
 let last = performance.now(), stepT = 0;
@@ -731,11 +800,12 @@ function frame(t) {
   for (const p of Object.values(P)) {
     const want = Math.atan2(state.x - p.x, state.z - p.z);
     if (turnRoad) p.m.rotation.y += angleDiff(p.m.rotation.y, 0) * Math.min(1, dt * 2.2);
-    else if (!(DEV && window.__noTurn) && (nearP === p || talking === p)) p.m.rotation.y += angleDiff(p.m.rotation.y, want) * Math.min(1, dt * 5);
+    else if (!p.pose && !(DEV && window.__noTurn) && (nearP === p || talking === p)) p.m.rotation.y += angleDiff(p.m.rotation.y, want) * Math.min(1, dt * 5);
     groundFeet(p.m); if (p.m.userData.anim) p.m.userData.anim.tick(dt);
   }
   if (LIFE[place]) { const story = Object.values(P).filter((p) => p.place === place && p.m.visible); LIFE[place].life.tick(dt, { px: state.x, pz: state.z, story, talking: talking || null, view: { x: state.x, z: state.z, yaw: state.yaw } }); for (const n of LIFE[place].people) { n.m.position.y = 0; } }   /* the background people of this place live, the others rest */
   for (const mx of mixers) mx.update(dt);
+  for (const p of Object.values(P)) if (p.reach) p.reach();   /* a held thing, after every clip has set the bones */
   if (place === 'yard') flagWave(t / 1000);   /* the flag stirs in the breeze */
   if (place === 'lane' && LANE.dog.userData.tick) LANE.dog.userData.tick(t / 1000, dt);
   if (place === 'parade' && PAR.dog.userData.tick) PAR.dog.userData.tick(t / 1000, dt);   /* the street dog wanders the west end of the road */   /* the yard dog wanders the east end of the lane */

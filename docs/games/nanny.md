@@ -252,3 +252,11 @@ Dev: `?look=<id>&at=<chapter>,<stage>&k=0.5` holds a look part way for a screens
 ## Memory (7 December 2026)
 
 Places the player has finished with are unloaded completely when a chapter starts (`tidyPlaces` calls `PLACES_KEEP.drop`; engine/preload.js `unload`), and built again if the player goes back. Before, every place visited stayed in memory, which on an iPhone ends in the page reloading. See `docs/ENGINE.md`, "Load and draw less".
+
+## Review, 14 December 2026
+
+- **The view from the ridge.** No forest tree stands in the line from the ridge (-64, -61) down to the clearing (`sightLine`, `keepTrees` in `places.js`), so the dawn film shows the town below.
+- **The burning houses.** The last three of `spots.burn` (the near houses round the clearing) each carry a shared fire (`engine/blaze.js`, level 0.55) that shows whenever its glow does (`townTick` in `main.js`). The other glows stay as they were.
+- **No red head-ties on villagers.** Red is Nanny's mark (`LOOKS.nanny`); `WRAP` in `cast.js` has an ochre in its place, so no villager seen up close reads as her.
+- **Gunsmoke.** Each shot in the fight leaves a thicker black-powder cloud (`gunFlash(..., smokeAmt)`), so "Smoke and thunder" shows from the rock.
+- **Review adapter.** `?review=1` sets `window.__adapter` for `tools/review/story-shots.mjs`. A whole run takes about two hours in the software renderer; pass `--stall 900` so the long films are seen to the end.

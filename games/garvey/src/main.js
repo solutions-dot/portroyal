@@ -49,7 +49,7 @@ import { sunShadow } from '../../../engine/sunshadow.js';
 import { setQuiet, ahead, work, warm, release } from '../../../engine/preload.js';   /* the next chapter's place built while you read, the last one let go (engine/preload.js) */
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
 import { touchFirst, liveHint } from '../../../engine/device.js';
-import { addExit } from '../../../engine/exit.js';
+import { addExit, freshStart } from '../../../engine/exit.js';
 import { createLookShot, frameOf, cineLayer, lookFrom } from '../../../engine/lookshot.js';   /* looking at a thing is a close-up action (owner rule 13) */
 import { sfx } from '../../../engine/sfx.js';   /* the kit's recorded sounds (engine/sfx.js) */
 import { lookSound } from '../../../engine/look-sounds.js';
@@ -1956,7 +1956,7 @@ function resetChapter2() {   /* the hall again: the poster comes down, the neigh
 }
 
 /* ---------- loading and starting ---------- */
-applySave(loadGame());
+{ const d = loadGame(), again = freshStart(d); applySave(again ? { ...d, stage: 0, story: {}, talked: [], flow: null, laneCleared: false } : d); if (again) hasSave = false; }   /* left from the end screen: the story starts again, the journal pages and the chapters stay (engine/exit.js) */
 let modelsReady = false;
 { const needShop = stage < 10;   /* a saved game past chapter 1 starts in a later place, so the shop people are not downloaded (ensureShop loads them if chapter 1 is replayed) */
   let done = 0; const total = 1 + (needShop ? SHOP_PEOPLE.length : 0), tick = (x) => { done++; $('bar').style.width = (done / total * 100) + '%'; return x; };
@@ -2292,6 +2292,6 @@ function devChecks(q) {
 }
 hudTidy();   /* the toast keeps clear of the action button and wraps its words (engine/hud.js) */
 addRecap({ restart: eraseAll, items: [{ icon: '\uD83D\uDCF0', label: 'The Negro World', page: 'negro-world', img: 'recap/negro-world.jpg' }, { icon: '\uD83D\uDEA2', label: 'The Black Star Line', page: 'bsl', img: 'recap/bsl.jpg' }, { icon: '\uD83D\uDCDC', label: 'The Declaration of Rights', page: 'declaration', img: 'recap/declaration.jpg' }], open: (pg) => { hideCard(); openJournal(pg); }, title: 'The End', unlocked: () => unlocked });   /* three tappable journal pages on the last card (engine/recap.js) */
-addExit({ url: '../../../menu/', save: () => saveGame() });   /* Exit, right of the Journal button, with an "are you sure" (engine/exit.js) */
+addExit({ url: '../../../menu/', save: () => saveGame(), key: SAVE_KEY });   /* Exit, right of the Journal button, with an "are you sure" (engine/exit.js) */
 
 if (!__DEV__) window.PastPortProgress = () => ({ chapter: Math.floor(stage / 10) + 1, step: stage });

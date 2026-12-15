@@ -58,13 +58,53 @@ export function createDirector({ camera, world, finish, read, fast = false, redu
     if (!D.fast) FV.preload(FILMS[key].captions, key);
     fired = new Set();
     build(FILMS[key]);
+    walkers = [];
+    const Q0 = world && world(), F0 = FILMS[key];
+    if (Q0 && F0.walks && Q0.props.gangwayEnds)
+      for (const w of F0.walks) {
+        const n = Q0.extras.find((o) => o.id === w.id);
+        if (!n) continue;
+        const [top, foot] = Q0.props.gangwayEnds,
+          path = [top, foot, [n.x, 0, n.z]],
+          lens = path.slice(1).map((p, i) => Math.hypot(p[0] - path[i][0], p[1] - path[i][1], p[2] - path[i][2]));
+        Q0.life.hold(n, true);
+        Q0.life.pin(n, true);
+        walkers.push({ n, w, path, lens, home: [n.x, n.z, n.m.rotation.y], clip: null, life: Q0.life });
+      }
     $("cineControls").hidden = false;
     hideSkip = showCinematicSkip(() => $("readCine").click());
     $("pauseCine").textContent = "Pause";
     document.body.classList.add("cine");
     D.apply(0);
   };
-  let hideSkip;
+  let hideSkip, walkers = [];
+  /* film walkers (F.walks: { t, id, speed }): hidden until their moment, then down the gangway and on to their own place (owner's review, 14 December 2026:
+     "Passengers come ashore" over an empty gangway). They stand where play expects them when the film ends. */
+  const walk = (t) => {
+    for (const W of walkers) {
+      const { n, w, path, lens } = W, m = n.m;
+      if (t < w.t) { W.life.hide(n, true); continue; }
+      W.life.hide(n, false);
+      let s = (t - w.t) * (w.speed || 1.2), i = 0;
+      while (i < lens.length - 1 && s > lens[i]) s -= lens[i++];
+      const k = Math.min(1, s / lens[i]), a = path[i], b = path[i + 1], end = i === lens.length - 1 && k >= 1;
+      const x = a[0] + (b[0] - a[0]) * k, y = a[1] + (b[1] - a[1]) * k, z = a[2] + (b[2] - a[2]) * k;
+      n.x = x; n.z = z; m.position.set(x, y, z); m.userData.ground = y;
+      m.rotation.y = end ? W.home[2] : Math.atan2(b[0] - a[0], b[2] - a[2]);
+      const clip = end ? n.idle || "Idle" : n.sex === "m" ? "WalkM" : "Walk";
+      if (clip !== W.clip) { W.clip = clip; n.ctl.play(clip); }
+    }
+  };
+  const unwalk = () => {
+    for (const W of walkers) {
+      const { n } = W;
+      n.x = W.home[0]; n.z = W.home[1];
+      n.m.position.set(n.x, 0, n.z); n.m.rotation.y = W.home[2]; delete n.m.userData.ground;
+      W.life.hide(n, false); W.life.pin(n, false); W.life.hold(n, false);
+      n.ctl.play(n.idle || "Idle");
+    }
+    walkers = [];
+  };
   D.hideSkip = () => hideSkip?.();
   D.stop = () => {
     FV.stop();
@@ -79,6 +119,7 @@ export function createDirector({ camera, world, finish, read, fast = false, redu
         Q.props.ship.rotation.y = h.ry;
       }
       if (Q.props.gangway) Q.props.gangway.visible = true;
+      unwalk();
       if (Q.props.wake && Q.id !== "deck48") Q.props.wake.visible = false;
     }
     D.on = false;
@@ -135,6 +176,7 @@ export function createDirector({ camera, world, finish, read, fast = false, redu
       shipSound(Math.min(1, speed / 3));   /* the engine beat and the wash of her wake (engine/sfx.js) */
       if (Q.props.gangway) Q.props.gangway.visible = speed < 0.05 && Math.hypot(x - Q.props.shipHome.x, z - Q.props.shipHome.z) < 0.5;
     }
+    walk(t);
     if (Q && F.acts)
       for (const [at, id, clip] of F.acts) {
         const key = at + id + clip;

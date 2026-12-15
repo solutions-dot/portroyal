@@ -10,9 +10,9 @@ export const GAME = {
   fiction: "Abena and her family are fictional. Tacky was real, and the few words he says are imagined.",
   mature: ["This story is about the rising of Easter 1760 in St Mary, Jamaica, and what the planters did after it.", "It has fear, fighting, killing, hangings, iron cages and a burning at a stake, seen far off or as shadows. There is no blood."],
   recap: [
-    { icon: "⚔️", label: "Tacky", page: "tacky" },
-    { icon: "📜", label: "The new law", page: "act" },
-    { icon: "🗿", label: "The monument", page: "plaque" },
+    { icon: "⚔️", label: "Tacky", page: "tacky", img: "recap/tacky.jpg" },
+    { icon: "📜", label: "The new law", page: "act", img: "recap/act.jpg" },
+    { icon: "🗿", label: "The monument", page: "plaque", img: "recap/plaque.jpg" },
   ],
 };
 export const CHAPTERS = [
@@ -104,7 +104,7 @@ export const FILMS = {
     read: ["Frontier was a sugar estate in St Mary, owned by Ballard Beckford. Tacky and a man named Jamaica were on it (a letter of 14 April 1760).", "It was Holy Week. Easter was a few days away."],
     captions: [[0, "Frontier estate, in St Mary. Holy Week, 1760."], [7, "Sugar. The cane is high, and the boiling house never stops."], [14, "People talk low. Something is waiting."]],
     shots: [
-      { t: 0, p: [22, 11, 18], look: [0, 1, -4] },
+      { t: 0, p: [16, 11, 22], look: [0, 1, -4] },   /* clear of the palm at [22, 14]: from [22, 11, 18] the lens opened inside its crown */
       { t: 7, p: [8, 4.5, 12], look: [8, 1.6, -6] },
       { t: 14, p: [-4, 2.2, 8], look: [-12, 1.4, 3] },
       { t: 20, p: [2, 1.8, 0], look: [4, 2.0, -14] },
@@ -119,9 +119,9 @@ export const FILMS = {
     read: ["On Easter Monday night, people from several estates walked in the dark toward Port Maria.", "The 14 April 1760 letter says the march was just after midnight."],
     captions: [[0, "It is Easter Monday night."], [7, "Between the cane, many people walk the same way, quietly."], [15, "Nobody speaks. Then the dark is empty."]],
     shots: [
-      { t: 0, p: [-8, 1.4, -19.2], look: [6, 1.3, -17.4] },
-      { t: 7, p: [-8, 1.4, -19.2], look: [8, 1.4, -17.6] },
-      { t: 15, p: [-8, 1.4, -19.2], look: [-14, 1.5, -17.8] },
+      { t: 0, p: [-8, 1.25, -19.6], look: [6, 1.2, -17.0] },   /* crouched in the cane edge, the line on the far half of the track */
+      { t: 7, p: [-8, 1.25, -19.6], look: [8, 1.3, -17.0] },
+      { t: 15, p: [-8, 1.25, -19.6], look: [-14, 1.4, -17.2] },
     ],
     fov: [[0, 46], [7, 40], [15, 44]],
     acts: [],
@@ -133,11 +133,11 @@ export const FILMS = {
     read: ["Just after midnight on 8 April, nearly a hundred people from the estates marched on the fort at Port Maria. They took four barrels of powder and about forty guns. The guard was killed.", "Sources differ on who was killed. The 14 April letter says the sentinel."],
     captions: [[0, "Past midnight, at the end of Easter Monday."], [7, "A line of people walks out of the estate, toward the road to Port Maria."], [15, "The line goes on to the fort at Port Maria, for the powder and the guns."], [22, "The guard is killed. You do not see it. You hear a shot, far off."], [29, "Then it is quiet. The estate is awake."]],
     shots: [
-      { t: 0, p: [-6, 1.6, 8], look: [4, 1.2, 12] },
-      { t: 7, p: [-6, 1.6, 8], look: [10, 1.3, 8] },
-      { t: 15, p: [-6, 1.6, 8], look: [4, 1.4, 15] },
-      { t: 22, p: [-6, 1.6, 8], look: [4, 2.2, 30] },
-      { t: 29, p: [-6, 1.6, 8], look: [-12, 1.8, 2] },
+      { t: 0, p: [-3, 1.6, 6], look: [4, 1.2, 12] },
+      { t: 7, p: [-3, 1.6, 6], look: [14, 1.2, -1] },   /* the line coming down the track from the yard */
+      { t: 15, p: [-3, 1.6, 6], look: [4, 1.3, 14] },   /* out through the gate */
+      { t: 22, p: [-3, 1.6, 6], look: [4, 1.8, 30] },   /* and away down the road. From [-6, 1.6, 8] the hut at [-6, 15] stood across the road: the line passed behind it */
+      { t: 29, p: [-3, 1.6, 6], look: [-12, 1.8, 2] },
     ],
     fov: [[0, 48], [7, 42], [15, 40], [22, 34], [29, 48]],
     acts: [],
@@ -202,9 +202,10 @@ export const FILMS = {
       { t: 0, p: [-4, 5, 14], look: [-4, 1, 2] },
       { t: 7, p: [-8, 2.2, 8], look: [-8, 1.0, -2] },
       { t: 14, p: [-12, 1.8, 6.4], look: [-12, 1.2, 3.4] },
-      { t: 21, p: [2, 2.6, 14], look: [10, 2.0, 40] },
+      { t: 20.6, p: [-12, 1.75, 6.0], look: [-12, 1.2, 3.4] },   /* the clerk shot holds through its line (a glide from 14 s showed the bay over "A clerk with a book calls their names", and passed through the sand) */
+      { t: 21, p: [2, 2.6, 14], look: [10, 2.0, 40], cut: true },
     ],
-    fov: [[0, 50], [7, 42], [14, 36], [21, 40]],
+    fov: [[0, 50], [7, 42], [14, 36], [20.6, 36], [21, 40]],
     acts: [[14, "clerk", "Talk1"]],
     sounds: [[1, "begin"], [4, "wave"], [10, "crowd"], [16, "wave"]],
     duration: 26,
@@ -233,9 +234,9 @@ export const FILMS = {
       { t: 0, p: [-30, 3, 20], look: [-30, 2, 40] },
       { t: 7, p: [-30, 2.4, 22], look: [-30, 1.4, 40] },
       { t: 14, p: [-34, 1.9, 24], look: [-30, 1.4, 40] },
-      { t: 21, p: [-26, 2.0, 24], look: [-30, 1.6, 40] },
+      { t: 21, p: [-26, 2.0, 24], look: [-30, 1.6, 40], cut: true },   /* a cut, and night has fallen */
       { t: 28, p: [-24, 2.2, 26], look: [-30, 3.2, 50] },
-      { t: 35, p: [-30, 1.8, 26], look: [-30, 6.5, 40] },
+      { t: 35, p: [-30, 1.5, 25], look: [-30, 16, 46] },   /* up, past the wall, to the smoke and the stars */
     ],
     fov: [[0, 46], [7, 40], [14, 38], [21, 36], [28, 40], [35, 50]],
     acts: [],

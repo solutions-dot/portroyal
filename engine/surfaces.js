@@ -10,7 +10,9 @@
    thickness (the ground, a road, a painted sign), and anything marked userData.noSurface (or a material marked userData.noSurface or noGrain).
    ?nosurf to compare. */
 import * as THREE from 'three';
-import { buildingMat } from './building-tex.js';
+import { buildingMat, procMaps, procMean } from './building-tex.js';
+import { leafable } from './flora.js';
+import { isPhone } from './perf.js';
 import { lookHaze, lookKey } from './look.js';
 
 const Q = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams();
@@ -83,11 +85,88 @@ function worldUVm(geo, mw, tile, roof = false) {
   for (let i = 0; i < p.count; i++) {
     v.fromBufferAttribute(p, i).applyMatrix4(mw); w.fromBufferAttribute(n, i).applyMatrix3(nm);
     const ax = Math.abs(w.x), ay = Math.abs(w.y), az = Math.abs(w.z);
-    const [a, b] = ay >= ax && ay >= az ? [v.x, v.z] : ax >= az ? [v.z, v.y] : [v.x, v.y];
+    /* laid so the picture's across and up, crossed, point out of the face (never mirrored): a normal map read on a mirrored face lights it from the
+       wrong side, and a level floor came out dark (Selassie's red veranda, 14 December 2026) */
+    const [a, b] = ay >= ax && ay >= az ? [v.x, -Math.sign(w.y) * v.z] : ax >= az ? [-Math.sign(w.x) * v.z, v.y] : [Math.sign(w.z) * v.x, v.y];
     uv[i * 2] = a / tile; uv[i * 2 + 1] = b / tile + (roof && w.y > 0.7 * w.length() ? ROOF : 0);   /* a face looking up on a wall, block or ceiling slab is its roof */
   }
   g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   return g;
+}
+/* ---------- the second tier (14 December 2026, owner: "flat plain surfaces dont help with the realism of the game") ----------
+   A big surface the first tier leaves alone (too small for a wall or a house, curved, a colour that is not brick, stone, plaster or wood, a board or a
+   panel by its name, painted in vertex colours) still gets a picture when it is big enough to read as a surface where a person walks: at least 2.5 m by
+   1.2 m across its two largest sides, in its own frame, made of broad triangles (bigPlain, the same test engine/plain-audit.js reports by). Its colour
+   picks the picture: a wood brown gets wood grain, a flat-faced block gets painted render, anything else (a roof face, a hull, a curved or slanted
+   shape) the faint finish, soft enough that a roof stays "almost solid" as the owner asked. Each picture is tinted by its own mean colour, so the surface
+   keeps the game's colour on average, and the materials are plain ones that share their pictures, so engine/batch.js still merges them (one draw call
+   for many pieces). Left alone: windows, glass, curtains and blinds, metal, glowing or see-through things, tree crowns, anything marked
+   userData.plain, userData.far, noSurface or noGrain. ?nosurf turns both tiers off. */
+const LIT2 = (m) => m && (m.isMeshStandardMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial || m.isMeshPhysicalMaterial);
+const _p2 = new THREE.Vector3(), _q2 = new THREE.Quaternion(), _k2 = new THREE.Vector3(), _ta = new THREE.Vector3(), _tb = new THREE.Vector3(), _tc = new THREE.Vector3(), _sz = new THREE.Vector3();
+/* the area of a mesh's triangles that are each at least 0.02 m² and 12 cm across at their narrowest, in world size: many small pieces in one mesh
+   (fruit on a tree, a pile of stones) and the long thin quads of a rail or a rope are not a surface */
+export function broadArea(o) {
+  const g = o.geometry, P = g.attributes.position; if (!P) return 0; const I = g.index, n = I ? I.count : P.count, M = o.matrixWorld; let sum = 0;
+  for (let i = 0; i + 2 < n; i += 3) {
+    _ta.fromBufferAttribute(P, I ? I.getX(i) : i).applyMatrix4(M); _tb.fromBufferAttribute(P, I ? I.getX(i + 1) : i + 1).applyMatrix4(M); _tc.fromBufferAttribute(P, I ? I.getX(i + 2) : i + 2).applyMatrix4(M);
+    const e = Math.max(_ta.distanceTo(_tb), _tb.distanceTo(_tc), _tc.distanceTo(_ta)), t = _tb.sub(_ta).cross(_tc.sub(_ta)).length() / 2;
+    if (t >= 0.02 && 2 * t / e >= 0.12) sum += t;
+  }
+  return sum;
+}
+/* its two largest sides in its own frame, scaled (a thin rope or spar at a slant is still thin), largest first */
+export function ownSides(o) {
+  if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); const gb = o.geometry.boundingBox; if (!gb || !isFinite(gb.min.x)) return [0, 0, 0];
+  o.updateWorldMatrix(true, false); o.matrixWorld.decompose(_p2, _q2, _k2); gb.getSize(_sz);
+  return [Math.abs(_sz.x * _k2.x), Math.abs(_sz.y * _k2.y), Math.abs(_sz.z * _k2.z)].sort((p, q) => q - p);
+}
+export function bigPlain(o, min = 2.5, side = 1.2) { const d = ownSides(o); return d[0] >= min && d[1] >= side && broadArea(o) >= min * side * 0.6; }
+export function saysPlain(o) { if ([].concat(o.material).some((m) => m && m.userData && m.userData.plain)) return true; for (let a = o; a; a = a.parent) if (a.userData && (a.userData.plain || a.userData.far)) return true; return false; }   /* the mesh, a parent or its material says why it is plain */
+function softPlain(m) {
+  return LIT2(m) && !m.map && !(m.transparent && m.opacity < 0.95) && !Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile') && !(m.userData && (m.userData.noSurface || m.userData.noGrain || m.userData.textured)) &&
+    !(m.emissive && m.emissive.r + m.emissive.g + m.emissive.b > 0.05) && !((m.metalness || 0) > 0.5) && m.side !== THREE.BackSide;
+}
+/* the share of its area that faces up at a slant (a roof face: between 15 and 75 degrees from flat) */
+function slopeShare(geo, mw) {
+  const p = geo.attributes.position, idx = geo.index, n = idx ? idx.count : p.count, step = Math.max(3, Math.floor(n / 3 / 1500) * 3); let sl = 0, all = 0;
+  for (let t = 0; t + 2 < n; t += step) {
+    _ta.fromBufferAttribute(p, idx ? idx.getX(t) : t).applyMatrix4(mw); _tb.fromBufferAttribute(p, idx ? idx.getX(t + 1) : t + 1).applyMatrix4(mw); _tc.fromBufferAttribute(p, idx ? idx.getX(t + 2) : t + 2).applyMatrix4(mw);
+    const nn = _tb.sub(_ta).cross(_tc.sub(_ta)), ar = nn.length(); if (ar < 1e-9) continue; const ny = Math.abs(nn.y / ar);
+    all += ar; if (ny > 0.26 && ny < 0.97) sl += ar;
+  }
+  return all ? sl / all : 0;
+}
+const TILE2 = { grain: 1.2, render: 2.4, faint: 2.4 }, MATS2 = new Map();
+function finishMat(kind, m) {
+  const vc = !!m.vertexColors, key = kind + ':' + m.color.getHexString() + ':' + m.side + ':' + (m.roughness ?? 'x') + ':' + (m.metalness ?? 0) + ':' + vc + ':' + (m.flatShading ? 1 : 0) + ':' + (m.polygonOffset ? m.polygonOffsetFactor + ',' + m.polygonOffsetUnits : '');
+  let out = MATS2.get(key); if (out) return out;
+  const mean = procMean(kind), c = new THREE.Color(m.color.r / mean[0], m.color.g / mean[1], m.color.b / mean[2]);
+  const pm = procMaps(kind);   /* on a phone the picture alone, no normal map: one texture read less on every pixel of these surfaces (owner: "performance is important ... mobile and desktop") */
+  out = new THREE.MeshStandardMaterial({ map: pm.map, ...(isPhone() ? {} : { normalMap: pm.normalMap }), color: c, roughness: m.roughness ?? 0.85, metalness: m.metalness ?? 0, side: m.side, vertexColors: vc, flatShading: !!m.flatShading });
+  if (m.polygonOffset) Object.assign(out, { polygonOffset: true, polygonOffsetFactor: m.polygonOffsetFactor, polygonOffsetUnits: m.polygonOffsetUnits });
+  out.name = (m.name || kind) + '_finish'; out.userData = { ...m.userData, surface: kind };
+  MATS2.set(key, out); return out;
+}
+function finish(o) {
+  if (Q.has('nosurf2')) return;   /* ?nosurf2: the second tier off, to compare before and after */
+  const m = o.material; if (o.userData.batched || !softPlain(m) || !m.color || leafable(o) || saysPlain(o) || !bigPlain(o)) return;   /* a mesh batch.js already merged is many pieces */
+  if (ownSides(o)[2] < 0.03 && squareShare(o.geometry, o.matrixWorld) >= 0.8 && slopeShare(o.geometry, o.matrixWorld) < 0.3) { _b.setFromObject(o); _b.getSize(_s); if (_s.y < 0.05) return; }   /* a flat sheet lying level (the ground, a road, a yard) needs its own ground picture, not a wall's: left for the audit to report */
+  m.color.getHSL(_hsl, THREE.SRGBColorSpace); const { h, s, l } = _hsl;
+  const kind = h >= 0.04 && h < 0.15 && s > 0.18 && l > 0.08 && l < 0.58 ? 'grain' : squareShare(o.geometry, o.matrixWorld) >= 0.8 && slopeShare(o.geometry, o.matrixWorld) < 0.3 ? 'render' : 'faint';
+  o.geometry = worldUVm(o.geometry, o.matrixWorld, TILE2[kind]);
+  o.material = finishMat(kind, m);
+  o.userData.surfaced = kind; SURF.dressed++; const kk = kind + ' finish'; SURF.kinds[kk] = (SURF.kinds[kk] || 0) + 1;
+  _b.setFromObject(o); (SURF.finished || (SURF.finished = [])).length < 200 && SURF.finished.push(kind + ' ' + (o.name || o.parent?.name || o.geometry.type) + ' #' + m.color.getHexString() + ' at ' + [_b.getCenter(_s).x, _b.min.y, _s.z].map((v) => v.toFixed(1)).join(','));   /* for a check: what the second tier dressed, and where */
+}
+/* finishSurfaces(root): the second tier alone, for a vehicle, a ship or anything else that is not a building (the first tier reads a thin slab as a
+   floor and a big block as a house): an aircraft's wing, a coach's side, a boat's hull get the faint finish or the wood grain, never brick or stone */
+export function finishSurfaces(root) {
+  if (Q.has('nosurf') || !root || typeof document === 'undefined') return 0; root.updateMatrixWorld(true); const n0 = SURF.dressed;
+  root.traverse((o) => { if (!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || Array.isArray(o.material) || !o.geometry || !o.geometry.attributes.normal || o.userData.noSurface || o.userData.surfaced) return;
+    for (let q = o; q; q = q.parent) if (q.userData && (q.userData.noSurface || q.userData.water)) return;
+    if (/door|window|shutter|glass|curtain|blind/i.test((o.name || '') + ' ' + (o.material.name || ''))) return; finish(o); });
+  return SURF.dressed - n0;
 }
 export function dressSurfaces(root) {
   if (Q.has('nosurf') || !root || typeof document === 'undefined') return 0;   /* only in a browser: Node tests batch scenes too */
@@ -98,18 +177,19 @@ export function dressSurfaces(root) {
   root.traverse((o) => {
     if (!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || Array.isArray(o.material) || !o.geometry || !o.geometry.attributes.normal || o.userData.noSurface || o.userData.surfaced) return;
     for (let q = o; q; q = q.parent) if (q.userData && (q.userData.noSurface || q.userData.water)) return;
-    if (/door|window|shutter|gate|sign|board|panel|glass|curtain|blind/i.test((o.name || '') + ' ' + (o.parent && o.parent.name || '') + ' ' + (o.material.name || ''))) return why('named part');   /* a door or a sign keeps its own look (Windrush's doors came out as stone) */
-    const m = o.material; if (!plain(m)) return why(m && m.map ? 'has picture' : m && m.vertexColors ? 'vertex colours' : 'not plain');
+    const nm = (o.name || '') + ' ' + (o.parent && o.parent.name || '') + ' ' + (o.material.name || '');
+    if (/door|window|shutter|gate|sign|board|panel|glass|curtain|blind/i.test(nm)) { why('named part'); return /door|window|shutter|glass|curtain|blind/i.test(nm) ? undefined : finish(o); }   /* a door or a sign keeps its own look (Windrush's doors came out as stone) */
+    const m = o.material; if (!plain(m)) { why(m && m.map ? 'has picture' : m && m.vertexColors ? 'vertex colours' : 'not plain'); return finish(o); }
     _b.setFromObject(o); _b.getSize(_s);
     const big = Math.max(_s.x, _s.z), small = Math.min(_s.x, _s.z);
     const shape = _s.y >= 0.03 && _s.y <= 0.35 && _s.x >= 1.4 && _s.z >= 1.4 && big <= 40 ? 'floor'
       : _s.y >= 1.6 && big >= 1.4 && big <= 40 && small <= 0.7 ? 'wall'
       : _s.y >= 1.8 && small >= 1.8 && big <= 40 ? 'block' : null;
-    if (!shape) return why('small');
-    if (squareShare(o.geometry, o.matrixWorld) < 0.8) return why('not flat-faced');
+    if (!shape) { why('small'); return finish(o); }
+    if (squareShare(o.geometry, o.matrixWorld) < 0.8) { why('not flat-faced'); return finish(o); }
     const sh = shape === 'floor' && _b.min.y - base > 1.8 ? 'ceiling' : shape;   /* a slab high up is a ceiling */
     const pale = shape === 'floor' && sh === 'floor' && (m.color.getHSL(_hsl, THREE.SRGBColorSpace), _hsl.l >= 0.66);
-    const kind = pale ? 'stone' : kindOf(m, sh, _s.y); if (!kind) return why('colour ' + sh + ' #' + m.color.getHexString());   /* a pale floor is stone flags */
+    const kind = pale ? 'stone' : kindOf(m, sh, _s.y); if (!kind) { why('colour ' + sh + ' #' + m.color.getHexString()); return finish(o); }   /* a pale floor is stone flags */
     /* a painted or limewashed outside wall is not always the one stained limewash picture (4 December 2026, owner: "this look is used far too much"):
        by its colour, about a third stay limewash, a third are smooth cement render and a third rough sand stucco, so a street and a town differ */
     let kind2 = kind;

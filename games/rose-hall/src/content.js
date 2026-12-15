@@ -32,7 +32,7 @@ export const TALK = {
   17: { cousin: [L("Tia", "Three husbands! Poison, and then worse..."), L("You", "Tia. How do they know?"), L("Tia", "Everybody knows. It is on the tour."), L("You", "That is not the same as knowing."), L("Tia", "Fine. Watch the shadow show first. Then spoil it.")] },
   /* 2. The shadow show */
   20: { guide: [L("Miss Bryan", "Every shape you see is only a shadow."), L("Miss Bryan", "Help me put out the candles first."), L("You", "All of them?"), L("Miss Bryan", "All but one. Shadows need one small flame.")] },
-  22: { cousin: [L("Tia", "I am holding your arm. Do not laugh."), L("Tia", "Shapes can still be scary."), L("You", "Scary, yes. True? We will see.")] },
+  22: { cousin: [L("Tia", "Stay close to me. Do not laugh."), L("Tia", "Shapes can still be scary."), L("You", "Scary, yes. True? We will see.")] },
   25: { guide: [L("You", "Did any of it really happen?"), L("Miss Bryan", "Every guide adds a bit. Some add poison."), L("Miss Bryan", "Some add a face in the mirror."), L("Miss Bryan", "None of that is in the old papers.")] },
   27: { cousin: [L("Tia", "I saw her shadow. I did."), L("You", "You saw a candle and a cut-out, Tia."), L("Tia", "Then where does the real story start?"), L("You", "The old pamphlet names a monument in Montego Bay."), L("Tia", "A church in daylight. Good. I am coming.")] },
   /* 3. The white monument */
@@ -51,7 +51,7 @@ export const TALK = {
   /* 6. Legend or record */
   60: { guide: [L("Miss Bryan", "They call this Annie Palmer's tomb."), L("You", "But she was buried in Montego Bay.")] },
   63: { guide: [L("Miss Bryan", "So. Legend or record?"), L("You", "Mostly legend. But the house and the people are real.")] },
-  64: { cousin: [L("Tia", "My turn. I will test you."), L("You", "Ready. Go.")] },
+  64: { cousin: [L("Tia", "I wrote some questions for you. Find them in Activities."), L("You", "I will try them.")] },   /* the quiz is an optional Activity, open once the story ends (rule 20); the old lines promised a test that never came */
 };
 export const FLAVOUR = {
   guide: ["Mind your step on the stairs.", "A good story is hard to put down."],
@@ -107,7 +107,7 @@ export const FILMS = {
   arrive: {
     place: "estate", next: 10, journal: "house", title: "Rose Hall at night",
     read: ["Rose Hall stands on a hill near Montego Bay, over the sea. A visitor about 1820 wrote of its double flight of stone steps and its sea view.", "In 1830 a preacher found it empty. It was in ruins by 1915, and restored by 1971. Tonight the guide tells the ghost story; then you check it."],
-    captions: [[0, "Rose Hall, near Montego Bay. A night tour, today."], [6.5, "A book of 1825 shows this gate, and the house on its hill."], [13, "“A double flight of stone steps leads to an open portico.”"], [21, "By 1830 it stood empty. By 1915 it was a ruin.", "arrive-26_5"], [32, "Tonight the guide tells the ghost story. Then you check it.", "arrive-40"]],
+    captions: [[0, "Rose Hall, near Montego Bay. A night tour, today."], [6.5, "A book of 1825 shows this gate, and the house on its hill."], [13, "“A double flight of stone steps leads to an open portico.”"], [21, "By 1830 it stood empty. By 1915 it was a ruin.", "arrive-26_5"], [27, "It was restored, and finished in 1971.", "arrive-33_5"], [32, "Tonight the guide tells the ghost story. Then you check it.", "arrive-40"]],
     shots: [{ t: 0, p: [0.4, 0.75, 27], look: [0, 4, -40] }, { t: 7.5, p: [0, 1.6, 20.5], look: [0, 8, -87] }, { t: 15, p: [-0.5, 1.7, 8], look: [0, 10, -87] }, { t: 22.5, p: [0.4, 2.2, -8], look: [0, 12, -87] }, { t: 30, p: [0, 3.4, -24], look: [0, 14, -87] }, { t: 38, p: [0, 6.5, -38], look: [0, 16.5, -87] }],
     fov: [[0, 46], [15, 44], [30, 40], [38, 44]],
     acts: [],

@@ -383,10 +383,11 @@ export const CHECKS = [
       const t0 = performance.now(); let calls = 0, tris = 0, full = 0; const n = 12;
       try { for (let i = 0; i < n; i++) { shC = shT = 0; await g.frame(1 / 30); full = Math.max(full, R.info.render.calls); calls = Math.max(calls, R.info.render.calls - shC); tris = Math.max(tris, R.info.render.triangles - shT); } } finally { sm.render = own; }
       if (!most || full > most[1]) most = [id, full, calls];
+      (T._calls || (T._calls = [])).push(id + ' ' + calls);   /* each place's draw calls, in the note, so a change can be measured (owner: "performance is important ... mobile and desktop") */
       out.push(...budgetIssues({ frameMs: (performance.now() - t0) / n, calls, triangles: tris }, B, id + ': '));
     }
     try { const per = new Map(); for (const e of performance.getEntriesByType('resource')) per.set(e.name, Math.max(per.get(e.name) || 0, e.transferSize || e.encodedBodySize || 0)); const bytes = [...per.values()].reduce((a, b) => a + b, 0);   /* each address once: a file asked for again comes from the cache (its transferSize is 0 and encodedBodySize was counted again, so Garvey's people were counted two and three times, 6 Dec 2026) */ out.push(...budgetIssues({ bytes }, B, 'download: ')); } catch (e) { /* no timing */ }
-    return { lines: out, note: most && most[1] > most[2] ? `most calls: ${most[0]}, ${most[2]} without the desktop sun shadows, ${most[1]} with them` : undefined }; } },
+    return { lines: out, note: [most && most[1] > most[2] ? `most calls: ${most[0]}, ${most[2]} without the desktop sun shadows, ${most[1]} with them` : '', T._calls ? 'calls: ' + T._calls.splice(0).join(', ') : ''].filter(Boolean).join('; ') || undefined }; } },
   { id: 'sound', needs: ['audio'], async run(g, T, ctx) {
     const out = [], AU = g.audio(); out.push(...soundRefIssues(T.soundRefs || {}, { ...SOUNDS, ...(T.sounds || {}) }));
     if (!AU || !AU.ctx) return { lines: out, note: 'sound never started' };

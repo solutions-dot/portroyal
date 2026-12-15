@@ -73,7 +73,7 @@ Bitter cassava root was grated, the poisonous juice squeezed out, and the meal b
 
 ## The child and the family (fictional)
 
-- **You**: a child of Maima, about ten, first person. Fictional. The view is at the normal walking height of 1.58 m, as in every game: a child's height makes no difference to the view (owner, 12 December 2026; it was 1.25 m until 11 December 2026).
+- **You**: a child of Maima, about ten, first person. Fictional. The view is at the normal walking height of 1.58 m, as in every game: a child's height makes no difference to the view (owner, 12 December 2026; it was 1.25 m until 11 December 2026). The adults are drawn 8 per cent taller (`ADULT = 1.08` in `games/xaymaca/src/main.js`; children keep their own heights), because their body recipe made them short and the view looked down over their heads (owner, 14 December 2026: "we are at a higher height looking over people"). Their heads now sit at about 1.43 to 1.60 m, as adults do in the other games. Checked 14 December 2026: held items 0, the place audit's seat, overlap and canoe checks 0, and the full check shows one night face in the crossing at the brightness line (75, needs 75), listed in `docs/TODO.md`.
 - **Grandmother**: makes casabe at the buren; remembers eclipses before. Fictional.
 - **Cousin**: about seventeen, a strong paddler. He goes with the canoes in July 1503. Fictional. **His fate is left open** (confirmed by the owner, 25 November 2026): the record names no paddler and records none coming home. The game ends with the family still watching the sea.
 - **The cacique of Maima**: real (the village had one), but no source names him. He has a few everyday words, flagged.
@@ -85,7 +85,7 @@ Bitter cassava root was grated, the poisonous juice squeezed out, and the meal b
 1. **Ships on the bay** (late June 1503, Maima and the shore). Grandmother at the buren. Two broken ships limp into the bay and are run aground (camera scene). Go down with Cousin. Look at the ships: men thatching sheds on the decks.
 2. **Bread for bells** (July 1503, the shore). Carry casabe to the trading canoe. The trade (camera scene: out to the ships' side). Look at a hawk's bell. The interpreter; Diego Mendez wants strong paddlers. Cousin says he will go.
 3. **The paddlers** (July 1503, the shore at dawn). Fill Cousin's calabash and bring his cassava. The canoes leave east along the coast (camera scene). Then what Mendez later wrote of the crossing (camera scene at sea: heat, thirst, the moon rising behind Navassa).
-4. **The ten canoes** (January 1504, Maima). Shouting on the ships; men take ten canoes and go east (camera scene, far). Pull the family's canoe up under the trees. Grandmother: the strangers eat so much. A runner brings news from the east (told, not shown).
+4. **The ten canoes** (January 1504, Maima). Shouting on the ships; men take ten canoes and go east (camera scene, far). Carry the cassava bread into the house to keep it safe. Grandmother: the strangers eat so much. A runner brings news from the east (told, not shown).
 5. **The red moon** (29 February 1504, Maima at night). The interpreter calls the leading people. The moon rises dark and turns red (the big camera scene). People run down with food. The moon comes back. Grandmother: "The moon has gone dark before." Scene (27 November 2026): the camera follows the moon's own path (it had lagged, leaving the moon at the edge of the long lens), cuts to the people at the lookout (Grandmother points, a woman starts back from the edge, a man stares) and, at the red, to the village: the woman runs home, the man goes down on his knees, two take food in baskets on their heads and run down the path (Ferdinand: "came running from all parts loaded with provisions"); the moonlight turns red. Nobody is hurt.
 6. **When the ships left** (May to June 1504, Maima and the shore). Grandmother tells of the fight on the hill (not shown). A ship comes. Everyone sails on 28 June (camera scene). Cousin has not come back. The family keeps watching the sea.
 7. **Back in 2026** (Seville Heritage Park). A guide (fictional) shows where Maima was, the round house 4 m across, and the bay. Words that came from Taino: canoe, hammock, hurricane, barbecue; bammy from casabe. The quiz.
@@ -206,3 +206,11 @@ The owner: "when it says they were steering onto the sand.. the boats werent mov
 ## Loading and drawing less (8 December 2026)
 
 Animations are in two files (`anim-clips.json` is `{ start, later }`, 24 start and 16 later; the title and chapter 1 play 15 of them): 373 KB less before Start (`laterClips`). Far places unload for good and the talk marks let go of their people.
+
+## Review, 14 December 2026
+
+The full visual review is in `docs/reviews/visual-guidance-20261212.md`, "Xaymaca, 1503". What changed in the game:
+- Grandmother's chapter 4 line matches its task now: "Take the cassava bread into the house. Keep it safe." (new clip in her voice, `voices/grandmother-bread-01.mp3`).
+- Men work on the near wreck's open deck in the look from the rock, so "They are tying straw roofs onto the decks" is seen.
+- The red moon rises with a bite out of it and the shadow grows across it with the words; it is all red at "Now it's red".
+- The round house look cuts to the centre pole and the door as the words name them, and the house's two rails now stop at the door.

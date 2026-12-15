@@ -7,9 +7,9 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { repairLegacyVertexColours } from './colours.js';
 import { relaxRims, hideCovered, applyClothFixes } from './clothfix.js';
-import HIDE from './clothfix-hide.json';   /* per body, the inner-layer points the cloth audit found coming out through their cover: not drawn (engine/clothfix.js hideCovered) */
-import FIXES from './clothfix-bodies.json';   /* per body, skin points pulled back under a shirt (engine/clothfix.js applyClothFixes; was applied by Mr Brown and Selassie each on their own) */
-import TEETH from './clothfix-teeth.json';   /* per body, the garment edge points the cloth audit still found jagged: smoothed at load as well (engine/clothfix.js) */   /* the open edges of garments are smoothed once at load (engine/clothfix.js) */
+import HIDE from './clothfix-hide.json' with { type: 'json' };   /* per body, the inner-layer points the cloth audit found coming out through their cover: not drawn (engine/clothfix.js hideCovered) */
+import FIXES from './clothfix-bodies.json' with { type: 'json' };   /* per body, skin points pulled back under a shirt (engine/clothfix.js applyClothFixes; was applied by Mr Brown and Selassie each on their own) */
+import TEETH from './clothfix-teeth.json' with { type: 'json' };   /* per body, the garment edge points the cloth audit still found jagged: smoothed at load as well (engine/clothfix.js) */   /* the open edges of garments are smoothed once at load (engine/clothfix.js) */
 export const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
 let onFail = () => {}; export function onLoadFail(fn) { onFail = fn; }
 function fail(n) { onFail(n); }

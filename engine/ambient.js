@@ -34,7 +34,7 @@
    person, sliding, standing still too long in a lively scene, or blocking a story path. */
 import * as THREE from 'three';
 import { walkRoute, segmentHitsWall } from './placement.js';
-import { groundFeet, strideOf, lookBegin, lookEnd, idleOK, mixers, EMPTY_HANDS, holdsAnything, RETIRED } from './anim.js';
+import { groundFeet, strideOf, lookBegin, lookEnd, idleOK, mixers, EMPTY_HANDS, holdsAnything, RETIRED, WALKS } from './anim.js';
 import { gripTick } from './grip.js';
 import { crowdStep } from './crowd-steps.js';
 import { sfx } from './sfx.js';   /* the sound a character's clip makes, near you only (CLIP_SOUND below) */   /* people walking nearby are heard (engine/crowd-steps.js) */
@@ -81,6 +81,7 @@ export function onKeepOff(list, x, z, r = 0) {
 }
 
 /* ---------- the system ---------- */
+const RUNS_FAST = /^Run/;
 export function createAmbient(opts = {}) {
   const O = { ...DEF, ...(opts.phone ? { full: 10, mid: 22, maxFull: 8, midEvery: 4, farEvery: 10 } : {}), ...opts };
   const people = [], groups = new Map(), R = rng(O.seed === undefined ? 1 : O.seed);
@@ -150,11 +151,12 @@ export function createAmbient(opts = {}) {
   /* play a walk at the pace that fits ground speed v on this body, for any walking clip (Carry, CarryBagWalk, CarryHeadWalk, Run...) */
   function pace(n, v) {
     const c = ctlOf(n), act = c && c.cur; if (!act) return; const s = strideFor(n, n.amb.clip);
-    if (s > 0.05) act.timeScale = Math.max(0.4, Math.min(2.2, v * act.getClip().duration / s)); else if (c.pace) c.pace(v);
+    if (s > 0.05) act.timeScale = Math.max(0.4, Math.min(RUNS_FAST.test(n.amb.clip || '') ? 1.6 : 2.2, v * act.getClip().duration / s)); else if (c.pace) c.pace(v);
     if (n.lo && n.lo.userData.anim && n.lo.userData.anim.cur) n.lo.userData.anim.cur.timeScale = act.timeScale;
   }
   /* the fastest and slowest a walk clip can be played at without the feet sliding: speeds are kept inside this */
-  function okSpeed(n, name, v) { const s = strideFor(n, name), c = ctlOf(n), act = c && c.get(name); if (!(s > 0.05) || !act) return v; const d = act.getClip().duration; return Math.max(0.45 * s / d, Math.min(2.1 * s / d, v)); }
+  function okSpeed(n, name, v) { const s = strideFor(n, name), c = ctlOf(n), act = c && c.get(name); if (!(s > 0.05) || !act) return v; const d = act.getClip().duration; return Math.max(0.45 * s / d, Math.min((RUNS_FAST.test(name || '') ? 1.6 : 2.1) * s / d, v)); }
+  /* a run played faster than 1.6 times swings the feet more than 45 degrees a frame (Windrush's anim check, 14 December 2026: a small girl's Run at 1.86 times): small runners take their own pace instead */
 
   /* ---------- adding people ---------- */
   life.add = (n, spec = {}) => {
@@ -168,7 +170,7 @@ export function createAmbient(opts = {}) {
       sx: n.x, sz: n.z, home: [n.x, n.z], ry0: n.m ? n.m.rotation.y : 0, hide: r0(), pT: 0, pOff: r0() * 9, quiet: 0 };
     if (spec.kind === 'work' && spec.between) n.amb.spec = spec = { drop: true, pick: 'PickUp', walk: 'Carry', idle: 'CarryIdle', back: 'Walk', from: spec.between[0], to: spec.between[1], ...spec };   /* carrying between two points is an errand that puts its load down */
     if (spec.seat && n.m) n.m.userData.seatAnchor = { ...spec.seat };
-    if (/^(wander|errand|play)$/.test(n.amb.kind) || spec.between) { n.amb.st = 'pause'; n.amb.t = r0() * 3; }   /* not everyone sets off in the same frame */
+    if (/^(wander|errand|play)$/.test(n.amb.kind) || spec.between) { n.amb.st = 'pause'; n.amb.t = r0() * 3; if (n.ctl && WALKS.test((n.ctl.cur && n.ctl.cur.getClip && n.ctl.cur.getClip().name) || n.anim || '')) stand(n, idleFor(n)); }   /* not everyone sets off in the same frame; and one placed with a walk or a run stands in an idle while they wait, never running on the spot (review, 14 December 2026: Nanny Town's carriers and a boy at play did) */
     if (spec.group !== undefined) { const g = groups.get(spec.group) || { id: spec.group, kind: spec.kind, members: [], speaker: -1, t: 0, ready: false }; g.members.push(n); groups.set(spec.group, g); n.amb.g = g; }
     people.push(n); return n;
   };
@@ -269,7 +271,7 @@ export function createAmbient(opts = {}) {
       const c = Math.cos(t), si = Math.sin(t), ux = (dx * c + dz * si) / d, uz = (-dx * si + dz * c) / d, x = n.x + ux * sp, z = n.z + uz * sp;
       if (!solidFree(x, z, a.r * 0.8) || !roomAt(n, n.x + ux * L, n.z + uz * L) || !roomAt(n, x, z)) continue;
       n.x = x; n.z = z; a.blockedT = 0; if (!a.walking) { a.walking = true; play(n, walkClip(n)); } pace(n, sp / (dt || 1));
-      if (m) { const e2 = wrap(Math.atan2(ux, uz) - m.rotation.y); m.rotation.y += e2 * Math.min(1, dt * 5); }
+      if (m) { const e2 = wrap(Math.atan2(ux, uz) - m.rotation.y), cap = dt * 7; m.rotation.y += Math.max(-cap, Math.min(cap, e2 * Math.min(1, dt * 5))); }   /* at most 7 rad/s: a running child's sharp turn snapped the feet 47 degrees in a frame (Windrush's anim check, 14 December 2026) */
       return false;
     }
     a.blockedT += dt; a.waitT = 0.5; if (a.walking) { a.walking = false; play(n, idleFor(n)); }   /* wait for the way to clear */

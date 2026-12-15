@@ -2,6 +2,7 @@ import { leafable } from './flora.js';
 import { fightLines, settleFights } from './depthfight.js';
 import { routeIssues, furnitureRouteIssues, anchorSeat } from './placement.js';
 import { clothLines } from './cloth-audit.js';
+import { plainCandidates, plainNow } from './plain-audit.js';
 /* engine/audit.js: automatic checks of a built place, for every game. Rule (CLAUDE.md): run it, and fix everything it reports, before calling a place done.
    It finds three kinds of mistake that are easy to miss by eye and tedious to find one at a time:
      float   an object (a sign, a lamp, a roof) that touches nothing connected to the ground, so it hangs in the air
@@ -43,7 +44,7 @@ export function snapMeshes(group, { shown = false } = {}) {   /* shown: leave ou
         const e = { b, mat: mat.name || mat.type, geo: o.geometry.type, unlit: !!mat.isMeshBasicMaterial, flame: false, col: mat.color ? '#' + mat.color.getHexString() : '', top: o.uuid + '#' + k, inst: true, card: isCard(o.material), name: o.name || '', soft: !!o.userData.soft }; SHAPE.set(e, { geo: o.geometry, mw });
         if (o.geometry.type === 'BoxGeometry') { e.lb = o.geometry.boundingBox.clone(); e.inv = mw.clone().invert(); e.sc = Math.cbrt(Math.abs(mw.determinant())) || 1; }   /* the exact box, for seats: a hall's rows of chairs are instanced copies */
         inst.push(e); } } });
-  out.inst = inst; settleFights(group); out.fights = fightLines(group); out.cloth = clothLines(group); return out;   /* surfaces in one plane (engine/depthfight.js): settled as engine/batch.js does, then whatever still fights is reported by the place audit */
+  out.inst = inst; settleFights(group); out.fights = fightLines(group); out.cloth = clothLines(group); out.plain = plainCandidates(group); return out;   /* surfaces in one plane (engine/depthfight.js): settled as engine/batch.js does, then whatever still fights is reported by the place audit */
 }
 
 // A rotated bench's world AABB includes empty corners beside its backrest.
@@ -124,7 +125,7 @@ export function auditPlace(place) {
   const greenish = (h) => { const v = parseInt(String(h).slice(1), 16), r = (v >> 16) & 255, g = (v >> 8) & 255, b = v & 255; return g > 38 && g > r * 1.02 && g > b * 1.15; };
   for (const m of L) { if ((m.geo !== 'IcosahedronGeometry' && m.geo !== 'DodecahedronGeometry') || m.leafy || m.unlit || !m.col || !greenish(m.col)) continue; const s3 = m.b.getSize(new THREE.Vector3()); if (Math.min(s3.x, s3.y, s3.z) < 0.25) continue; const c = m.b.getCenter(new THREE.Vector3());
     stuck.push(`ball of leaves@(${c.x.toFixed(1)},${c.y.toFixed(1)},${c.z.toFixed(1)}) a faceted ${m.geo.replace('Geometry', '').toLowerCase()} ${m.col}: build leaves from engine/flora.js (leafCrownGeo, makeTree) or engine/plants.js`); }
-  return { id: place.id, floating, inside: inside.concat(overlap, cut, wcut, plant), stuck: stuck.concat(place.fights === false ? [] : L.fights || [], L.cloth || []) };
+  return { id: place.id, floating, inside: inside.concat(overlap, cut, wcut, plant), stuck: stuck.concat(place.fights === false ? [] : L.fights || [], L.cloth || [], plainNow(L.plain)) };
 }
 
 /* overlap: two separate solid things that cut into each other (a stool through a basket, a fence through a hut, a log through a rock, a pot sunk into a table).
@@ -140,13 +141,19 @@ export function auditPlace(place) {
      4 cm inside the other, tested with the other's own shape (a box exactly, a cylinder by its radius, anything else as the ball that fits inside its box,
      which never over-reports). A pot standing on a fire's stones, or a basket on the ground, is never that deep. */
 const SOLID = new Set(['BoxGeometry', 'CylinderGeometry', 'SphereGeometry', 'LatheGeometry', 'DodecahedronGeometry', 'CapsuleGeometry', 'ExtrudeGeometry']);
+/* a lathe (a vase, a bell, a post with a neck) is judged by its own profile at that height, not as a cylinder as wide as its widest part, which
+   counted a garland lying on a vase's narrow neck as deep inside it (14 December 2026). Points are [radius, height] pairs in the shape's own units. */
+function latheR(pts, y, fall) {
+  for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], lo = Math.min(a.y, b.y), hi = Math.max(a.y, b.y); if (y >= lo && y <= hi) return hi - lo < 1e-6 ? Math.max(a.x, b.x) : a.x + ((b.x - a.x) * (y - a.y)) / (b.y - a.y); }
+  return fall;
+}
 function depthIn(e, p, v) {   /* how far point p lies inside e's shape, in metres (negative: outside) */
   const s = shapeOf(e), bb = s.geo.boundingBox, el = s.mw.elements; v.copy(p).applyMatrix4(s.inv);
   const kx = Math.hypot(el[0], el[1], el[2]), ky = Math.hypot(el[4], el[5], el[6]), kz = Math.hypot(el[8], el[9], el[10]);
   const cx = (bb.min.x + bb.max.x) / 2, cy = (bb.min.y + bb.max.y) / 2, cz = (bb.min.z + bb.max.z) / 2, hx = (bb.max.x - bb.min.x) / 2, hy = (bb.max.y - bb.min.y) / 2, hz = (bb.max.z - bb.min.z) / 2;
   const dx = (v.x - cx) * kx, dy = (v.y - cy) * ky, dz = (v.z - cz) * kz, Hx = hx * kx, Hy = hy * ky, Hz = hz * kz;
   if (e.geo === 'BoxGeometry') return Math.min(Hx - Math.abs(dx), Hy - Math.abs(dy), Hz - Math.abs(dz));
-  if (e.geo === 'CylinderGeometry' || e.geo === 'LatheGeometry' || e.geo === 'CapsuleGeometry') { const pr = s.geo.parameters || {}, t = Math.max(0, Math.min(1, (v.y - bb.min.y) / ((bb.max.y - bb.min.y) || 1))), r = e.geo === 'CylinderGeometry' ? ((pr.radiusBottom ?? hx) * (1 - t) + (pr.radiusTop ?? hx) * t) : Math.min(hx, hz); const rr = Math.hypot((v.x - cx) / (r || 1e-6), (v.z - cz) / (r || 1e-6)); return Math.min(Hy - Math.abs(dy), (1 - rr) * r * Math.min(kx, kz)); }
+  if (e.geo === 'CylinderGeometry' || e.geo === 'LatheGeometry' || e.geo === 'CapsuleGeometry') { const pr = s.geo.parameters || {}, t = Math.max(0, Math.min(1, (v.y - bb.min.y) / ((bb.max.y - bb.min.y) || 1))), r = e.geo === 'CylinderGeometry' ? ((pr.radiusBottom ?? hx) * (1 - t) + (pr.radiusTop ?? hx) * t) : e.geo === 'LatheGeometry' && pr.points ? latheR(pr.points, v.y, Math.min(hx, hz)) : Math.min(hx, hz); const rr = Math.hypot((v.x - cx) / (r || 1e-6), (v.z - cz) / (r || 1e-6)); return Math.min(Hy - Math.abs(dy), (1 - rr) * r * Math.min(kx, kz)); }
   const q = Math.hypot(dx / (Hx || 1e-6), dy / (Hy || 1e-6), dz / (Hz || 1e-6)); return (1 - q) * Math.min(Hx, Hy, Hz);   /* the ball (ellipsoid) inside its box */
 }
 const RESTS = 0.012;   /* a thing marked userData.rests (a cushion on a seat, a vase on a table, a book on a shelf) may not sink more than 1.2 cm into the other parts of its own group (owner, 5 December 2026: "the pillows are cutting into the couch itself") */

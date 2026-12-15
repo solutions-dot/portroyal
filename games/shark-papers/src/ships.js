@@ -10,6 +10,7 @@ import * as THREE from "three";
 import { cv, std, solid, mesh, box, cyl, grp } from "./gfx.js";
 
 import { cannon } from "../../../engine/cannon.js";
+import { buildingMat } from "../../../engine/building-tex.js";
 
 const DS = { side: THREE.DoubleSide };
 export const SM = {
@@ -63,7 +64,7 @@ const grateMat = () =>
     }),
     0.9,
   ));
-const hullMat = () => _hull || (_hull = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide }));
+const hullMat = () => _hull || (_hull = Object.assign(buildingMat("carvel", { side: THREE.DoubleSide, rough: 0.62 }), { vertexColors: true, normalScale: new THREE.Vector2(2.2, 2.2), color: new THREE.Color(1.3, 1.3, 1.3) }));   /* painted bands over flush planks (engine/building-tex.js carvel; owner, 14 December 2026: no flat plain hulls) */
 const V = (a) => new THREE.Vector3(a[0], a[1], a[2]);
 const UP = new THREE.Vector3(0, 1, 0);
 /* a rope, stay or spar from a to b: r at a, r1 at b */
@@ -86,7 +87,7 @@ export function sail(c, belly = 0.25, parent, n = 6) {
 export const jib = (tack, clew, head, belly, parent) => sail([tack, clew, head, head], belly, parent, 5);
 
 /* ---------- the hull ---------- */
-const BLACK = 0x1d1c1b,
+const BLACK = 0x2e2a26,   /* tarred black, weathered a little, so the planking still shows (owner, 14 December 2026) */
   OCHRE = 0xc49a45,
   PALE = 0xb9b29a;
 /* the lines of a hull. s runs from the stern (0) to the bow (1). */
@@ -109,6 +110,7 @@ export function hull(F, o = {}) {
     stripe = o.stripe ?? 0.3,
     pos = [],
     col = [],
+    uv = [],   /* planking runs along the hull: u by the length, v by the height, in 2.4 m tiles (engine/building-tex.js carvel) */
     idx = [],
     c = new THREE.Color();
   const wAt = (s, y) => {
@@ -140,6 +142,7 @@ export function hull(F, o = {}) {
           z = F.z(s);
         pos.push(side * wAt(s, y0), y0, z, side * wAt(s, y1), y1, z);
         col.push(c.r, c.g, c.b, c.r, c.g, c.b);
+        uv.push(z / 2.4, y0 / 2.4, z / 2.4, y1 / 2.4);
       }
       for (let i = 0; i < N; i++) {
         const a = base + i * 2;
@@ -158,6 +161,7 @@ export function hull(F, o = {}) {
         z = F.z(s);
       pos.push(side * wAt(s, -F.fb + 0.12), -F.fb + 0.12, z, side * wAt(s, -F.fb - 1.3), -F.fb - 1.3, z);
       col.push(c.r, c.g, c.b, c.r, c.g, c.b);
+      uv.push(z / 2.4, (-F.fb + 0.12) / 2.4, z / 2.4, (-F.fb - 1.3) / 2.4);
     }
     for (let i = 0; i < N; i++) {
       const a = base + i * 2;
@@ -176,6 +180,7 @@ export function hull(F, o = {}) {
       for (const y of [ys[k], ys[k + 1]]) for (const sd of [-1, 1]) {
         pos.push(sd * wAt(0, y), y, z);
         col.push(c.r, c.g, c.b);
+        uv.push((sd * wAt(0, y)) / 2.4, y / 2.4);
       }
       idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
     }
@@ -184,6 +189,7 @@ export function hull(F, o = {}) {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
   geo.setIndex(idx);
   geo.computeVertexNormals();
   const skin = new THREE.Mesh(geo, hullMat());
@@ -428,9 +434,9 @@ export function bowsprit(g, { z, y, len, rise = 0.28, r = 0.13, jibboom = len * 
    muzzle stands in the port, with its breeching made fast to ring bolts in the bulwark */
 export function gunAtPort(side, len = 1.35) {
   const g = grp(), D = 0.074,
-    q = cannon({ D, cal: len / D, axis: 0.42, wood: SM.red, iron: SM.gun, fit: SM.iron, rope: SM.tar, breechTo: [0.42, 0.36, 0.83] });
+    q = cannon({ D, cal: len / D, axis: 0.42, wood: SM.red, iron: SM.gun, fit: SM.iron, rope: SM.tar, breechTo: [0.42, 0.36, 0.61] });
   q.rotation.y = (side * Math.PI) / 2;
-  q.position.x = side * -0.05;   /* run out: the carriage's front against the bulwark, the muzzle in the port */
+  q.position.x = side * 0.17;   /* run out hard: the carriage's front against the bulwark and the muzzle well out through the port (owner, 14 December 2026: more deck to walk on, the guns pointing out of the ship) */
   g.add(q);
   for (const dz of [-0.42, 0.42]) cyl(0.035, 0.035, 0.03, SM.iron, side * 0.78, 0.36, dz, g, 6).rotation.z = Math.PI / 2;   /* the ring bolts */
   return g;

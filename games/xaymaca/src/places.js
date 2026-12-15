@@ -579,8 +579,8 @@ function maima({ night = false } = {}) {
   /* the two caravels aground, side by side, bows to the beach */
   const ships = wrecks(Q, [(BAY.ships[0][0] + BAY.ships[1][0]) / 2, BAY.shipZ], BAY.y + 0.5, Math.PI - 0.55);   /* three-quarter on from the hill */
   for (const sh of ships) shipWater(Q, sh, { water: BAY.y, sea, foam: night ? 0x55607a : 0xffffff });
-  deckCrew(Q, ships[1], [[0.45, 1, -Math.PI / 2, "LookAround"], [0.62, 0, 0.6, "IdleM"]]);   /* a few men on the wrecks, seen from the hill, until the rescue ship takes them */
-  deckCrew(Q, ships[0], [[0.55, -1, Math.PI / 2, "IdleM"]]);
+  deckCrew(Q, ships[1], [[0.45, 1, -Math.PI / 2, "LookAround"], [0.74, -1, Math.PI / 2, "IdleM"]]);   /* a few men on the wrecks, seen from the hill, until the rescue ship takes them; two at work on the roofs, one kneeling at a roof's foot and one handing up straw, so "They are tying straw roofs onto the decks" shows (review, 14 December 2026) */
+  deckCrew(Q, ships[0], [[0.4, -0.55, Math.PI / 2, "Kneel"], [0.55, -1, Math.PI / 2, "PickUp"], [0.72, -1, Math.PI / 2 + 0.4, "IdleM"], [0.86, -1, Math.PI / 2, "PickUp"]]);   /* the near wreck: men at work on its open deck, seen from the hill ("They are tying straw roofs onto the decks": review, 14 December 2026) */
   const shipHome = ships.map((s) => [s.position.clone(), s.rotation.y]);   /* turned bow to the beach, local +x is west: each ship is propped on its outer side only, the two lean on each other */
   /* the rescue ship of June 1504, anchored off the wrecks (shown in chapter 6) */
   const rescue = add(Q, dyn(far(X.caravel({ aground: false, sails: true }))), 14, -230, BAY.y + 1.3, Math.PI * 0.55);
@@ -796,7 +796,9 @@ function maima({ night = false } = {}) {
         }
         const rise = sm(t / 20);
         moon.position.set(MOON_FROM[0] + (MOON_TO[0] - MOON_FROM[0]) * rise, MOON_FROM[1] + (MOON_TO[1] - MOON_FROM[1]) * rise, MOON_FROM[2] + (MOON_TO[2] - MOON_FROM[2]) * rise);
-        const k = t < 22 ? 0.35 + 0.65 * sm((t - 3) / 19) : 1 - sm((t - 34) / 9);
+        /* the disc is all in the shadow from k = 0.68 (the umbra is 2.6 moons wide), so the shadow grows to there over the "growing" words and is
+           all red as "Now it's red" is said at 23 s; at k 1 it is only deeper. It slides off again from 34 s (review, 14 December 2026: it was all red by 12 s) */
+        const k = t < 34 ? (t < 22 ? 0.2 + 0.48 * Math.max(0, (t - 3) / 19) ** 1.5 : 0.68 + 0.32 * sm((t - 22) / 4)) : 0.68 * (1 - sm((t - 34) / 9));
         moon.material.uniforms.k.value = k;
         moonLight.intensity = 0.35 * (1 - 0.55 * k);
         moonLight.color.setHex(0xc8d4ff).lerp(_red.setHex(0xff6a3c), sm((k - 0.55) / 0.45));   /* the light on the people turns red with the moon */
@@ -923,7 +925,7 @@ function shore() {
   wet.name = "terrain";
   const sea = createSea(Q.group, { kind: "caribbean", y: SEA, at: [80, -120], size: 520, swell: 0.3 });   /* out past where the canoes go east (the film looked past its edge) */
   Q.tickers.push((t) => sea.tick && sea.tick(t));
-  Q.walls.push([-40, -40, 40, -3.6]);
+  Q.walls.push([-40, -40, 40, -3.6, SEA + 0.4]);   /* the sea: nobody walks in, but it is only as high as the swell, so a film camera low over the water is not in a wall (the camera check takes a wall as 3 m tall without this) */
   /* the reef, far out: a line of breaking white */
   const reef = plane(500, 2.5, new THREE.MeshBasicMaterial({ color: 0xf4f4ee, transparent: true, opacity: 0.7, depthWrite: false }), 0, SEA + 0.05, -150, Q.group);
   reef.rotation.x = -Math.PI / 2;
@@ -1193,8 +1195,19 @@ function today() {
     const k = grp(), poleM = X.M.pole(), hi = 2.2, lo = 1.4, dz = 1.6, tilt = Math.atan2(hi - lo, dz);
     for (const [x, z, h] of [[-1.1, -dz / 2, hi], [1.1, -dz / 2, hi], [-1.1, dz / 2, lo], [1.1, dz / 2, lo]]) cyl(0.05, 0.06, h, poleM, x, h / 2, z, k, 6);
     for (const [z, h] of [[-dz / 2, hi], [dz / 2, lo]]) box(2.5, 0.08, 0.08, poleM, 0, h, z, k);   /* a beam across the top of each pair of posts */
-    const roof = box(2.8, 0.08, Math.hypot(dz, hi - lo) + 0.6, X.replicaThatch(), 0, (hi + lo) / 2 + 0.08, 0, k);
-    roof.rotation.x = tilt;   /* high at the back posts, low at the front ones, resting on both beams */
+    /* the roof: one sheet of thatch shaped like the round houses' roofs (xaymaca.js replicaHut): a soft mound, the eaves and sides hanging ragged
+       (owner, 14 December 2026: a thin flat board read as a sheet of board). High at the back posts, low at the front, resting on both beams. */
+    const L = Math.hypot(dz, hi - lo) + 0.6, W = 2.9, rr = rng(23), geo = new THREE.PlaneGeometry(W, L, 14, 8).rotateX(-Math.PI / 2), pp = geo.attributes.position;
+    for (let i = 0; i < pp.count; i++) {
+      const x = pp.getX(i), z = pp.getZ(i), u = x / W + 0.5, v = z / L + 0.5;
+      let y = 0.12 * Math.sin(Math.PI * u) * Math.sin(Math.PI * Math.min(1, v * 1.15)) + (rr() - 0.5) * 0.025;   /* a soft mound of thatch */
+      if (v > 0.99) y -= 0.08 + rr() * 0.26;   /* the ragged hem along the low eaves */
+      else if (u < 0.01 || u > 0.99) y -= 0.04 + rr() * 0.14;   /* the sides hang a little too */
+      pp.setY(i, y);
+    }
+    geo.computeVertexNormals();
+    const roof = mesh(geo, X.replicaThatch(), 0, (hi + lo) / 2 + 0.06, 0, k);
+    roof.rotation.x = tilt;
     add(Q, k, -7.4, 1.8, 0, 0.5);
     wall(Q, -7.4, 1.8, 2.4, 2.0);
   }

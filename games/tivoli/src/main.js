@@ -1,3 +1,4 @@
+import { screenBusy } from '../../../engine/story-next.js';
 import { createLookRequest } from "../../../engine/auto-look.js";
 import { offerNextChapter, nextLines } from '../../../engine/chapter-end.js';
 import { matureLook } from '../../../engine/look.js';
@@ -8,7 +9,8 @@ import { sharedVoice } from '../../../engine/filmvoice.js';   /* the one voice c
 import { createStoryVoice } from '../../../engine/storyvoice.js';   /* camera scenes framed for a phone held upright (engine/cine.js) */
 import { releaseOnBlur, useInteractionKey } from '../../../engine/input.js';
 import { hudTidy, onceWhenClear, afterYou } from '../../../engine/hud.js';
-import { createLookShot, cineLayer } from '../../../engine/lookshot.js';   /* a close look: bars, the camera glides in, a line or two, then back (owner rule 13) */
+import { createLookShot, cineLayer } from '../../../engine/lookshot.js';
+import { flickerProbe } from '../../../engine/flicker.js';   /* dev: the surface-flicker probe the review tools call through the adapter */   /* a close look: bars, the camera glides in, a line or two, then back (owner rule 13) */
 import { readWhatHappened } from '../../../engine/scene-warning.js';
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';   /* the view turns to the person talking */
 const TC = createTalkCam({ cameraOf: () => camera });
@@ -34,7 +36,7 @@ import { buildBackOWall } from './backowall.js';
 import { buildNewTivoli } from './newtivoli.js';
 import { buildStreet, streetPlace } from './street.js';
 import { Talk, setupTalk, tapNpc, updateTalk, after as talkAfter, start as talkStart, next as talkNext, leave as talkLeave } from './talk.js';
-import { initStory, nextChapter, unlock as unlockPage, hasSave, saveProgress, openChapters, closeChapters, openJournal, closeJournal, closeCredits, panelOpen, eraseAll, flushToasts, saveData, loadData, isUnlocked } from './story.js';
+import { KEY, initStory, nextChapter, unlock as unlockPage, hasSave, saveProgress, openChapters, closeChapters, openJournal, closeJournal, closeCredits, panelOpen, eraseAll, flushToasts, saveData, loadData, isUnlocked } from './story.js';
 import { CHAPTERS, JOURNAL } from './content.js';
 import { headTop, markAt, NEAR_GAP, showTalkMark, showTalkBubble } from '../../../engine/marks.js';
 import { walkRoute } from '../../../engine/placement.js';
@@ -250,6 +252,7 @@ function cardWords(C, lines) {
 function startChapter(id, opts) { closeChapters(); closeJournal(); if ($('chcard').hidden === false) hideCard(); if (!FIGHT.on) for (const c of ['fightcard', 'readcard', 'aftercard']) $(c).hidden = true;   /* a walking chapter never opens under a card of the street scene */
   prepare(id + 1);
   if ([1, 2, 3, 4, 6, 7, 8].includes(id)) {
+    if (FIGHT.on) fightLeave();   /* a walking chapter opened from the street scene (the Chapters list, a check) ends that scene first, or the game still counts itself in chapter 5 */
     if (TESTRUN) return ch1Begin(id, opts);
     /* as in every game (owner, 29 November 2026: "Tivoli needs a who you are card and opening dialogue like the others.. the chapters with the bell"):
        the Who you are card once, then the chapter's black title card with the bell and its name read aloud, then the place and its opening words */
@@ -370,7 +373,7 @@ function checkHooks() {
     move: (a, b) => { let p = a.slice(); const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.05) || 1; for (let i = 1; i <= n; i++) p = clampPos(p[0] + (b[0] - a[0]) / n, p[1] + (b[1] - a[1]) / n); return p; },
     faceBody: (n) => { const look = LOOKS[Talk.npcs.find((x) => x.id === n.id).look], src = n.n.body; const b = makeBody({ ...look, x: src.position.x, z: src.position.z, ground: src.userData.ground || 0, ry: src.rotation.y, anim: 'Idle' }); scene.add(b); b.userData.anim.mx.update(0.3); for (let i = 0; i < 10; i++) groundFeet(b); src.visible = false; setTimeout(() => { src.visible = true; }, 0); return b; },
     frame: (dt) => { stepClock(dt); renderer.render(scene, camera); },
-    autoplay: async () => { const r = await autoPlay(1, false); STEPPED.on = false; return r; },
+    autoplay: async () => { STEPPED.on = false; const r = await autoPlay(1, false); STEPPED.on = false; return r; },   /* in real time: the steps check before it steps the clock and left it stepped, so the frame loop skipped every frame and the camera stood still where that check left it (the "camera inside a wall" on the stage, 14 December 2026) */
     talkTo: (id) => { const n = Talk.npcs.find((x) => x.id === id); if (!n) return; state.x = n.x + 1.1; state.z = n.z + 0.4; talkStart(n); }, leaveTalk: () => talkLeave(),
     clips: () => { const L = [...Talk.npcs.map((n) => [n.id, n.body]), ...(CH.life ? CH.life.people.map((n) => [n.id, n.m]) : []), ...(FIGHT.on ? FIGHT.actors.map((a, i) => [a.side + i, a.b]) : [])];
       return L.filter(([, m]) => m.visible && m.userData.anim && m.userData.anim.cur).map(([id, m]) => { const c = m.userData.anim.cur, d = c.getClip().duration || 1; return { id, clip: c.getClip().name, t: (c.time % d) / d, dist: Math.hypot(m.position.x - state.x, m.position.z - state.z) }; }); },
@@ -436,6 +439,39 @@ async function devViews() {
       ch1Leave(); fightFinish(); loadData({ unlocked: [], done: [], cur: null }); loadData(d); await startChapter(nextChapter()); await hk.settle(); const after = { step: stepNow_(), pages: hk.unlocks().join() };
       if (before.step !== after.step) out.push(`step ${s}: saved at step ${before.step}, came back at step ${after.step}`); if (before.pages !== after.pages) out.push(`step ${s}: journal pages changed`); if (!hasSave()) out.push(`step ${s}: no saved game, so the title would say Start`); }
     devLog(['resume: ' + out.length + ' issues', ...out], 'RESUME ' + out.length); return;
+  }
+  /* ?review=1 : the shared review hooks for tools/review/story-shots.mjs (chapters, openChapter, step, next, busy, chapterDone, flicker), in real time.
+     Tivoli's cards are its own (#chcard, the street scene's cards), not the shared #card, so next() shows each card once (the tool takes its picture
+     after the call) and presses it on the next call; it fires each Look, starts the street scene, and walks to the next person, as autoPlay does. */
+  if (q.has('review')) {
+    await waitFor(() => modelsReady); audioInit();
+    const done = new Set(); let shown = '', opening = false;
+    const vis = (id) => $(id) && !$(id).hidden, idx = (id) => CHAPTERS.findIndex((c) => c.id === id);
+    const once = (key, label, press) => { if (shown !== key) { shown = key; return 'show ' + label; } shown = ''; press(); return 'press ' + label; };
+    window.__adapter = {
+      chapters: () => CHAPTERS.map((c) => ({ name: c.name, first: c.id * 10 })),
+      /* not awaited: the review tool waits on openChapter, and the title card and chapter 2's moving-day film play inside the start (they were never seen); busy() covers them */
+      openChapter: (i) => { done.delete(i); shown = ''; opening = true; Promise.resolve(startChapter(CHAPTERS[i].id)).finally(() => { opening = false; }); },
+      chapterDone: (i) => done.has(i),
+      step: stepNow_,
+      busy: () => !!(opening || FILM.on || (FIGHT.on && !FIGHT.ended) || vis('fightload') || screenBusy()),
+      flicker: (o) => flickerProbe(undefined, o),
+      next: () => {
+        if (vis('aftercard')) { if (shown !== 'after') { shown = 'after'; return 'show the after card'; } done.add(idx(5)); return ''; }
+        if (vis('fightcard')) return once('fight', 'the street scene card', () => $('fbegin').click());
+        if (vis('chcard')) {
+          const t = $('chcardt').textContent;
+          if (CH.ended) { if (shown !== 'end' + t) { shown = 'end' + t; return 'show card ' + t; } done.add(idx(CH.id)); return ''; }
+          return once('card' + t, 'card ' + t, () => { const b = $('chcardb').querySelector('button'); if (b) b.click(); else hideCard(); });
+        }
+        if (lookRequest.pending) { if (lookRequest.activate()) return 'look'; }
+        if (!CH.on || busy || CH.ended || vis('dialogue')) return '';
+        const id = orderNow().find((k) => !CH.talked[k]);
+        if (id) { const n = Talk.npcs.find((x) => x.id === id); [state.x, state.z] = clampPos(n.x + 1.1, n.z + 0.4); update(0.016); talkStart(n); return 'talk ' + id; }
+        const e = CH.place.endSpot; state.x = e.x; state.z = e.z; update(0.016); if (shown === 'end spot') return ''; shown = 'end spot'; return 'walk to the end';
+      },
+    };
+    return;
   }
   if (q.has('auto')) {   /* ?auto=N plays chapter N (1 to 8) and the ones after it; &one stops after N. Every change goes to the page title and #autolog. */
     const log = [], L = (m) => { log.push(m); document.title = log.slice(-3).join(' | '); devLog(log, document.title); }; const r = await autoPlay(+q.get('auto') || 1, q.has('one'), L); if (!r.ok) L('FAILED: ' + r.why); return;
@@ -634,6 +670,6 @@ requestAnimationFrame(frame);
 if (__DEV__) window.__T = { beginChapter: ch1Begin, requestLook, lookRequest, renderer, WALKS, scene, FIGHT, state, Talk, CH, talkStart, talkNext, camera, startChapter, settle: async () => { await checkHooks().settle(); STEPPED.on = false; } };   // dev only: the test scripts drive the chapter through this
 hudTidy();   /* the toast keeps clear of the action button and wraps its words (engine/hud.js) */
 addRecap({ restart: eraseAll, items: [{ icon: '\uD83C\uDFDA\uFE0F', label: 'Back-o-Wall', page: 'backowall', img: 'recap/backowall.jpg' }, { icon: '\uD83C\uDFD8\uFE0F', label: 'Tivoli Gardens is built', page: 'newtivoli', img: 'recap/newtivoli.jpg' }, { icon: '\uD83C\uDFA8', label: 'Tivoli Gardens today', page: 'today', img: 'recap/today.jpg' }], open: () => { hideCard(); openJournal(); }, title: 'Today', unlocked: null, card: 'chcard', titleEl: 'chcardt', body: 'chcardl' });   /* three tappable journal pages on the last card (engine/recap.js) */
-addExit({ url: '../../../menu/' });
+addExit({ url: '../../../menu/', key: KEY });
 
 if (!__DEV__) window.PastPortProgress = () => ({ chapter: stepNow_() === 50 ? 5 : CH.on ? CH.id : null, step: stepNow_() });

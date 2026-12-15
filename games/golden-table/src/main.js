@@ -47,7 +47,7 @@ import { laterClips } from "../../../engine/laterclips.js";   /* the clips only 
 import { tunePixels } from '../../../engine/perf.js';
 import { sunShadow } from '../../../engine/sunshadow.js';
 import { setQuiet, stepPlaces } from '../../../engine/preload.js';
-import { addExit, askExit } from '../../../engine/exit.js';
+import { addExit, askExit, freshStart } from '../../../engine/exit.js';
 import { createDialogueCast } from "../../../engine/gesture.js";
 
 const KEY = GAME.id + "-save-v1",
@@ -106,6 +106,10 @@ try {
 } catch {}
 const S = { stage: FIRST, best: 0, x: 0, z: 0, yaw: 0, pitch: 0, started: false, journal: [], newPages: 0, completed: {}, placed: {}, found: {}, hand: null, teacher: false };
 if (saved) S.best = saved.best || 0;
+if (freshStart(saved)) {   /* left from the end screen: the story starts again, the journal and the chapters stay (engine/exit.js) */
+  Object.assign(S, { best: saved.best || 0, journal: Array.isArray(saved.journal) ? saved.journal : [] });
+  saved = null;
+}
 try {
   S.teacher = localStorage.getItem(GAME.id + "-teacher") === "on";
 } catch {}
@@ -699,6 +703,7 @@ function showJournal() {
 function begin() {
   if (!S.started) startHint(phone);   /* the controls tip, for a few seconds at the start of play */
   S.started = true;
+  nextPending = null;   /* a chapter-end offer still waiting from before must not pop up in the chapter now starting (the checks adapter opens chapters through begin) */
   $("title").hidden = true;
   $("hud").hidden = false;
 }
@@ -1091,6 +1096,6 @@ onLoadFail(() => {
 })();
 hudTidy();   /* the toast keeps clear of the action button and wraps its words (engine/hud.js) */
 addRecap({ restart: eraseAll, items: GAME.recap, open: () => { closeAll(); showJournal(); }, title: CARDS.end.title, unlocked: null });   /* three tappable journal pages on the last card (engine/recap.js) */
-addExit({ url: '../../../menu/', save: () => save() });   /* Exit, right of the Journal button, with an "are you sure" (engine/exit.js) */
+addExit({ url: '../../../menu/', save: () => save(), key: KEY });   /* Exit, right of the Journal button, with an "are you sure" (engine/exit.js) */
 
 if (!__DEV__) window.PastPortProgress = () => ({ chapter: chapterOf(S.stage) + 1, step: S.stage });

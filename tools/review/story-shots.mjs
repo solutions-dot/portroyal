@@ -22,7 +22,7 @@ const shot = async (tag, cap) => { const f = `${String(k++).padStart(4, '0')}-${
 const flickers = new Set();
 const nCh = await p.evaluate(() => __adapter.chapters().length);
 for (let ch = +c0 - 1; ch <= Math.min(+c1, nCh) - 1; ch++) {
-  log.push(`== chapter ${ch + 1}`); await p.evaluate((ch) => __adapter.openChapter(ch), ch);
+  log.push(`== chapter ${ch + 1}`); await p.evaluate((ch) => { if (window.__chapterJump) window.__chapterJump(ch); return __adapter.openChapter(ch); }, ch);   /* as a pick from the Chapters list (engine/hud.js chapterJump) */
   let lastStep = -1, since = Date.now();
   for (;;) {
     await p.waitForTimeout(250);

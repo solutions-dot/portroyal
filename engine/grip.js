@@ -142,7 +142,7 @@ export function handsOn(model, item, weight) {
   if (!(weight > 0) || !item || !item.visible) return;
   model.updateMatrixWorld(true); _sb.setFromObject(item); if (_sb.isEmpty()) return;
   const ctr = _sb.getCenter(new THREE.Vector3()), size = _sb.getSize(new THREE.Vector3()), left = new THREE.Vector3(1, 0, 0).applyQuaternion(wq(model)); left.y = 0; left.normalize();
-  const half = Math.min(size.x, size.z) / 2, w = Math.min(1, weight);
+  const thin = Math.min(size.x, size.z), half = (thin < 0.03 ? Math.max(size.x, size.z) : thin) / 2, w = Math.min(1, weight);   /* a box is held either side of its narrower side; a flat sheet (a newspaper, a letter: under 3 cm deep) by its two side edges (14 December 2026, Mr Brown's newsboy) */
   for (const [side, sign] of [['Left', 1], ['Right', -1]]) {
     const arm = model.getObjectByName('mixamorig' + side + 'Arm'), elbow = model.getObjectByName('mixamorig' + side + 'ForeArm'), h = model.getObjectByName('mixamorig' + side + 'Hand'); if (!arm || !elbow || !h) continue;
     const P = ctr.clone().addScaledVector(left, sign * (half + 0.02)), k = model.getObjectByName('mixamorig' + side + 'HandMiddle1');

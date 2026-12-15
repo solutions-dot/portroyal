@@ -114,7 +114,7 @@ export const MOVING = {
     const dozer = placeProp(g, 'dozer', -42, 0.6, Math.PI);   /* nose along +x: it comes east along the cleared ground toward the lane end */
     const dust = puffs(g);
     const cart = placeProp(g, 'handcart', 4.2, 1.6, Math.PI * 0.92);
-    const gran = await person('pearl', 5.4, 2.6, -Math.PI / 2 - 0.4), ivy = await person('ivyGirl', 3.6, 0.7, -0.5);
+    const gran = await person('pearl', 5.4, 1.0, -1.95)   /* beside the cart's wheel, not behind its rails, so her face shows in the last shot */, ivy = await person('ivyGirl', 3.6, 0.7, -0.5);
     const watch = await person('roy', -9.6, 1.2, -Math.PI / 2 - 0.2);
     g.add(gran, ivy, watch);
     /* a few belongings beside the cart: a tin trunk and a cloth bundle */
@@ -150,8 +150,8 @@ export const FLAT = {
     for (let s = 0; s < 5; s++) box(M(0x9aa6ae, 0.4, 0.1), 1.3, 0.05, 0.05, 0, 1.05 + s * 0.24, -2.06);   /* the window's louvres, open */
     /* the table with the radio and the lamp; two chairs; a picture on the wall */
     box(M(0x7a5236, 0.8), 1.1, 0.06, 0.7, -0.7, 0.72, -1.3); for (const [dx, dz] of [[-0.5, -0.3], [0.5, -0.3], [-0.5, 0.3], [0.5, 0.3]]) box(M(0x6a4630, 0.8), 0.05, 0.72, 0.05, -0.7 + dx, 0, -1.3 + dz);
-    const radio = box(M(0x6a4028, 0.5), 0.42, 0.24, 0.18, -0.55, 0.78, -1.35); const dial = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 0.07), new THREE.MeshBasicMaterial({ color: 0xffc070 })); dial.position.set(-0.55, 0.93, -1.255); g.add(dial);
-    const grille = new THREE.Mesh(new THREE.PlaneGeometry(0.14, 0.14), M(0x2a2018, 0.9)); grille.position.set(-0.43, 0.9, -1.255); g.add(grille);
+    const radio = box(M(0x6a4028, 0.5), 0.42, 0.24, 0.18, -0.55, 0.78, -1.35); const dial = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 0.07), new THREE.MeshBasicMaterial({ color: 0xffc070 })); dial.position.set(-0.62, 0.93, -1.255); g.add(dial);
+    const grille = new THREE.Mesh(new THREE.PlaneGeometry(0.14, 0.14), M(0x2a2018, 0.9)); grille.position.set(-0.44, 0.9, -1.255);   /* side by side on the radio's face: they overlapped by 4 cm at one depth and flickered (review, 14 December 2026) */ g.add(grille);
     box(M(0xb8a888, 0.6), 0.14, 0.04, 0.14, -1.0, 0.78, -1.25); box(M(0x8a7a5a, 0.5), 0.03, 0.34, 0.03, -1.0, 0.82, -1.25);
     const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.18, 0.2, 16, 1, true), new THREE.MeshStandardMaterial({ color: 0xf0e0b8, emissive: 0xffc878, emissiveIntensity: 0.8, side: THREE.DoubleSide })); shade.position.set(-1.0, 1.24, -1.25); g.add(shade);
     const lamp = new THREE.PointLight(0xffc27a, 3.2, 9, 1.6); lamp.position.set(-1.0, 1.25, -1.25); g.add(lamp);

@@ -523,19 +523,20 @@ export const FILMS = {
     ],
     captions: [
       [0, "Kingston, Jamaica. A family says goodbye."],
-      [9, "Pearl waves from the quay."],
+      [15, "Pearl waves from the quay."],   /* with the close shot of her (15 to 22 s), so the words and the wave are seen together */
     ],
     shots: [
       { t: 0, p: [-62, 2.2, -1], look: [0, 8, -16] },
       { t: 8, p: [-22, 3, 17], look: [2, 4.5, 2] },
       { t: 15, p: [6.4, 2.7, 3.4], look: [8.4, 1.4, 8.2] },
+      { t: 19, p: [6.9, 2.5, 4.3], look: [8.4, 1.5, 8.2] },   /* hold on Pearl while she waves (15 to 19 s), then out to the ship */
       { t: 22, p: [24, 3.4, 15], look: [0, 6.5, -16] },   /* back from the hull: the whole ship along the quay, as she makes ready (owner, 30 November 2026: "not angled well") */
       { t: 30, p: [4, 9, 24], look: [-30, 7, -30] },
       { t: 40, p: [12, 3.2, 7], look: [-80, 8, -60] },
     ],
     fov: [[0, 42], [15, 36], [22, 46], [40, 40]],
     ship: [[0, 0, -16, Math.PI], [17, 0, -16, Math.PI], [25, -10, -22, Math.PI + 0.06], [40, -88, -62, Math.PI + 0.28]],
-    acts: [[10, "pearl", "Wave"], [21, "pearl", "WaveSlow"], [31, "pearl", "Wave"]],
+    acts: [[10, "pearl", "Wave"], [15.3, "pearl", "Wave"], [17.4, "pearl", "WaveSlow"], [31, "pearl", "Wave"]],
     sounds: [[1, "begin"], [3, "crowd"], [5, "gull"], [9, "wave"], [18, "horn"], [24, "wave"], [27, "gull"]],
     duration: 40,
   },
@@ -549,8 +550,8 @@ export const FILMS = {
     ],
     captions: [
       [0, "Tilbury, Essex. 22 June 1948."],
-      [10, "Passengers come ashore from Empire Windrush."],
-      [20, "A new place, with unfamiliar sounds and streets."],
+      [27.5, "Passengers come ashore from Empire Windrush."],   /* once she is alongside and the gangway is down: the words and the people on it come together */
+      [34, "A new place, with unfamiliar sounds and streets."],
     ],
     shots: [
       { t: 0, p: [-42, 3, -58], look: [50, 8, -36] },
@@ -562,8 +563,9 @@ export const FILMS = {
     fov: [[0, 40], [9, 46], [26, 40], [38, 46]],
     ship: [[0, 70, -42, Math.PI - 0.22], [20, 10, -19, Math.PI - 0.02], [27, 0, -16, Math.PI]],
     acts: [],
+    walks: [{ t: 27.4, id: "tilbury48-ashore0" }, { t: 28.5, id: "tilbury48-ashore1" }, { t: 29.6, id: "tilbury48-ashore2" }, { t: 30.7, id: "tilbury48-ashore4", speed: 1.0 }, { t: 31.3, id: "tilbury48-ashore3" }],   /* the queue at the welfare table first comes down the gangway (director.js) */
     sounds: [[1, "begin"], [12, "horn"], [16, "wave"], [21, "gull"], [27, "crowd"]],
-    duration: 38,
+    duration: 42,
   },
 };
 

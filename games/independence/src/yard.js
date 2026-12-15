@@ -10,8 +10,8 @@ import { weatherZinc, paintedBoards } from '../../../engine/house-detail.js';
 import { groundTex } from '../../../engine/ground.js';
 import { mangoTree, bush } from '../../../engine/flora.js';
 import { clothesLine } from '../../../engine/laundry.js';
-import { batchStill } from '../../../engine/batch.js';
-import { radioHolder } from './props.js';
+import { batchPlay } from '../../../engine/batch.js';
+import { radioHolder } from '../../../engine/prop-models.js';
 import { yardDog } from '../../../engine/dogs.js';
 import { louvreWindow, panelDoor, gutter, waterDrum, solid, jamaicaFlag, buntingStrip } from './details.js';
 const mat = (c, r = 0.95, x = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...x });
@@ -110,6 +110,6 @@ export function buildYard(root) {
     night: (k) => { lampMat.emissiveIntensity = 1.6 * k; glowLight.intensity = 1.3 * k; glow2.u = k; },   /* the lanterns and a warm pool of light in the yard at night */
     tv: (k) => { tv.visible = k > 0.5; radio.visible = k <= 0.5; if (k > 0.5) glowLight.color.setHex(0xaecdea); else glowLight.color.setHex(0xffb060); } };
   reveal.radio(0);
-  if (!/[?&](test|nobatch)\b/.test(location.search)) { g.traverse((o) => { if (o.isMesh && !o.visible) o.userData.noBatch = true; }); batchStill(g, [radio, tv, dog, bunting, flagPole, ...CL.cloths], { lines: true }); }
+  batchPlay(g, [radio, tv, dog, bunting, flagPole, ...CL.cloths], { lines: true });
   return { group: g, wires: [], trees, ground, WALLS, spots: { start: [0, 5.6] }, reveal, dog, flagWave, bounds: { x0: -8.2, x1: 8.2, z0: -2.7, z1: 6.6 }, ROAD: 99, WALL_Z: 99, yards: [] };
 }

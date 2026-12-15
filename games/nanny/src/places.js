@@ -15,6 +15,7 @@ import { bush as bushOf } from '../../../engine/flora.js';
 import { forest, spotsOn, plant, plantTrees, rockMat, treeGeo, plantPlantains, plantPalms, plantCane, plantGrass, plantGroundFerns, plantTreeFerns, cottonTree, rockGeo, offTrail, taken } from './flora.js';
 import { hut, hutGeo, cookFire, jerkFrame, yamHill, trench, forkStick, basket, basketOf, gourd, mortar, woodPile, stool, wattleFence, boulder, paperStone, swivelGun, steppingStones, PM } from './props.js';
 import { person, extra, villagers, fighter, LOOKS } from './cast.js';
+import { blaze } from '../../../engine/blaze.js';
 
 const PI = Math.PI;
 const treeM = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1 });
@@ -108,11 +109,16 @@ export function buildTown() {
   wattleFence(g, -30.4, 8.6, -25.2, 12.4, G.h(-28, 10.6) - 0.1); wattleFence(g, -25.2, 12.4, -18.6, 12.6, G.h(-22, 12.5) - 0.1); fenceSolid(solids, -30.4, 8.6, -25.2, 12.4); fenceSolid(solids, -25.2, 12.4, -18.6, 12.6);
   /* the forest all round, kept off the houses */
   const clearHuts = (x, z) => Math.hypot(x, z) > 24 && far.spots.every((p) => Math.hypot(p.x - x, p.z - z) > 4.2);
-  forest(g, G, [-110, -115, 95, 90], { seed: 44, trees: 170, tall: 60, bushes: 150, ferns: 60, ground: 260, grass: 900, rocks: 60, keep: clearHuts, near: [-50, -50, 56, 68] });
+  /* the view from the ridge (-64, -61) down to the clearing is kept open: no forest tree stands in it, so the dawn film can show the soldiers in the town */
+  const sightLine = (x, z) => { const L = Math.hypot(64, 61), ux = 64 / L, uz = 61 / L, dx = x + 64, dz = z + 61, along = dx * ux + dz * uz, side = Math.abs(dx * uz - dz * ux); return along < 5 || along > L - 6 || side > 3 + along * 0.1; };
+  forest(g, G, [-110, -115, 95, 90], { seed: 44, trees: 170, tall: 60, bushes: 150, ferns: 60, ground: 260, grass: 900, rocks: 60, keep: clearHuts, keepTrees: sightLine, near: [-50, -50, 56, 68] });
   plantGrass(g, spotsOn(G, 380, [-19, -19, 19, 19], 5, (x, z) => { const d = Math.hypot(x, z); return d > 12.5 && d < 19 && G.trailness(x, z) < 0.75; }));
   /* 1734: the knoll by the path where the soldiers set their small cannon, the houses that burn, the soldiers in the empty town */
   const knoll = [22, 22], guns = [-1, 1].map((s) => { const sw = put(g, G, swivelGun(), knoll[0] + s * 1.2, knoll[1] + s * 0.6, face(knoll[0], knoll[1], 0, 0)); sw.visible = false; return sw; });
   const burn = far.spots.filter((p) => Math.hypot(p.x, p.z) < 46 && p.z > -34).slice(0, 9).concat(ANG.slice(3, 6).map((a) => ({ x: Math.cos(a * PI / 180) * 18, z: Math.sin(a * PI / 180) * 18 }))).map((p) => { const s = glowSprite(4.6); s.position.set(p.x, G.h(p.x, p.z) + 2.6, p.z); s.visible = false; s.userData.noBatch = true; g.add(s); return s; });
+  /* the three nearest burning houses (your row's neighbours, round the clearing) burn with real flames and smoke from the shared fire, so
+     "Our house is burning" and the far view from the ridge show it (review, 14 December 2026: the glow alone read as nothing at dawn) */
+  burn.slice(-3).forEach((s, i) => { const B = blaze({ w: 4.4, d: 4.4, eave: 2.0, ridge: 4.0, seed: 3 + i, smoke: 12, sparks: 30 }); B.position.set(s.position.x, s.position.y - 2.6, s.position.z); B.userData.setLevel(0.55); B.visible = false; g.add(B); s.userData.blaze = B; });
   const fireLight = new THREE.PointLight(0xff7a30, 0, 90, 1.2); fireLight.position.set(6, 9, 6); g.add(fireLight);
   const hearth = new THREE.PointLight(0xffa050, 0, 16, 1.6); hearth.position.set(-3, 1.0, 3); g.add(hearth);
   const sIn = pathLength(pathIn.dense), sBack = pathLength(back.dense);

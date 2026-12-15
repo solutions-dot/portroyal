@@ -3,11 +3,14 @@
    Candles: a fixture marks where each flame burns (flameAt); the place gathers the marks of a room into one set of points (flameSet), so a
    room full of candles is one draw call that can be put out and lit again. */
 import * as THREE from "three";
+import { flowerBunch } from "../../../engine/plants.js";
+import { statueHolder, bakePose } from "../../../engine/statue.js";
 import { vessel } from "../../../engine/vessel.js";
 import { sashWindow as engineSash } from "../../../engine/house-detail.js";
 import { candleSet } from "../../../engine/flame.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { T, cv, std, solid, flat, mesh, box, cyl, plane, grp, rng } from "./gfx.js";
+import { wallShadow } from "../../../engine/wall-shadow.js";
 
 export const MAHOG = solid(0x4a2418, 0.45),
   MAHOG_DARK = solid(0x321710, 0.5),
@@ -835,112 +838,81 @@ export function grandStair({ W = 2.2, rise = 0.17, tread = 0.3, steps = 12, H = 
 }
 
 /* ---------- the legend's shadows: flat shapes thrown on a wall. Each is drawn in code as a plain black outline. ---------- */
+/* the shapes of the shadow show, each in a W x H box with its foot at the bottom. Drawn with curves, not boxes,
+   so they read as people and things on a candle-lit wall (owner, 14 December 2026). */
+const P = (x, W, H, pts) => {   /* a closed outline from [x, y] fractions; a point with 4 values is a quadratic curve [cx, cy, x, y] */
+  x.beginPath();
+  x.moveTo(pts[0][0] * W, pts[0][1] * H);
+  for (const q of pts.slice(1)) q.length === 4 ? x.quadraticCurveTo(q[0] * W, q[1] * H, q[2] * W, q[3] * H) : x.lineTo(q[0] * W, q[1] * H);
+  x.closePath();
+  x.fill();
+};
+const E = (x, W, H, cx, cy, rx, ry, rot = 0) => {
+  x.beginPath();
+  x.ellipse(cx * W, cy * H, rx * W, ry * H, rot, 0, 7);
+  x.fill();
+};
 const SHAPES = {
-  /* a lady in a high-waisted gown and a bonnet */
+  /* a lady in a high-waisted gown of about 1820 and a poke bonnet */
   lady(x, W, H) {
-    x.beginPath();
-    x.ellipse(W * 0.5, H * 0.1, W * 0.13, H * 0.07, 0, 0, 7);
-    x.fill();
-    x.beginPath();
-    x.moveTo(W * 0.3, H * 0.06);
-    x.quadraticCurveTo(W * 0.5, -H * 0.03, W * 0.72, H * 0.1);
-    x.lineTo(W * 0.5, H * 0.14);
-    x.fill();
-    x.beginPath();
-    x.moveTo(W * 0.4, H * 0.17);
-    x.lineTo(W * 0.6, H * 0.17);
-    x.lineTo(W * 0.66, H * 0.3);
-    x.quadraticCurveTo(W * 0.86, H * 0.7, W * 0.9, H);
-    x.lineTo(W * 0.1, H);
-    x.quadraticCurveTo(W * 0.14, H * 0.7, W * 0.34, H * 0.3);
-    x.fill();
-    x.fillRect(W * 0.26, H * 0.2, W * 0.1, H * 0.3);
-    x.fillRect(W * 0.64, H * 0.2, W * 0.1, H * 0.3);
+    E(x, W, H, 0.5, 0.105, 0.1, 0.055);   /* the head */
+    P(x, W, H, [[0.36, 0.1], [0.38, 0.03, 0.52, 0.035], [0.66, 0.04, 0.68, 0.11], [0.6, 0.1, 0.56, 0.14], [0.44, 0.14], [0.39, 0.13, 0.36, 0.1]]);   /* the bonnet */
+    P(x, W, H, [[0.46, 0.14], [0.54, 0.14], [0.55, 0.18], [0.45, 0.18]]);   /* the neck */
+    P(x, W, H, [[0.45, 0.175], [0.36, 0.18, 0.33, 0.21], [0.3, 0.24, 0.32, 0.27], [0.36, 0.27], [0.38, 0.29], [0.62, 0.29], [0.64, 0.27], [0.68, 0.27], [0.7, 0.24, 0.67, 0.21], [0.64, 0.18, 0.55, 0.175]]);   /* puffed sleeves and the short bodice */
+    P(x, W, H, [[0.31, 0.25], [0.28, 0.36, 0.3, 0.46], [0.33, 0.47], [0.35, 0.36, 0.36, 0.27]]);   /* the arms, a little away from the gown */
+    P(x, W, H, [[0.69, 0.25], [0.72, 0.36, 0.7, 0.46], [0.67, 0.47], [0.65, 0.36, 0.64, 0.27]]);
+    E(x, W, H, 0.315, 0.47, 0.025, 0.018);
+    E(x, W, H, 0.685, 0.47, 0.025, 0.018);
+    P(x, W, H, [[0.38, 0.285], [0.62, 0.285], [0.7, 0.6, 0.86, 0.98], [0.88, 1], [0.12, 1], [0.14, 0.98], [0.3, 0.6, 0.38, 0.285]]);   /* the gown, falling from a high waist */
   },
-  /* a man seated at a small table with a cup */
+  /* a man seated at a small table, his hand to a cup, seen side on */
   cup(x, W, H) {
-    x.beginPath();
-    x.ellipse(W * 0.3, H * 0.2, W * 0.1, H * 0.09, 0, 0, 7);
-    x.fill();
-    x.fillRect(W * 0.18, H * 0.3, W * 0.24, H * 0.36);
-    x.fillRect(W * 0.18, H * 0.6, W * 0.4, H * 0.1);
-    x.fillRect(W * 0.5, H * 0.6, W * 0.08, H * 0.4);
-    x.fillRect(W * 0.1, H * 0.26, W * 0.06, H * 0.74);
-    x.fillRect(W * 0.1, H * 0.62, W * 0.14, H * 0.06);
-    x.fillRect(W * 0.14, H * 0.62, W * 0.06, H * 0.38);
-    x.fillRect(W * 0.36, H * 0.38, W * 0.26, H * 0.07);   /* an arm to the cup */
-    x.fillRect(W * 0.56, H * 0.52, W * 0.42, H * 0.05);   /* the table */
-    x.fillRect(W * 0.74, H * 0.56, W * 0.06, H * 0.44);
-    x.fillRect(W * 0.62, H * 0.42, W * 0.1, H * 0.1);   /* the cup */
-    x.fillRect(W * 0.72, H * 0.44, W * 0.03, H * 0.04);
+    E(x, W, H, 0.32, 0.25, 0.075, 0.07);   /* the head */
+    P(x, W, H, [[0.38, 0.24], [0.41, 0.26], [0.39, 0.28]]);   /* the nose */
+    P(x, W, H, [[0.29, 0.31], [0.36, 0.31], [0.38, 0.34], [0.4, 0.36, 0.41, 0.42], [0.4, 0.6], [0.22, 0.62], [0.2, 0.46, 0.24, 0.36], [0.26, 0.32, 0.29, 0.31]]);   /* the body, a little bent */
+    P(x, W, H, [[0.36, 0.36], [0.46, 0.44, 0.56, 0.43], [0.62, 0.44], [0.62, 0.47], [0.55, 0.48], [0.44, 0.49, 0.35, 0.42]]);   /* the arm to the cup */
+    P(x, W, H, [[0.22, 0.58], [0.4, 0.57], [0.5, 0.6, 0.52, 0.66], [0.52, 0.96], [0.57, 0.97], [0.58, 1], [0.47, 1], [0.46, 0.68], [0.3, 0.67], [0.22, 0.66]]);   /* the legs and a shoe */
+    P(x, W, H, [[0.12, 0.3], [0.16, 0.3], [0.17, 0.6], [0.3, 0.6], [0.3, 0.66], [0.2, 0.66], [0.19, 1], [0.16, 1], [0.15, 0.66], [0.11, 0.66], [0.12, 1], [0.09, 1], [0.1, 0.6]]);   /* the chair */
+    P(x, W, H, [[0.55, 0.5], [0.98, 0.5], [0.98, 0.53], [0.8, 0.54], [0.79, 0.94], [0.86, 0.98], [0.86, 1], [0.66, 1], [0.66, 0.98], [0.73, 0.94], [0.72, 0.54], [0.55, 0.53]]);   /* the little table on its pillar */
+    P(x, W, H, [[0.6, 0.42], [0.69, 0.42], [0.68, 0.5], [0.61, 0.5]]);   /* the cup */
+    P(x, W, H, [[0.69, 0.44], [0.73, 0.44, 0.73, 0.47], [0.72, 0.49, 0.68, 0.48], [0.69, 0.47], [0.71, 0.46, 0.69, 0.45]]);   /* its handle */
   },
-  /* a four-post bed with a sleeper */
+  /* a four-post bed with its curtains drawn back and a sleeper under the cover */
   bed(x, W, H) {
-    x.fillRect(W * 0.04, H * 0.08, W * 0.05, H * 0.92);
-    x.fillRect(W * 0.91, H * 0.08, W * 0.05, H * 0.92);
-    x.fillRect(W * 0.04, H * 0.08, W * 0.92, H * 0.06);
-    x.beginPath();
-    x.moveTo(W * 0.09, H * 0.14);
-    x.quadraticCurveTo(W * 0.2, H * 0.34, W * 0.09, H * 0.5);
-    x.fill();
-    x.beginPath();
-    x.moveTo(W * 0.91, H * 0.14);
-    x.quadraticCurveTo(W * 0.8, H * 0.34, W * 0.91, H * 0.5);
-    x.fill();
-    x.fillRect(W * 0.06, H * 0.66, W * 0.88, H * 0.14);
-    x.beginPath();
-    x.ellipse(W * 0.5, H * 0.66, W * 0.3, H * 0.07, 0, Math.PI, 0);   /* the sleeper under the cover */
-    x.fill();
-    x.beginPath();
-    x.ellipse(W * 0.2, H * 0.62, W * 0.06, H * 0.05, 0, 0, 7);
-    x.fill();
+    for (const px of [0.05, 0.92]) P(x, W, H, [[px, 0.07], [px + 0.03, 0.07], [px + 0.035, 1], [px - 0.005, 1]]);   /* the posts */
+    P(x, W, H, [[0.03, 0.05], [0.97, 0.05], [0.97, 0.12], [0.86, 0.12, 0.8, 0.16], [0.74, 0.12, 0.68, 0.12], [0.62, 0.12, 0.56, 0.16], [0.5, 0.12, 0.44, 0.12], [0.38, 0.12, 0.32, 0.16], [0.26, 0.12, 0.2, 0.12], [0.14, 0.12, 0.03, 0.12]]);   /* the canopy and its scalloped hem */
+    P(x, W, H, [[0.06, 0.12], [0.4, 0.12], [0.36, 0.22, 0.27, 0.32], [0.2, 0.4, 0.17, 0.46], [0.24, 0.53, 0.2, 0.6], [0.06, 0.6]]);   /* heavy curtains, drawn half across and tied back */
+    P(x, W, H, [[0.94, 0.12], [0.6, 0.12], [0.64, 0.22, 0.73, 0.32], [0.8, 0.4, 0.83, 0.46], [0.76, 0.53, 0.8, 0.6], [0.94, 0.6]]);
+    for (const cx of [0.17, 0.83]) E(x, W, H, cx, 0.46, 0.035, 0.02);   /* the tie-backs */
+    P(x, W, H, [[0.04, 0.6], [0.96, 0.6], [0.97, 0.84], [0.03, 0.84]]);   /* the mattress and its valance */
+    P(x, W, H, [[0.12, 0.62], [0.16, 0.5, 0.3, 0.5], [0.5, 0.44, 0.72, 0.5], [0.86, 0.53, 0.88, 0.62]]);   /* the sleeper under the cover */
+    E(x, W, H, 0.2, 0.505, 0.06, 0.045);   /* the head on the pillow */
+    P(x, W, H, [[0.1, 0.56], [0.12, 0.5, 0.2, 0.52], [0.3, 0.5, 0.32, 0.56]]);   /* the pillow */
   },
-  /* a man standing in a tall hat with a cane */
+  /* a man standing in a tall hat and a tail coat, a cane in his hand */
   hat(x, W, H) {
-    x.fillRect(W * 0.38, H * 0.0, W * 0.24, H * 0.12);
-    x.fillRect(W * 0.3, H * 0.11, W * 0.4, H * 0.02);
-    x.beginPath();
-    x.ellipse(W * 0.5, H * 0.18, W * 0.11, H * 0.06, 0, 0, 7);
-    x.fill();
-    x.beginPath();
-    x.moveTo(W * 0.3, H * 0.26);
-    x.lineTo(W * 0.7, H * 0.26);
-    x.lineTo(W * 0.74, H * 0.62);
-    x.lineTo(W * 0.26, H * 0.62);
-    x.fill();
-    x.fillRect(W * 0.34, H * 0.6, W * 0.12, H * 0.4);
-    x.fillRect(W * 0.54, H * 0.6, W * 0.12, H * 0.4);
-    x.fillRect(W * 0.86, H * 0.42, W * 0.03, H * 0.58);
-    x.fillRect(W * 0.68, H * 0.32, W * 0.2, H * 0.06);
+    P(x, W, H, [[0.4, 0.005], [0.6, 0.005], [0.58, 0.1], [0.42, 0.1]]);   /* the crown of the hat, a little wider at the top */
+    P(x, W, H, [[0.33, 0.1], [0.4, 0.085, 0.5, 0.088], [0.6, 0.085, 0.67, 0.1], [0.6, 0.115, 0.5, 0.113], [0.4, 0.115, 0.33, 0.1]]);   /* its curled brim */
+    E(x, W, H, 0.5, 0.15, 0.085, 0.05);   /* the head */
+    P(x, W, H, [[0.46, 0.18], [0.54, 0.18], [0.56, 0.22], [0.44, 0.22]]);   /* the neck and stock */
+    P(x, W, H, [[0.44, 0.21], [0.33, 0.22, 0.3, 0.26], [0.29, 0.4, 0.33, 0.56], [0.36, 0.56], [0.38, 0.62], [0.62, 0.62], [0.64, 0.56], [0.67, 0.56], [0.71, 0.4, 0.7, 0.26], [0.67, 0.22, 0.56, 0.21]]);   /* the coat, its tails at the back */
+    P(x, W, H, [[0.31, 0.25], [0.26, 0.36, 0.28, 0.5], [0.32, 0.5], [0.33, 0.38, 0.35, 0.3]]);   /* the left arm */
+    E(x, W, H, 0.3, 0.51, 0.03, 0.02);
+    P(x, W, H, [[0.69, 0.25], [0.78, 0.32, 0.83, 0.4], [0.81, 0.43], [0.74, 0.36, 0.66, 0.32]]);   /* the right arm, out to the cane */
+    E(x, W, H, 0.83, 0.42, 0.03, 0.022);
+    P(x, W, H, [[0.82, 0.39], [0.86, 0.38, 0.87, 0.41], [0.855, 1], [0.835, 1], [0.84, 0.42]]);   /* the cane */
+    P(x, W, H, [[0.39, 0.6], [0.49, 0.6], [0.48, 0.96], [0.5, 1], [0.36, 1], [0.38, 0.96]]);   /* the legs and shoes */
+    P(x, W, H, [[0.51, 0.6], [0.61, 0.6], [0.62, 0.96], [0.66, 1], [0.52, 1], [0.52, 0.96]]);
   },
-  /* the lady again, an arm held out */
+  /* the lady again, an arm held out toward the room */
   tall(x, W, H) {
     SHAPES.lady(x, W, H);
-    x.fillRect(W * 0.6, H * 0.2, W * 0.4, H * 0.045);
+    P(x, W, H, [[0.64, 0.21], [0.8, 0.2, 0.96, 0.22], [0.99, 0.23], [0.97, 0.25], [0.8, 0.26, 0.65, 0.27]]);
   },
 };
-/* a shadow of height h on a wall, facing +z, its foot at y = 0. userData.set(k, flick): k from 0 (sunk away) to 1 (standing). */
+/* a shadow of height h on a wall, facing +z, its foot at y = 0: the shared candle shadow (engine/wall-shadow.js). */
 export function shadowShape(kind, h = 2.6, aspect = 0.6) {
-  const tex = cv(128, 256, (x, W, H) => {
-    x.clearRect(0, 0, W, H);
-    x.fillStyle = "#000";
-    x.filter = "blur(2px)";
-    SHAPES[kind](x, W, H);
-  });
-  tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;   /* no thin line from the far edge along the top */
-  tex.needsUpdate = true;
-  const geo = new THREE.PlaneGeometry(h * aspect, h);
-  geo.translate(0, h / 2, 0);
-  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 0, color: 0x0a0806 }));
-  quiet(m);
-  m.visible = false;
-  m.userData.set = (k, flick = 0) => {
-    m.visible = k > 0.01;
-    m.material.opacity = Math.min(1, k * 1.6) * (0.78 + flick * 0.1);
-    m.scale.set(1 + flick * 0.035, Math.max(0.04, k) * (1 + flick * 0.02), 1);
-    m.rotation.z = flick * 0.012;
-  };
-  return m;
+  return wallShadow(SHAPES[kind], { h, aspect });
 }
 
 /* ---------- St James Parish Church ---------- */
@@ -1074,6 +1046,13 @@ const veins = (base, line, seed, n) =>
     }
     x.globalAlpha = 1;
   });
+/* the mourning woman's pose: radians added to each bone's rest, from the two photographs (docs/games/rose-hall.md, "The monument"): she stands with
+   her weight on her right leg, leans to her left over the vase, head bowed to it, her right arm across the top of the vase and her left hand at its side */
+const STATUE_POSE = {
+  Spine: [0.15, 0, -0.18], Spine1: [0.15, 0, -0.16], Spine2: [0.1, 0, -0.1], Neck: [0.35, 0.2, 0], Head: [0.45, 0.3, 0.1],
+  LeftUpLeg: [0.25, 0, 0], LeftLeg: [0.35, 0, 0],
+  LeftArm: { to: [0.55, 1.06, 0.0] }, LeftForeArm: { to: [0.35, 1.1, 0.15] }, RightArm: { to: [0.05, 0.95, 0.2] }, RightForeArm: { to: [0.25, 1.0, 0.22] },
+};
 export function rosaMonument() {
   const g = grp(),
     PALE = std(veins("#f1efe9", "#7d8288", 21, 46), 0.45),
@@ -1094,7 +1073,7 @@ export function rosaMonument() {
   box(1.24, 0.1, 0.3, MARBLE, 0, 1.28, 0.15, g);
   const lip = mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.1, 24, 1, false, -Math.PI / 2, Math.PI), MARBLE, 0, 1.28, 0.3, g);
   lip.scale.z = 0.26;
-  const tex = cv(768, 512, (x, W, H) => {
+  const tex = cv(1024, 680, (x, W, H) => {
     x.fillStyle = "#efe6d6";
     x.fillRect(0, 0, W, H);
     const r = rng(5);
@@ -1113,11 +1092,20 @@ export function rosaMonument() {
     x.fillStyle = "#2b2620";
     x.textAlign = "center";
     x.textBaseline = "middle";
-    const rows = ["Near this place", "are deposited the Remains of", "Mrs ROSA PALMER,", "who died on the first day of May 1790.", "Her manners were open,", "cheerful and agreeable"];
-    rows.forEach((t, i) => {
-      x.font = (i === 2 ? "bold 52px" : "italic 40px") + " Georgia, serif";
-      x.fillText(t, W / 2, 60 + i * 78, W * 0.92);
-    });
+    /* the whole inscription, line for line as cut in the stone (read from the photographs, 14 December 2026; the stone's long s is written as s) */
+    const rows = [["Near this place"], ["are deposited the Remains of"], ["Mrs ROSA PALMER,", 1], ["who died on the first day of May 1790."], null,
+      ["Her manners were open, cheerful and agreeable;"], ["and being blessed with a plentiful fortune,"], ["hospitality dwelt with her, as long as health permitted her to enjoy society."],
+      ["Educated by the anxious care of a Reverend Divine, her father,"], ["her charities were not ostentatious, but of a nobler kind."], ["She was warm in her attachment to her friends,"],
+      ["and gave the most signal proof of it"], ["in the last moments of her life."], null,
+      ["This tribute of affection and respect", 2], ["is erected by her husband,", 2], ["the Honourable JOHN PALMER,", 2], ["as a monument of her worth", 2], ["and of his gratitude.", 2]];
+    /* sized to fill the stone as the cut letters do, and set down from the top edge, which the cornice overhangs */
+    const step = (r) => (!r ? 14 : r[1] === 1 ? 42 : 32), total = rows.reduce((t, r) => t + step(r), 0);
+    let yy = (H - total) / 2 + 22;
+    for (const r of rows) {
+      if (!r) { yy += step(r); continue; }
+      x.font = (r[1] === 1 ? "bold 44px" : r[1] === 2 ? "italic 31px" : "31px") + " Georgia, serif";
+      x.fillText(r[0], W / 2, yy, W * 0.9); yy += step(r);
+    }
   });
   plane(1.12, 0.74, std(tex, 0.6), 0, 0.75, 0.382, g);
   /* the pointed dark ground (sides straight to 2.5 m, then two arcs to a point) and the tapering white panel on it */
@@ -1154,26 +1142,39 @@ export function rosaMonument() {
   const handle = mesh(new THREE.TorusGeometry(0.045, 0.012, 5, 10, Math.PI * 1.3), MARBLE, -0.17, 0.14, 0, lamp);
   handle.rotation.z = Math.PI * 0.35;
   lamp.scale.z = 0.6;
-  /* the pedestal and the tall vase with its medallion head and garland */
-  const F = grp(g, 0, 1.33, 0.26);
-  box(0.42, 0.42, 0.34, MARBLE, 0.2, 0.21, 0, F);
-  box(0.46, 0.04, 0.38, MARBLE, 0.2, 0.44, 0, F);
-  box(0.3, 0.26, 0.01, solid(0xe6e3dc, 0.55), 0.2, 0.21, 0.172, F);
-  const vase = lathe([[0.001, 0], [0.09, 0], [0.09, 0.03], [0.05, 0.06], [0.035, 0.12], [0.06, 0.16], [0.13, 0.24], [0.19, 0.36], [0.2, 0.46], [0.16, 0.6], [0.1, 0.68], [0.09, 0.72], [0.13, 0.76], [0.13, 0.79], [0.001, 0.8]], MARBLE, 18);
-  vase.position.set(0.2, 0.46, 0);
+  /* the pedestal and the tall vase, with the carved head on its body and a garland of flowers down each side (as in the photographs: Victorian Web,
+     sculpture/baconsenior/4.jpg, and Jamaica Great Houses, rosehall/images/rosapalmer-memorial.jpg; checked 14 December 2026). The vase's rim stands at
+     about seven tenths of the woman's height, so her arms rest on it. */
+  const F = grp(g, 0, 1.33, 0.26), VG = grp(F, 0.2, 0, 0);
+  VG.scale.setScalar(0.86);
+  box(0.42, 0.42, 0.34, MARBLE, 0, 0.21, 0, VG);
+  box(0.46, 0.04, 0.38, MARBLE, 0, 0.44, 0, VG);
+  box(0.3, 0.26, 0.01, solid(0xe6e3dc, 0.55), 0, 0.21, 0.172, VG);
+  const VP = [[0.001, 0], [0.1, 0], [0.1, 0.03], [0.05, 0.06], [0.045, 0.12], [0.09, 0.16], [0.18, 0.24], [0.25, 0.36], [0.27, 0.48], [0.25, 0.6], [0.19, 0.7], [0.14, 0.75], [0.15, 0.78], [0.15, 0.81], [0.001, 0.82]];
+  const vR = (y) => { for (let i = 1; i < VP.length; i++) if (y <= VP[i][1]) { const [r0, y0] = VP[i - 1], [r1, y1] = VP[i]; return r0 + ((r1 - r0) * (y - y0)) / (y1 - y0 || 1); } return 0; };   /* the vase's radius at a height */
+  const vase = lathe(VP, MARBLE, 24);
+  vase.position.set(0, 0.46, 0);
   vase.scale.z = 0.8;
-  F.add(vase);
-  const medal = mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.03, 18), solid(0xf6f4ef, 0.5), 0.2, 0.88, 0.172, F);
-  medal.rotation.x = Math.PI / 2;
-  const face = mesh(new THREE.SphereGeometry(0.055, 10, 8), MARBLE, 0.2, 0.89, 0.185, F);
-  face.scale.set(0.85, 1.1, 0.45);
-  for (const s of [-1, 1]) {
-    const fest = mesh(new THREE.TorusGeometry(0.11, 0.022, 5, 10, Math.PI), solid(0xeceae2, 0.6), 0.2 + s * 0.12, 1.0, 0.13, F);
-    fest.rotation.z = Math.PI;
-    fest.rotation.y = s * 0.5;
-  }
+  VG.add(vase);
+  /* the head on the vase: a woman's face turned a little to the left, carved in high relief (Cundall: "in all probability the head on the vase
+     represents the features of Rosa Palmer"). It is the same body's head, baked on its own when the statue loads (below, engine/statue.js). */
+  const VH = grp(VG, -0.01, 0.9, 0.16);
+  /* the garlands: clusters of flowers and leaves hanging from her hands down both sides of the vase */
+  { const rg = rng(31), bud = new THREE.IcosahedronGeometry(1, 1), leaf = new THREE.SphereGeometry(1, 8, 4);
+    for (const s of [-1, 1]) for (let i = 0; i < 16; i++) {
+      const t = i / 15, y = 0.46 + 0.8 - t * 0.52, a = s * (0.5 + t * 0.6);
+      for (let k = 0; k < 3; k++) {   /* a cluster of flowers, each seated on the vase's own curve */
+        const r0 = 0.018 + rg() * 0.014, yy = y + (rg() - 0.5) * 0.04, aa = a + (rg() - 0.5) * 0.18, rr = vR(yy - 0.46) + r0 * 0.8;
+        const b = mesh(bud, MARBLE, Math.sin(aa) * rr, yy, Math.cos(aa) * (vR(yy - 0.46) * 0.8 + r0 * 0.8) + 0.004, VG); b.scale.setScalar(r0); b.userData.rests = true;
+      }
+      /* and a leaf, lying flat on the vase's real surface: tilted to the profile's slope (and the vase's squash), its long side round the vase */
+      const yl = y - 0.01 - 0.46, R = vR(yl), dr = (vR(yl + 0.005) - vR(yl - 0.005)) / 0.01;
+      const N = new THREE.Vector3(Math.sin(a), -dr, Math.cos(a) / 0.8).normalize(), X = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), N).normalize(), Z = new THREE.Vector3().crossVectors(X, N);
+      const l = mesh(leaf, MARBLE, Math.sin(a) * R + N.x * 0.013, y - 0.01 + N.y * 0.013, Math.cos(a) * R * 0.8 + N.z * 0.013, VG);
+      l.scale.set(0.032, 0.009, 0.018); l.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, N, Z)); l.rotateY((rg() - 0.5) * 0.7); l.userData.rests = true;
+    } }
   /* the mourning woman: she stands at the left, leans to her left over the vase, head bowed, a mantle falling behind her */
-  const W2 = grp(F, -0.24, 0, 0.02);
+  const FIG = grp(F), W2 = grp(FIG, -0.34, 0, 0.02);   /* the built figure is a stand-in: the carved woman (below, engine/statue.js) replaces it */
   const skirt = lathe([[0.001, 0], [0.24, 0], [0.25, 0.04], [0.21, 0.3], [0.17, 0.6], [0.15, 0.86], [0.001, 0.92]], MARBLE, 16);
   skirt.scale.z = 0.7;
   skirt.rotation.z = -0.05;
@@ -1196,35 +1197,44 @@ export function rosaMonument() {
   hair.rotation.x = -0.3;
   const veil = mesh(new THREE.SphereGeometry(0.11, 10, 8, Math.PI * 0.5, Math.PI, 0, Math.PI * 0.6), MARBLE, 0, 0.01, -0.02, headG);
   veil.scale.set(1, 1.15, 1);
-  /* arms, in the frame of the pedestal: both reach to the vase's lip and hold the garland */
-  const limb = (p, q, r0, r1) => {
-    const a = new THREE.Vector3(...p),
-      v = new THREE.Vector3(...q).sub(a),
-      c = cyl(r1, r0, v.length(), MARBLE, a.x + v.x / 2, a.y + v.y / 2, a.z + v.z / 2, F, 8);
-    c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.normalize());
-    mesh(new THREE.SphereGeometry(r1, 8, 6), MARBLE, q[0], q[1], q[2], F);
-  };
-  limb([-0.16, 1.22, 0.06], [-0.04, 1.02, 0.2], 0.045, 0.036);
-  limb([-0.04, 1.02, 0.2], [0.11, 1.18, 0.17], 0.036, 0.03);
-  limb([0.0, 1.3, 0.1], [0.17, 1.12, 0.2], 0.042, 0.034);
-  limb([0.17, 1.12, 0.2], [0.27, 1.22, 0.15], 0.034, 0.03);
+  /* (the stand-in has no arms: they reached into the vase) */
   /* the mantle: a fold from the shoulders down her back and her left side to the ground */
   const mantle = lathe([[0.001, 0], [0.19, 0.02], [0.26, 0.42], [0.21, 0.78], [0.11, 1.06], [0.001, 1.12]], solid(0xe9e6de, 0.55), 14);
   mantle.position.set(-0.14, 0.01, -0.05);
   mantle.rotation.z = -0.14;
   mantle.scale.z = 0.55;
   W2.add(mantle);
-  /* the small ewer at her right and the little basket of flowers at her left */
-  const ewer = lathe([[0.001, 0], [0.05, 0], [0.06, 0.05], [0.045, 0.12], [0.03, 0.16], [0.05, 0.2], [0.001, 0.2]], MARBLE, 10);
-  ewer.position.set(0.52, 0, 0.06);
-  ewer.rotation.z = 0.25;
-  F.add(ewer);
-  mesh(new THREE.TorusGeometry(0.04, 0.01, 4, 8, Math.PI), MARBLE, 0.47, 0.13, 0.06, F).rotation.z = 1.9;
-  const basket = lathe([[0.001, 0], [0.06, 0], [0.09, 0.06], [0.1, 0.09], [0.001, 0.09]], MARBLE, 10);
-  basket.position.set(-0.6, 0, 0.04);
-  F.add(basket);
-  const rb = rng(9);
-  for (let i = 0; i < 6; i++) mesh(new THREE.IcosahedronGeometry(0.03, 0), MARBLE, -0.6 + (rb() - 0.5) * 0.15, 0.1 + rb() * 0.04, 0.04 + (rb() - 0.5) * 0.1, F);
+  /* the carved woman: one of the game's own bodies (rh_statue.js, a renamed copy of rh_woman_crowd.js) posed as in the photographs and baked into one
+     piece of marble (engine/statue.js); the built figure above shows until it has loaded */
+  const SH = statueHolder(FIG, "rh_statue", { pose: STATUE_POSE, material: MARBLE, height: 1.7, fit: (st, body) => {
+    for (const c of FIG.children) if (c !== SH) c.visible = false;
+    const head = bakePose(body, { Head: [0, 0.6, 0] }, MARBLE, 0.36, { part: "Head" }); head.scale.z *= 0.45; head.userData.rests = true; VH.add(head);   /* the head on the vase, in relief */
+    const A = st.userData.anchors, hy = A.Hips.y;
+    /* a long gown to the ground over the body's own skirt, and the veil over the back of her bound hair, as in the photographs */
+    const gown = lathe([[0.001, 0], [0.3, 0], [0.31, 0.04], [0.3, 0.3], [0.28, 0.55], [0.25, 0.8], [0.22, 0.95], [0.18, 1.06], [0.001, 1.1]].map(([r, y]) => [r, y * hy * 0.98]), MARBLE, 18);
+    { const P = gown.geometry.attributes.position, top = hy * 1.1; for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i), y = P.getY(i), th = Math.atan2(z, x), f = 1 + 0.07 * Math.sin(th * 11 + Math.sin(th * 3) * 1.5) * Math.max(0, 1 - y / top); P.setX(i, x * f); P.setZ(i, z * f); } gown.geometry.computeVertexNormals(); }   /* folds that hang from her hips and spread at the hem */
+    gown.scale.z = 0.78; gown.position.set(A.Hips.x, 0, A.Hips.z); gown.rotation.z = -0.06; SH.add(gown);
+    const vm = MARBLE.clone(); vm.side = THREE.DoubleSide;
+    /* the mantle falling in a fold behind her */
+    const fall = lathe([[0.001, 0], [0.16, 0.02], [0.2, 0.4], [0.14, 0.8], [0.001, 0.86]].map(([r, y]) => [r, y * hy]), vm, 12); fall.position.set(A.Hips.x - 0.12, 0.02, A.Hips.z - 0.1); fall.scale.z = 0.5; SH.add(fall);
+    const veil = grp(SH, A.Head.x, A.Head.y, A.Head.z); veil.quaternion.copy(st.userData.turns.Head);   /* turned with her bowed head */
+    mesh(new THREE.SphereGeometry(0.112, 16, 10, Math.PI / 2 + 0.75, Math.PI * 2 - 1.5, 0, Math.PI * 0.6), vm, 0, 0.1, -0.005, veil).scale.set(1, 1.05, 1.08);
+    const tail = mesh(new THREE.CylinderGeometry(0.07, 0.14, 0.32, 12, 1, true, Math.PI * 0.75, Math.PI * 1.5), vm, 0, -0.05, -0.06, veil); tail.rotation.x = -0.25;   /* the veil falls behind her neck to her shoulders */
+  } });
+  SH.position.set(-0.2, 0, 0.02);
+  /* at the right, a bird with its wings raised on a woven basket; at the left, flowers and fruit spilled on the slab (as in the photographs) */
+  { const B = grp(F, 0.5, 0, 0.05);
+    B.add(lathe([[0.001, 0], [0.07, 0], [0.09, 0.03], [0.1, 0.08], [0.11, 0.1], [0.001, 0.1]], MARBLE, 16));
+    for (let k = 0; k < 3; k++) mesh(new THREE.TorusGeometry(0.075 + k * 0.012, 0.006, 4, 16), MARBLE, 0, 0.025 + k * 0.03, 0, B).rotation.x = Math.PI / 2;   /* the weave */
+    const body = mesh(new THREE.SphereGeometry(0.045, 12, 8), MARBLE, 0, 0.15, 0.01, B); body.scale.set(0.8, 1.15, 0.9);
+    mesh(new THREE.SphereGeometry(0.024, 10, 8), MARBLE, 0, 0.215, 0.02, B);
+    const beak = mesh(new THREE.ConeGeometry(0.008, 0.025, 6), MARBLE, 0, 0.212, 0.045, B); beak.rotation.x = Math.PI / 2;
+    const wing = new THREE.Shape(); wing.moveTo(0, 0); wing.quadraticCurveTo(0.05, 0.03, 0.07, 0.12); wing.lineTo(0.05, 0.1); wing.lineTo(0.045, 0.125); wing.lineTo(0.03, 0.09); wing.lineTo(0.02, 0.1); wing.quadraticCurveTo(0.01, 0.05, 0, 0.02);
+    for (const sd of [-1, 1]) { const w = mesh(new THREE.ExtrudeGeometry(wing, { depth: 0.008, bevelEnabled: false }), MARBLE, sd * 0.02, 0.15, 0.0, B); w.scale.x = sd; w.rotation.y = sd * 0.35; }
+    for (const o of B.children) o.userData.rests = true; }
+  { const rh = rng(9), bud = new THREE.IcosahedronGeometry(1, 1);
+    for (let i = 0; i < 16; i++) { const fruit = i % 3 === 0, r0 = fruit ? 0.035 : 0.022, m = mesh(bud, MARBLE, -0.7 + rh() * 0.16, r0 * 0.8 + (i > 9 ? 0.03 : 0), 0.0 + rh() * 0.16, F); m.scale.setScalar(r0); m.userData.rests = true; }
+    for (let i = 0; i < 6; i++) { const lf = mesh(new THREE.SphereGeometry(0.04, 8, 4), MARBLE, -0.7 + rh() * 0.16, 0.012, rh() * 0.16, F); lf.scale.set(1, 0.2, 0.45); lf.rotation.y = rh() * 3; lf.userData.rests = true; } }
   return g;
 }
 /* a pulpit: an eight-sided tub on a stem, a short stair, a sounding board is left off */
@@ -1270,11 +1280,9 @@ export function flowerStand(seed = 1) {
     r = rng(seed);
   g.add(lathe([[0.16, 0], [0.17, 0.04], [0.04, 0.1], [0.03, 0.9], [0.12, 1.0]], BRASS, 10));
   g.add(at(lathe([[0.06, 0], [0.12, 0.1], [0.1, 0.24], [0.13, 0.28]], MARBLE, 10), 0, 1.0, 0));
-  for (let i = 0; i < 14; i++) {
-    const a = r() * 6.28,
-      k = r() * 0.2;
-    mesh(new THREE.IcosahedronGeometry(0.07 + r() * 0.04, 0), flat([0xf2f0ea, 0xe8c040, 0xd94a6a, 0x4f8a48, 0x3f7a40][i % 5]), Math.cos(a) * k, 1.3 + r() * 0.3, Math.sin(a) * k, g);
-  }
+  /* cut flowers in the bowl: the shared bunch (engine/plants.js), white, yellow and pink, in place of faceted balls (14 December 2026) */
+  const b = flowerBunch(seed, 15, [0xf2f0ea, 0xe8c040, 0xd94a6a, 0xf2f0ea]);
+  b.position.y = 1.2; b.scale.setScalar(1.7); b.rotation.y = r() * 6.28; g.add(b);
   return g;
 }
 /* a roof truss of dark timber spanning `span`, its tie beam at y = 0 */
@@ -1610,9 +1618,9 @@ export function greatHouse() {
       if (o.isMesh && o.material.isMeshBasicMaterial) o.material = winSash;
     });
     sw.rotation.y = ry;
-    /* 2 cm out from the wall: nearer, the room behind would sit within the depth-fight gap (engine/depthfight.js), get a copied
-       material, and no longer light up at night */
-    sw.position.set(x + Math.sin(ry) * 0.02, y, z + Math.cos(ry) * 0.02);
+    /* 6 cm out from the wall: nearer, the room behind would sit within the depth-fight gap (engine/depthfight.js), get a copied
+       material, and no longer light up at night; at 2 cm the lit room still fought the wall seen from the gate, 90 m off (flicker check, 14 December 2026) */
+    sw.position.set(x + Math.sin(ry) * 0.06, y, z + Math.cos(ry) * 0.06);
     g.add(sw);
   };
   box(W, 4.2, D, stone, 0, 2.1, 0, g);

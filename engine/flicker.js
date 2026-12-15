@@ -76,7 +76,7 @@ export function flickerProbe(view = VIEW, { w = 320, h = 180, minPx = 16, gap = 
   }
   return [...pairs.values()].filter((e) => e.px >= minPx).sort((p, q) => q.px - p.px)
     .map((e) => { const cx = e.sx / e.px, cy = e.sy / e.px, i = Math.round(cy) * w + Math.round(cx), d = A[i * 4 + 1];
-      let where = null; if (camera.isPerspectiveCamera && d) { const c2 = camera.clone(); c2.aspect = w / h; c2.updateProjectionMatrix(); c2.updateMatrixWorld(true);
+      let where = null; if (camera.isPerspectiveCamera && d) { const ud = camera.userData; camera.userData = {}; const c2 = camera.clone(); camera.userData = ud;   /* clone without userData: three copies it through JSON, and a game may keep a link to its place there (Tacky's checkPlace held every body's mixer, and the probe crashed) */ c2.aspect = w / h; c2.updateProjectionMatrix(); c2.updateMatrixWorld(true);
         const dir = new THREE.Vector3((cx + 0.5) / w * 2 - 1, (cy + 0.5) / h * 2 - 1, 0.5).unproject(c2).sub(c2.position).normalize(), fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(c2.quaternion);
         where = c2.position.clone().addScaledVector(dir, d / Math.max(0.05, dir.dot(fwd))).toArray().map((v) => +v.toFixed(2)); }
       return { a: label(meshes[e.ia]), b: label(meshes[e.ib]), px: e.px, gapMm: +(e.g / e.px * 1000).toFixed(1), at: [+(cx / w).toFixed(2), +(1 - cy / h).toFixed(2)], where }; });

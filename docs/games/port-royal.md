@@ -30,7 +30,7 @@ The world is metres; y is up; `yaw = 0` looks toward -z. `state.place` says wher
 
 | Place | `state.place` | Where |
 |---|---|---|
-| Main street and harbour | `out` | street along z = 0 from x = -17.9 (`X0`) to 17.9 (`X1`); houses at z = ±5.2 (`S`); shore at x = 23 (`SHORE`); the pier runs east from the shore; you start at x = 43 |
+| Main street and harbour | `out` | street along z = 0 from x = -17.9 (`X0`) to 17.9 (`X1`); houses at z = ±5.2 (`S`); shore at x = 23 (`SHORE`); the pier runs east from the shore; you start at x = 43 The pier has no gangplank up to the merchantman (owner, 14 December 2026: the fixed plank stayed still while the ship rocked, so it was taken off). |
 | The new street (market, Jews Street, prison) | `out` | `NS`: z 13.6 to 23.2, centre z = 18.6, from x = -7.5 to the harbour corner; entered from the harbour corner at x about 18 to 21, z about 13 |
 | Fort Charles | `out` | centre (50, -30) (`FC`), reached along the quay (x about 22) and the sand spit (`SPIT`) |
 | Tavern inside | `in` | `IN`: x -205 to -195, z -3.5 to 3.5; the door outside is at (-6.18, -4.5) |

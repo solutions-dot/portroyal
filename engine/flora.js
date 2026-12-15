@@ -226,6 +226,10 @@ export function treeParts({ kind = 'broad', h = 5.5, seed = 1, tone = 0, cards =
     Object.assign(tp[3], { r: r0 * 1.0, lobe: 0.4, lobes: 5, sharp: 4, turn });
   } else if (K.buttress) { tp[0].lobe = 0.9; tp[0].lobes = 5; tp[0].turn = r() * 6; tp[0].r = r0 * 2.0; }
   else { tp[0].lobe = 0.28; tp[0].lobes = 4; tp[0].turn = r() * 6; }   /* low roots */
+  const topI = tp.length - 1;   /* the limbs start at the trunk's top two points, as before */
+  /* the trunk narrows into a neck the limbs grow out of (owner, 14 December 2026: "tree looks disjointed at the top"): it used to stop open and flat at
+     three quarters of its girth, with much thinner limbs coming out of the cut */
+  { const up = V().copy(lean).sub(tp[topI - 1].p).normalize(); tp.push({ p: V().copy(lean).addScaledVector(up, th * 0.07), r: r0 * 0.62 }, { p: V().copy(lean).addScaledVector(up, th * 0.15), r: r0 * 0.46 }); }
   tube(wood, tp, lite ? (K.buttress ? 20 : 5) : K.buttress ? 45 : 9, (i) => bark(0.62 + 0.38 * Math.min(1, i / 2)), { uRep: Math.max(1, Math.round(r0 * 6.3 / 0.9)), cap: false });
   /* the crown: an ellipsoid the limbs reach into */
   const mid = V().set(lean.x, H * K.lift, lean.z), RW = h * K.wide * spread, RT = h * K.tall;   /* spread: a narrower or wider crown than the kind's own (a clipped street tree) */
@@ -238,7 +242,7 @@ export function treeParts({ kind = 'broad', h = 5.5, seed = 1, tone = 0, cards =
     if (depth < 2) { const n = depth ? 1 + (r() < 0.5) : 2 + (r() < 0.6); for (let i = 0; i < n; i++) { const t = 0.4 + r() * 0.45, at = pts[Math.min(pts.length - 1, Math.round(t * (pts.length - 1)))]; grow(at.p, at.r * 0.62, az + (r() - 0.5) * 2.0, clamp(rise + (r() - 0.4) * 0.7, -0.1, 1.2), len * (0.5 + r() * 0.2), depth + 1); } }
   };
   const a0 = r() * 6.283;
-  for (let i = 0; i < K.limbs; i++) { const from = tp[tp.length - 1 - (i % 2)].p, az = a0 + i / K.limbs * 6.283 + (r() - 0.5) * 0.5; grow(from, r0 * (0.42 + r() * 0.12), az, K.rise * (0.75 + r() * 0.5), RW * (0.72 + r() * 0.3), 0); }
+  for (let i = 0; i < K.limbs; i++) { const from = tp[topI - (i % 2)].p, az = a0 + i / K.limbs * 6.283 + (r() - 0.5) * 0.5; grow(from, r0 * (0.42 + r() * 0.12), az, K.rise * (0.75 + r() * 0.5), RW * (0.72 + r() * 0.3), 0); }
   { const top = V().set(mid.x + (r() - 0.5) * RW * 0.2, mid.y + RT * 0.55, mid.z + (r() - 0.5) * RW * 0.2); tube(wood, path(lean, top, 3, r0 * 0.5, 0.03, V().set((r() - 0.5) * 0.5, 0, (r() - 0.5) * 0.5)), lite ? 4 : 6, () => bark(0.95), { cap: true }); tips.push(top); }   /* the leader: the stem carries on up through the crown */
   /* the leaves: a shell of cards over the crown, a few deeper in, and one at every twig's end so no limb ends bare */
   const area = 2 * Math.PI * RW * (RW + RT) * 0.5 + Math.PI * RW * RW * 0.5, want = area * 2.3 * K.dense * cards * (PHONE ? 0.75 : 1);

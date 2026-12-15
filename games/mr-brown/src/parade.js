@@ -15,11 +15,11 @@ import { palm, planeTree } from '../../../engine/flora.js';
 import { louvreWindow, panelDoor, jamaicaFlag, gutter, fretValance, utilityPole, wire, waterDrum, rollShutter, shopSign, shopWindow, solid, tradeSign, zincAwning } from './details.js';
 import { car } from '../../../engine/cars.js';
 import { makeCrow, makeFlier, whenCrow, mendCrow } from './yard.js';
-import { coffinHolder, bikeHolder } from './props.js';
+import { coffinHolder, bikeHolder } from '../../../engine/prop-models.js';
 import { buildLandmarks } from './landmarks.js';
 import { waterMaterial } from '../../../engine/water.js';
 import { yardDog } from '../../../engine/dogs.js';
-import { batchStill } from '../../../engine/batch.js';
+import { batchPlay } from '../../../engine/batch.js';
 
 const mat = (c, r = 0.95, x = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...x });
 export function buildParade(root) {
@@ -314,7 +314,7 @@ export function buildParade(root) {
   /* Chapter 4: wheel marks in the dust (one line, then three, then none) and, at dusk, three ordinary John Crows that settle on a shop roof */
   const tracks = new THREE.Group(); g.add(tracks); const strips = [];
   for (const [x0, len, zs] of [[8, 2, [0]], [10, 2, [-0.35, 0, 0.35]]]) for (const z of zs) { const pivot = new THREE.Group(); pivot.position.set(x0, ROAD_Y + 0.004, z); const m = new THREE.Mesh(new THREE.PlaneGeometry(len, 0.1), rutMat()); m.rotation.x = -Math.PI / 2; m.position.set(len / 2, 0, 0); m.renderOrder = 2; pivot.add(m); tracks.add(pivot); strips.push({ pivot, len }); }
-  const duskCrows = [8.7, 9.9, 11.1].map((x, i) => { const c = new THREE.Group(), real = makeCrow({ dressed: true }), fl = makeFlier(); whenCrow((S) => mendCrow(real, S)); fl.scale.setScalar(1.3); fl.visible = false; c.add(real, fl); c.userData.real = real; c.userData.fl = fl; c.position.set(x, 3.04, 4.7 + (i === 1 ? 0.1 : 0));   /* on the awning of the fifth shop, south side */ c.rotation.y = Math.PI + (i - 1) * 0.35; c.visible = false; g.add(c); return c; });
+  const duskCrows = [8.7, 9.9, 11.1].map((x, i) => { const c = new THREE.Group(), real = makeCrow({ dressed: true }), fl = makeFlier(); whenCrow((S) => mendCrow(real, S)); fl.visible = false; c.add(real, fl); c.userData.real = real; c.userData.fl = fl; c.position.set(x, 3.04, 4.7 + (i === 1 ? 0.1 : 0));   /* on the awning of the fifth shop, south side */ c.rotation.y = Math.PI + (i - 1) * 0.35; c.visible = false; g.add(c); return c; });
   /* what the crowd drops as it runs past (shoes, hats, a bag, oranges): hidden until the Surge, then left on the road */
   /* a man's leather shoe: a rounded sole, a heel, a rounded upper with a dark opening and laces */
   const shoeMesh = (col = 0x4a3322) => { const sh = new THREE.Group(), lea = mat(col, 0.55), sol = mat(0x1e1712, 0.8);
@@ -338,13 +338,25 @@ export function buildParade(root) {
       { const up = sstep(0.55, 0.62, k) - sstep(0.74, 0.8, k), R = hat.userData.rest; crows[2].rotation.x = 0.14 * up;   /* the hat comes up off the head and forward, brim to you, while he bows; then back on */
         if (R) { hat.position.y = R.y + 0.13 * up; hat.position.z = R.z + 0.07 * up; hat.rotation.x = R.rx + 0.9 * up; hat.rotation.z = R.rz * (1 - up); } } },
     tracks: (k) => { for (const t of strips) t.pivot.scale.x = Math.max(0.001, Math.min(1, k * 1.6 - (t.len > 1 && t.pivot.position.x > 9 ? 0.5 : 0))); },
-    dusk: (k) => { duskCrows.forEach((c, i) => { const t = Math.max(0, Math.min(1, (k - i * 0.18) * 2.2)); c.visible = t > 0.001; c.position.y = 3.04 + (1 - t) * 2.2; c.userData.fl.visible = t < 0.999; c.userData.real.visible = t >= 0.999; const wl = c.getObjectByName('wingL'), wr = c.getObjectByName('wingR'), fl = Math.sin(t * Math.PI * 6) * (1 - t) * 0.9; if (wl) wl.rotation.z = (t < 1 ? -0.15 : -1.25) + fl; if (wr) wr.rotation.z = (t < 1 ? -0.15 : -1.25) + fl; if (i === 1) c.rotation.y = Math.PI + 1.3 * (1 - Math.max(0, Math.min(1, (k - 0.6) * 3)));   /* the middle one looks along the roof, then turns its whole body to look at you */ }); },
+    dusk: (k) => { duskCrows.forEach((c, i) => {
+      /* each bird glides down in wide rings behind the roof (never toward the camera), banked into the turn with its wings in a shallow V, then flares,
+         beats twice and lands, and the perched bird takes its place; the group c stays on the roof, the flier moves round it */
+      const t = Math.max(0, Math.min(1, (k - i * 0.15) * 2.0)), fl = c.userData.fl, u = 1 - t, R = 0.15 + 5.5 * u * u, a = i * 2.1 + u * Math.PI * 3.2;
+      c.visible = t > 0.001; fl.visible = t < 0.999; c.userData.real.visible = t >= 0.999;
+      fl.position.set(Math.sin(a) * R, 0.05 + 4.5 * u * u + 0.4 * u, -(1 - Math.cos(a)) * R * 0.7);   /* in the group's own frame: the group faces the camera, so -z is behind the roof */
+      const da = -Math.PI * 3.2, vx = Math.cos(a) * R * da, vz = -Math.sin(a) * R * 0.7 * da;   /* the way it is flying (sign of da: the rings close as u falls) */
+      const land = Math.max(0, (t - 0.86) / 0.14), head = Math.atan2(-vx, -vz);
+      fl.rotation.set(0, 0, 0); fl.rotation.y = head * (1 - land); fl.rotateZ(-0.35 * u * (1 - land)); fl.rotateX(-0.5 * land);   /* banked in the turn, nose up in the flare */
+      const beat = land > 0 ? Math.sin(land * Math.PI * 4) * 0.6 : Math.sin(t * 23 + i) * 0.05, wl = fl.getObjectByName('wingL'), wr = fl.getObjectByName('wingR');
+      if (wl) wl.rotation.z = 0.2 + beat + land * 0.5; if (wr) wr.rotation.z = 0.2 + beat + land * 0.5;
+      if (i === 1) c.rotation.y = Math.PI + 1.3 * (1 - Math.max(0, Math.min(1, (k - 0.66) * 3)));   /* the middle one looks along the roof, then turns its whole body to look at you */
+    }); },
     shoe: (k) => { shoe.position.x = 21 + 1.2 * Math.min(1, k * 1.2); shoe.rotation.y = k * 5 * (1 - k); shoe.rotation.z = Math.sin(k * Math.PI * 3) * 0.7 * (1 - k); },
   };
   reveal.shoe(0); reveal.tracks(0); reveal.dusk(0);
   const spots = { RW, start: [-31, 0], parade: [27, 0], shoe: [21.6, 1.5], winnie3: [29, 1.5], tracks: [10, 1.6] };
   /* the still street (shop rows, cars, trees, kerbs, railings) is merged into a few meshes: Parade drew about 790 pieces from the start and a phone struggled.
      Everything that moves or is shown later stays apart; the checks that read each piece's own shape (?test=...) and ?nobatch turn this off. */
-  if (!/[?&](test|nobatch)\b/.test(location.search)) { g.traverse((o) => { if (o.isMesh && !o.visible) o.userData.noBatch = true; }); batchStill(g, [coffin, crowdRoot, shoe, tracks, dog, ...duskCrows, ...litter.map((l) => l.m)]); }
+  batchPlay(g, [coffin, crowdRoot, shoe, tracks, dog, ...duskCrows, ...litter.map((l) => l.m)]);   /* tests see the same surface pictures players do (engine/surfaces.js; batching dresses them in play) */
   return { group: g, ground, WALLS, spots, reveal, coffin, crowdRoot, shoe, litter, dog };
 }

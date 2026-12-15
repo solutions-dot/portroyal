@@ -3,7 +3,7 @@
    recapRow(items, open) returns an element to put inside the final card: items are [{ icon, label, page }] (the first three are used), and
    open(page) is the game's own openJournal. recapItems(items, unlocked) keeps the ones whose page the player has (or all, if none is known). */
 
-import { askExit, askStartOver } from './exit.js';
+import { askExit, askStartOver, endExitPressed } from './exit.js';
 import { speakStory } from './storyvoice.js';
 import { sharedVoice } from './filmvoice.js';
 import { hasActivities, openActivities, ACTIVITIES_LABEL } from './activities.js';   /* the optional quizzes, off the story (owner, 5 December 2026) */
@@ -64,13 +64,14 @@ function standardEnd(row, open, restart) {
   const btns = [...row.querySelectorAll('button')], find = (re) => btns.find((x) => re.test((x.textContent || '').trim()));
   const mk = (text, fn) => { const x = document.createElement('button'); x.type = 'button'; x.textContent = text; x.addEventListener('click', (e) => { e.stopPropagation(); fn(); }); return x; };
   const journey = find(/journey|journal/i) || mk(END_BUTTONS[0], () => open());
-  const chapters = find(/^chapters?$/i), exit = find(/^exit$/i) || mk(END_BUTTONS[4], () => askExit());
+  const chapters = find(/^chapters?$/i), exit = mk(END_BUTTONS[4], () => askExit());   /* always the shared Exit with its are-you-sure (rule 11): a game's own Exit here went straight to the menu, past the question and the fresh start (engine/exit.js) */
   const acts = hasActivities() ? mk(END_BUTTONS[2], () => openActivities()) : null;   /* the optional quizzes, from the end of the story (owner, 5 December 2026) */
   const over = typeof restart === 'function' ? mk(END_BUTTONS[3], () => askStartOver(restart)) : null;   /* the game's own wipe-and-reload, after an are-you-sure */
   journey.textContent = END_BUTTONS[0]; if (chapters) chapters.textContent = END_BUTTONS[1];
   const keep = [journey, chapters, acts, over, exit].filter(Boolean);
   for (const x of btns) if (!keep.includes(x)) x.remove();   /* one end screen: these three, nothing else */
   for (const x of keep) { x.className = ''; x.removeAttribute('style'); x.dataset.endb = '1'; } journey.classList.add('endmain');
+  if (!exit.dataset.endx) { exit.dataset.endx = '1'; exit.addEventListener('click', endExitPressed, true); }   /* tell Exit it came from the end screen (engine/exit.js), before the game closes the card */
   row.replaceChildren(...keep); row.classList.add('endbtns');
 }
 function closingLine(body) {

@@ -262,6 +262,7 @@ export async function dev(A) {
       A.DIR.paused = true;
       A.DIR.time = Number(q.get("at") || 0);
       for (let t = 0; t <= A.DIR.time; t += 0.25) A.DIR.apply(t);
+      { const t0 = performance.now() / 1000; for (let i = 0; i < 45; i++) { A.DIR.apply(A.DIR.time); for (const f of world().tickers) f(t0 + i / 30, 1 / 30); } }   /* the place's effects (water, spray, smoke) as they are at that moment, not frozen at their first frame */
       $("cineControls").hidden = !q.has("ui");
       if (!q.has("ui")) { A.DIR.hideSkip(); document.body.classList.remove("cine"); }
     }
