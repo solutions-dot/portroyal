@@ -25,7 +25,8 @@ test('no game starts a chapter title voice before its fade', () => {
     assert.doesNotMatch(s, /function chapterFade\([^)]*\) \{[^\n]*\n\s*NARR\.title\(/, `${g}/${f}: NARR.title before the fade`);
   }
   const bog = readFileSync('games/bog-walk/src/main.js', 'utf8');
-  assert.match(bog, /caption\(title, sub\); NARR\.title\(/, 'Bog Walk has its own fade: the voice starts with the words, after the place is built');
+  assert.match(bog, /playChapterFade\(f, fn,/, 'Bog Walk uses the shared chapter title card');
+  assert.doesNotMatch(bog, /async function chapterFade/, 'Bog Walk no longer has its own copy of the title code');
 });
 
 test('a straight-on chapter covers the screen when Next is pressed, and the cover can never stay up', () => {
@@ -43,10 +44,9 @@ test('lines the new place speaks while it is built wait behind the title voice',
   const e = readFileSync('engine/chapter-end.js', 'utf8');
   assert.match(e, /hold: holdTitle, speak:/, 'titleFade holds too');
   assert.match(e, /straight = true;\s*holdTitle\(\);/, 'and so does the Next chapter button');
-  for (const g of ['eventide', 'garvey', 'kendal', 'melissa', 'nanny', 'port-royal']) {
+  for (const g of ['bog-walk', 'eventide', 'garvey', 'kendal', 'melissa', 'nanny', 'port-royal']) {
     assert.match(readFileSync(`games/${g}/src/main.js`, 'utf8'), /hold: [^,]*NARR\.hold\(\)/, `${g}: passes hold with speak`);
   }
-  assert.match(readFileSync('games/bog-walk/src/main.js', 'utf8'), /NARR\.hold\(\); await wait\(0\.9\); fn\(\);/, 'Bog Walk holds before it builds');
 });
 
 test('Tivoli speaks its chapter title on the fade, not before it', () => {
@@ -84,4 +84,13 @@ test('the setup runs shielded, so its own stop cannot cut the title', () => {
   const f = readFileSync('engine/filmvoice.js', 'utf8');
   assert.match(f, /stopVoice: \(\) => \{ if \(!shielded\) stopVoice\(\); \}/);
   assert.match(f, /shield\(fn\) \{ shielded\+\+; try \{ return fn\(\); \} finally \{ shielded--; \} \}/);
+});
+
+test('every game shows a chapter title card (owner, 15 December 2026: Mr Brown and Independence had the card in the page but never showed it)', () => {
+  for (const g of games) {
+    if (!readdirSync(`games/${g}`).includes('src')) continue;
+    const all = src(g).map(([, s]) => s).join('\n');
+    if (!/export const CHAPTERS\b/.test(all)) continue;
+    assert.match(all, /\b(titleFade|playChapterFade|chapterFade|startIntro)\(/, `${g}: no chapter title card (engine/chapter-end.js titleFade or engine/cine.js playChapterFade)`);
+  }
 });

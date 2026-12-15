@@ -762,6 +762,9 @@ See [the audio production pipeline](AUDIO.md) for per-story casting, recording, 
 
 ## engine/lookshot.js: looking at something is a close-up action (22 November 2026)
 
+**A hard cut, and moving people kept in shot (15 December 2026).** `LS.play({ cut: true })` puts the camera at the new angle at once, in the same frame as whatever the game changed for the shot just before `play()` (Gold in Helsinki places the runners at the next shot's start, then cuts). Before, the shots after the first eased in over 0.05 s, which showed the old angle over the new moment: an empty track. The rule that hides a person standing between the camera and the thing (`clearFrame`) now never runs on a shot that pans or travels with moving people (`view.track` or `view.dolly`), because there the people are the subject; `clear: false` turns it off for any other shot. Because the cut starts by ending the shot before it, and that end calls the old shot's `reveal(1)`, a cut shot then calls its own `reveal(0)` in the same frame, so the old shot's last moment never shows under the new camera (it was leaving an empty track in Helsinki's McKenley cut).
+
+
 **`onLine(i)`** (12 December 2026): `LS.play` calls it as story line `i` starts, so a game can bring people or things into a look or film on the line that names them, in step with the voice however long each line is read (Independence's memory of 1938 walks in on its line and goes on the last). The game puts back what it changed when `play()` resolves, skipped or not.
 
 **A view's `span`** (12 December 2026): the lens (`fov`) is the vertical angle, so a phone held upright sees much less to the sides. A view may name `span`, the width in degrees it must hold (two people and the thing between them); on a tall screen the lens opens just enough to keep it, up to 80 degrees (`lensOf`, `tests/lookshot-cast.mjs`). A view without `span` is unchanged. Selassie's ticket look uses it.

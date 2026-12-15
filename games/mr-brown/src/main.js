@@ -47,6 +47,7 @@ import { setCrowModel, flagWave } from './yard.js';
 import { setPropModels } from '../../../engine/prop-models.js';
 import { clone as cloneBody } from 'three/addons/utils/SkeletonUtils.js';
 import { CAST, TALKS, TALKS4, TALKS5, TALKS6, WHY, FLAVOUR, STEPS, NAMES, LOOKS, JOURNAL, CLAIMS, CHAPTERS } from './content.js';
+import { titleFade } from '../../../engine/chapter-end.js';
 holdCars(true);   /* the real cars wait until Start is ready (they are 3.3 MB; the places below are built first and show the code-made cars meanwhile) */
 const TALK_MAP = new Map(Object.entries(TALKS)), TALKS1 = (id) => TALK_MAP.get(id);   /* the story talks of chapters 1 to 3, by person */
 
@@ -433,8 +434,10 @@ const CH_END = [14, 22, 36, 44, 54, 63];
 let bestCh = 0; try { const d = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (d && Number.isFinite(d.best)) bestCh = Math.max(0, Math.min(6, d.best)); } catch (e) { /* no storage: play on */ }
 function bestNow() { bestCh = Math.max(bestCh, CH_END.filter((e) => stage >= e).length); return bestCh; }
 function showChapters() { chapters({ best: bestNow(), done: (i) => bestNow() > i, teacher: false, choose: (c) => { closeAll(); begin(); ({ gate: startChapter1, lane: startChapter2, chase: startChapter3, nobody: startChapter4, morning: startChapter5, song: startChapter6 })[c.id]?.(); }, toggle: () => {}, erase }); }
+/* every chapter opens on the shared title card (engine/chapter-end.js titleFade, rule 26): its name and its first line, written as they are read (owner, 15 December 2026: the card was in the page but never shown) */
+function chapterTitle(i) { if (AUTO) return; const c = CHAPTERS[i]; titleFade($('fade'), c.name, c.intro, () => {}); }
 function startChapter1() {
-  closeAll(); setCast(1); setLight('noon'); Y.setNews(false); setPlace('yard'); claims.length = 0; Y.reveal.crow(0); state.x = Y.spots.start[0]; state.z = Y.spots.start[1]; state.yaw = 0; state.pitch = 0; setStage(10);
+  closeAll(); setCast(1); setLight('noon'); Y.setNews(false); setPlace('yard'); claims.length = 0; Y.reveal.crow(0); state.x = Y.spots.start[0]; state.z = Y.spots.start[1]; state.yaw = 0; state.pitch = 0; setStage(10); chapterTitle(0);
 }
 /* Continue (3 December 2026): back to the chapter you were in, at the step you reached, with what you had done there. A chapter's end goes on to the next
    chapter; a timed scene plays again from its start; the last chapter's end starts the game afresh. */
@@ -456,7 +459,7 @@ function resumeFrom(p) {
 function placeWinnie() { const w = P.winnie3; if (w) { w.x = 29; w.m.position.x = 29; w.running = false; animate(w.m, 'Idle'); } state.x = 25.5; state.z = 0; }
 function startChapter2() { whenRest(chapter2Now); }
 function chapter2Now() {
-  closeAll(); setCast(2); setLight('noon'); setPlace('lane'); resetRipple(); claims.length = 0; renderBoard(); state.x = LANE.spots.start[0]; state.z = LANE.spots.start[1]; state.yaw = -Math.PI / 2; state.pitch = 0; setStage(20);
+  closeAll(); setCast(2); setLight('noon'); setPlace('lane'); resetRipple(); claims.length = 0; renderBoard(); state.x = LANE.spots.start[0]; state.z = LANE.spots.start[1]; state.yaw = -Math.PI / 2; state.pitch = 0; setStage(20); chapterTitle(1);
 }
 /* who is where in each chapter: place, and (where it differs from CAST) the spot and the way they face. Everyone not listed is out of the scene. */
 const ROAD4 = { dell: [6, 4.4], hinds: [-3, -4.4], cecil: [11.5, -4.2], dawn: [19.4, 2.2] };   /* by the kerbs of the wider road (5 December 2026) */
@@ -474,11 +477,11 @@ function setCast(ch) {
 function resetCast() { for (const p of Object.values(P)) { const c = CAST[p.id]; p.place = c.place || 'yard'; p.x = c.at[0]; p.z = c.at[1]; p.m.position.set(c.at[0], 0, c.at[1]); p.m.rotation.y = c.face || 0; } }
 function startChapter5() { whenRest(chapter5Now); }
 function chapter5Now() {
-  closeAll(); setCast(5); setLight('morning'); Y.setNews(true); setPlace('yard'); state.x = Y.spots.start[0]; state.z = Y.spots.start[1]; state.yaw = 0; state.pitch = 0; Y.reveal.paper(0); setStage(50);
+  closeAll(); setCast(5); setLight('morning'); Y.setNews(true); setPlace('yard'); state.x = Y.spots.start[0]; state.z = Y.spots.start[1]; state.yaw = 0; state.pitch = 0; Y.reveal.paper(0); setStage(50); chapterTitle(4);
 }
 function startChapter6() { whenRest(chapter6Now); }
 function chapter6Now() {
-  closeAll(); setCast(6); setLight('noon'); Y.setNews(false); setPlace('lane'); state.x = LANE.spots.start[0] + 12; state.z = 0; state.yaw = Math.PI / 2 + 0.2; state.pitch = 0; LANE.reveal.radio(0); resetRipple(); setStage(60);
+  closeAll(); setCast(6); setLight('noon'); Y.setNews(false); setPlace('lane'); state.x = LANE.spots.start[0] + 12; state.z = 0; state.yaw = Math.PI / 2 + 0.2; state.pitch = 0; LANE.reveal.radio(0); resetRipple(); setStage(60); chapterTitle(5);
 }
 /* a short original reggae-style riff for the shop radio (bass walk and offbeat chops): it is NOT the real song and is not made from it */
 function riff(far = false) {
@@ -505,7 +508,7 @@ function chapterEnd6() {
 }
 function startChapter4() { whenRest(chapter4Now); }
 function chapter4Now() {
-  closeAll(); setCast(4); setPlace('parade'); setDusk(true); showLitter(true); state.x = -8; state.z = 0; state.yaw = -Math.PI / 2; state.pitch = 0; setStage(40);
+  closeAll(); setCast(4); setPlace('parade'); setDusk(true); showLitter(true); state.x = -8; state.z = 0; state.yaw = -Math.PI / 2; state.pitch = 0; setStage(40); chapterTitle(3);
 }
 function runSort() {
   keys.clear(); const items = sortItems({ ...WHY, pick: WHY.pick });
@@ -523,7 +526,7 @@ function chapterEnd4() {
 }
 function startChapter3() { whenRest(chapter3Now); }
 function chapter3Now() {
-  closeAll(); setCast(3); setLight('noon'); setPlace('parade'); showLitter(false); state.x = PAR.spots.start[0]; state.z = PAR.spots.start[1]; state.yaw = -Math.PI / 2; state.pitch = 0; const w = P.winnie3; if (w) { w.x = CAST.winnie3.at[0]; w.m.position.x = w.x; w.running = false; } setStage(30);
+  closeAll(); setCast(3); setLight('noon'); setPlace('parade'); showLitter(false); state.x = PAR.spots.start[0]; state.z = PAR.spots.start[1]; state.yaw = -Math.PI / 2; state.pitch = 0; const w = P.winnie3; if (w) { w.x = CAST.winnie3.at[0]; w.m.position.x = w.x; w.running = false; } setStage(30); chapterTitle(2);
 }
 function chapterEnd3() {
   setTimeout(() => card('Chapter 3 is finished!', ['The crowd has gone. The road is quiet, and nobody saw a thing.', 'Now you find out what people really saw.'], [['Chapter 4: Nobody Saw It', startChapter4], ['Read the journal', showJournal], ['Chapters', showChapters], ['Keep looking around', () => {}]]), 1200);

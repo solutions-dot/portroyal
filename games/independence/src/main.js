@@ -4,6 +4,10 @@ import { autoLook } from "../../../engine/auto-look.js";
 import '../../../engine/textfit.js';   // first: every sign's words fit their board (engine/textfit.js)
 import { releaseOnBlur, useInteractionKey } from '../../../engine/input.js';
 import { hudTidy } from '../../../engine/hud.js';
+import { titleFade, afterTitle } from '../../../engine/chapter-end.js';
+import { screenBusy } from '../../../engine/story-next.js';
+import { flickerProbe } from '../../../engine/flicker.js';
+import { standSpot } from '../../../engine/placement.js';
 /* games/independence/src/main.js: Independence, 1962. First playable build: chapters 1 to 3 in one Kingston lane (July 1962).
    Script and rules: docs/games/independence.md, docs/games/independence/script.md. The page, panels and many patterns are the shared ones every game uses
    (site/index.html and src/ui.js, copied from Mr Brown, 1970: the goal, hint, toasts, talk bubble, dialogue, cards, Journal, Chapters, credits).
@@ -303,7 +307,7 @@ function enter(n, instant = false) {
 function setStage(n) {
   stage = n; STORY.sync(n); handSync(n); if (state.started) save();
   if (P.cissie) animate(P.cissie.m, n === 12 ? 'WaveSlow' : (CAST.cissie.idle || 'Idle'));   /* when the paper is to go to her, Grandma waves from her gate so you can see where she is */
-  const film1 = (fn) => { if (!restoring) setTimeout(() => sceneWarning(card, { what: [], scary: false, watch: fn }), 600); };
+  const film1 = (fn) => { if (!restoring) setTimeout(() => afterTitle(() => sceneWarning(card, { what: [], scary: false, watch: fn })), 600); };   /* a chapter's opening film waits for its title card (engine/chapter-end.js afterTitle) */
   if (n === 14) film1(() => film('memory', 15)); if (n === 15) { unlock('trevor'); chapterEnd(1); }
   if (n === 20) { setLight('night'); film1(() => film('bells', 21, 'noon')); }   /* "Night", the words say */
   if (n === 24) chapterEnd(2);
@@ -549,17 +553,19 @@ function showChapters() {
     choose: (c) => { closeAll(); begin(); STARTS[CHAPTERS.findIndex((x) => x.id === c.id) + 1](); },
     toggle: () => { teacherMode = !teacherMode; try { localStorage.setItem('independence-teacher', teacherMode ? '1' : '0'); } catch (e) { /* ignore */ } showChapters(); }, erase });
 }
+/* every chapter opens on the shared title card (engine/chapter-end.js titleFade, rule 26): its name and its first line, written as they are read (owner, 15 December 2026: Independence had the card in its page but never showed it) */
+function chapterTitle(i) { if (AUTO) return; const c = CHAPTERS[i]; titleFade($('fade'), c.name, c.intro, () => {}); }
 function place1(ch, x, z, yaw) { closeAll(); setCast(ch); state.x = x; state.z = z; state.yaw = yaw; state.pitch = 0; }
-function startChapter1() { board.length = 0; place1(1, LANE.spots.start[0], LANE.spots.start[1], -Math.PI / 2); setLight('morning'); dress(1); setStage(10); faceFirst(); }
-function startChapter2() { place1(2, -5.5, 1.0, -1.1); setLight('noon'); dress(2); setStage(20); faceFirst(); }   /* the town centre */
-function startChapter3() { place1(3, -5.5, 1.0, -1.1); setLight('noon'); dress(3); LANE.reveal.flag(0); setStage(30); faceFirst(); }
+function startChapter1() { board.length = 0; place1(1, LANE.spots.start[0], LANE.spots.start[1], -Math.PI / 2); setLight('morning'); dress(1); setStage(10); faceFirst(); chapterTitle(0); }
+function startChapter2() { place1(2, -5.5, 1.0, -1.1); setLight('noon'); dress(2); setStage(20); faceFirst(); chapterTitle(1); }   /* the town centre */
+function startChapter3() { place1(3, -5.5, 1.0, -1.1); setLight('noon'); dress(3); LANE.reveal.flag(0); setStage(30); faceFirst(); chapterTitle(2); }
 /* chapters 4 to 8 need the people and clips only they use: they are loaded in a quiet moment after the first place, and awaited here (usually long arrived) */
 async function needLate() { if (!lateDone) toast('Loading', 3000); await Promise.all([loadLate(0), laterClips(0).catch(() => {})]); }
-async function startChapter4() { await needLate(); place1('n', 1.5, 2.6, 0.39); setLight('night'); setStage(40); faceFirst(); }
-async function startChapter5() { await needLate(); place1('m', -1.6, 17.0, 0); setLight('night'); setStage(50); }
-async function startChapter6() { await needLate(); place1('k', 0, 6.0, 0); setLight('morning'); setStage(60); faceFirst(); }
-async function startChapter7() { await needLate(); place1('v', 1.5, 2.6, 0.39); setLight('night'); setStage(70); }
-async function startChapter8() { await needLate(); place1('w', 0, 6.0, 0); setLight('noon'); setStage(80); faceFirst(); }
+async function startChapter4() { await needLate(); place1('n', 1.5, 2.6, 0.39); setLight('night'); setStage(40); faceFirst(); chapterTitle(3); }
+async function startChapter5() { await needLate(); place1('m', -1.6, 17.0, 0); setLight('night'); setStage(50); chapterTitle(4); }
+async function startChapter6() { await needLate(); place1('k', 0, 6.0, 0); setLight('morning'); setStage(60); faceFirst(); chapterTitle(5); }
+async function startChapter7() { await needLate(); place1('v', 1.5, 2.6, 0.39); setLight('night'); setStage(70); chapterTitle(6); }
+async function startChapter8() { await needLate(); place1('w', 0, 6.0, 0); setLight('noon'); setStage(80); faceFirst(); chapterTitle(7); }
 /* the end of the afternoon: Roy shuts the shop and everyone goes home to the street, where the bunting is up (a short fade) */
 let fading = false;
 function fadeTo(go, instant = false) {
@@ -671,11 +677,35 @@ async function runAuto() {
   const el = $('autolog'); el.hidden = false; el.textContent = log.join('\n'); document.title = r.ok ? 'AUTO END' : 'AUTO STALL';
 }
 
+/* ---------- dev builds only: the shared review hook (engine/checks.js; tools/review/story-shots.mjs, ?review=1), the same as every game's (owner, 15 December 2026:
+   "Independence needs its testing hook"). next() does what the autoplayer does at each need, but the looks play in full: you stand in front of the person (the
+   shared standSpot rule) facing them, or at the look's spot; the tool clicks the cards and the dialogue itself. ---------- */
+function reviewHooks() {
+  const last = CHAPTERS.length - 1, face = (x, z) => { state.yaw = Math.atan2(-(x - state.x), -(z - state.z)); state.pitch = 0; };
+  const finishedCard = () => !$('card').hidden && /is finished!$/.test($('ctitle').textContent);
+  window.__adapter = {
+    flicker: (o) => flickerProbe(undefined, o),   /* surfaces that flicker in the view now (engine/flicker.js), for story-shots.mjs --flicker */
+    chapters: () => CHAPTERS.map((c) => c.name),
+    openChapter: async (i) => { begin(); closeAll(); await STARTS[i + 1](); },
+    /* a chapter is done on its "... is finished!" card, or once the story has gone past it */
+    chapterDone: (i) => chapterOf(stage) > i || (stage >= END[i] && (finishedCard() || i === last)),
+    step: () => stage,
+    busy: () => !!(busy || LS.on || talking || screenBusy()),
+    next: () => {
+      if (busy || LS.on || talking) return '';
+      const pk = STORY.pick(); if (!pk) return '';
+      if (P[pk.id]) { const p = P[pk.id], at = standSpot({ x: p.x, z: p.z, ry: p.m.rotation.y }, () => false) || [p.x + 1.2, p.z]; [state.x, state.z] = at; face(p.x, p.z); startTalk(p); return 'talk ' + pk.id; }
+      if (ACTS[pk.id]) { [state.x, state.z] = ACTS[pk.id].at; const v = LOOKS[pk.id] && LOOKS[pk.id].view; if (v && v.look) face(v.look[0], v.look[2]); lookAt(pk.id); return 'look ' + pk.id; }
+      return '';
+    },
+  };
+}
 /* ---------- dev builds only: the automatic checks (CLAUDE.md rule 8; docs/TESTING.md, section 5). ?test=audit, ?test=flow. Each prints its lines in #autolog and its count in the title. ---------- */
 async function devTests() {
   if (!DEV) return;
   const q = new URLSearchParams(location.search);
   if (q.has('auto')) { runAuto(); return; }
+  if (q.has('review')) reviewHooks();   /* the review tools' hook (engine/checks.js), as every game has */
   const test = q.get('test'); if (!test) return;
   const out = []; let n = 0; const all = test === 'all';
   if (test === 'audit' || all) {   /* every chapter's place with that chapter's people standing where they stand in it */

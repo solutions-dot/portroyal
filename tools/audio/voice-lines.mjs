@@ -10,7 +10,7 @@ const norm = (t) => String(t).replace(/\s+/g, " ").trim();
 const keys = new Map();
 const add = (k, any) => { k = norm(k.replace(/\\(['"`])/g, "$1")); if (/\\$/.test(k) || (!any && !/[.!?]/.test(k))) return; if (k.length > 3 && !keys.has(k)) keys.set(k, "n-" + createHash("sha1").update(k).digest("hex").slice(0, 8)); };
 let m = {}; try { m = await import(`${root}${game}/src/content.js`); } catch { /* no content.js */ }
-for (const c of m.CHAPTERS || []) { const t = c.title || c.name, sub = c.sub || ""; if (t && sub) add(t + ". " + sub); else if (t && game === "tivoli") add(t, true); }
+for (const c of m.CHAPTERS || []) { const t = c.title || c.name, sub = c.sub || c.intro || "";   /* Sangster, Mr Brown and Independence keep the line under the title in intro */ if (t && sub) add(t + ". " + sub); else if (t && game === "tivoli") add(t, true); }
 const src = readFileSync(`${root}${game}/src/main.js`, "utf8");
 for (const x of src.matchAll(/\bsay\(\s*(['"`])((?:\\.|(?!\1).)+?)\1/g)) if (!/\$\{|^You$/.test(x[2]) && x[2].length > 12) add(x[2]);
 for (const x of src.matchAll(/\b(?:chapterFade|titleFade)\(\s*(?:\$\('fade'\),\s*)?'([^']+)',\s*'([^']+)'/g)) add(x[1] + ". " + x[2]);

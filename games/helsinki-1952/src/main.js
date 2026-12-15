@@ -452,6 +452,18 @@ function tapeAt(P0, id, K, B) {
   const sw = (t * t) * (Math.PI / 2 - 0.15) + Math.sin(t * 14) * 0.05 * (1 - t);   /* gravity: slow at first, then it falls */
   P0.tapeA.rotation.x = sw; P0.tapeB.rotation.x = -sw; P0.tapeA.position.y = P0.tape.position.y; P0.tapeB.position.y = P0.tape.position.y;
 }
+/* a relay runner who has handed on walks onto the infield, and a camera on the infield films the race past him: while a film plays, he is left out of any frame
+   where he stands nearer the camera than the race and inside the shot (owner, 15 December 2026: a man who had run his leg filled the last-leg shot) */
+const _cf = new THREE.Vector3(), _cr = new THREE.Vector3();
+function inFrontOfRace(R, r, K, pt) {
+  if (!LS.on || r.leg == null || 4 * Math.min(K, 1) - r.leg < 1) return false;
+  camera.getWorldDirection(_cf); _cr.set(pt.x - camera.position.x, 1.2 - camera.position.y, pt.z - camera.position.z);
+  const d = _cr.length(), along = _cr.dot(_cf); if (along <= 0) return false;
+  const run = R.runners.filter((o) => o.leg != null && Math.floor(4 * Math.min(K, 1) - 1e-6) === o.leg).map((o) => runnerPoint(R, TRACKS[R.track], o, K).pt);
+  const far = run.length ? Math.min(...run.map((o) => Math.hypot(o.x - camera.position.x, o.z - camera.position.z))) : 99;
+  const side = Math.sqrt(Math.max(0, d * d - along * along)) / along, half = Math.tan((camera.fov * Math.PI) / 360) * (camera.aspect || 1);
+  return d < far - 1.5 && side < half * 1.05;
+}
 function placeRace(id, K) {
   const R = RACES[id], T = TRACKS[R.track]; if (!RUNNERS.length || R.runners.some((r) => !RUNNERS[r.b])) return;
   if (K < 0.001 && !BLOCKS) setBlocks(id, R, T);
@@ -464,7 +476,7 @@ function placeRace(id, K) {
     const win = id === 'e1948a' ? r.b === 7 : id === 'e1952' ? r.lane === 2 : false;
     const pose = moving ? (r.hurt && K > r.hurt ? 'InjuredJog' : R.thru && K > 1 + (R.thruK || THRU) * 0.7 ? 'Walk' : 'RunSprint') : r.stop && K > r.stop + 0.2 ? 'Injured' : r.stop && K > r.stop ? 'HurtHoldIdle' : K > 1 && R.thru ? (win ? 'Cheer' : 'Clap') : 'Idle';
     if (stepsOn && moving) stepFeet(id, T, q, p, pt); else q.stepAt = null;
-    q.m.visible = true; q.m.position.set(pt.x, 0, pt.z); q.m.rotation.y = pt.yaw;
+    q.m.visible = !q.m.userData.lsHidden && !inFrontOfRace(R, r, K, pt); q.m.position.set(pt.x, 0, pt.z); q.m.rotation.y = pt.yaw;   /* a runner the shot hides (near the camera, engine/lookshot.js) stays hidden, and so does one who has run his leg and walked onto the infield in front of the camera */
     if (q.baton) q.baton.visible = id === 'e1948b' || id === 'e1952' && RUNNERS.indexOf(q) >= 0 && R.runners.indexOf(r) % 4 === Math.min(3, Math.floor(K * 4 - 1e-6));   /* the baton is in the hand of whoever runs the leg (his own team's leg: runners 0-3 are Jamaica, 4-7 the United States) */
     if (pose !== q.pose) { q.pose = pose; q.run = moving; try { q.m.userData.anim.play(pose, pose === 'HurtHoldIdle'); }   /* the hold plays once and stays on its last pose: looped, Wint straightened and then snapped back into the deep bend */ catch (e) { q.m.userData.anim.play(moving ? 'RunSprint' : 'Idle'); } }
     { const cur = q.m.userData.anim && q.m.userData.anim.cur; if (cur) cur.timeScale = moving && pose !== 'Walk' ? Math.max(0.55, Math.min(1.1, PACE)) : 1; }   /* legs keep time with the ground covered when a squeezed shot runs a little under the film pace */
@@ -516,7 +528,8 @@ async function playFilm(id) {
     if (sh.cam) { const pos = (k) => { const kr = Math.min(1, k / rf); return dollyPos(id, sh.pack, a + (b - a) * kr, kr, sh.cam); }; view = { ...view, p: pos(0), dolly: pos }; push = 0; }   /* cam: the camera travels with the pack (a pan on the spot made them look as if they ran in place) */   /* pack: the camera keeps its place and turns to follow these runners */
     PACE = dur > 0 && b > a ? ((b - a) * F.secs) / (dur * rf) : 1; shotSounds(F, sh, dur);
     if (gen !== filmGen) break;
-    await LS.play({ view, reveal: (k) => placeRace(id, a + (b - a) * Math.min(1, k / (sh.runFrac || 1))), sound: sh.sound ?? (i === 0 ? F.open : null), act: dur, line: dur / Math.max(1, sh.say.length), lines: SV.lookLines({ say: sh.say, lines: [] }), ease: i ? 0.05 : 0.9, push });   /* a cut, not a glide: the clock stands still while the camera glides, so runners ran on the spot at each change */
+    placeRace(id, a);   /* the runners stand at this shot's start in the same frame as the camera cuts to it (cut below), so a cut never shows one shot's angle over the other's moment (an empty track: owner, 15 December 2026) */
+    await LS.play({ view, reveal: (k) => placeRace(id, a + (b - a) * Math.min(1, k / (sh.runFrac || 1))), sound: sh.sound ?? (i === 0 ? F.open : null), act: dur, line: dur / Math.max(1, sh.say.length), lines: SV.lookLines({ say: sh.say, lines: [] }), ease: i ? 0.05 : 0.9, cut: i > 0, push });   /* a cut, not a glide: the clock stands still while the camera glides, so runners ran on the spot at each change */
   }
   if (gen !== filmGen) { clearInterval(field); PACE = 1; stopFilmFx(); return; }
   clearInterval(field); PACE = 1; stopFilmFx(); hideRunners(); backOn(); FV.stopScore(); await LS.back(); busy = false; unlock(F.page); if (F.next) setStage(F.next); else { unlock('home'); chapterEnd(6); }

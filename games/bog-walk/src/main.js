@@ -6,7 +6,7 @@ import { loadMule } from "../../../engine/mule.js";
 import { addRecap } from '../../../engine/recap.js';   /* three things you learned, on the last card */
 import '../../../engine/textfit.js';   // first: every sign's words fit their board (engine/textfit.js)
 import { offerNextChapter, afterTitle } from '../../../engine/chapter-end.js';
-import { renderFramed, showCinematicSkip, configureCinematicBed, nextCinematicBed } from '../../../engine/cine.js';   /* camera scenes framed for a phone held upright (engine/cine.js) */
+import { renderFramed, showCinematicSkip, playChapterFade, configureCinematicBed, nextCinematicBed } from '../../../engine/cine.js';   /* camera scenes framed for a phone held upright (engine/cine.js) */
 import { createDialogueCast } from '../../../engine/gesture.js';
 import { createStoryVoice } from '../../../engine/storyvoice.js';
 import { grip, gripTick } from '../../../engine/grip.js';
@@ -485,14 +485,12 @@ function card(title, paras, btns, { col = false, credit = false } = {}) {
 }
 function hideCard() { SV.stop(); $('card').hidden = true; }
 /* a fade to black with a chapter title, the scene changed while it is dark, then a fade back */
-async function chapterFade(title, sub, fn) { if (afterYou(() => chapterFade(title, sub, fn))) return;   /* the Who you are card first (engine/hud.js) */
-  chapterChime('open');   /* the bell every chapter title rings (engine/audio.js) */
-  const finish = (ms) => { captionOff(); fadeTo('#000', 0, ms); hideHud(false); fading = false; };   /* no skip X on a chapter title card (engine/cine.js, playChapterFade) */
-  fading = true; hideHud(true); fadeTo('#000', 1, 800);
-  NARR.hold(); await wait(0.9); caption(title, sub); NARR.title(title + '. ' + sub);   /* the words and the voice start together as soon as it is dark (rule 26) */
-  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); await wait(0.35); fn();   /* then the place is built behind the words while the voice speaks, never before them (15 December 2026: the black sat empty while the place built); still to move onto engine/cine.js playChapterFade */
-  await wait(2.6); await NARR.done(); captionOff();
-  await wait(0.9); finish(1200);
+function chapterFade(title, sub, fn) { if (afterYou(() => chapterFade(title, sub, fn))) return;   /* the Who you are card first (engine/hud.js) */
+  /* the shared chapter title card (engine/cine.js playChapterFade, rule 26), on its own #chfade as Tivoli has, since #fade here is also the game's black and white flashes
+     (owner, 15 December 2026: Bog Walk had its own copy of the title code). The chime, the order (black, words with the voice, the place built behind them) and the fade out are the engine's. */
+  if (QUICK) { fn(); return; } if (fading) return; fading = true; hideHud(true); const f = $('chfade'); $('chfadeT').textContent = title; $('chfadeS').textContent = sub;
+  return new Promise((done) => playChapterFade(f, fn, () => { fading = false; hideHud(false); done(); }, [800, 3200], null, null,
+    { hold: () => NARR.hold(), speak: () => NARR.title(title + '. ' + sub), cover: () => { captionOff(); $('dialogue').hidden = true; } }));
 }
 
 /* ---------- talking: one line at a time; "You" lines get their own colour; the x, Escape or a tap outside ends it ---------- */

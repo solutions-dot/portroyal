@@ -98,9 +98,24 @@ function edgeDetails(g, box, o, { HX, RI, RO }) {
     for (let i = 0; i < 6; i++) { const hx = -15 + i * 1.7, hz = 0.5;   /* deep in the infield, out of the way of the travelling cameras */ const h = new THREE.Group(); h.position.set(hx, 0, hz); h.rotation.y = 0.04 * (i % 3 - 1); g.add(h);
       for (const dz of [-0.55, 0.55]) { const u = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.95, 0.04), wood); u.position.set(0, 0.475, dz); h.add(u); const f = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.035, 0.04), wood); f.position.set(0, 0.018, dz); h.add(f); }
       const top = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.12, 1.3), pl); top.position.set(0, 0.9, 0); h.add(top); } }
-  /* the tunnel the teams come out of, at the west end: a dark opening in a white frame with a low roof slab (a general picture) */
-  if (o.tunnel) { const tx = -(HX + RO + 1.3) + 0.4, fr = solid(0xf4f1e8, 0.8);
-    box(0.34, 2.7, 3.6, tx, 1.35, 0, solid(0x0c0d0f, 1)); box(0.4, 0.22, 4.0, tx, 2.8, 0, fr); box(0.4, 2.7, 0.2, tx, 1.35, -1.9, fr); box(0.4, 2.7, 0.2, tx, 1.35, 1.9, fr); }
+  /* the tunnel the teams come out of, at the west end (a general picture). It is a short covered mouth built out from the stand, open toward the track: its inner walls,
+     floor and ceiling darken from the light at the mouth to near black at the back, so it reads as a passage going in under the stand, not a flat black board
+     (owner, 15 December 2026: the opening "reads as a flat black box"). The side walls are under the audit's plain-surface size; every face takes a texture. */
+  if (o.tunnel) { const sf = -(HX + RO + 1.3), D = 1.05, W = 3.4, H = 2.6, mx = sf + D, fr = buildingMat('render', { tint: 0xf4f1e8 });
+    const shade = (horiz) => { const cv = document.createElement('canvas'); cv.width = 128; cv.height = 32; const x = cv.getContext('2d'), gr = x.createLinearGradient(0, 0, 128, 0);
+      gr.addColorStop(0, '#0a0a0b'); gr.addColorStop(0.55, '#2a2826'); gr.addColorStop(1, horiz ? '#77726a' : '#8a857c'); x.fillStyle = gr; x.fillRect(0, 0, 128, 32);
+      for (let i = 0; i < 260; i++) { x.fillStyle = `rgba(0,0,0,${0.05 + Math.random() * 0.08})`; x.fillRect(Math.random() * 128, Math.random() * 32, 2, 1); }
+      const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide }); };   /* its own light from the mouth to the dark: no sun falls this far in */ 
+    const plane = (w, h, m, x, y, z, rx, ry) => { const o2 = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); o2.position.set(x, y, z); o2.rotation.set(rx, ry, 0, 'YXZ'); o2.receiveShadow = true; g.add(o2); return o2; };
+    const wallM = shade(false), flatM = shade(true);
+    plane(D, H, wallM, sf + D / 2, H / 2, -W / 2 + 0.012, 0, 0);               /* the inner side walls: u runs from the back (dark) to the mouth (lit) */
+    plane(D, H, wallM, sf + D / 2, H / 2, W / 2 - 0.012, 0, Math.PI).scale.x = -1;   /* each just inside the outer wall's face, never at its depth (z-fighting) */
+    plane(D, W, flatM, sf + D / 2, H - 0.012, 0, Math.PI / 2, 0);             /* the ceiling, seen from below */
+    plane(D, W, flatM, sf + D / 2, 0.012, 0, -Math.PI / 2, 0);          /* the floor */
+    plane(W, H, new THREE.MeshBasicMaterial({ color: 0x050506 }), sf + 0.03, H / 2, 0, 0, Math.PI / 2);   /* the far dark where the passage goes on under the stand */
+    box(D + 0.05, H, 0.22, sf + D / 2, H / 2, -W / 2 - 0.11, fr); box(D + 0.05, H, 0.22, sf + D / 2, H / 2, W / 2 + 0.11, fr);   /* the outer walls of the mouth */
+    box(D + 0.25, 0.26, W + 0.7, sf + D / 2 + 0.1, H + 0.13, 0, fr);    /* the roof slab, a little proud of the walls */
+    box(0.12, 0.2, W + 0.44, mx + 0.06, H - 0.1, 0, fr); }
   /* officials and press at the rail near the finish: positions [x, y, z, yaw, kind] for the game to fill with real bodies (main.js addFans) */
   o._staff = o.staffList || [[-2, 0, RO + 0.3, Math.PI, 'photo'], [3.5, 0, RO + 0.3, Math.PI, 'photo'], [9, 0, RO + 0.3, Math.PI, 'photo'], [14, 0, RO + 0.3, Math.PI, 'photo'], [6.4, 0, RO + 0.3, Math.PI, 'official'], [-5.2, 0, RO + 0.3, Math.PI, 'official'], [11.6, 0, RO + 0.3, Math.PI, 'official']];   /* a body's front is +z: yaw PI faces the track from the rail, 0 faces it from the infield */
   /* the scoreboard behind an end stand: the place and year, and a clock stopped at the start. Helsinki's is 12 m wide and 5.5 m high in the north bend (1952 Report, p.67 to 68); Wembley's stands at the east end behind the last tier on a scaffold frame (1948 Report, p.51; its size is not given, so it keeps a stand-in 11.5 x 3.6 m); Kingston's is a stand-in. */
@@ -168,6 +183,7 @@ export function bowl(root, o) {
     const cos = Math.cos(sd.ry), sin = Math.sin(sd.ry);
     for (let n = 0; n < steps; n++) { const cnt = Math.floor(sd.len / 0.62) - 2;
       for (let j = 0; j < cnt; j++) { if (r() > (o.crowd?.fill ?? 0.9) - n * 0.004) continue; const lx = (n + 0.5) * ROW, lz = (j - cnt / 2) * 0.62 + 0.3, lw = (n + 1) * RISE;
+        if (o.tunnel && sd.id === 'W' && Math.abs(lz) < 2.4 && lw < 3.4) continue;   /* no one sits where the tunnel goes in under the stand (their knees came through its walls) */
         seats.push([sd.x + lx * cos + lz * sin, lw, sd.z - lx * sin + lz * cos, sd.ry, n]); } }
   }
   /* the crowd: small people (engine/crowd.js: torso, head, hair or cap, some with raised arms that sway), four instanced draws for thousands */

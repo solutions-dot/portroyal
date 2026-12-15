@@ -350,5 +350,53 @@
   "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
   "emotion": "neutral",
   "speed": 0.95
+ },
+ {
+  "key": "The Word at the Gate. It is a hot morning. A boy comes running through the school gate.",
+  "stem": "n-bfb0ee8e",
+  "text": "The Word at the Gate. It is a hot morning. A boy comes running through the school gate.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Pass the Word. The word is out. Now you help it travel.",
+  "stem": "n-e5e65df8",
+  "text": "Pass the Word. The word is out. Now you help it travel.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "The Chase. The crowd is running. So are you.",
+  "stem": "n-45d84970",
+  "text": "The Chase. The crowd is running. So are you.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Nobody Saw It. The road is empty. Everyone has a story, and none of them match.",
+  "stem": "n-2afc5e88",
+  "text": "Nobody Saw It. The road is empty. Everyone has a story, and none of them match.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "The Morning Paper. The newsboy is at the gate, and the story is in print.",
+  "stem": "n-c0ffb04b",
+  "text": "The Morning Paper. The newsboy is at the gate, and the story is in print.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "The Record. The rumour has become a song.",
+  "stem": "n-edc8a781",
+  "text": "The Record. The rumour has become a song.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.95
  }
 ]

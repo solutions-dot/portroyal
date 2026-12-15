@@ -46,6 +46,7 @@ import { firstHit } from './lens-check.js';
                  still ends the look on the main view.
    onLine(i)     called as story line number i starts (12 December 2026, Independence's memory of 1938: the 1938 street walks in on its own line and goes on
                  the last, in step with the voice however long each line is read). The game puts back whatever it changed when play() resolves.
+   cut: true      a hard cut to view (no ease from the old camera): for the shots after the first in a film, with the game's change for the shot made just before play().
    view.dolly: (k) => [x, y, z]   the camera's own position over the action (10 December 2026, Gold in Helsinki: a camera that only turned on the spot made runners look like they ran in place;
                  a camera that travels with them lets the ground and the stands stream past). Set view.p to dolly(0) and pass push: 0 so the two do not fight; use it with view.track to keep the subject framed.
    view.track: (k) => [x, y, z]   a pan (9 December 2026, Gold in Helsinki's races): the camera keeps its place and turns each frame to the point track(k) gives, k from 0 to 1 over the action;
@@ -121,7 +122,8 @@ export function createLookShot({ scene, camera, fov, setFov, read = null, bars =
      in the close shot, in the nearer part of the way to the thing (a person standing at the thing, as a printer at his press, still shows), is hidden while the look plays and shown again when it ends. One test per person, once per look. */
   const _a = new THREE.Vector3(), _d = new THREE.Vector3(), _q = new THREE.Vector3(), _r = new THREE.Vector3(), _u = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
   function clearFrame(o, p, look) {
-    if (!scene) return [];
+    if (!scene || o.clear === false) return [];   /* o.clear: false turns it off for any shot */
+    const moving = !!(o.view && (o.view.track || o.view.dolly));   /* a shot that pans or travels with moving people films them: only someone in the nearer part of the way is hidden, never the people out at the subject (Gold in Helsinki: the runners went missing for the first frame of a shot, an empty track; owner, 15 December 2026) */
     const keep = new Set((o.cast || []).map((c) => c && (c.body?.isObject3D ? c.body : null)).filter(Boolean)), out = [];
     _d.subVectors(look, p); const len = _d.length(); if (len < 0.2) return out; _d.divideScalar(len);
     _r.crossVectors(_d, UP); if (_r.lengthSq() < 1e-6) _r.set(1, 0, 0); _r.normalize(); _u.crossVectors(_r, _d);
@@ -129,15 +131,15 @@ export function createLookShot({ scene, camera, fov, setFov, read = null, bars =
     /* in the nearer part of the way, anywhere in the shot; or anywhere in front of the thing, in the middle third of the shot (14 December 2026: Tia
        stood at the foot of Rosa Palmer's monument, over its words, and was beyond the nearer part, so she stayed) */
     const inShot = (q) => { const t = _a.subVectors(q, p).dot(_d); if (t < 0.15 || t > len - 0.1) return false; const x = Math.abs(_a.dot(_r)), y = Math.abs(_a.dot(_u));
-      if (t <= Math.min(len * 0.6, len - 0.25)) return y < t * tv && x < t * th; return y < t * tv / 3 && x < t * th / 3; };
+      if (t <= Math.min(len * 0.6, len - 0.25)) return y < t * tv && x < t * th; return !moving && y < t * tv / 3 && x < t * th / 3; };
     const bodies = []; scene.traverseVisible((m) => { if (m.userData && m.userData.anim && !keep.has(m)) bodies.push(m); });
     for (const m of bodies) {
       m.getWorldPosition(_q); const k = m.getWorldScale(_a).y || 1, y0 = _q.y;
-      if ([0.5, 1.0, 1.35, 1.6].some((h) => { _q.y = y0 + h * k; return inShot(_q); })) { m.visible = false; out.push(m); }
+      if ([0.5, 1.0, 1.35, 1.6].some((h) => { _q.y = y0 + h * k; return inShot(_q); })) { m.visible = false; m.userData.lsHidden = true; out.push(m); }   /* lsHidden: a game that shows its own people each frame (Helsinki's runners) leaves this one hidden */
     }
     return out;
   }
-  const unclear = (s) => { for (const m of s.hid || []) m.visible = true; s.hid = null; };
+  const unclear = (s) => { for (const m of s.hid || []) { m.visible = true; m.userData.lsHidden = false; } s.hid = null; };
   const ctlOf = (c) => (c && (c.play ? c : c.userData && c.userData.anim)) || null;
   const castGo = (o, line) => { for (const c of o.cast || []) { if (c.done || (c.line ?? -1) !== line) continue; const k = ctlOf(c.body); if (k && k.get && k.get(c.clip)) { c.hold?.(true); (k.cue || k.play).call(k, c.clip, !!c.once); c.done = true; c.k = k; } } };
   const castEnd = (o) => { for (const c of (o && o.cast) || []) { if (c.k) { c.k.rest(); c.hold?.(false); } c.done = false; c.k = null; } };
@@ -149,6 +151,9 @@ export function createLookShot({ scene, camera, fov, setFov, read = null, bars =
         return;
       }
       L.cancel();
+      /* a cut shot: cancel just put the old shot's end in place (reveal(1)); set the new
+         shot's first moment now, in the same frame, so the cut never shows the old end state */
+      if (o.cut) o.reveal?.(0);
       freeze(true);
       bars(true);
       const p = new THREE.Vector3(...o.view.p),
@@ -167,6 +172,9 @@ export function createLookShot({ scene, camera, fov, setFov, read = null, bars =
       S.hid = clearFrame(o, p, look); for (const c of S.cuts) for (const m of clearFrame({ ...o, view: c }, new THREE.Vector3(...c.p), new THREE.Vector3(...c.look))) if (!S.hid.includes(m)) S.hid.push(m);   /* the cut views are cleared too */
       if (F) F.cut ||= obstructed(F.p, p);
       if (F) Object.assign(S, { p: F.p, q: aim(F.p, F.look), f1: F.fov });   /* ease in to the close shot of the thing first */
+      /* o.cut: a hard cut. The camera is at the new angle at once, in the same frame as whatever the game changed for the shot (Gold in Helsinki's films: an ease
+         of even 0.05 s showed the old angle over the runners already moved to the next shot, an empty track: owner, 15 December 2026) */
+      if (o.cut) { camera.position.copy(S.p); camera.quaternion.copy(S.q); S.p0 = S.p.clone(); S.q0 = S.q.clone(); S.f0 = S.f1; S.inT = 0.01; }
       L.on = true;
       /* the skip X, as on every cinematic (owner, 29 November 2026: the Look action "should also use the X to close with a pop up showing what it was
          (only if it was skipped)"). It goes when the look ends by itself. */

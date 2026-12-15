@@ -85,7 +85,8 @@ export function titleFade(fade, title, sub, done, quick = false) {
 export function afterTitle(fn) {
   if (typeof document === 'undefined') { fn(); return; }
   const t0 = performance.now();
-  const up = () => { const f = document.getElementById('fade'); if (!f) return false; const op = +getComputedStyle(f).opacity; return f.classList.contains('on') || op > 0.05; };
+  const up1 = (f) => !!f && !f.hidden && (f.classList.contains('on') || +getComputedStyle(f).opacity > 0.05);
+  const up = () => up1(document.getElementById('chfade')) || (() => { const f = document.getElementById('fade'); return !!f && (f.classList.contains('on') || +getComputedStyle(f).opacity > 0.05); })();   /* either chapter card (#chfade: Tivoli, Bog Walk) */
   const go = () => { if (!up() || performance.now() - t0 > 20000) { fn(); return; } setTimeout(go, 120); };
   setTimeout(go, 200);   /* the fade may start a moment after the step that asks */
 }

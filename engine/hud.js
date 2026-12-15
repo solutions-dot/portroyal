@@ -81,8 +81,8 @@ const shown = (e) => !!e && !e.hidden && getComputedStyle(e).display !== 'none' 
    the type stand's letter slots). Only one really on screen: a box inside a hidden parent has no layout box (as engine/auto-look.js asks) */
 const dialogOpen = () => [...document.querySelectorAll('[role="dialog"]')].some((e) => !e.hidden && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden');
 export function screenBusy() {
-  const fade = document.getElementById('fade');
-  return BUSY_IDS.some((id) => shown(document.getElementById(id))) || dialogOpen() || document.body.classList.contains('talking') || document.body.classList.contains('talk') || (shown(fade) && parseFloat(getComputedStyle(fade).opacity) > 0.05);
+  const dark = (f) => shown(f) && parseFloat(getComputedStyle(f).opacity) > 0.05;   /* #fade, or the separate chapter card #chfade (Tivoli, Bog Walk) */
+  return BUSY_IDS.some((id) => shown(document.getElementById(id))) || dialogOpen() || document.body.classList.contains('talking') || document.body.classList.contains('talk') || dark(document.getElementById('fade')) || dark(document.getElementById('chfade'));
 }
 /* once per device, when the screen is clear: the "Who you are" card at the start of each game (owner, 21 November 2026). Not in test views. */
 /* the "Who you are" card is centred (owner, 22 November 2026: "these must be centred"): title, words and button, in every game's own card */
