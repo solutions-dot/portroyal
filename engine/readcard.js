@@ -170,7 +170,8 @@ function begin(set, root, { read }) {
     let t = -1, tm = null;
     if (p && AU.on && !sawVoice && p.t < 0.05) heldAt ||= now; else if (p && p.t >= 0.05) heldAt = 0;
     const stuck = !!heldAt && (now - heldAt) / 1000 > (set.fade ? WAIT_FADE : WAIT);   /* a clip that has begun but not moved (still loading on a slow line): write at reading pace, never an empty card */
-    if (p && AU.on && !stuck && !pace) {
+    if (p && AU.on && !stuck && (!pace || p.t >= 0.05)) {
+      pace = null;   /* a clip that was slow to load and is now really playing takes over from the reading-pace fallback; words already written stay */
       if (p.file !== file) { file = p.file; spans = timesFor(p); approx = !wordsIn; }
       else if (approx && wordsIn) { spans = timesFor(p); approx = false; }   /* the timings arrived after this clip began: use them from now on */
       t = p.t; tm = spans; if (p.t >= 0.05) sawVoice = true; ended = false;
