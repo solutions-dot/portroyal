@@ -16,7 +16,7 @@ export function fitCoats(scene, name) {
   const family = (name || "").replace(/_(phone|focus|crowd|lo)$/, '');
   const early = /^(tk_(redcoat|militia|overseer|clerk)|kh_french|pn_(judge|merchant[123]|barnet|dillon|fetherston|norris))$/.test(family);
   const later = /^(sp_(briggs|clerk|fitton|judge|merchant2?|wylie)|hx_(callendar|clerk|hutchinson|hutton|officer|townman))$/.test(family);
-  const suit = /^mb_(vestryman|soldier|deacon|gordon|townman|bogle)$/.test(family);
+  const suit = /^mb_(vestryman|soldier|deacon|gordon|townman|bogle)$/.test(family) || /^(sangster(1933|1967)|br_man33b|sg_(clerk|dixon|marshal|mp)63[abc]?)$/.test(family);   /* Sangster's jackets had the same raised shoulder cap, a hump when the arms come forward (owner, 15 December 2026) */
   const bands = scene.getObjectByName('Collar');
   if (!(coat || late || suit || early || later) || fitted.has(scene)) return;
   const neck = scene.getObjectByName('mixamorigNeck');
