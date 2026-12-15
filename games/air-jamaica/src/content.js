@@ -361,7 +361,7 @@ export const FILMS = {
     ],
     fov: [[0, 42], [6, 40], [12, 30], [26, 24], [31, 20], [37, 16], [46, 14]],
     acts: [],
-    sounds: [[0.3, "begin"], [5.4, "jetstart"], [8, "drum"]],   /* the engines are a continuous sound now (places.js Q.jetLevel, engine/audio.js jetEngines), not two short swells */
+    sounds: [[0.3, "begin"], [5.4, "jetstart"], [6.1, "wheels"], [8, "drum"]],   /* the engines are a continuous sound now (places.js Q.jetLevel, engine/audio.js jetEngines), not two short swells */
     duration: 46,
   },
 };

@@ -125,6 +125,7 @@ export function sfxCue(what) {
     case 'creak': return sfx('ship_creak') || sfx('creak', { rate: 0.85 });
     case 'oars': for (let i = 0; i < 3; i++) { sfx('oar_dip', { pan: 0.4, delay: i * 1.1, vol: 0.9 }); sfx('oarlock', { pan: 0.35, delay: i * 1.1 + 0.55, vol: 0.8 }); } return true;
     case 'wave': return sfx('wave');
+    case 'wheels': return sfx('cart_wheels', { rate: 1.15, vol: 0.7 });   /* something on wheels rolled away: a cart, a trolley, airport steps */
     case 'block': return sfx('rig_block');   /* a rope running through a ship's block (a wood pulley creak) */
     case 'sail': return sfx('sail_flap');    /* canvas filling and slatting */
     case 'bell': return sfx('bell', { vol: 0.85 });
