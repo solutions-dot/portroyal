@@ -24,7 +24,8 @@ import { plainCandidates, plainNow } from './plain-audit.js';
 import * as THREE from 'three';
 import { auditPassage } from './audit-passage.js';
 import { auditProps, propsOf } from './audit-props.js';
-import { groundFeet, strideOf, isSeated } from './anim.js';
+import { groundFeet, strideOf, isSeated, BODIES } from './anim.js';
+import { GESTURES } from './gesture.js';
 import { handDip, handInside, armLegGap } from './instruments.js';
 import { crownY } from './grip.js';
 
@@ -33,7 +34,7 @@ const SHAPE = new WeakMap();
 export function snapMeshes(group, { shown = false } = {}) {   /* shown: leave out anything inside a hidden part of the group (a game that keeps every place in one scene and hides all but one) */
   group.updateMatrixWorld(true); const out = [], inst = [];
   const hid = (o) => { for (let a = o.parent; a && a !== group; a = a.parent) if (!a.visible) return true; return false; };
-  group.traverse((o) => { if (shown && hid(o)) return; if (o.isMesh && !o.isInstancedMesh && o.visible) { const b = new THREE.Box3().setFromObject(o); if (!isFinite(b.min.x)) return; const e = { b, mat: Array.isArray(o.material) ? 'multi' : (o.material.name || o.material.type), geo: o.geometry.type, unlit: [].concat(o.material).every((m) => m.isMeshBasicMaterial), flame: [].concat(o.material).every((m) => m.isMeshBasicMaterial && (o.geometry.type === 'ConeGeometry' || m.transparent || m.blending === THREE.AdditiveBlending)), col: [].concat(o.material)[0].color ? '#' + [].concat(o.material)[0].color.getHexString() : '' }; SHAPE.set(e, { geo: o.geometry, mw: o.matrixWorld.clone() }); let top = o; while (top.parent && top.parent !== group) top = top.parent; e.top = top.uuid; e.loose = o.parent === group; e.rests = !!o.userData.rests; e.skinned = !!o.isSkinnedMesh; e.veg = !!(o.userData.veg || top.userData.veg); e.card = isCard(o.material); e.name = o.name || (top !== o ? top.name : '') || ''; if (o.userData.stem) { const wp = o.getWorldPosition(new THREE.Vector3()); e.stem = [wp.x, wp.z, o.userData.stem]; }   /* an engine tree's trunk mesh (engine/flora.js): where its stem stands, so its limbs' wide box is not taken for a wall */ for (let a = o; a && a !== group; a = a.parent) { if (a.userData.hollow) e.hollow = true; if (a.userData.soft) e.soft = true; }   /* soft (on a mesh or the object it is part of): left out of the overlap check. Loose stuff that lies over things (a drift of sand), or a thing that takes another's place and is never seen with it (the cut logs that appear when the fallen tree is cleared) */   /* hollow: a vehicle or room people stand inside on purpose (a cab, a carriage): no outline test (auditBodies) */   /* top: the object it belongs to (the child of the place's group that holds it) */
+  group.traverse((o) => { if (shown && hid(o)) return; if (o.isMesh && !o.isInstancedMesh && o.visible) { const b = new THREE.Box3().setFromObject(o); if (!isFinite(b.min.x)) return; const e = { b, mat: Array.isArray(o.material) ? 'multi' : (o.material.name || o.material.type), geo: o.geometry.type, unlit: [].concat(o.material).every((m) => m.isMeshBasicMaterial), flame: [].concat(o.material).every((m) => m.isMeshBasicMaterial && (o.geometry.type === 'ConeGeometry' || m.transparent || m.blending === THREE.AdditiveBlending)), col: [].concat(o.material)[0].color ? '#' + [].concat(o.material)[0].color.getHexString() : '' }; SHAPE.set(e, { geo: o.geometry, mw: o.matrixWorld.clone() }); let top = o; while (top.parent && top.parent !== group) top = top.parent; e.top = top.uuid; e.oid = o.uuid; e.loose = o.parent === group; e.rests = !!o.userData.rests; e.skinned = !!o.isSkinnedMesh; e.veg = !!(o.userData.veg || top.userData.veg); e.card = isCard(o.material); e.name = o.name || (top !== o ? top.name : '') || ''; if (o.userData.stem) { const wp = o.getWorldPosition(new THREE.Vector3()); e.stem = [wp.x, wp.z, o.userData.stem]; }   /* an engine tree's trunk mesh (engine/flora.js): where its stem stands, so its limbs' wide box is not taken for a wall */ for (let a = o; a && a !== group; a = a.parent) { if (a.userData.hollow) e.hollow = true; if (a.userData.soft) e.soft = true; }   /* soft (on a mesh or the object it is part of): left out of the overlap check. Loose stuff that lies over things (a drift of sand), or a thing that takes another's place and is never seen with it (the cut logs that appear when the fallen tree is cleared) */   /* hollow: a vehicle or room people stand inside on purpose (a cab, a carriage): no outline test (auditBodies) */   /* top: the object it belongs to (the child of the place's group that holds it) */
     if (o.geometry.type === 'BoxGeometry') { o.geometry.computeBoundingBox(); e.lb = o.geometry.boundingBox.clone(); e.inv = o.matrixWorld.clone().invert(); e.sc = Math.cbrt(Math.abs(o.matrixWorld.determinant())) || 1; }   /* the exact box, for seats */
     if (o.userData.wheelR) { e.wheel = o.userData.wheelR * (Math.cbrt(Math.abs(o.matrixWorld.determinant())) || 1); e.wc = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld); e.wv = o.parent; }
     e.leafy = leafable(o);   /* leafify will turn it into leaves (engine/batch.js runs after this look) */
@@ -81,7 +82,13 @@ export function auditPlace(place) {
   for(const p of place.npcs) if(p.path && !(p.ground>0)) { inside.push(...routeIssues(p.id,p.path,place.walls,.22)); inside.push(...furnitureRouteIssues(p.id,p.path,L,p.ground||0)); }
   floating.push(...auditRest(L, place.groundAt));
   const cut = auditOverlap(L.concat(L.inst || []));
-  inside.push(...auditBodies(L.concat(L.inst || []), bodySpots(place), { skip: place.bodySkip }));   /* people inside any solid shape, where they stand, along a walker's loop and along the routes a game gives (followers, leaders) */
+  inside.push(...auditBodies(L.concat(L.inst || []), bodySpots(place), { skip: place.bodySkip }));
+  if (place.reach !== false) {   /* each body is named after the place's person standing where it stands */
+    const named = place.reachBodies || [...BODIES].filter((b) => { for (let a = b; a; a = a.parent) if (!a.visible) return false; return !!b.parent; }).map((b) => {
+      const w = b.getWorldPosition(new THREE.Vector3()); let best = null, bd = 0.6; for (const p of place.npcs || []) { const d = Math.hypot(p.x - w.x, p.z - w.z); if (d < bd) { bd = d; best = p; } }
+      return best ? { id: best.id, body: b } : null; }).filter(Boolean);
+    inside.push(...auditReach(L, named));
+  }   /* hands and arms that go into the things beside a person as they talk or stand (auditReach) */   /* people inside any solid shape, where they stand, along a walker's loop and along the routes a game gives (followers, leaders) */
   /* wheels on one vehicle that overlap (owner, 21 Nov 2026: a locomotive's driving wheels ran into each other) */
   const wheels = L.filter((m) => m.wheel), wcut = [];
   for (let a = 0; a < wheels.length; a++) for (let b = a + 1; b < wheels.length; b++) { const A = wheels[a], B = wheels[b]; if (A.wv !== B.wv) continue; const d = A.wc.distanceTo(B.wc); if (d < A.wheel + B.wheel - 0.01) wcut.push(`wheels overlap by ${Math.round((A.wheel + B.wheel - d) * 100)} cm at (${A.wc.x.toFixed(1)},${A.wc.z.toFixed(1)})`); }
@@ -156,6 +163,60 @@ function depthIn(e, p, v) {   /* how far point p lies inside e's shape, in metre
   if (e.geo === 'CylinderGeometry' || e.geo === 'LatheGeometry' || e.geo === 'CapsuleGeometry') { const pr = s.geo.parameters || {}, t = Math.max(0, Math.min(1, (v.y - bb.min.y) / ((bb.max.y - bb.min.y) || 1))), r = e.geo === 'CylinderGeometry' ? ((pr.radiusBottom ?? hx) * (1 - t) + (pr.radiusTop ?? hx) * t) : e.geo === 'LatheGeometry' && pr.points ? latheR(pr.points, v.y, Math.min(hx, hz)) : Math.min(hx, hz); const rr = Math.hypot((v.x - cx) / (r || 1e-6), (v.z - cz) / (r || 1e-6)); return Math.min(Hy - Math.abs(dy), (1 - rr) * r * Math.min(kx, kz)); }
   const q = Math.hypot(dx / (Hx || 1e-6), dy / (Hy || 1e-6), dz / (Hz || 1e-6)); return (1 - q) * Math.min(Hx, Hy, Hz);   /* the ball (ellipsoid) inside its box */
 }
+/* Hands that go into things (owner, 15 December 2026, Air Jamaica's chef by his trolley: "check that his hand doesnt go through the object infront of him").
+   Each person standing in the place is posed through the clips they may play there (their own clip, and every standing talk and listening clip of the
+   gesture table, or the seated ones for a seated person), twelve moments each, and their hands, fingers and forearms are tested against every solid
+   thing near them (the same shapes as the overlap check). A point more than deep (2 cm) inside a thing is a fault. Their own things (their meshes and
+   what they hold) are left out. bodies: [{ id, body }]; with none given, every animated body that is shown and stands inside the snapshot's
+   things is taken (engine/anim.js BODIES, dev builds). */
+const REACH_BONE = /(Left|Right)(Hand(Index|Middle|Ring|Pinky|Thumb)[1-4]|Hand|ForeArm)$/;
+export function auditReach(snap, bodies = null, { deep = 0.02, poses = 12, stats = null } = {}) {
+  const out = [], v = new THREE.Vector3(), seen = new Set(), solid = snap.filter((m) => SOLID.has(m.geo) && !m.unlit && !m.skinned && !m.soft && !m.card && SHAPE.has(m));
+  if (!solid.length) return out;
+  const all = new THREE.Box3(); for (const m of solid) all.union(m.b);
+  const shown = (o) => { for (let a = o; a; a = a.parent) if (!a.visible) return false; return true; };
+  const list = bodies || [...BODIES].filter((b) => b.parent && shown(b) && all.containsPoint(b.getWorldPosition(new THREE.Vector3()))).map((b) => ({ id: b.userData.id || b.name || 'a person', body: b }));
+  for (const { id, body } of list) {
+    const ac = body.userData.anim; if (stats) stats.push({ id, ac: !!ac, mx: !!(ac && ac.mx), get: !!(ac && ac.get) }); if (!ac || !ac.mx || !ac.get) continue;
+    body.updateMatrixWorld(true);
+    const mine = new Set(); body.traverse((o) => mine.add(o.uuid));   /* the person's own meshes and what they hold (attached to their hand), never the room around them */
+    const reach = new THREE.Box3().setFromCenterAndSize(body.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, 1, 0)), new THREE.Vector3(2.4, 2.6, 2.4));
+    const near = solid.filter((m) => m.b.intersectsBox(reach) && !mine.has(m.oid) && m.b.getSize(v).x < 30);
+    if (!near.length) continue;
+    const bones = []; body.traverse((o) => { if (o.isBone && REACH_BONE.test(o.name)) bones.push(o); });
+    if (stats) stats.push({ id, near: near.length, bones: bones.length, solid: solid.length, anim: !!ac.get });
+    const now = ac.cur && ac.cur.getClip ? ac.cur.getClip().name : 'Idle', sit = isSeated(now);
+    const names = [...new Set([now, ...Object.values(GESTURES).flatMap((g) => (sit ? [...g.sitSpeak, ...g.sitListen] : [...g.speak, ...g.listen]))])];
+    const saved = ac.mx._actions.map((a) => [a, a.time, a.getEffectiveWeight(), a.isRunning()]);
+    try {
+      for (const n of names) {
+        const a = ac.get(n); if (!a) continue;
+        for (const x of ac.mx._actions) x.stop();
+        a.reset(); a.play(); a.setEffectiveWeight(1);
+        const D = a.getClip().duration || 1;
+        for (let k = 0; k < poses; k++) {
+          a.time = (D * k) / poses; ac.mx.update(0); body.updateMatrixWorld(true);
+          for (const bn of bones) {
+            const p = bn.getWorldPosition(new THREE.Vector3());
+            for (const m of near) {
+              if (!m.b.containsPoint(p)) continue;
+              const d = depthIn(m, p, v); if (!(d > deep)) continue;
+              const side = /Left/.test(bn.name) ? 'left' : 'right', part = /ForeArm/.test(bn.name) ? 'forearm' : /Hand$/.test(bn.name) ? 'hand' : 'fingers', key = id + side + part + m.top + n;
+              if (seen.has(key)) continue; seen.add(key);
+              out.push(`reach: ${id}'s ${side} ${part} goes ${(d * 100).toFixed(0)} cm into a ${m.geo} ${m.col || ''} at (${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}) in ${n}`);
+            }
+          }
+        }
+      }
+    } finally {
+      for (const x of ac.mx._actions) x.stop();
+      for (const [a, t, w, r] of saved) if (r) { a.play(); a.time = t; a.setEffectiveWeight(w); }
+      ac.mx.update(0); body.updateMatrixWorld(true);
+    }
+  }
+  return out;
+}
+if (typeof window !== 'undefined') window.__reach = { auditReach, snapMeshes, BODIES };   /* dev builds only (this file is dev-only): tools/review can run the hand check on any moment */
 const RESTS = 0.012;   /* a thing marked userData.rests (a cushion on a seat, a vase on a table, a book on a shelf) may not sink more than 1.2 cm into the other parts of its own group (owner, 5 December 2026: "the pillows are cutting into the couch itself") */
 export function auditOverlap(snap, { deep = 0.04 } = {}) {
   const out = [], v = new THREE.Vector3(), sz = snap.map((m) => m.b.getSize(new THREE.Vector3()));

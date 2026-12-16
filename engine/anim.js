@@ -14,6 +14,8 @@ export const HIPS_Y = /^(Sit|Injured|StumbleBack|FallBack|JogStumble|Terrified|P
 /* seated clips: the hips stay over the spot the game put the person, and face the way the game turned them. Most are named Sit*, but some seated clips are not. */
 export const SEATED = /^(Sit|TalkM3$|AskQuestion$|PlayPiano$|Pray4$)/;
 export const isSeated = (name) => SEATED.test(name || '');
+/* every animated body, in a dev build only (the place audit's hand check, engine/audit.js auditReach, finds the people of any game here; a public build keeps no list) */
+export const BODIES = new Set();
 /* Clips never used to fill idle time (owner, 19 November 2026: a person standing about and looking around "looks silly"). Every idle, reaction and
    background-life choice in the engine skips them (idleOK), a body never rests on one (animate), and the controller will not play one (play)
    unless a scene asks for it on purpose with ctl.cue(name) (Nanny Town: the soldiers look up into the trees when they hear something). */
@@ -419,7 +421,7 @@ export function animate(m, name, mixerIn, baseAct) { fitRig(m); drawWholeBody(m)
   lapSetup(m); if (LAP.get(m)) { (mx._laps || (mx._laps = [])).push(m); if (!mx._lapHook) { const up2 = mx.update.bind(mx); mx.update = (dt) => { const r = up2(dt); for (const s of mx._laps) { const a = s.userData.anim; let best = null, bw = 0; if (a) for (const x of mx._actions) { const w = x.isRunning() ? x.getEffectiveWeight() : 0; if (w > bw) { bw = w; best = x; } } if (best) lapHands(s, best.getClip().name); } return r; }; mx._lapHook = true; } }
   if (seatSkirt(m)) { (mx._skirts || (mx._skirts = [])).push(m); if (!mx._skirtHook) { const up = mx.update.bind(mx); mx.update = (dt) => { const r = up(dt); for (const s of mx._skirts) skirtTick(s); return r; }; mx._skirtHook = true; } }
   if (!m.userData.noJoin) { (mx._joins || (mx._joins = [])).push(m); if (!mx._joinHook) { const up3 = mx.update.bind(mx); mx.update = (dt) => { const r = up3(dt); for (const s of mx._joins) joinTick(s); return r; }; mx._joinHook = true; } }   /* fewer draw calls, same look (engine/joinbody.js) */
-  curlFingers(m); m.userData.anim = ctl; return ctl; }
+  curlFingers(m); m.userData.anim = ctl; if (typeof __DEV__ !== 'undefined' && __DEV__) BODIES.add(m); return ctl; }
 /* Fingers at rest (owner, 17 November 2026: spiky, claw-like fingers). The clips keep only each finger's knuckle (tools/anims/clean_clips.mjs drops joints 2 to 4 to
    save space), so the knuckle bent with the clip while the rest of the finger stayed dead straight. No clip moves those joints, so each body gets a gentle curl in
    them once, here, for every game. FINGER_AXIS and FINGER_CURL are the bend (checked by eye on a hand close up). */
