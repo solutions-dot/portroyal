@@ -96,7 +96,11 @@ function walkGrid(A, P) {
   for (let d = 0; d <= 3 && !q.length; d++) for (let i = si - d; i <= si + d; i++) for (let j = sj - d; j <= sj + d; j++) { if (i < 0 || j < 0 || i >= nx || j >= nz || seen[i * nz + j]) continue; const p = at(i, j), r = move(P.start, p); if (Math.hypot(r[0] - p[0], r[1] - p[1]) < 1e-4) { seen[i * nz + j] = 1; q.push([i, j]); } }
   while (q.length) { const [i, j] = q.pop(), p = at(i, j);
     for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) { if (!di && !dj) continue; const a = i + di, e = j + dj; if (a < 0 || e < 0 || a >= nx || e >= nz || seen[a * nz + e]) continue; const t = at(a, e), r = move(p, t); if (Math.hypot(r[0] - t[0], r[1] - t[1]) < 1e-4) { seen[a * nz + e] = 1; q.push([a, e]); } } }
-  const free = (x, z) => { const i = Math.round((x - b.x0) / c), j = Math.round((z - b.z0) / c); if (!(i >= 0 && j >= 0 && i < nx && j < nz && seen[i * nz + j] === 1)) return false; const p = move(at(i, j), [x, z]); return Math.hypot(p[0] - x, p[1] - z) < 1e-4; };   /* a reached grid centre does not make nearby points inside a fort wall walkable */
+  /* a point is walkable when the player can step to it from one of the four reached grid centres round it (only the nearest one was tried: where
+     a passage enters at a slant, as the alley to the new street does, the nearest centre can be wall, so a finer check lost the way through) */
+  const free = (x, z) => { const fi = Math.floor((x - b.x0) / c), fj = Math.floor((z - b.z0) / c);
+    for (const [i, j] of [[fi, fj], [fi + 1, fj], [fi, fj + 1], [fi + 1, fj + 1]]) { if (!(i >= 0 && j >= 0 && i < nx && j < nz && seen[i * nz + j] === 1)) continue; const p = move(at(i, j), [x, z]); if (Math.hypot(p[0] - x, p[1] - z) < 1e-4) return true; }
+    return false; };
   /* the cells nobody can walk on, as rectangles (each row's runs), for the audit's walking walls */
   const floor = (x, z) => (P.floors || []).some((f) => x > f[0] && x < f[2] && z > f[1] && z < f[3]);   /* floor people stand on that the player does not walk (behind a bar) */
   const walls = []; for (let j = 0; j < nz; j++) { let s = -1; for (let i = 0; i <= nx; i++) { const open = i < nx && (seen[i * nz + j] === 1 || floor(...at(i, j))); if (!open && s < 0 && i < nx) s = i; if ((open || i === nx) && s >= 0) { walls.push([b.x0 + s * c - c / 2, b.z0 + j * c - c / 2, b.x0 + (i - 1) * c + c / 2, b.z0 + j * c + c / 2]); s = -1; } } }
@@ -292,6 +296,7 @@ export function makeAdapter(A) {
   };
 }
 export const CHECK_TABLES = {
+  timeout: 2400000,   /* the autoplayer plays the whole story, films and all: about 7 minutes in a small headless window, past the 15-minute default at the check's size on a machine with no graphics card (15 December 2026) */
   real: ['Henry Morgan', 'Exquemelin', 'Emmanuel Heath', 'Symon Benning', 'Lewis Galdy'],
   /* the sword drill in Ned's story is practice, ends with a laugh, and the partner's Sword2 is cut before its fall (main.js, drillClip); its other half is Sword1 */
   allowClips: { '1:out:fb0': ['Sword1'], '1:out:fb1': ['Sword1'], '1:out:fb2': ['Sword1'], '1:out:fb3': ['Sword1'] },
