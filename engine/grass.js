@@ -103,6 +103,9 @@ void grassShape(out vec3 P, out vec3 N, out vec3 col, out float glow) {
   if (part < 0.5) {
     float wide = mix(1.0, 2.3, far);
     vec2 rp = rot * gB.xy * uW * 0.8 * wide; float bh = uH * sc * gB.w; float la = gB.z + ca; vec2 ld = vec2(cos(la), sin(la));
+    float lean0 = (0.3 + 0.6 * rnd) * bh;
+    { float mr = texture2D(uMask, (wp + rp - uArea.xy) * uArea.zw).r, mt = texture2D(uMask, (wp + rp + ld * lean0 - uArea.xy) * uArea.zw).r;
+      bh *= step(0.75, min(mr, mt)); }   /* each blade's own root and the spot its tip leans over must both be grass: the clump's middle alone let blades spill onto a path's edge (owner, 16 December 2026: "grass is on the walkway") */
     float lean = (0.3 + 0.6 * rnd) * bh; float bw = (0.009 + 0.009 * rnd) * uBw * wide * (0.6 + 0.4 * sc) * pow(1.0 - t, 0.6);
     float bk = (0.08 + 0.3 * gust + flick) * bh;
     vec2 bend = wd * bk * t * t;
@@ -117,7 +120,8 @@ void grassShape(out vec3 P, out vec3 N, out vec3 col, out float glow) {
     col = mix(col, vec3(0.64, 0.54, 0.3) * (0.6 + 0.7 * t), step(1.0 - 0.18 * uVary * 2.0, rnd) * 0.6);   /* a few dry blades of straw */
     glow = t * t;
   } else {
-    float kind = gh(gOff.zw * 5.3 + tile * 1.9);   /* under 0.6 a seed head, under 0.82 Spanish needle, else shame-old-lady */
+    float kind = gh(gOff.zw * 5.3 + tile * 1.9);
+    sc *= step(0.75, mk);   /* a head or flower stands only well inside the grass */   /* under 0.6 a seed head, under 0.82 Spanish needle, else shame-old-lady */
     float show = step(h4, uFlow) * keep * (1.0 - far); float seed = step(kind, 0.6);
     float sh = uH * (seed > 0.5 ? 1.3 : (kind < 0.82 ? 0.85 : 0.55)) * show * (0.8 + 0.4 * h2);
     vec2 sd = rot * vec2(1.0, 0.0); vec2 bend = wd * (0.1 + 0.3 * gust + flick) * sh;
