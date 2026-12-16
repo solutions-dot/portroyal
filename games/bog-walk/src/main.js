@@ -1,3 +1,4 @@
+import { groundStep } from '../../../engine/grass.js';   /* footsteps sound like grass where grass grows */
 import { blobShadows, blobUnder } from '../../../engine/blob.js';
 import { autoLook } from "../../../engine/auto-look.js";
 import { sceneWarning, sceneIsCalm, endSceneWarning, readWhatHappened, skipWhat } from '../../../engine/scene-warning.js';
@@ -810,7 +811,7 @@ const endPointer = (e) => { if (e.pointerId === stick.id) { stick.id = null; sti
 canvas.addEventListener('pointerup', endPointer); canvas.addEventListener('pointercancel', endPointer);
 
 let stepT = 0, walkPh = 0, time = 0;
-const FOOT = { station: 'grass', kingston: 'sand', yard: 'grass', ruins: 'grass' };
+const FOOT = { station: 'dirt', kingston: 'sand', yard: 'dirt', ruins: 'dirt' };   /* the open ground; where grass grows, groundStep (engine/grass.js) says grass */
 function moveTick(dt) {
   if (locked() && !RIDE.on) return 0;
   if (keys.has('arrowleft')) S.yaw += 1.8 * dt; if (keys.has('arrowright')) S.yaw -= 1.8 * dt;
@@ -822,7 +823,7 @@ function moveTick(dt) {
   const deep = MODE === 'tube' ? Math.min(1, N.wl / 1.1) : 0, sp = (keys.has('shift') ? 3.4 : 2.2) * Math.min(1, len) * (1 - 0.35 * deep), fx = -Math.sin(S.yaw), fz = -Math.cos(S.yaw), n = Math.max(1, len);
   const nx = S.x + (fx * f - fz * r) / n * sp * dt, nz = S.z + (fz * f + fx * r) / n * sp * dt;
   [S.x, S.z] = MODE === 'tube' ? clampTube(nx, nz) : clampWorld(nx, nz);
-  stepT -= dt * sp; if (stepT <= 0) { stepT = 1.25; if (MODE === 'tube') { if (N.wl > 0.05) waterStep(N.wl); else stepSound('sand'); } else stepSound(FOOT[cur] || 'grass'); }
+  stepT -= dt * sp; if (stepT <= 0) { stepT = 1.25; if (MODE === 'tube') { if (N.wl > 0.05) waterStep(N.wl); else stepSound('sand'); } else stepSound(groundStep(FOOT[cur] || 'dirt', S.x, S.z)); }
   return sp;
 }
 

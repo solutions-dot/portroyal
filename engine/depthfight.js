@@ -124,6 +124,7 @@ export function settleFights(root, opts) {
       if (L <= level(o)) continue;
       const m0 = Array.isArray(o.material) ? o.material[0] : o.material, m = m0.clone(); m.userData.from = m0.userData.from || m0.uuid;
       m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -4 * L; m.userData = { ...m.userData, settled: true };
+      for (const k of ['onBeforeCompile', 'customProgramCacheKey']) if (Object.prototype.hasOwnProperty.call(m0, k)) m[k] = m0[k];   /* a material with its own shader (engine/mud.js, a wind hook) keeps it: clone() does not copy these (16 December 2026) */
       if (Array.isArray(o.material)) o.material = o.material.map((x, i) => (i === 0 ? m : x)); else o.material = m;
       n++;
     }

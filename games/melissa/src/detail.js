@@ -11,14 +11,10 @@ export { flameTree, mangoTree };
 const inClear = (x, z, clear) => clear.some((c) => x > c[0] && x < c[2] && z > c[1] && z < c[3]);
 const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), S = new THREE.Vector3(), C = new THREE.Color();
 
-/* grass tufts: two crossed cards, lit like the ground, in many shades of green */
-let _tuftGeo, _tuftMat;
-export function grassField(parent, area, n, { seed = 1, clear = [], h = 0.55, w = 0.8, tint = 0xb0cc88, vary = 0.3, y = 0 } = {}) {
-  if (!_tuftGeo) { const a = new THREE.PlaneGeometry(1, 1), b = new THREE.PlaneGeometry(1, 1); a.translate(0, 0.5, 0); b.translate(0, 0.5, 0); b.rotateY(Math.PI / 2); _tuftGeo = new THREE.BufferGeometry(); const pa = a.attributes.position.array, pb = b.attributes.position.array; _tuftGeo = a.clone(); const m = [a, b]; const pos = [], nor = [], uv = [], idx = []; let off = 0; for (const g of m) { for (let i = 0; i < g.attributes.position.count; i++) { pos.push(g.attributes.position.getX(i), g.attributes.position.getY(i), g.attributes.position.getZ(i)); nor.push(0, 1, 0); uv.push(g.attributes.uv.getX(i), g.attributes.uv.getY(i)); } for (const i of g.index.array) idx.push(i + off); off += g.attributes.position.count; } _tuftGeo = new THREE.BufferGeometry(); _tuftGeo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); _tuftGeo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); _tuftGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); _tuftGeo.setIndex(idx); _tuftMat = new THREE.MeshLambertMaterial({ map: T.tuft(), alphaTest: 0.4, side: THREE.DoubleSide }); }
-  const r = rng(seed), im = new THREE.InstancedMesh(_tuftGeo, _tuftMat, n); let k = 0, tries = 0;
-  while (k < n && tries++ < n * 6) { const x = area[0] + r() * (area[2] - area[0]), z = area[1] + r() * (area[3] - area[1]); if (inClear(x, z, clear)) continue; const sc = 0.6 + r() * 0.9; M4.compose(V.set(x, y, z), Q.setFromEuler(E.set(0, r() * 6.28, 0)), S.set(w * sc, h * sc, w * sc)); im.setMatrixAt(k, M4); C.set(tint).offsetHSL((r() - 0.5) * 0.06, (r() - 0.5) * 0.2, (r() - 0.5) * vary); im.setColorAt(k, C); k++; }
-  im.count = k; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; im.userData.noBatch = true; im.frustumCulled = false; parent.add(im); return im;
-}
+/* grass: the engine's (engine/grass.js grassField): curved blades in clumps that bend in the wind, with seed heads and wild flowers, in a ring round the
+   camera. It was two crossed cards with a photograph on them (rule 10, 16 December 2026). The defaults are the old tufts' size and colour. */
+import { grassField as engineGrass } from '../../../engine/grass.js';
+export const grassField = (parent, area, n, o = {}) => engineGrass(parent, area, n, { h: 0.55, w: 0.8, tint: 0xb0cc88, vary: 0.3, ...o });
 /* wildflowers: the engine's (engine/plants.js flowerField): stems with leaves, petals and a centre, in clumps. They were a cone with a faceted ball on it (rule 10, 6 December 2026) */
 export { flowerField } from '../../../engine/plants.js';
 /* stones and boulders: lumpy rocks of a few greys */

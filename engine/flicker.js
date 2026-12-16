@@ -32,11 +32,12 @@ function idMaterial(src, id, front) {
   m.onBeforeCompile = function (sh) {
     sh.uniforms.uId = { value: this.userData.fid }; sh.uniforms.uFront = { value: this.userData.front ? this.userData.front.texture : null }; sh.uniforms.uRes = { value: new THREE.Vector2(this.userData.front ? this.userData.front.width : 1, this.userData.front ? this.userData.front.height : 1) };
     sh.vertexShader = 'varying float vViewZ;\n' + sh.vertexShader.replace(VS[0], VS[1]);
+    if (src.userData && src.userData.vertexHook) src.userData.vertexHook(sh);   /* a material that shapes its own vertices (engine/grass.js blades) keeps them in this draw */
     sh.fragmentShader = 'varying float vViewZ;\nuniform float uId;\nuniform sampler2D uFront;\nuniform vec2 uRes;\n' + sh.fragmentShader
       .replace('void main() {', 'void main() {\n' + (this.userData.front ? 'vec4 fr = texture2D(uFront, gl_FragCoord.xy / uRes); if (abs(fr.r - uId) < 0.5) discard;' : ''))
       .replace(/}\s*$/, 'gl_FragColor = vec4(uId, vViewZ, 0.0, 1.0);\n}');
   };
-  m.customProgramCacheKey = () => 'flicker' + (front ? 2 : 1);
+  m.customProgramCacheKey = () => 'flicker' + (front ? 2 : 1) + (src.userData && src.userData.vertexHook ? (src.customProgramCacheKey ? src.customProgramCacheKey() : 'hook') : '');
   return m;
 }
 const offsetOf = (o) => { const m = Array.isArray(o.material) ? o.material[0] : o.material; return m && m.polygonOffset ? m.polygonOffsetUnits + ':' + m.polygonOffsetFactor : '0'; };

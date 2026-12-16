@@ -28,9 +28,9 @@ function photo(kind) {
 export function groundTex(kind = 'grass', repeat = [30, 30], base = null, { ruts = false, detail = 1 } = {}) {
   if (!MEAN[kind]) kind = 'grass'; base = base || MEAN[kind];
   const key = kind + '|' + repeat + '|' + base + '|' + ruts + '|' + detail; if (made.has(key)) return made.get(key);
-  if (!HAS_DOC) { const t = new THREE.Texture(); made.set(key, t); return t; }
+  if (!HAS_DOC) { const t = new THREE.Texture(); t.userData.groundKind = kind; t.userData.ruts = !!ruts; made.set(key, t); return t; }
   const c = document.createElement('canvas'); c.width = c.height = SIZE; const x = c.getContext('2d'); x.fillStyle = `rgb(${base[0] | 0},${base[1] | 0},${base[2] | 0})`; x.fillRect(0, 0, SIZE, SIZE);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.repeat.set(repeat[0], repeat[1]); t.userData.groundKind = kind;   /* engine/wet.js finds the ground by this */
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.repeat.set(repeat[0], repeat[1]); t.userData.groundKind = kind; t.userData.ruts = !!ruts;   /* engine/mud.js puts mud and puddles in these ruts */   /* engine/wet.js finds the ground by this */
   made.set(key, t);
   photo(kind).then((im) => {
     if (!im) return;
