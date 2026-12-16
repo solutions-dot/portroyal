@@ -203,7 +203,7 @@ export function createDirector({ camera, place, finish, read, fast = false }) {
     if (gran && (t >= 88) !== !!gran.watching) {
       gran.watching = t >= 88;
       Q.familyLife?.hold(gran, gran.watching);
-      if (gran.watching) { gran.m.rotation.y = Math.atan2(-6 - gran.m.position.x, -29 - gran.m.position.z); gran.ctl.rest(); }
+      if (gran.watching) { gran.m.rotation.y = Math.atan2(-6 - gran.m.position.x, -29 - gran.m.position.z); gran.ctl.play("Clap"); }   /* she claps with the crowd, on a loop, as he comes down (she stood frozen in the plain Idle for 10 s: ?test=audit, actions) */
     }
     const em = Q.people.find((n) => n.id === "emperor"),
       pl = Q.people.find((n) => n.id === "planno");

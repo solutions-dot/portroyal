@@ -234,7 +234,7 @@ export function airportDetail(Q) {
     !(x > 3.1 && x < 5.5 && z < -25.3) &&
     Math.hypot(x - 2.75, z + 26.0) > 1.3 &&
     !Q.arrivalAmbient.some((p) => Math.hypot(p.x - x, p.z - z) < 0.8);
-  for (let tries = 0, count = 0; tries < 6000 && count < 132; tries++) {
+  for (let tries = 0, count = 0; tries < 6000 && count < 96; tries++) {   /* 96, not 132: a quarter fewer, for phones (owner, 16 December 2026: "where the scenes are people heavy, we can cut a few characters") */
     const near = rnd() < 0.45,
       x = near ? 0.8 + rnd() * 13 : -24 + rnd() * 40,
       z = -25.6 + rnd() * (near ? 7.5 : 6.5);

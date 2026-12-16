@@ -73,8 +73,9 @@ export function buildKingston57() {
   people.push(person('ezra', 'ezra57', 'Mass Ezra', 9, 9.6, PI * 1.1, { h: 1.8 }));
   people.push(person('guard', 'guard57', 'Mr. Ellis', 3, 1.2, 0, { h: 1.8, path: [[3, 1.2], [22, 1.2]] }));
   people.push(person('pearl', 'vendor', 'Miss Pearl', 16, 7.6, PI, { h: 1.7 }));
-  extras.push(...walkers(crowd57(34, 57, [-26, 1.4, 44, 8.6], { faceZ: PI * 0.8 }).filter(free(walls)), 8, [-30, 1.4, 44, 8.6], 0.35, 9));
-  extras.push(...crowd57(8, 71, [-50, 1.6, -28, 8], { faceZ: -PI / 2 }).filter(free(walls)));
+  /* the platform crowd: 26 and 6, not 34 and 8, for phones (owner, 16 December 2026: "where the scenes are people heavy, we can cut a few characters") */
+  extras.push(...walkers(crowd57(26, 57, [-26, 1.4, 44, 8.6], { faceZ: PI * 0.8 }).filter(free(walls)), 8, [-30, 1.4, 44, 8.6], 0.35, 9));
+  extras.push(...crowd57(6, 71, [-50, 1.6, -28, 8], { faceZ: -PI / 2 }).filter(free(walls)));
   return { id: 'kingston57', group: g, walls, bounds: { x0: -52, x1: 44, z0: 0.2, z1: 8.6 }, start: { x: -22, z: 5, yaw: -PI / 2 + 0.4 }, people, extras, env: ENV.morning, train, coaches, diesels: [dA, dB],
     titleView: { x: 46, y: 0.5, z: -10, yaw: PI / 2 + 0.52, pitch: 0.02 }, spots: { board: [35.4, 0.5], coachEnd: [39.5, -3] }, tick: () => {} };
 }

@@ -1342,7 +1342,7 @@ function church() {
   /* the crowd along both pavements, facing the street; Miss Gayle among them */
   const LOOK = ["sel_crowdwoman66", "sel_crowdman66", "woman_elder", "sel_crowdwoman66_b", "sel_crowdman66_b", "sg_mp63a", "sel_crowdwoman66_c", "sel_crowdman66_c", "ss_tubby", "sel_crowdwoman66_d", "sel_crowdman66_d", "ss_worker", "sg_mp63b"];
   let li = 0;
-  for (const z of [-5.2, 5.4]) for (let x = -17; x <= 17; x += 1.7) {
+  for (const z of [-5.2, 5.4]) for (let x = -17; x <= 17; x += 2.2) {   /* 2.2 m apart, not 1.7: a quarter fewer, for phones (owner, 16 December 2026: "where the scenes are people heavy, we can cut a few characters") */
     if (z > 0 && Math.abs(x - 3) < 2.2) continue;   /* room for Miss Gayle and you */
     if (z > 0 && Math.abs(x - 6) < 1.4) continue;
     const jx = x + ((li * 37) % 7) * 0.08;
@@ -1417,7 +1417,7 @@ function church() {
   MOURN.forEach((look, i) => { const [wx, wz] = PW(-1.4 + i * 0.7, 2.6); crowd(Q, look, wx, wz, Math.PI, { kind: "watch", at: PW(-1.4 + i * 0.7, 0), idles: ["Idle", "WeightShift"], every: [9, 14] }, { tag: "mourner" }); });
   const PCROWD = ["sel_crowdwoman66", "sel_girl66", "sel_crowdman66", "br_man33b", "woman57", "sel_crowdman66_c", "sel_boy66", "woman_elder", "sel_crowdwoman66_c", "br_man33a", "girl", "sel_crowdman66_d", "br_woman33", "sel_crowdwoman66_b", "ss_tubby", "sel_crowdman66_b", "sel_crowdwoman66_d", "ss_worker"];
   let pi2 = 0;
-  for (const [z, ry] of [[-6.8, 0], [7.3, Math.PI]]) for (let x = -9.5; x <= 9.5; x += 1.25) {
+  for (const [z, ry] of [[-6.8, 0], [7.3, Math.PI]]) for (let x = -9.5; x <= 9.5; x += 1.6) {   /* 1.6 m apart, not 1.25: a quarter fewer, for phones (owner, 16 December 2026) */
     const jx = x + ((pi2 * 29) % 5) * 0.07, [wx, wz] = PW(jx, z + ((pi2 * 13) % 3) * 0.12);
     crowd(Q, PCROWD[pi2++ % PCROWD.length], wx, wz, ry, { kind: "watch", at: PW(jx * 0.6, 0), idles: ["Idle", "WeightShift"], react: ["HeadTurn"], every: [8, 14] }, { spare: true });
   }
