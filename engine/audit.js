@@ -460,6 +460,16 @@ const PIECE_OF = [[/^WaistcoatButtons$/, 'Waistcoat'], [/^(Hat)Band$/, 'Hat'], [
    all its pieces through this, so a band never floats round a head (Tivoli, 17 November 2026: a hidden hat's white band floated round a head wrap). */
 export function garmentOf(n) { const p = PIECE_OF.find(([r]) => r.test(n)); if (p) return p[1]; const m = /^([A-Z][a-z]+)(Band|Knot|Ribbon|Badge|Peak|Pin|Bow)$/.exec(n || ''); return m ? m[1] : n; }
 export function hiddenWith(n, garments) { if (!garments || !garments.length) return false; const g = garmentOf(n); return garments.some((h) => h === n || h === g); }
+/* hatIssue(body): the hats a body shows (a body may carry several, and each game hides the ones a person does not wear, with engine/audit.js hiddenWith);
+   more than one shown is a fault. Hats are the garments Hat, Cap, TopHat and Bonnet (their bands and peaks belong to them). Returns a line, or ''. */
+export const HAT_GARMENTS = /^(Hat|Cap|TopHat|Bonnet)$/;
+export function hatIssue(body) {
+  const on = new Set(); if (!body || !body.traverse) return '';
+  const shown = (o) => { for (let q = o; q; q = q.parent) { if (!q.visible) return false; if (q === body) return true; } return true; };
+  body.traverse((o) => { if (!o.isMesh || !o.material) return; for (const m of [].concat(o.material)) if (m && HAT_GARMENTS.test(m.name || '') && shown(o)) on.add(m.name); });
+  return on.size > 1 ? `wears ${on.size} hats at once (${[...on].join(', ')}): hide the ones this person does not wear` : '';
+}
+
 export function auditGarments(id, body) {
   const out = [], all = [], shown = (o) => { for (let q = o; q && q !== body.parent; q = q.parent) if (!q.visible) return false; return true; };
   body.updateMatrixWorld(true); body.traverse((o) => { if (o.isMesh && (o.isSkinnedMesh || o.userData.garment)) all.push({ o, mesh: o.name, mat: (o.material && o.material.name) || '', on: shown(o) }); });

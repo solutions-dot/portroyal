@@ -47,7 +47,8 @@ export function capSkin(material) {
   if (!material || material.userData.skinCap) return material; material.userData.skinCap = true;
   if (typeof location !== 'undefined' && /[?&]noskincap/.test(location.search)) return material;   /* ?noskincap: without it, to compare */
   const prev = material.onBeforeCompile;
-  material.onBeforeCompile = (sh, r) => { if (prev) prev(sh, r); sh.uniforms.skinCap = CAP_U; sh.fragmentShader = 'uniform vec2 skinCap;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', CAP_GLSL); };
+  material.onBeforeCompile = (sh, r) => { if (prev) prev.call(material, sh, r);   /* with the material: the engine's own hook (engine/look.js) reads it to give skin its look (15 December 2026: called without it, every capped skin in the games lost the new skin, eyes and talk light) */
+    sh.uniforms.skinCap = CAP_U; sh.fragmentShader = 'uniform vec2 skinCap;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', CAP_GLSL); };
   const key = material.customProgramCacheKey ? material.customProgramCacheKey.bind(material) : () => '';
   material.customProgramCacheKey = () => key() + '|skincap'; material.needsUpdate = true; return material;
 }

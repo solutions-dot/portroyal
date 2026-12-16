@@ -87,6 +87,8 @@ Could not confirm: what happened at the house in the rebellion; when the "tomb" 
 
 ## People
 
+**A full beard (15 December 2026).** The background elder (`rh_elder`) now wears a trimmed grey full beard and moustache in the shape of Haile Selassie's in The Emperor's Arrival (shared builder piece `tools/people/beard.py`, recipe key `"beard": {"style": "full"}`), at the owner's request ("i like the beard on selassie.. i would like to give it to a few random characters in our games"). He is fictional; the beard is a common style, not taken from a source for him. The body was rebuilt with the shared builder of that day.
+
 Every speaker is fictional and the journal page "Kayla and Tia" says so: Kayla, Tia, Miss Bryan (guide), Sister Reid (church), Mrs Lindo (archives). Background visitors (`rh_man`, `rh_elder`, `rh_woman`, `rh_youth`) are fictional, each with an ambient behaviour. Annie Palmer, John Rose Palmer, Rosa Palmer and the people of the journal are never shown as bodies and have no words but quoted papers.
 
 ## Checks, 22 November 2026 (enrichment pass)

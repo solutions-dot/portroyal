@@ -2910,6 +2910,8 @@ if BAND:      # the chest band itself, from the measure taken before the body wa
     for k in range(_NZ):
         for i in range(_NA): _bb.faces.new((_vv[k][i],_vv[k][(i+1)%_NA],_vv[k+1][(i+1)%_NA],_vv[k+1][i]))
     _bo=soft('Band',_bb,'Shirt',only=('Hips','Spine','Spine1','Spine2')); paint(_bo)      # the band follows the spine only: with the shoulders' share, the two shoulders swinging opposite ways in a stride pulled the middle of its top edge down in a V. Under the arms it dips clear instead (BAND_TOP), so its sides move with the chest when an arm is raised; print('BARE: chest band',len(_bo.data.polygons))
+if isinstance(P.get('beard'),dict) and P['beard'].get('style')=='full' and not P.get('kit'):      # a full, trimmed beard, the Emperor's shape, for any game (tools/people/beard.py; the owner, 15 December 2026)
+    exec(compile(open('tools/people/beard.py').read(),'beard.py','exec'),globals())
 _fa=h.data.attributes.new('_FACE','FLOAT','POINT')
 for v in h.data.vertices:
     c=v.co; _fa.data[v.index].value=1.0 if (c.y<EYE[1].y+ER*2.4 and EYE[1].z-ER*4.4<c.z<EYE[1].z+ER*1.7 and abs(c.x)<EYE[1].x+ER*2.3) else 0.0

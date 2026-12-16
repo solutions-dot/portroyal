@@ -6,7 +6,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { repairLegacyVertexColours } from '../../engine/colours.js';
 import { loadClips, clipFor, animate } from '../../engine/anim.js';
-import '../../engine/look.js';
+import { lightTalk } from '../../engine/look.js';
 
 const q = new URLSearchParams(location.search), game = q.get('game'), ids = q.get('ids').split(','), anim = q.get('anim') || 'Idle';
 const cells = (q.get('cells') || 'rest').split('|'), views = (q.get('views') || 'face').split(','), skinK = +(q.get('skin') || 1.55), hide = (q.get('hide') || '').split(',').filter(Boolean);
@@ -41,6 +41,7 @@ const ANG = { faceback: Math.PI, faceback34: 2.5, face: 0, face34: 0.62, facesid
         const a = yaw + (ANG[v] || 0), upk = v === 'faceup' ? -0.12 : v === 'facedown' ? 0.12 : 0;
         const sideK = /side/.test(v) ? 0.06 : /34/.test(v) ? 0.03 : 0, cc = fc.clone().addScaledVector(fwd, sideK);   /* a face seen from the side is centred on the face, not on the middle of the head */
         cam.position.set(cc.x + Math.sin(a) * d, cc.y + upk, cc.z + Math.cos(a) * d); cam.lookAt(cc); sun.position.set(fc.x + Math.sin(a + 0.7) * 5, fc.y + 4, fc.z + Math.cos(a + 0.7) * 5); sun.target.position.copy(fc); sun.target.updateMatrixWorld();
+        if (q.get('talk')) lightTalk(cam, head, +q.get('talk'));   /* talk=0.6: the film light a talk gives (engine/look.js) */
         renderer.setScissorTest(true); renderer.setViewport(c * W, (rows - 1 - row) * H, W, H); renderer.setScissor(c * W, (rows - 1 - row) * H, W, H); renderer.render(scene, cam);
         label(c * W, row * H, (c === 0 ? nameOf(ids[r]) + ' ' + v + ': ' : '') + cell);
       }); });
