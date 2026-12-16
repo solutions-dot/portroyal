@@ -686,10 +686,12 @@ function onTalked(n) {
   if (!t.every((id) => { const p = byId(id); return p && p.talked; })) return;
   const next = { 10: 11, 11: 12, 12: 13, 14: 15, 20: 21, 50: 51, 60: 61, 64: 65 }[stage];
   if (next) { setStage(next); return; }
-  if (stage === 52) setStage(53);   /* the two sorts are Activities now (engine/activities.js; owner, 15 December 2026: "Move to Activities") */
-  if (stage === 53) run([[1.2, () => setStage(54)]]);
-  if (stage === 62) setStage(63);
-  if (stage === 63) openOrder('What happened next?', AFTER, 'Tap them in order, first to last.', () => setStage(64), { years: true });
+  /* one step per talk: each branch returns, so finishing one talk never runs the next stage's action as well (the Gleaner man's talk at 52 started
+     the train before Miss Ivy was spoken to, and Miss Grant's ordering game opened before her talk; found in review, 15 December 2026) */
+  if (stage === 52) { setStage(53); return; }   /* the two sorts are Activities now (engine/activities.js; owner, 15 December 2026: "Move to Activities") */
+  if (stage === 53) { run([[1.2, () => setStage(54)]]); return; }
+  if (stage === 62) { setStage(63); return; }
+  if (stage === 63) { openOrder('What happened next?', AFTER, 'Tap them in order, first to last.', () => setStage(64), { years: true }); return; }
 }
 
 /* ---------- chapter 0: the station on Sunday evening ---------- */
