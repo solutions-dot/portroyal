@@ -40,8 +40,8 @@ export function pedestalDesk(w = 1.5, d = 0.8, { wood = MAHOG, leather = 0x2f4a3
     }
   }
   box(w - 0.88, 0.42, 0.02, m, 0, top - 0.27, -d / 2 + 0.06, g);   /* the modesty panel at the back */
-  box(w - 0.88, 0.1, d - 0.06, m, 0, top - 0.09, 0, g);   /* the middle drawer */
-  box(0.12, 0.012, 0.02, br, 0, top - 0.09, d / 2 - 0.02, g);
+  box(w - 0.88, 0.06, d - 0.06, m, 0, top - 0.07, 0, g);   /* the middle drawer, shallow as on a real pedestal desk, so a sitter's hands in the lap pass under it (?test=audit, reach) */
+  box(0.12, 0.012, 0.02, br, 0, top - 0.07, d / 2 - 0.02, g);
   g.userData.top = top;
   return g;
 }
