@@ -206,13 +206,21 @@ export function buildCabin(opts = {}) {
     box(H - 0.02 - XI, 0.02, z1 - z0, M.wall, s * ((H - 0.02 + XI) / 2), BOT + 0.01, (z0 + z1) / 2, g);   /* the service strip under it, pale */
     const edges = [z0, ...CABIN.rows.slice(0, -1).map((z, k) => (z + CABIN.rows[k + 1]) / 2 + 0.1), z1];
     for (let k = 0; k < edges.length - 1; k++) {
-      const a0 = edges[k] + 0.006, a1 = edges[k + 1] - 0.006;   /* a 12 mm seam between doors */
+      const a0 = edges[k], a1 = edges[k + 1];   /* the doors meet: no gap to see through (owner, 16 December 2026: "im still seeing the curves") */
       const door = binDoor(XI, BOT, TOP, a1 - a0, s); door.position.set(0, 0, (a0 + a1) / 2); g.add(door);
       const zc = (a0 + a1) / 2;
       box(0.022, 0.03, 0.16, M.dark, s * (XI - 0.012), BOT + 0.06, zc, g);   /* the latch handle, a dark grip at the door's foot */
       box(0.006, 0.012, 0.1, M.metal, s * (XI - 0.026), BOT + 0.06, zc, g);
     }
-    for (const e of edges.slice(1, -1)) { const gap = binDoor(XI + 0.006, BOT, TOP, 0.016, s, M.dark); gap.position.z = e; gap.castShadow = false; g.add(gap); }   /* the dark gap seen through each seam: the door's own curve, set just behind it (straight bars cut across the curve: owner, 16 December 2026) */
+    /* each seam a thin dark line lying on the doors' face along their whole curve, 2 mm proud of it, so it reads as one clean line from top to foot */
+    for (const e of edges.slice(1, -1)) { const ln = binDoor(XI - 0.002, BOT, TOP, 0.007, s, M.dark); ln.position.z = e; ln.castShadow = false; g.add(ln); }
+    /* the bins' two open ends closed by an end panel in the doors' own curve, so no edge of a door is seen side-on */
+    for (const ze of [z0, z1]) {
+      const sh = new THREE.Shape(), N = 10; sh.moveTo(H - 0.02, BOT);
+      for (let i = 0; i <= N; i++) { const t = i / N; sh.lineTo(XI + 0.18 * t * t - 0.05 * Math.sin(Math.PI * t), BOT + (TOP - BOT) * t); }
+      sh.lineTo(H - 0.02, TOP); sh.lineTo(H - 0.02, BOT);
+      const end = new THREE.Mesh(new THREE.ShapeGeometry(sh), M.binDoor); end.scale.x = s; end.position.z = ze; g.add(end);
+    }
     for (const [r, z] of CABIN.rows.entries()) {
       const plate = cv(64, 32, (x, W, Hh) => { x.fillStyle = "#e8e6de"; x.fillRect(0, 0, W, Hh); x.fillStyle = "#2a2c30"; x.font = "bold 20px sans-serif"; x.textAlign = "center"; x.fillText(String(r + 1) + (s < 0 ? " ABC" : " DEF"), W / 2, 23); });
       const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.1, 0.05), new THREE.MeshBasicMaterial({ map: plate })); pl.rotation.x = Math.PI / 2; pl.position.set(s * (XI + 0.08), BOT - 0.002, z + 0.2); pl.userData.noGlow = true; g.add(pl);
