@@ -1,6 +1,7 @@
 /* Development-only checks use the real scene and gameplay handlers. */
 import { Color, Vector3 } from "three";
 import { checkAll, CHECKS } from "../../../engine/checks.js";
+import { measureFrame } from '../../../engine/frame-stats.js';
 import { auditReveals } from "../../../engine/audit-reveal.js";
 import { auditProps } from "../../../engine/audit-props.js";
 import { auditCourse } from "../../../engine/audit-course.js";
@@ -361,9 +362,9 @@ export async function dev(A) {
           : { pos: [Q.start.x, 2, Q.start.z], look: [0, 1, -5] };
       A.camera.position.set(...S.view.pos);
       A.camera.lookAt(...S.view.look);
-      A.renderer.render(A.scene, A.camera);
+      const frame = measureFrame(A.renderer, () => A.renderer.render(A.scene, A.camera));   /* engine/frame-stats.js: the scene's own calls, not the last pass */
       results.push(
-        "BUDGET " + Q.id + " " + JSON.stringify(A.renderer.info.render),
+        "BUDGET " + Q.id + " " + JSON.stringify(frame.scene) + " post " + frame.post.calls,
       );
     }
   }
