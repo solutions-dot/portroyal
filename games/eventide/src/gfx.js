@@ -16,13 +16,17 @@ export function cv(w, h, draw, repeat, srgb = true) {
 }
 export function grain(x, w, h, amt) { const d = x.getImageData(0, 0, w, h); for (let i = 0; i < d.data.length; i += 4) { const n = (Math.random() - 0.5) * amt; d.data[i] += n; d.data[i + 1] += n; d.data[i + 2] += n * 0.8; } x.putImageData(d, 0, 0); }
 export function rng(seed) { let s = (seed >>> 0) || 1; return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; }
-const memo = {}; const once = (k, fn) => memo[k] || (memo[k] = fn());
+const memo = {}; const once = (k, fn) => memo[k] || (memo[k] = (() => { const t = fn(); if (__DEV__ && t && t.userData) t.userData.paint = k; return t; })());
+/* one painting of a picture, tiled to each size by its own copy: a wall of every length used to paint its own canvas, so no two walls could ever merge
+   (the ward's 41 plaster walls were 41 paintings and 41 draws). The copies share the painting, so engine/batch.js joins them (16 December 2026). */
+const oncet = (k, repeat, fn) => { const r = repeat ? repeat.join(',') : '1,1', key = k + '|' + r; return memo[key] || (memo[key] = (() => { const t = once(k, fn).clone(); if (repeat) t.repeat.set(repeat[0], repeat[1]); else t.repeat.set(1, 1); return t; })()); };
+export const PALE = [240, 236, 226];   /* the pale painting a tinted plaster starts from */
 const rgbs = (c, v = 0) => `rgb(${Math.max(0, Math.min(255, c[0] + v)) | 0},${Math.max(0, Math.min(255, c[1] + v)) | 0},${Math.max(0, Math.min(255, c[2] + v * 0.8)) | 0})`;
 
 /* ---------- textures ---------- */
 export const T = {
   plank(rgb, planks = 5, repeat = [1, 1], horizontal = false) {   /* boards, running up and down (or sideways) */
-    return once('plank' + rgb + planks + repeat + horizontal, () => cv(256, 256, (x, w, h) => { if (horizontal) { x.translate(w, 0); x.rotate(Math.PI / 2); }
+    return oncet('plank' + rgb + planks + horizontal, repeat, () => cv(256, 256, (x, w, h) => { if (horizontal) { x.translate(w, 0); x.rotate(Math.PI / 2); }
       const pw = w / planks; for (let p = 0; p < planks; p++) { const v = (Math.random() - 0.5) * 24; x.fillStyle = rgbs(rgb, v); x.fillRect(p * pw, 0, pw, h);
         x.strokeStyle = 'rgba(30,18,10,0.2)'; x.lineWidth = 1; for (let g = 0; g < 6; g++) { const gx = p * pw + 2 + Math.random() * (pw - 4); x.beginPath(); x.moveTo(gx, 0); x.bezierCurveTo(gx + 2, h * 0.3, gx - 2, h * 0.6, gx + 1, h); x.stroke(); }
         x.fillStyle = 'rgba(15,9,5,0.6)'; x.fillRect(p * pw, 0, 2, h); }
@@ -31,29 +35,35 @@ export const T = {
   grass(repeat = [30, 30], base = [74, 112, 52]) { return groundTex('grass', repeat, base); },
   dirt(repeat = [4, 30], base = [150, 98, 62]) { return groundTex('dirt', repeat, base, { ruts: true }); },
   ballast(repeat = [30, 2]) {
-    return once('ballast' + repeat, () => cv(256, 128, (x, w, h) => { x.fillStyle = '#7d7a72'; x.fillRect(0, 0, w, h);
+    return oncet('ballast', repeat, () => cv(256, 128, (x, w, h) => { x.fillStyle = '#7d7a72'; x.fillRect(0, 0, w, h);
       for (let i = 0; i < 900; i++) { const v = 70 + Math.random() * 90; x.fillStyle = `rgb(${v},${v - 4},${v - 10})`; x.beginPath(); x.ellipse(Math.random() * w, Math.random() * h, 1 + Math.random() * 3.5, 1 + Math.random() * 2.5, Math.random() * 3, 0, 7); x.fill(); } }, repeat));
   },
   concrete(repeat = [12, 3], base = [168, 164, 152]) {
-    return once('conc' + repeat + base, () => cv(256, 256, (x, w, h) => { x.fillStyle = rgbs(base); x.fillRect(0, 0, w, h);
+    return oncet('conc' + base, repeat, () => cv(256, 256, (x, w, h) => { x.fillStyle = rgbs(base); x.fillRect(0, 0, w, h);
       for (let i = 0; i < 60; i++) { x.fillStyle = `rgba(80,76,66,${0.03 + Math.random() * 0.07})`; x.beginPath(); x.ellipse(Math.random() * w, Math.random() * h, 8 + Math.random() * 40, 5 + Math.random() * 24, Math.random() * 3, 0, 7); x.fill(); }
       x.strokeStyle = 'rgba(40,36,30,0.35)'; x.lineWidth = 2; x.strokeRect(0, 0, w, h); grain(x, w, h, 18); }, repeat));
   },
   zinc(rgb = [150, 154, 150], repeat = [4, 3]) {   /* corrugated zinc roofing: stripes, some rust */
-    return once('zinc' + rgb + repeat, () => cv(256, 256, (x, w, h) => { for (let i = 0; i < 16; i++) { const g = x.createLinearGradient(i * 16, 0, i * 16 + 16, 0); g.addColorStop(0, rgbs(rgb, -34)); g.addColorStop(0.5, rgbs(rgb, 26)); g.addColorStop(1, rgbs(rgb, -34)); x.fillStyle = g; x.fillRect(i * 16, 0, 16, h); }
+    return oncet('zinc' + rgb, repeat, () => cv(256, 256, (x, w, h) => { for (let i = 0; i < 16; i++) { const g = x.createLinearGradient(i * 16, 0, i * 16 + 16, 0); g.addColorStop(0, rgbs(rgb, -34)); g.addColorStop(0.5, rgbs(rgb, 26)); g.addColorStop(1, rgbs(rgb, -34)); x.fillStyle = g; x.fillRect(i * 16, 0, 16, h); }
       for (let i = 0; i < 26; i++) { x.fillStyle = `rgba(${140 + Math.random() * 40 | 0},${70 + Math.random() * 30 | 0},40,${0.06 + Math.random() * 0.14})`; x.beginPath(); x.ellipse(Math.random() * w, Math.random() * h, 6 + Math.random() * 30, 6 + Math.random() * 50, 0, 0, 7); x.fill(); } grain(x, w, h, 10); }, repeat));
   },
-  plaster(rgb = [226, 214, 184], repeat = [1, 1], band) {   /* limewash with stains; band: a darker painted strip along the bottom */
-    return once('plaster' + rgb + repeat + band, () => cv(512, 512, (x, w, h) => { x.fillStyle = rgbs(rgb); x.fillRect(0, 0, w, h);
+  plaster(rgb = [226, 214, 184], repeat = [1, 1], band, pale = false) {
+    if (pale) return once('plasterPale', () => cv(512, 512, (x, w, h) => { x.fillStyle = rgbs(PALE); x.fillRect(0, 0, w, h);
+      for (let i = 0; i < 30; i++) { x.fillStyle = `rgba(${90 + Math.random() * 40 | 0},${74 + Math.random() * 30 | 0},50,${0.012 + Math.random() * 0.03})`; x.beginPath(); x.ellipse(Math.random() * w, Math.random() * h * 0.8, 20 + Math.random() * 80, 10 + Math.random() * 50, Math.random() * 3, 0, 7); x.fill(); }
+      grain(x, w, h, 14); }));   /* limewash with stains; band: a darker painted strip along the bottom */
+    /* with no band, one pale painting serves every colour: the colour goes on the material (tint), so the shops along the road, each its own colour, merge
+       into one draw (16 December 2026). The wall's own colour is exact; only the faint stains and grain take its tint. */
+    if (!band) { const t = oncet('plasterN' + rgb, repeat, () => T.plaster(PALE, null, null, true).clone()); t.userData.tint = rgb; return t; }
+    return oncet('plaster' + rgb + band, repeat, () => cv(512, 512, (x, w, h) => { x.fillStyle = rgbs(rgb); x.fillRect(0, 0, w, h);
       for (let i = 0; i < 30; i++) { x.fillStyle = `rgba(${90 + Math.random() * 40 | 0},${74 + Math.random() * 30 | 0},50,${0.012 + Math.random() * 0.03})`; x.beginPath(); x.ellipse(Math.random() * w, Math.random() * h * 0.8, 20 + Math.random() * 80, 10 + Math.random() * 50, Math.random() * 3, 0, 7); x.fill(); }
       if (band) { x.fillStyle = band; x.fillRect(0, h * 0.78, w, h * 0.22); x.fillStyle = 'rgba(30,22,14,0.35)'; x.fillRect(0, h * 0.78, w, 3); } grain(x, w, h, 14); }, repeat));
   },
   stone(rgb = [150, 150, 144], repeat = [2, 2]) {
-    return once('stone' + rgb + repeat, () => cv(256, 256, (x, w, h) => { x.fillStyle = rgbs(rgb); x.fillRect(0, 0, w, h); for (let i = 0; i < 40; i++) { x.fillStyle = `rgba(${60 + Math.random() * 60 | 0},${60 + Math.random() * 60 | 0},${58 + Math.random() * 50 | 0},0.12)`; x.beginPath(); x.ellipse(Math.random() * w, Math.random() * h, 10 + Math.random() * 40, 6 + Math.random() * 20, Math.random() * 3, 0, 7); x.fill(); } grain(x, w, h, 20); }, repeat));
+    return oncet('stone' + rgb, repeat, () => cv(256, 256, (x, w, h) => { x.fillStyle = rgbs(rgb); x.fillRect(0, 0, w, h); for (let i = 0; i < 40; i++) { x.fillStyle = `rgba(${60 + Math.random() * 60 | 0},${60 + Math.random() * 60 | 0},${58 + Math.random() * 50 | 0},0.12)`; x.beginPath(); x.ellipse(Math.random() * w, Math.random() * h, 10 + Math.random() * 40, 6 + Math.random() * 20, Math.random() * 3, 0, 7); x.fill(); } grain(x, w, h, 20); }, repeat));
   },
   sand(repeat = [20, 20]) { return groundTex('sand', repeat, [228, 211, 168]); },
   water(repeat = [30, 30]) {   /* sea: soft bands of light and shadow that scroll slowly */
-    return once('water' + repeat, () => cv(256, 256, (x, w, h) => { const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#2a9bb0'); g.addColorStop(1, '#1f7f9d'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+    return oncet('water', repeat, () => cv(256, 256, (x, w, h) => { const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#2a9bb0'); g.addColorStop(1, '#1f7f9d'); x.fillStyle = g; x.fillRect(0, 0, w, h);
       for (let i = 0; i < 90; i++) { x.strokeStyle = `rgba(255,255,255,${0.04 + Math.random() * 0.12})`; x.lineWidth = 1 + Math.random() * 2; const px = Math.random() * w, py = Math.random() * h; x.beginPath(); x.moveTo(px, py); x.quadraticCurveTo(px + 14, py - 4, px + 30, py); x.stroke(); } }, repeat));
   },
   leaf() {   /* a palm frond: a spine with leaflets, on a transparent card */
@@ -83,7 +93,7 @@ export const T = {
     return once('win' + night, () => cv(64, 96, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); if (night) { g.addColorStop(0, '#ffcf80'); g.addColorStop(1, '#c47a30'); } else { g.addColorStop(0, '#34485a'); g.addColorStop(1, '#1d2a35'); } x.fillStyle = g; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(255,255,255,0.12)'; x.fillRect(6, 6, 18, 80); }));
   },
   weave(repeat = [2, 1]) {   /* a woven basket: bands going over and under */
-    return once('weave' + repeat, () => cv(128, 128, (x, w, h) => { x.fillStyle = '#a07a38'; x.fillRect(0, 0, w, h); for (let r = 0; r < 16; r++) for (let c = 0; c < 16; c++) { const v = ((r + c) % 2) ? 28 : -16; x.fillStyle = `rgb(${170 + v},${130 + v},${62 + v * 0.6})`; x.fillRect(c * 8 + 1, r * 8 + 1, 6, 6); } x.fillStyle = 'rgba(40,24,8,0.3)'; for (let i = 0; i <= 16; i++) { x.fillRect(i * 8, 0, 1, h); x.fillRect(0, i * 8, w, 1); } }, repeat));
+    return oncet('weave', repeat, () => cv(128, 128, (x, w, h) => { x.fillStyle = '#a07a38'; x.fillRect(0, 0, w, h); for (let r = 0; r < 16; r++) for (let c = 0; c < 16; c++) { const v = ((r + c) % 2) ? 28 : -16; x.fillStyle = `rgb(${170 + v},${130 + v},${62 + v * 0.6})`; x.fillRect(c * 8 + 1, r * 8 + 1, 6, 6); } x.fillStyle = 'rgba(40,24,8,0.3)'; for (let i = 0; i <= 16; i++) { x.fillRect(i * 8, 0, 1, h); x.fillRect(0, i * 8, w, 1); } }, repeat));
   },
   tuft() { return tuftTex(); },
   cloud() {
@@ -100,7 +110,7 @@ export const T = {
 /* ---------- materials and little builders ---------- */
 const MC = new Map();   /* materials are shared when they ask for the same thing, so static scenery can be merged into a few big meshes (batchStatic) */
 const cached = (key, make) => { let m = MC.get(key); if (!m) { m = make(); MC.set(key, m); } return m; };
-export const std = (map, rough = 0.9, extra) => cached('s|' + (map ? map.uuid : '') + '|' + rough + '|' + JSON.stringify(extra || {}), () => new THREE.MeshStandardMaterial({ map, roughness: rough, ...(extra || {}) }));
+export const std = (map, rough = 0.9, extra) => cached('s|' + (map ? map.uuid : '') + '|' + rough + '|' + JSON.stringify(extra || {}), () => { const m = new THREE.MeshStandardMaterial({ map, roughness: rough, ...(extra || {}) }); const t = map && map.userData.tint; if (t && !(extra && extra.color !== undefined)) { const L = (v) => { const c = Math.max(0, Math.min(255, v)) / 255; return c < 0.04045 ? c * 0.0773993808 : Math.pow(c * 0.9478672986 + 0.0521327014, 2.4); }; m.color.setRGB(L(t[0]) / L(PALE[0]), L(t[1]) / L(PALE[1]), L(t[2]) / L(PALE[2])); } return m; });   /* in linear light, so the wall shows exactly the colour it was painted */
 export const solid = (color, rough = 0.85, metal = 0, extra) => extra ? new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal, ...extra }) : cached('c|' + color + '|' + rough + '|' + metal, () => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal }));
 export const flat = (color, extra) => extra ? new THREE.MeshStandardMaterial({ color, roughness: 1, flatShading: true, ...extra }) : cached('f|' + color, () => new THREE.MeshStandardMaterial({ color, roughness: 1, flatShading: true }));
 export const glow = (color) => cached('g|' + color, () => new THREE.MeshBasicMaterial({ color }));

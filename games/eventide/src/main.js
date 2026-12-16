@@ -1,3 +1,4 @@
+import { blobShadows, blobUnder } from '../../../engine/blob.js';
 import { dressHistoricalChild } from '../../../engine/child-looks.js';
 import { autoLook } from "../../../engine/auto-look.js";
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
@@ -189,7 +190,7 @@ const SKIN_LIGHT = 1.55;   /* owner rule 9 (as Kendal and Marcus Garvey): lighte
 /* things carried in a hand. The grip comes from engine/grip.js: the fingers close on the handle and the arm is held clear of the body. After changing these run ?test=held. */
 const PROPS = { basket: () => hamper(0xb08a48), bucket: () => bucket(), case: () => suitcase(0x5a4030) };
 const GRIP = { basket: { handleY: 0.52, scale: 0.5, lift: 0.6 }, bucket: { handleY: 0.49, scale: 0.9, lift: 0.34 }, case: { handleY: 0.5, scale: 0.7, lift: 0.56, straighten: 0.8, yaw: PI / 2 } };   /* basket and case are held a little further out since people stand upright (17 November 2026): they cut into the torso and the coat skirt */
-const BLOB_GEO = new THREE.PlaneGeometry(1.0, 1.0), BLOB_MAT = new THREE.MeshBasicMaterial({ map: (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 31); g.addColorStop(0, 'rgba(0,0,0,0.5)'); g.addColorStop(0.6, 'rgba(0,0,0,0.22)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+const BLOBS = blobShadows(scene);   /* the soft shadow under each person, all drawn in one call (engine/blob.js) */
 function makeBody(s) {
   const m = skClone(BASES[s.bodyId || s.base].scene), offHats = (HATS[s.base] || []).filter((h) => h !== s.hat); if (/^man_(work|shirt|elder|suit)$/.test(s.base) && !(s.hide || []).includes('Waistcoat')) offHats.push('Belt', 'Buckle');
   m.traverse((o) => { if (!o.isMesh) return; o.frustumCulled = false; const mat = o.material, nm = mat.name || '';
@@ -199,7 +200,7 @@ function makeBody(s) {
     o.castShadow = true; o.receiveShadow = !o.isSkinnedMesh; });
   dressHistoricalChild(m, s, 'eventide');
   m.scale.setScalar((s.scale || 1) * (m.userData.childHeight || 1)); m.position.set(s.x, s.ground || 0, s.z); m.rotation.y = s.ry || 0; m.userData.ground = s.ground || 0;
-  const b = new THREE.Mesh(BLOB_GEO, BLOB_MAT); b.rotation.x = -PI / 2; b.position.y = 0.05; b.renderOrder = 1; m.add(b);
+  blobUnder(m, 0.05);
   const ctl = animate(m, s.anim || 'Idle'); m.userData.anim = ctl; m.userData.held = []; ctl.mx.update(0);
   for (const [bone, prop] of s.props || []) { const o = PROPS[prop](), Gp = GRIP[prop]; grip(m, bone.replace('Hand', ''), o, { handleY: o.userData.handleY || Gp.handleY, scale: Gp.scale, yaw: Gp.yaw || 0, lift: Math.max(0.4, Gp.lift || 0), straighten: Gp.straighten ?? 0.8 }); m.userData.held.push({ obj: o, bone, label: prop }); }
   spreadArms(m, /^(woman|girl|iris)/.test(s.base) ? 0.15 : s.base === 'man_suit' ? 0.11 : 0.05);   /* arms hang clear of skirts and jackets */
@@ -246,9 +247,9 @@ const SCENES = [
   { place: 'slipe', env: ENV.night, start: { x: -9, z: -2.5, yaw: -1.1 }, walls: [[-1.25, -9.9, 3.2, -8.9]],
     people: () => [person('gran4', 'Gran', 'granNight', [-9.25, -5.05, 2.2, .15]), person('fireman', 'the firefighter', 'fireman', [1.9, -8.1, 0.2]), person('nurse4', 'Nurse Bell', 'nurse', [8.2, -4.9, -0.4], { hidden: true }), person('hyacinth4', 'Miss Hyacinth', 'hyacinth', [10.2, -5.3, 0], { hidden: true }), person('maude4', 'Miss Maude', 'maude', [11.6, -5.0, -0.3], { hidden: true }),
       ...['kidA', 'kidB', 'kidC'].map((k, i) => ({ id: 'kid' + i, who: 'a child', label: 'A child', kid: true, ...LOOKS[k], x: -13.5 + i * 0.4, z: -44 - i, ry: 0, hidden: true, anim: 'Idle' }))],
-    extras: () => [extra('police', [-3.6, -4.9, PI]), extra('fireman', [-1.9, -19.5, PI], { props: [['RightHand', 'bucket']] }), extra('fireman', [1.5, -21.5, PI - 0.5]), extra('fireman', [3.0, -26, PI - 0.9]), ...crowd(18, 9, [[-22, -5.3, -11, 3], [13.5, -5.3, 24, 3], [-10, 0.5, 9, 3.2]], { mood: 'night', face: [6, -30] })] },
+    extras: () => [extra('police', [-3.6, -4.9, PI]), extra('fireman', [-1.9, -19.5, PI], { props: [['RightHand', 'bucket']] }), extra('fireman', [1.5, -21.5, PI - 0.5]), extra('fireman', [3.0, -26, PI - 0.9]), ...crowd(14, 9, [[-22, -5.3, -11, 3], [13.5, -5.3, 24, 3], [-10, 0.5, 9, 3.2]], { mood: 'night', face: [6, -30] })] },
   { place: 'park80', env: ENV.hazy, people: () => [person('gran5', 'Gran', 'granBlack', [1.4, 14.6, 2.6]), person('mourner1', 'a retired nurse', 'mournerNurse', [-7, 5.2, 0.2]), person('mourner2', 'a neighbour', 'neighbour', [0.6, 6.4, -0.2]), person('mourner3', 'a man in a dark suit', 'nephew', [7.4, 5.0, -0.3]), person('nurse5', 'Nurse Bell', 'nurse', [10.6, 9.4, -0.8])],
-    extras: (P) => [...[-2.4, -0.8, 0.8, 2.4].map((x, i) => extra(i === 3 ? 'neighbour' : 'official', [x, -8.6, 0])), ...crowd(40, 21, P.crowd, { mood: 'black', face: [0, -2] })] },
+    extras: (P) => [...[-2.4, -0.8, 0.8, 2.4].map((x, i) => extra(i === 3 ? 'neighbour' : 'official', [x, -8.6, 0])), ...crowd(30, 21, P.crowd, { mood: 'black', face: [0, -2] })] },
   { place: 'golden', env: ENV.day, people: () => [person('hyacinth6', 'Miss Hyacinth', 'hyacinth', [-4.4, -4.6, 0.4]), person('maude6', 'Miss Maude', 'maude', [7.2, 4.2, -0.9])],
     extras: () => [extra('nurse', [3.5, -7.3, 0.3]), lady(4, [-10, 3.5, PI / 2]), lady(6, [10, -0.5, -PI / 2]), lady(1, [-7.4, 9.2, 2.4]), extra('gateman', [-8.6, 9.6, -2.2])] },
   { place: 'monument', env: ENV.day, adult: true, people: () => [person('kayla', 'Kayla', 'kayla', [-2.9, 15.2, 2.4])],

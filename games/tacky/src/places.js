@@ -386,7 +386,7 @@ function frontier() {
   for (const [x, z, look] of [[-3.4, -11.4, "tk_man"], [1.6, -11.8, "tk_woman2"], [2.8, -10.4, "tk_oldman"]]) crowd(Q, look, x, z, face(x, z, -0.8, -11.4), { kind: "watch", at: [-0.8, -11.4], idles: ["IdleM"], react: ["HeadTurn"], every: [6, 10], when: [15, 17] });
   /* the works: two at the pans while the work goes on; then, in chapter 4, the people sheltering */
   crowd(Q, "tk_man", 11.2, -4.6, face(11.2, -4.6, 11.2, -8), { kind: "work", clips: ["PickUp", "WipeSweat"], work: [5, 9], face: [11.2, -8], when: [8, 17] });
-  crowd(Q, "tk_woman", 7.8, -5, face(7.8, -5, 9, -8), { kind: "work", clips: ["PickUp", "WipeSweat"], work: [5, 9], face: [9, -8], when: [8, 17] });
+  crowd(Q, "tk_woman", 8.2, -4.85, face(8.2, -4.85, 9, -8), { kind: "work", clips: ["PickUp", "WipeSweat"], work: [5, 9], face: [9, -8], when: [8, 17] });
   crowd(Q, "tk_woman", -16, 8.8, 0, { kind: "wander", area: [-19, 8, -13, 12], pause: [3, 7], when: [8, 17] });
   crowd(Q, "tk_man2", 8, 4.6, 0, { kind: "work", between: [[8, 4.6], [15, 5.6]], walk: "Walk", idle: "IdleM", when: [8, 17] });
   for (const [x, z, look, idle] of [[17, -0.6, "tk_woman", "Sad1"], [18.2, 1.0, "tk_woman2", "Idle"], [15.6, 2.2, "tk_man", "IdleM"], [19, 3, "tk_oldman", "OldIdle"], [14.4, 1.2, "tk_woman2", "Sad2"], [16.4, 3.6, "tk_man2", "IdleM"]]) crowd(Q, look, x, z, face(x, z, 12, -4), { kind: "watch", at: [12, -4], idles: [idle, "Idle"], react: ["HeadTurn"], every: [6, 10], when: [42, 46] });

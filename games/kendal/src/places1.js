@@ -103,7 +103,7 @@ export function buildStation45() {
   people.push(person('lady', 'lady45', 'The lady', 13, 5.2, PI, { h: 1.7 }));
   extras.push(extra('governor', 19, 1.8, PI, 'Idle', { name: 'governor' }), extra('gent45', 17.4, 2.2, PI, 'Idle'), extra('gent45', 20.6, 2.5, PI, 'Talk1'));
   extras.push(extra('fireman', -8.0, -3.4, 0, 'Idle', { ground: 0.14, react: ['WaveSlow'] }));   /* he waves now and then from the cab: on the middle of its floor (x -8.7 to -7.4), not in the gap before the tender (owner, 21 Nov 2026) */
-  extras.push(...crowd45(26, 21, [-20, 2.6, 30, 11], { faceZ: PI }).filter((e) => !walls.some((w) => e.x > w[0] && e.x < w[2] && e.z > w[1] && e.z < w[3])));
+  /* 19, not 26, for phones (owner, 16 December 2026) */ extras.push(...crowd45(19, 21, [-20, 2.6, 30, 11], { faceZ: PI }).filter((e) => !walls.some((w) => e.x > w[0] && e.x < w[2] && e.z > w[1] && e.z < w[3])));
   return { id: 'station45', group: g, walls, bounds: { x0: -26, x1: 34, z0: 0.2, z1: 14 }, start: { x: -2, z: 6.5, yaw: 0.2 }, people, extras, env: ENV.day, train, loco, cars,
     smokers: [{ obj: loco.userData.chimney, rate: 5, v: 0.8 }], spots: { engine: [-6.5, 0.4], board: [9, 0.6] }, tick: () => {} };   /* the flags and the bunting blow on the graphics card (engine/cloth-wind.js) */
 }

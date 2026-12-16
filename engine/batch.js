@@ -28,6 +28,24 @@ function look(m) {
   if (m.emissive) s += '|e' + m.emissive.getHexString(); if (m.specular) s += '|s' + m.specular.getHexString(); if (m.normalScale) s += '|n' + m.normalScale.x + ',' + m.normalScale.y;
   return s;
 }
+/* a texture by its picture and how it is sampled, not by its copy: walls cut from one picture each carry their own copy, tiled to their size, so they never
+   merged (Eventide's ward: 41 walls of one plaster picture, 41 draws, 16 December 2026). The tiling is baked into each piece's uv (bakeUv), which samples
+   exactly as before, whatever the wrap. */
+const SAMPLER = ['wrapS', 'wrapT', 'magFilter', 'minFilter', 'anisotropy', 'colorSpace', 'flipY', 'channel', 'generateMipmaps', 'premultiplyAlpha', 'unpackAlignment', 'format', 'type'];
+const texPic = (t) => { if (!t || !t.source || t.isVideoTexture || t.isCubeTexture || t.isRenderTargetTexture || t.isDataArrayTexture || t.userData.ownCopy) return null; let s = t.source.uuid; for (const k of SAMPLER) s += ',' + t[k]; return s; };
+/* the one tiling every map of a material shares, or null (maps tiled apart, or a texture that will not travel) */
+function uvMatrix(m) { let mx = null; for (const k of TEX) { const t = m[k]; if (!t || k === 'envMap') continue; if (texPic(t) === null) return null; if (t.matrixAutoUpdate) t.updateMatrix();
+  if (!mx) mx = t.matrix.clone(); else if (!mx.equals(t.matrix)) return null; } return mx; }
+function lookByPicture(m) {
+  if (!m.color || Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile') || m.isShaderMaterial || !uvMatrix(m)) return null;
+  let s = 'pic:' + m.type; for (const k of TEX) s += '|' + (m[k] ? (k === 'envMap' ? m[k].uuid : texPic(m[k])) : ''); for (const k of NUM) if (m[k] !== undefined) s += '|' + m[k]; for (const k of BOOL) if (m[k] !== undefined) s += m[k] ? 1 : 0;
+  if (m.emissive) s += '|e' + m.emissive.getHexString(); if (m.specular) s += '|s' + m.specular.getHexString(); if (m.normalScale) s += '|n' + m.normalScale.x + ',' + m.normalScale.y;
+  return s;
+}
+const UNTILED = new Map();   /* one untiled copy of each picture, shared by every merged mesh that draws it */
+function untiled(t) { const k = texPic(t); let u = UNTILED.get(k); if (!u) { u = t.clone(); u.offset.set(0, 0); u.repeat.set(1, 1); u.rotation = 0; u.center.set(0, 0); u.matrixAutoUpdate = true; u.updateMatrix(); u.userData = { ...t.userData, untiled: true }; UNTILED.set(k, u); } return u; }
+const tiling = (m) => { const v = []; for (const k of TEX) { const t = m[k]; if (t && k !== 'envMap') v.push(t.offset.x, t.offset.y, t.repeat.x, t.repeat.y, t.rotation, t.center.x, t.center.y); } return v; };
+function bakeUv(g, mx) { const uv = g.attributes.uv; if (!uv) return; const e = mx.elements, a = uv.array; for (let i = 0; i < a.length; i += 2) { const x = a[i], y = a[i + 1]; a[i] = e[0] * x + e[3] * y + e[6]; a[i + 1] = e[1] * x + e[4] * y + e[7]; } uv.needsUpdate = true; }
 /* lookKey(m, withOffset): a fingerprint of a material in every setting, its colour too: two materials with one key draw the same picture, so a game may merge the
    meshes that carry them (Tivoli's bake.js). settleFights copies a material for every face it lifts, so a place had hundreds of materials that were all alike;
    withOffset false leaves out the polygon offset, to find what a copy was made from. A custom shader keeps its own key (its identity). */
@@ -44,6 +62,12 @@ const state = (m) => { const v = [m.color.r, m.color.g, m.color.b, m.emissive ? 
 function same(m, v) { if (m.color.r !== v[0] || m.color.g !== v[1] || m.color.b !== v[2]) return false; const e = m.emissive; if ((e ? e.r : 0) !== v[3] || (e ? e.g : 0) !== v[4] || (e ? e.b : 0) !== v[5]) return false;
   let i = 6; for (const k of NUM) if (m[k] !== v[i++]) return false; for (const k of BOOL) if (m[k] !== v[i++]) return false; for (const k of TEX) if (m[k] !== v[i++]) return false; return true; }
 
+/* a mirrored piece (a scale of -1, as Kendal's curved track) turns its triangles inside out when its matrix is baked in: each triangle's last two corners
+   swap so its front faces out again. Mirrored pieces were left out of the merge, and Kendal's rescue night drew its 70 track boxes one by one (16 December 2026). */
+function flipWinding(g) {
+  for (const a of Object.values(g.attributes)) { const n = a.itemSize, arr = a.array;
+    for (let t = 0; t + 2 < a.count; t += 3) for (let k = 0; k < n; k++) { const i1 = (t + 1) * n + k, i2 = (t + 2) * n + k, x = arr[i1]; arr[i1] = arr[i2]; arr[i2] = x; } a.needsUpdate = true; }
+}
 export function batchStatic(root, { bake = BAKE, lines = false, lights = false, prop = false } = {}) {   /* lights: still lamps that share one material are merged into one mesh that keeps that material, so the glow still finds them (15 December 2026); only for a place that never hides one lamp on its own */   /* lines: still plain lines (THREE.Line: wires, cables) of one material join into one LineSegments too (8 December 2026); only for a place that never changes a line it built */
   if (!prop) {   /* a held thing (mergeProp) keeps its look exactly: these change scenery, not props */
   smoothRocks(root);   /* twelve-sided grey stones become lumpy rounded ones (engine/rocks.js) */
@@ -65,9 +89,9 @@ export function batchStatic(root, { bake = BAKE, lines = false, lights = false, 
       for (const c of [...o.children]) walk(c, skip); return;
     }   /* a light stays whole, so the glow can find it (engine/lightkind.js) */
     if (!skip && o.isMesh && !o.isSkinnedMesh && !o.isInstancedMesh && !Array.isArray(o.material) && o.visible && o.geometry.attributes.position && o.geometry.attributes.normal) {
-      rel.multiplyMatrices(inv, o.matrixWorld); if (rel.determinant() > 0) {
+      rel.multiplyMatrices(inv, o.matrixWorld); const det = rel.determinant(); if (det !== 0) {
         const g = o.geometry.clone(); for (const k of Object.keys(g.attributes)) if (!keep.includes(k)) g.deleteAttribute(k); else plain(g, k); if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
-        g.applyMatrix4(rel); const ni = g.index ? g.toNonIndexed() : g; const key = o.material.uuid + (ni.attributes.color ? 'c' : ''); let b = buckets.get(key); if (!b) buckets.set(key, (b = { mat: o.material, geos: [] })); b.geos.push(ni); dead.push(o);
+        g.applyMatrix4(rel); const ni = g.index ? g.toNonIndexed() : g; if (det < 0) flipWinding(ni); const key = o.material.uuid + (ni.attributes.color ? 'c' : ''); let b = buckets.get(key); if (!b) buckets.set(key, (b = { mat: o.material, geos: [] })); b.geos.push(ni); dead.push(o);
       }
     }
     if (lines && !skip && o.isLine && !o.isLineSegments && !o.isLineLoop && o.visible && !Array.isArray(o.material) && o.material.isLineBasicMaterial && !o.material.transparent && o.geometry.attributes.position) {
@@ -93,7 +117,7 @@ export function batchStatic(root, { bake = BAKE, lines = false, lights = false, 
     if (kinds.size > 1) BATCH_STATS.split = (BATCH_STATS.split || 0) + 1;   /* a material whose pieces were of more than one kind (the merge used to drop it all) */
     for (const geos of kinds.values()) { const g = mergeGeometries(geos, false); if (g) parts.push({ mat: b.mat, g, light: b.light }); else for (const one of geos) parts.push({ mat: b.mat, g: one, light: b.light }); }
   }
-  const looks = new Map(); for (const p of parts) { const k = bake && !p.light ? look(p.mat) : null; const key = k === null ? p.mat.uuid + ':' + parts.indexOf(p) : k + (p.g.attributes.color && p.mat.vertexColors ? 'v' : '') ; if (!looks.has(key)) looks.set(key, []); looks.get(key).push(p); }
+  const looks = new Map(); for (const p of parts) { const k = bake && !p.light ? (lookByPicture(p.mat) || look(p.mat)) : null; const key = k === null ? p.mat.uuid + ':' + parts.indexOf(p) : k + (p.g.attributes.color && p.mat.vertexColors ? 'v' : '') ; if (!looks.has(key)) looks.set(key, []); looks.get(key).push(p); }
   let made = 0;
   for (const group of looks.values()) {
     if (group.length === 1 || !bake) { for (const p of group) addMesh(root, p.g, p.mat); made += group.length; continue; }
@@ -137,13 +161,16 @@ function addMesh(root, g, mat) { const m = new THREE.Mesh(g, mat); m.userData.ba
 /* several materials alike but for colour: one mesh, colours in its points, watched */
 function joinColours(root, group) {
   const geos = [], parts = []; let v = 0; const c = new THREE.Color();
+  const copies = TEX.some((k) => k !== 'envMap' && group.some((p) => p.mat[k] !== group[0].mat[k]));   /* pieces of one picture in copies tiled apart: bake each tiling into its uv */
   for (const p of group) { const g = p.g, n = g.attributes.position.count, col = new Float32Array(n * 3), vc = p.mat.vertexColors && g.attributes.color, mc = p.mat.color;
     for (let i = 0; i < n; i++) { if (vc) c.fromBufferAttribute(vc, i); else c.setRGB(1, 1, 1); col[i * 3] = c.r * mc.r; col[i * 3 + 1] = c.g * mc.g; col[i * 3 + 2] = c.b * mc.b; }
     if (g.attributes.color) g.deleteAttribute('color'); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); geos.push(g);
-    parts.push({ mat: p.mat, v0: v, n, vc: !!vc, baked: mc.clone(), snap: state(p.mat) }); v += n; }
+    let mx = null; if (copies) { mx = uvMatrix(p.mat); bakeUv(g, mx); }
+    parts.push({ mat: p.mat, v0: v, n, vc: !!vc, baked: mc.clone(), snap: state(p.mat), uvm: mx, tile: copies ? tiling(p.mat) : null }); v += n; }
   const g = mergeGeometries(geos, false); if (!g) return;
   for (const x of geos) x.dispose();
   const mat = group[0].mat.clone(); mat.color.setRGB(1, 1, 1); mat.vertexColors = true; mat.name = (group[0].mat.name || 'batch') + '_colours';
+  if (copies) { for (const k of TEX) if (mat[k] && k !== 'envMap') mat[k] = untiled(mat[k]); BATCH_STATS.tiled = (BATCH_STATS.tiled || 0) + group.length; }
   const mesh = addMesh(root, g, mat); BATCH_STATS.groups++;
   WATCHED.push({ root, mesh, parts }); if (!ticking) { ticking = true; requestAnimationFrame(tick); }
 }
@@ -151,15 +178,17 @@ function joinColours(root, group) {
 function partOf(g, p) {
   const out = new THREE.BufferGeometry(), a = p.v0, n = p.n;
   for (const k of ['position', 'normal', 'uv']) { const at = g.attributes[k]; if (at) out.setAttribute(k, new THREE.BufferAttribute(at.array.slice(a * at.itemSize, (a + n) * at.itemSize), at.itemSize)); }
+  if (p.uvm && out.attributes.uv) bakeUv(out, p.uvm.clone().invert());
   if (p.vc) { const src = g.attributes.color.array, col = new Float32Array(n * 3), b = p.baked; for (let i = 0; i < n; i++) { const k = (a + i) * 3; col[i * 3] = b.r ? src[k] / b.r : 1; col[i * 3 + 1] = b.g ? src[k + 1] / b.g : 1; col[i * 3 + 2] = b.b ? src[k + 2] / b.b : 1; } out.setAttribute('color', new THREE.BufferAttribute(col, 3)); }
   return out;
 }
+const sameTiling = (m, v) => { let i = 0; for (const k of TEX) { const t = m[k]; if (t && k !== 'envMap') { if (t.offset.x !== v[i] || t.offset.y !== v[i + 1] || t.repeat.x !== v[i + 2] || t.repeat.y !== v[i + 3] || t.rotation !== v[i + 4] || t.center.x !== v[i + 5] || t.center.y !== v[i + 6]) return false; i += 7; } } return true; };
 const WATCHED = []; let ticking = false;
 /* a place the game unloads (engine/preload.js unload) leaves the watch list: each entry holds its place, so an unloaded place could never be freed (7 December 2026) */
 export function forgetBatched(objs) { for (let i = WATCHED.length - 1; i >= 0; i--) if (objs.has(WATCHED[i].mesh) || objs.has(WATCHED[i].root)) WATCHED.splice(i, 1); }
 function tick() {
   requestAnimationFrame(tick);
-  for (let i = WATCHED.length - 1; i >= 0; i--) { const w = WATCHED[i]; let moved = false; for (const p of w.parts) if (!same(p.mat, p.snap)) { moved = true; break; } if (!moved) continue;
+  for (let i = WATCHED.length - 1; i >= 0; i--) { const w = WATCHED[i]; let moved = false; for (const p of w.parts) if (!same(p.mat, p.snap) || (p.tile && !sameTiling(p.mat, p.tile))) { moved = true; break; } if (!moved) continue;
     WATCHED.splice(i, 1); BATCH_STATS.splits++;   /* the game changed a material: back to one mesh per material, each with the game's own */
     const at = w.mesh.parent || w.root; for (const p of w.parts) { const m = addMesh(at, partOf(w.mesh.geometry, p), p.mat); m.visible = w.mesh.visible; } at.remove(w.mesh); w.mesh.geometry.dispose(); w.mesh.material.dispose(); }
 }

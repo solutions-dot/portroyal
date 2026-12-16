@@ -148,7 +148,7 @@ export function dressPeriodCast({scene}, name) {
   g.setIndex(idx);g.computeVertexNormals();
   const extra=new T.SkinnedMesh(g,fabric);
   extra.name='PeriodTrim';extra.bind(sk,new T.Matrix4());
-  scene.add(extra);scene.userData.tailored=true;
+  (body.parent||scene).add(extra);   // beside the body's other pieces, so engine/joinbody.js draws it with them (16 December 2026: at the root it was a draw of its own for every crowd member)scene.userData.tailored=true;
 }
 
 // Keep the overlap inside the belt through the waist bend. The exported

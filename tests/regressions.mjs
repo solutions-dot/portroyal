@@ -588,3 +588,7 @@ import './child-looks.mjs';
 import './hats.mjs';
 import './lapels.mjs';
 import './clothfix-fresh.mjs';
+import './blob-sprites.mjs';
+import './joinbody-morph.mjs';
+import './forest-packed.mjs';
+import './standin.mjs';

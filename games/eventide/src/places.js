@@ -11,6 +11,8 @@
      - Impression: the layout, sizes and colours, the Myers Ward's verandas, the street, the shops.
      - The monument follows a 2025 photograph (Jamaica Observer): a white concrete triangle on a low tiled base in a round brick circle,
        with a black triangular plaque. The plaque's small emblem is not shown because it cannot be made out. */
+import { spriteBatch } from '../../../engine/spritebatch.js';
+import { batchStill } from '../../../engine/batch.js';
 import { kitMat, worldUV } from '../../../engine/building-tex.js';
 import { clothesLine } from '../../../engine/laundry.js';   /* washing that looks like washing, one builder for every game */
 import { yardDog } from '../../../engine/dogs.js';
@@ -44,9 +46,9 @@ const bars = () => cv(128, 96, (x, w, h) => { x.clearRect(0, 0, w, h); x.fillSty
 const archOpening = () => cv(64, 96, (x, w, h) => { x.clearRect(0, 0, w, h); x.fillStyle = '#2a2622'; x.beginPath(); x.moveTo(6, h); x.lineTo(6, 32); x.arc(w / 2, 32, w / 2 - 6, Math.PI, 0); x.lineTo(w - 6, h); x.closePath(); x.fill(); });
 const brick = () => cv(256, 256, (x, w, h) => { x.fillStyle = '#9a8a7a'; x.fillRect(0, 0, w, h); const r = rng(5); for (let row = 0; row < 16; row++) for (let c = 0; c < 9; c++) { const v = r() * 30 - 15; x.fillStyle = `rgb(${186 + v | 0},${92 + v * 0.6 | 0},${70 + v * 0.5 | 0})`; x.fillRect(c * 32 - (row % 2) * 16 + 1, row * 16 + 1, 30, 14); } });
 const tiles = () => cv(128, 128, (x, w, h) => { for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { const v = (r + c) % 2 ? 236 : 222; x.fillStyle = `rgb(${v},${v - 2},${v - 6})`; x.fillRect(c * 32, r * 32, 32, 32); } x.strokeStyle = 'rgba(120,116,108,0.6)'; x.lineWidth = 2; for (let i = 0; i <= 4; i++) { x.beginPath(); x.moveTo(i * 32, 0); x.lineTo(i * 32, h); x.moveTo(0, i * 32); x.lineTo(w, i * 32); x.stroke(); } });
-const wrap = (t, rx, ry) => { const c = t.clone(); c.needsUpdate = true; c.wrapS = c.wrapT = THREE.RepeatWrapping; c.repeat.set(rx, ry); return c; };
+const WRAPS = new Map(), wrap = (t, rx, ry) => { const k = t.uuid + '|' + rx + ',' + ry; let c = WRAPS.get(k); if (!c) { c = t.clone(); c.needsUpdate = true; c.wrapS = c.wrapT = THREE.RepeatWrapping; c.repeat.set(rx, ry); WRAPS.set(k, c); } return c; };   /* one copy for each tiling: a copy per call gave every step of a stair its own material, so none could merge (16 December 2026) */
 const lime = (rx = 1, ry = 1) => std(wrap(T.plaster(LIME, [1, 1], '#c8bea6'), rx, ry), 0.95);   /* whitewashed plaster, dirtier along the bottom */
-const zincRoof = () => new THREE.MeshStandardMaterial({ map: wrap(T.zinc(ZINC, [1, 1]), 1, 1), roughness: 0.7, metalness: 0.3, ...DS });
+let ZR = null; const zincRoof = () => ZR || (ZR = new THREE.MeshStandardMaterial({ map: wrap(T.zinc(ZINC, [1, 1]), 1, 1), roughness: 0.7, metalness: 0.3, ...DS }));   /* one roof material, shared */
 
 /* ---------- putting a building in place: each one is built facing +z at its own origin, then turned and moved; its walls and floors go with it ---------- */
 const toW = (x, z, rot, lx, lz) => [x + lx * Math.cos(rot) + lz * Math.sin(rot), z - lx * Math.sin(rot) + lz * Math.cos(rot)];
@@ -322,9 +324,11 @@ export function buildSlipe(g) {
 
   /* lights that come on at dusk: the avenue lamps, the lamp under the arch, and warm windows in the wards */
   const lamps = [], glowM = new THREE.MeshBasicMaterial({ color: 0xffe2a0, fog: false }), lampG = grp(g); lampG.userData.noBatch = true; lamps.push(lampG);
-  for (const z of [-17, -31, -45, -59]) { box(0.42, 0.06, 0.24, glowM, -2.55, 4.56, z, lampG); const pl = new THREE.PointLight(0xffd9a0, 14, 16, 1.8); pl.position.set(-2.4, 4.2, z); lampG.add(pl); }
-  box(0.28, 0.36, 0.28, glowM, 0, PH + 0.14 + 2.0 - 0.85, -7, lampG); { const pl = new THREE.PointLight(0xffd9a0, 10, 14, 1.8); pl.position.set(0, 4.4, -6.6); lampG.add(pl); }
-  for (let k = 0; k < 12; k += 1) for (const fy of [0.6, 3.9]) { if (k % 3 === 1) continue; const [x, z] = toMy(-18 + 1.5 + k * 3, -20.4 + 0.07); const w = box(0.03, 1.3, 0.9, new THREE.MeshBasicMaterial({ color: 0xffd890, fog: false }), x, fy + 1.55, z, lampG); w.userData.win = true; }
+  const glowG = grp(lampG), winG = grp(lampG), winM = new THREE.MeshBasicMaterial({ color: 0xffd890, fog: false });   /* the lamp glass and the windows, each set drawn as one light (16 December 2026: 21 draws, now 2) */
+  for (const z of [-17, -31, -45, -59]) { box(0.42, 0.06, 0.24, glowM, -2.55, 4.56, z, glowG); const pl = new THREE.PointLight(0xffd9a0, 14, 16, 1.8); pl.position.set(-2.4, 4.2, z); lampG.add(pl); }
+  box(0.28, 0.36, 0.28, glowM, 0, PH + 0.14 + 2.0 - 0.85, -7, glowG); { const pl = new THREE.PointLight(0xffd9a0, 10, 14, 1.8); pl.position.set(0, 4.4, -6.6); lampG.add(pl); }
+  for (let k = 0; k < 12; k += 1) for (const fy of [0.6, 3.9]) { if (k % 3 === 1) continue; const [x, z] = toMy(-18 + 1.5 + k * 3, -20.4 + 0.07); box(0.03, 1.3, 0.9, winM, x, fy + 1.55, z, winG); }
+  batchStill(glowG, [], { prop: true, lights: true }); batchStill(winG, [], { prop: true, lights: true }); winG.userData.win = true;   /* the windows switch on and off together (main.js wardLights) */
   lampG.visible = false;
   const groundAt = (x, z) => { for (const f of out.floors) { const y = f(x, z); if (y) return y; } return Math.abs(x) < 65 && Math.abs(z) > 4.0 && Math.abs(z) < 5.8 ? 0.15 : 0; };   /* the pavements stand 15 cm above the road */
   const [ix, iz] = toMy(...myers.iris);
@@ -347,6 +351,7 @@ function makeFire(parent, toMy, my) {
   for (let i = 0; i < 16; i++) { const [x, z] = toMy((r() - 0.5) * my.L * 0.9, my.Z0 - 2 - r() * 6), s = new THREE.Sprite(new THREE.SpriteMaterial({ map: pt, color: 0x3a3634, transparent: true, opacity: 0.5, depthWrite: false, fog: false })); s.userData = { x, z, t: r() * 14, sp: 0.6 + r() * 0.5 }; g.add(s); sm.push(s); }
   const N = 90, pos = new Float32Array(N * 3), sd = []; for (let i = 0; i < N; i++) { const [x, z] = toMy((r() - 0.5) * my.L, my.Z0 - r() * 8); sd.push({ x, z, t: r() * 5, sp: 1.5 + r() * 2.5, dx: (r() - 0.5) * 2 }); }
   const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); const sparks = new THREE.Points(sg, new THREE.PointsMaterial({ map: roundDot(), color: 0xffc070, size: 0.18, transparent: true, depthWrite: false, fog: false })); sparks.frustumCulled = false; g.add(sparks);
+  spriteBatch([...fl, ...sm]);   /* the 44 flames and 16 puffs draw in two calls (engine/spritebatch.js); each still moves on its own */
   let surge = 0;
   return { light, setLevel(v) { level = v; }, get level() { return level; }, burst(k) { surge = Math.sin(Math.min(1, k) * Math.PI); },
     tick(dt, t, calm = false) { light.intensity = level * (calm ? 360 : 620 + Math.sin(t * 9) * 90 + Math.sin(t * 23) * 50);

@@ -187,7 +187,7 @@ export function flightBag() {
   }
   box(0.04, 0.03, 0.008, dark, 0, H * 0.55, L / 2 + 0.012, g);   /* the clasp on the end */
   box(0.004, 0.05, 0.035, solid(0xe0662b, 0.6), W / 2 + 0.013, 0.2, 0.12, g);   /* a small orange tag */
-  return dynamic(g);
+  return g;   /* it never moves, so the place merges it with the rest (it was marked moving: 11 bags cost 99 draws on the apron) */
 }
 /* a stewardess's printed scarf, folded and carried over the forearm (the 1969 advertisement "They put a little bit of Jamaica in a whole lot of plane":
    every stewardess in the line has one over her arm; the 1969 postcard shows one worn round the neck). Cream silk printed with orange, red and gold

@@ -51,7 +51,8 @@ function joinable(o) {
 function sig(o) {
   const mt = o.material; let s = mt.type + '|' + o.parent.id + '|' + o.castShadow + o.receiveShadow + '|' + o.renderOrder + '|' + o.frustumCulled;
   if (HAIR.test(mt.name || '') && HAIR_APART_NOW()) s += '|hair';   /* hair keeps its own material, so engine/look.js can draw its strands (it was drawn as part of the clothes, under the first garment's material) */
-  for (const k of NUM) if (mt[k] !== undefined) s += '|' + mt[k];
+  const near = !/skin/i.test(mt.name || '');   /* roughness and metalness count to the nearest 0.05: a trim at 0.91 on a coat at 0.90 looks the same, and was a draw of its own for every crowd member (16 December 2026, Selassie's airport). Skin keeps its own exact material. */
+  for (const k of NUM) if (mt[k] !== undefined) s += '|' + (near && (k === 'roughness' || k === 'metalness') ? Math.round(mt[k] * 20) / 20 : mt[k]);
   for (const k of BOOL) if (mt[k] !== undefined) s += mt[k] ? 1 : 0;
   if (mt.userData.skinCap) s += '|skincap';
   if (mt.emissive) s += '|e' + mt.emissive.getHexString();
@@ -139,6 +140,63 @@ function nudge(o) {
   let c = NUDGED.get(o.material); if (!c) { c = o.material.clone(); c.polygonOffset = true; c.polygonOffsetFactor = -1; c.polygonOffsetUnits = -2; NUDGED.set(o.material, c); NUDGED.set(c, c); }
   o.material = c;
 }
+/* pieces with shape keys (the face's mouth, brows and blinks: engine/face.js) used to be left apart, so every face was two draws, the head's two halves,
+   and a stadium of people paid for each (Selassie's airport: 157 people, about 470 draws, 16 December 2026). Pieces of one finish that carry the same
+   shape keys, in the same order, now join too, keeping the shapes: the joined mesh takes its first piece's settings just before it is drawn, so a face
+   talks and blinks as before. The teeth and tongue are shown only while the mouth is open, so they stay apart (watching them rebuilt the body on every
+   syllable, 29 November 2026). Returns the draws saved. */
+const OPEN_ONLY = /Teeth|Tongue|Mouth/i, _m3 = new THREE.Matrix3();
+function morphKey(o) {
+  const g = o.geometry, ma = g && g.morphAttributes; if (!ma || !ma.position || !ma.position.length) return null;
+  if (Object.keys(ma).some((k) => k !== 'position' && k !== 'normal')) return null;
+  if (OPEN_ONLY.test((o.material && o.material.name) || '') || OPEN_ONLY.test(o.name || '')) return null;
+  const a = g.attributes, mt = o.material;
+  if (!o.isSkinnedMesh || isJoined(o) || Array.isArray(mt) || !mt || !mt.isMaterial || !a.position || !a.normal || !a.skinIndex || !a.skinWeight || (g.groups && g.groups.length > 1)) return null;
+  if (Object.prototype.hasOwnProperty.call(mt, 'onBeforeCompile') && !mt.userData.skinCap) return null;
+  for (const k of TEX) if (mt[k]) return null;
+  return sig(o) + '|m:' + Object.keys(o.morphTargetDictionary || {}).join(',') + '|r' + !!g.morphTargetsRelative + '|n' + (ma.normal ? ma.normal.length : 0) + '|t' + ma.position.length;
+}
+const MGEO = new Map();
+function joinFaces(m, w) {
+  const groups = new Map(); m.traverse((o) => { if (!o.isSkinnedMesh || !o.visible || !o.material || Array.isArray(o.material) || !o.material.visible || o.layers.mask === 0) return; const k = morphKey(o); if (k) (groups.get(k) || groups.set(k, []).get(k)).push(o); });
+  let saved = 0; const joinedPieces = [];
+  for (const group of groups.values()) {
+    if (group.length < 2) continue;
+    const ref = group[0]; if (group.some((o) => !o.bindMatrix.equals(ref.bindMatrix) || o.bindMode !== ref.bindMode)) continue;
+    const S = shapeOf(group); if (!S) continue;
+    const mats = group.map((o) => o.material);
+    let one = mats.every((mt) => mt === mats[0]) || mats.every((mt) => mt.color && mt.color.equals(mats[0].color) && mt.vertexColors === mats[0].vertexColors);
+    if (one && mats[0].vertexColors && !group.every((o) => o.geometry.attributes.color)) one = false;
+    if (!one && !mats.every((mt) => mt.color)) continue;
+    const base = geoOf(S, group, !one), mk = base.uuid;
+    let g = MGEO.get(mk);
+    if (!g) {   /* the base points and colours shared with geoOf; the shape keys laid end to end, each piece's own over its own points (zero elsewhere) */
+      g = new THREE.BufferGeometry(); for (const k in base.attributes) g.setAttribute(k, base.attributes[k]); g.setIndex(base.index);
+      const offs = group.map((o) => (o === ref ? null : bindOffset(ref, o)));
+      for (const kind of ['position', 'normal']) {
+        const nT = (ref.geometry.morphAttributes[kind] || []).length; if (!nT) continue; const list = [];
+        for (let t = 0; t < nT; t++) { const out = new Float32Array(S.nv * 3);
+          group.forEach((o, p) => { const src = o.geometry.morphAttributes[kind] && o.geometry.morphAttributes[kind][t]; if (!src) return; const [v0, n] = S.ranges[p], D = offs[p];
+            if (D) { if (kind === 'position') _m3.setFromMatrix4(D); else _m3.getNormalMatrix(D); }
+            for (let i = 0; i < n; i++) { _v.fromBufferAttribute(src, i); if (D) _v.applyMatrix3(_m3); out[(v0 + i) * 3] = _v.x; out[(v0 + i) * 3 + 1] = _v.y; out[(v0 + i) * 3 + 2] = _v.z; } });
+          const at = new THREE.BufferAttribute(out, 3); at.name = (ref.geometry.morphAttributes[kind][t].name) || ''; list.push(at); }
+        g.morphAttributes[kind] = list;
+      }
+      g.morphTargetsRelative = ref.geometry.morphTargetsRelative; MGEO.set(mk, g);
+    }
+    let mat = mats[0]; if (!one) { mat = mats[0].clone(); FROM.set(mat, mats[0]); mat.color.setRGB(1, 1, 1); mat.vertexColors = true; mat.name = 'Joined'; if (mats[0].userData.skinCap) { delete mat.userData.skinCap; capSkin(mat); } }
+    const bones = S.bones.map(([p, j]) => group[p].skeleton.bones[j]), skel = new THREE.Skeleton(bones, S.inv);
+    const sm = new THREE.SkinnedMesh(g, mat); sm.name = (ref.name || 'face') + '_joined'; sm.userData.joinedMesh = true; sm.userData.morphFrom = ref; sm.bindMode = ref.bindMode; sm.bind(skel, ref.bindMatrix);
+    sm.morphTargetDictionary = { ...(ref.morphTargetDictionary || {}) }; sm.morphTargetInfluences = (ref.morphTargetInfluences || []).slice();
+    sm.onBeforeRender = () => { const a = ref.morphTargetInfluences, b = sm.morphTargetInfluences; if (a && b) for (let i = 0; i < a.length; i++) b[i] = a[i]; };   /* the face as engine/face.js has just set it */
+    sm.castShadow = ref.castShadow; sm.receiveShadow = ref.receiveShadow; sm.renderOrder = ref.renderOrder; sm.frustumCulled = ref.frustumCulled; if (sm.frustumCulled) sm.computeBoundingSphere();
+    ref.parent.add(sm); w.meshes.push(sm); GROUP.set(sm, group); farBody(sm);
+    for (const o of group) { o.userData._jmask = o.layers.mask; o.layers.mask = 0; joinedPieces.push(o); }
+    saved += group.length - 1; JOIN_STATS.faces = (JOIN_STATS.faces || 0) + 1;
+  }
+  if (joinedPieces.length) { w.pieces.push(...joinedPieces); w.snap = snapInto(w.pieces, new Float64Array(w.pieces.length * SNAP_N)); }   /* a joined face is watched like the clothes: shown, hidden or recoloured, the body is joined again */
+  return saved;
+}
 /* draw this body's pieces as few meshes as the materials allow. Returns how many draw calls it saved. */
 export function joinBody(m) {
   if (!ON || !m || m.userData.noJoin) return 0;
@@ -170,6 +228,7 @@ export function joinBody(m) {
     for (const o of group) { o.userData._jmask = o.layers.mask; o.layers.mask = 0; }   /* kept for every check, off the camera */
     saved += group.length - 1;
   }
+  saved += joinFaces(m, w);
   m.traverse((o) => { if (o.isSkinnedMesh && !isJoined(o) && o.layers.mask !== 0 && !hasFar(o)) farBody(o); });   /* the pieces still drawn on their own (a skin, a face) get less detail far away too */
   if (ALL && saved) ALL.add(m);
   if (!old) { JOIN_STATS.bodies++; JOIN_STATS.before += pieces.filter((o) => o.visible).length; JOIN_STATS.after += pieces.filter((o) => o.visible).length - saved; }

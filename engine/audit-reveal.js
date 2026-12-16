@@ -65,11 +65,15 @@ export function auditReveals(Q, { groundAt = null, settle = null, tol = 0.02, ta
         }
         return false;
       };
+      /* a support drawn by engine/copies.js is kept off the camera (layers mask 0), and a ray never meets such a mesh: put it back on for the rays */
+      const back = solid.filter((o) => o.layers.mask === 0 && o.userData.drawnByCopies); for (const o of back) o.layers.mask = o.userData._cpmask ?? 1;
       const rests = new Set();
+      try {
       for (const [o, b] of move) {
         const c = b.getCenter(new THREE.Vector3());
         if (b.min.y <= g(c.x, c.z) + 0.03 || wornBy(o) || touches(b, fixedTo(o))) rests.add(o);
       }
+      } finally { for (const o of back) o.layers.mask = 0; }
       for (let grew = true; grew; ) { grew = false;   /* a moved piece resting on a moved piece that rests */
         for (const [o, b] of move) if (!rests.has(o)) { const near = b.clone().expandByScalar(tol); if (move.some(([p, s]) => rests.has(p) && s.intersectsBox(near))) { rests.add(o); grew = true; } } }
       const loose = move.filter(([o]) => !rests.has(o));

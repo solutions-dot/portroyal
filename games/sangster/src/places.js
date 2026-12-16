@@ -175,7 +175,7 @@ function ministry() {
   };
   /* ---- two more clerks' desks to the south, and the filing cabinets along the west wall ---- */
   solid1(Q, O.clerkDesk(1.2, 0.7), -0.75, 1.7, 1.2, 0.7, Math.PI);
-  add(Q, O.swivelChair(), -0.75, 0.9, 0, 0);   /* 12 cm back from the desk, so his knees go under the top, not through it */
+  add(Q, O.swivelChair(), -0.75, 0.82, 0, 0);   /* 20 cm back from the desk, so his knees go under the top, not through it */
   add(Q, O.folders(3, 5), -0.4, 1.78, 0.76, 0.3);
   add(Q, P.sheet(""), -0.85, 1.6, 0.76, 0.1);
   solid1(Q, O.clerkDesk(1.2, 0.7), -3.45, 1.7, 1.2, 0.7, Math.PI);
@@ -188,12 +188,12 @@ function ministry() {
   solid1(Q, O.hatStand(), -0.4, Z1 - 0.5, 0.4, 0.4);
   /* ---- the Minister's office: his desk facing the door, a bookcase of law and finance, the flag, his hat on the stand ---- */
   const mdesk = O.pedestalDesk(1.6, 0.85);
-  solid1(Q, mdesk, 3.55, -4.2, 1.6, 0.85, Math.PI);
+  solid1(Q, mdesk, 3.55, -4.06, 1.6, 0.85, Math.PI);   /* 14 cm out from his chair: his resting hands met its front edge (?test=audit, reach) */
   add(Q, O.swivelChair(), 3.55, -5.0, 0, 0);
-  add(Q, O.pad(), 3.05, -4.35, 0.764, 0.1);
-  add(Q, O.penSet(), 3.98, -4.45, 0.764, Math.PI);
-  add(Q, O.telephone(), 4.12, -3.95, 0.764, Math.PI - 0.3);
-  add(Q, O.trays(), 2.98, -3.98, 0.764, Math.PI);
+  add(Q, O.pad(), 3.05, -4.21, 0.764, 0.1);
+  add(Q, O.penSet(), 3.98, -4.31, 0.764, Math.PI);
+  add(Q, O.telephone(), 4.12, -3.81, 0.764, Math.PI - 0.3);
+  add(Q, O.trays(), 2.98, -3.84, 0.764, Math.PI);
   const visitor = O.houseChair(0x6a4a32);   /* a chair for a visitor, set to one side of the door's swing */
   add(Q, visitor, 4.75, -3.4, 0, face(4.75, -3.4, 3.8, -4.2));
   wall(Q, 4.75, -3.4, 0.5, 0.5);
@@ -204,8 +204,8 @@ function ministry() {
   person(Q, "gayle", "gayle", -3.45, -3.02, 0, { kind: "sit", seat: { top: 0.46, x: -3.45, z: -3.02, ry: 0 }, clips: ["SitIdle", "SitIdle2"] });   /* a typist: no pen in her hand, so not the Write clip */
   person(Q, "dixon", "dixon", 0.35, -2.35, face(0.35, -2.35, -0.6, -0.8), { kind: "watch", at: [-0.6, -0.8], idles: ["IdleM"], react: ["Nod", "HeadTurn"], every: [5, 9] });
   person(Q, "sangster", "sangster", 3.55, -5.0, 0, { kind: "sit", seat: { top: 0.46, x: 3.55, z: -5.0, ry: 0 }, clips: ["SitIdle", "SitIdle2"] });
-  crowd(Q, "sg_clerk63", -0.75, 0.9, 0, { kind: "sit", seat: { top: 0.46, x: -0.75, z: 0.9, ry: 0 }, clips: ["SitIdle2", "SitIdle"] });
-  crowd(Q, "sg_clerk63", X0 + 1.05, 0.15, -Math.PI / 2, { kind: "work", clips: ["PickUp", "Idle"], work: [8, 14], rest: [3, 5], face: [X0, 0.15], react: ["HeadTurn"] });
+  crowd(Q, "sg_clerk63", -0.75, 0.82, 0, { kind: "sit", seat: { top: 0.46, x: -0.75, z: 0.82, ry: 0 }, clips: ["SitIdle2", "SitIdle"] });
+  crowd(Q, "sg_clerk63", X0 + 1.45, 0.15, -Math.PI / 2, { kind: "work", clips: ["PickUp", "Idle"], work: [8, 14], rest: [3, 5], face: [X0, 0.15], react: ["HeadTurn"] });
   Q.films.ministry = filmHold(Q, []);
   Q.keepOff = [
     { pts: [[-1.6, 3.4], [-2.6, -1.3]], w: 0.8 },

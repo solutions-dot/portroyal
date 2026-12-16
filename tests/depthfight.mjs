@@ -26,3 +26,18 @@ test('two walls back to back (facing opposite ways) are not a fight', () => {
   const a = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat()), b = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat()); b.rotation.y = Math.PI;
   root.add(a, b); root.rotation.y = 0.7; assert.equal(findFights(root).length, 0);
 });
+/* a flight of steps of one material, each a little taller than the last and overlapping it, used to climb one offset step per step (Eventide's stair,
+   16 December 2026: 14 steps, 14 materials, 14 draws). Faces cut from one material are two-coloured now: the whole flight needs one step. */
+test('a flight of steps of one material needs only one offset step', () => {
+  const root = new THREE.Group(), m = new THREE.MeshStandardMaterial();
+  for (let i = 0; i < 14; i++) { const h = (i + 1) * 0.2, b = new THREE.Mesh(new THREE.BoxGeometry(1.6, h, 0.31), m); b.position.set(0, h / 2, i * 0.3); root.add(b); }
+  settleFights(root); assert.equal(findFights(root).length, 0, 'nothing fights');
+  const steps = new Set(); root.traverse((o) => { if (o.isMesh) steps.add(o.material.polygonOffset ? o.material.polygonOffsetUnits : 0); });
+  assert.ok(steps.size <= 2, `at most two steps of offset (found ${[...steps].join(', ')})`);
+});
+test('a poster of another material still sits over the wall it is on', () => {
+  const root = new THREE.Group();
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(4, 3), new THREE.MeshStandardMaterial()); wall.name = 'wall'; root.add(wall);
+  const poster = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.8), new THREE.MeshStandardMaterial()); poster.name = 'poster'; root.add(poster);
+  settleFights(root); assert.ok(poster.material.polygonOffset && !wall.material.polygonOffset, 'the smaller one, the poster, is lifted');
+});

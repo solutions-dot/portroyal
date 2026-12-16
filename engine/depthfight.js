@@ -78,6 +78,7 @@ export function findFights(root, { gap = 0.012, minArea = 0.003 } = {}, all = co
   }
   return out;
 }
+const baseOf = (o) => { const m = Array.isArray(o.material) ? o.material[0] : o.material; return (m.userData && m.userData.from) || m.uuid; };   /* the material a settled copy was made from */
 export function settleFights(root, opts) {
   /* each face that fights is lifted only above the faces it really overlaps: for every pair, the outer one (along the way they face; in one plane
      the smaller) must sit one step over the inner one, and a face's level is one more than the highest level beneath it (a road over a yard over the
@@ -92,8 +93,16 @@ export function settleFights(root, opts) {
     const fights = findFights(root, opts, all);
     if (!fights.length) break;
     const under = new Map();   /* outer mesh -> the inner meshes it must sit over */
+    /* two faces that fight (one way, at most 12 mm apart) cut from one material look the same whichever is on top, so the outer one need not win: a flight of 14 steps, each
+       side face a little bigger than the last and overlapping it, climbed 14 steps of offset, each a material and a draw of its own (Eventide's stair,
+       16 December 2026). Such pairs are two-coloured instead: every other one steps up, so a run of them needs one step, as two neighbours do. A poster
+       on a wall is another material, and keeps the smaller on top. */
+    const ties = new Map(), tie = (x, y) => (ties.get(x) || ties.set(x, []).get(x)).push(y), colour = new Map();
+    for (const f of fights) { const A = f.a, B = f.b; if (baseOf(A.o) === baseOf(B.o)) { tie(A.o, B.o); tie(B.o, A.o); } }
+    for (const start of ties.keys()) { if (colour.has(start)) continue; colour.set(start, 0); const q = [start]; while (q.length) { const x = q.shift(); for (const y of ties.get(x)) if (!colour.has(y)) { colour.set(y, 1 - colour.get(x)); q.push(y); } } }
     for (const f of fights) {
-      const A = f.a, B = f.b, outerB = B.c > A.c + 1e-6 || (Math.abs(B.c - A.c) <= 1e-6 && B.area < A.area);   /* c is measured along the way the faces look */
+      const A = f.a, B = f.b; let outerB = B.c > A.c + 1e-6 || (Math.abs(B.c - A.c) <= 1e-6 && B.area < A.area);   /* c is measured along the way the faces look */
+      const ca = colour.get(A.o), cb = colour.get(B.o); if (ca !== undefined && cb !== undefined && ca !== cb && ties.get(A.o).includes(B.o)) outerB = cb === 1;   /* alike: the one coloured 1 steps up (an odd ring keeps the old order) */
       const [inner, outer] = outerB ? [A.o, B.o] : [B.o, A.o];
       (under.get(outer) || under.set(outer, new Set()).get(outer)).add(inner);
     }
@@ -113,7 +122,7 @@ export function settleFights(root, opts) {
     }
     for (const [o, L] of lv) {
       if (L <= level(o)) continue;
-      const m = (Array.isArray(o.material) ? o.material[0] : o.material).clone();
+      const m0 = Array.isArray(o.material) ? o.material[0] : o.material, m = m0.clone(); m.userData.from = m0.userData.from || m0.uuid;
       m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -4 * L; m.userData = { ...m.userData, settled: true };
       if (Array.isArray(o.material)) o.material = o.material.map((x, i) => (i === 0 ? m : x)); else o.material = m;
       n++;
