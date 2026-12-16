@@ -222,6 +222,9 @@ Rules of thumb the audit enforces:
 - **The autoplayer does not draw** in Kendal, Eventide, Melissa and Nanny (`NORENDER`), so draw calls read 0 there. Measure on the title screen or a `?shot=` view instead.
 - Body joining is checked by eye too: a person close up with and without `?nojoin` must look the same (poses differ, because each body starts its clip at a random moment).
 
+### Measuring a game's cost: perf-table (16 December 2026)
+`node tools/review/perf-table.mjs <game|all> --size 390x844` (and `--size 1366x1024` for a tablet) gives each chapter's scene draw calls, triangles, shadow and post-processing passes, frame times and memory, from `engine/frame-stats.js`. The targets are under 220 draw calls and 450,000 triangles per scene, and no memory growth across `--repeat`. These runs are browser emulation with a software graphics card: they show draw calls and memory truly, but they never prove a frame rate on a phone, which needs a real device. Run it before and after any change to scenery or models, against a frozen copy of the site served on another port (`REVIEW_BASE`).
+
 ## 6. Which game wires which check
 
 Read from each game's code (`q.get('test')` in `games/<game>/src/`), November 2026. "yes" means the dev build answers that `?test=` name; it does not mean it reports 0. `collision` and `seating` are other names for the place audit where a game has one. The template wires none.

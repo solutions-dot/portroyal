@@ -10,6 +10,7 @@ import { T, std, solid, box, cyl, plane, grp, mesh } from "./gfx.js";
 import { brickTex } from "./scenery.js";
 import { label } from "./props.js";
 import { car } from "../../../engine/cars.js";
+import { groundTex } from "../../../engine/ground.js";
 
 const DARK_ROOM = new THREE.MeshBasicMaterial({ color: 0x1f1a16 });
 const brick = (rep = [8, 4]) => std(brickTex([152, 88, 66], rep), 1);
@@ -170,7 +171,7 @@ function shop(w, d, colour, { tank = true, seed = 0 } = {}) {
 export function streetNow() {
   const g = grp();
   /* the paving and the road lie flat above the sand */
-  const asph = plane(96, 6.6, solid(0x36383b, 1), 0, 0.04, 4.6, g); asph.rotation.x = -Math.PI / 2;
+  const asph = plane(96, 6.6, new THREE.MeshStandardMaterial({ map: groundTex("asphalt", [24, 2], [54, 56, 59]), roughness: 0.95 }), 0, 0.04, 4.6, g);   /* the shared asphalt (engine/ground.js) */ asph.rotation.x = -Math.PI / 2;
   const pave = plane(40, 9.6, std(T.concrete([20, 5], [182, 178, 166]), 1), 0, 0.035, -4.6, g); pave.rotation.x = -Math.PI / 2;
   for (const [z, c] of [[1.3, 0xe6b92e], [7.9, 0xb8b4a8]]) box(96, 0.16, 0.28, solid(c, 0.95), 0, 0.08, z, g);   /* the kerbs: the court-house side painted yellow, as in the photograph */
   for (let x = -44; x < 46; x += 4) { const d = box(2, 0.012, 0.13, solid(0xeeeeea, 0.8), x, 0.05, 4.6, g); d.userData.rests = true; }

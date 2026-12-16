@@ -135,7 +135,7 @@ export const STEPS = {
 
 /* the looks: where to stand (ACTS in main.js) and what the camera sees. view: p the eye, look the target, fov; say the short lines, one at a time. Lines are plain words. */
 export const LOOKS = {
-  stopwatch: { label: 'Look at the stopwatch', sound: 'clink', view: { p: [-3.2, 1.26, -6.52], look: [-3.2, 0.86, -6.77], fov: 28 }, act: 2.4, line: 3.0,
+  stopwatch: { label: 'Look at the stopwatch', sound: 'clink', view: { p: [-3.12, 1.02, -6.6], look: [-3.2, 0.85, -6.77], fov: 30 }, act: 2.4, line: 3.0,
     say: ['Mr Bennett\'s stopwatch. A school race is timed by hand.', 'Press at the gun, press at the tape. Your thumb is the clock.'],
     note: ['The stopwatch and the table are drawn for the game. This school ground is a general picture.'], page: 'roads' },
   chalk: { label: 'Look at the start line', sound: 'stone', view: { p: [2.6, 0.9, -8.4], look: [0.0, 0.02, -10.75], fov: 42 }, act: 2.6, line: 3.0,
@@ -205,10 +205,10 @@ export const FILMS = {
   e1952: { place: 'helsinki', next: 54, secs: 109, open: 'cheer', foot: 'step_gravel', title: 'The relay', shots: [
     { view: { fov: 40 }, cam: { lead: [-6, -3], in: 6, h: 1.4 }, pack: [0, 4], say: ['27 July 1952. Helsinki Olympic Stadium. About 70,000 people.'], run: [0, 0], fx: [[0.5, 'flash', { n: 6, ms: 3000 }], ['end', 'pistol', { vol: 1.5 }]] },
     { view: { fov: 40 }, cam: { lead: [-6, -3], in: 6, h: 1.4 }, pack: [0, 4], say: ['Arthur Wint takes the first leg. The Americans are a stride ahead.'], run: [0, 0.055], fx: [[0.2, 'crowd', { vol: 1.3 }]] },
-    { view: { fov: 44 }, cam: { lead: [-3, 3], in: 3, h: 1.6 }, pack: { xch: 0 }, say: ['Wint hands on to Leslie Laing. The baton changes hands at a run.'], run: [0.22, 0.28], fx: [[1.3, 'clink', { vol: 0.5 }], [1.1, 'flash', { n: 3, ms: 2600 }]] },
-    { view: { fov: 44 }, cam: { lead: [-3, 3], in: 3, h: 1.6 }, pack: { xch: 1 }, fx: [[2.6, 'clink', { vol: 0.5 }], [2.2, 'flash', { n: 4, ms: 4500 }]], say: ['Laing hands on to Herb McKenley, more than ten metres behind.', 'McKenley runs the fastest leg, about 45 seconds.'], run: [0.46, 0.54] },
-    { view: { fov: 44 }, cam: { lead: [-3, 3], in: 3, h: 1.6 }, pack: { xch: 2 }, fx: [[2.6, 'clink', { vol: 0.5 }], [2.2, 'flash', { n: 4, ms: 4500 }]], say: ['He hands on first, a tenth of a second ahead.', 'George Rhoden takes the last leg, with Mal Whitfield close behind.'], run: [0.71, 0.79] },
-    { view: { fov: 40 }, cam: { lead: [-6, -3], in: 3, h: 1.4 }, pack: [3, 7], say: ['Whitfield is on his shoulder for the whole last lap. He cannot pass.'], run: [0.94, 1], minK: 0.75, fx: [[0.3, 'crowd', { vol: 1.3 }]] },
+    { view: { fov: 34 }, cam: { lead: [-3, 3], in: 6, h: 1.6 }, pack: { xch: 0 }, say: ['Wint hands on to Leslie Laing. The baton changes hands at a run.'], run: [0.22, 0.28], fx: [[1.3, 'clink', { vol: 0.5 }], [1.1, 'flash', { n: 3, ms: 2600 }]] },
+    { view: { fov: 34 }, cam: { lead: [-3, 3], in: 6, h: 1.6 }, pack: { xch: 1 }, fx: [[2.6, 'clink', { vol: 0.5 }], [2.2, 'flash', { n: 4, ms: 4500 }]], say: ['Laing hands on to Herb McKenley, more than ten metres behind.', 'McKenley runs the fastest leg, about 45 seconds.'], run: [0.46, 0.54] },
+    { view: { fov: 34 }, cam: { lead: [-3, 3], in: 6, h: 1.6 }, pack: { xch: 2 }, fx: [[2.6, 'clink', { vol: 0.5 }], [2.2, 'flash', { n: 4, ms: 4500 }]], say: ['He hands on first, a tenth of a second ahead.', 'George Rhoden takes the last leg, with Mal Whitfield close behind.'], run: [0.71, 0.79] },
+    { view: { fov: 34 }, cam: { lead: [-6, -3], in: 7, h: 1.5 }, pack: [3, 7], say: ['Whitfield is on his shoulder for the whole last lap. He cannot pass.'], run: [0.94, 1], minK: 0.75, fx: [[0.3, 'crowd', { vol: 1.3 }]] },
     { view: { fov: 40 }, cam: { lead: [9, 5], in: 2.5, h: 1.3 }, pack: [0, 1, 2, 3, 4, 5, 6, 7], say: ['Jamaica 3:03.9. A world record, by a tenth of a second.'], run: [1, 1.03], runFrac: 0.3, sound: 'cheer', fx: [[0, 'crowd', { vol: 1.6 }], [0.1, 'flash', { n: 14, ms: 6000 }], [2, 'crowd', { vol: 1.2 }]] } ] },
   home: { place: 'kingston', next: null, secs: 26, open: null, foot: 'step_dirt', title: 'The story goes on', shots: [
     { view: { fov: 34 }, cam: { lead: [-5, -3], in: 4, h: 1.1 }, pack: [0, 1], say: ['Arthur Wint became a doctor and later Jamaica\'s High Commissioner in London.', 'Herb McKenley coached the national team for nearly twenty years.'], run: [0, 0.2] },
@@ -223,7 +223,7 @@ for (const F of Object.values(FILMS)) F.duration = Math.round(F.shots.reduce((n,
 /* Characters with no recording yet (owner, 9 December 2026: narration first, characters later). Their lines stay silent and show as text; tests/voice-coverage.mjs skips these names. Take a name out when its voice is recorded. */
 export const SILENT = [];   /* nobody is silent now: every person has a voice (owner, 9 December 2026, tools/audio/helsinki-1952-cast.mjs) */
 export const CARDS = { end: { title: 'The stopwatch', lines: ['You kept the time at every race, from a school ground to Helsinki. The next race is yours.', 'Thank you for playing.'] } };
-export const GAME = { id: 'helsinki-1952', recap: [{ icon: '🥇', label: 'The lost relay', page: 'relay48' }, { icon: '🏟️', label: 'Four runners, one team', page: 'team' }, { icon: '🇯🇲', label: 'The relay of 1952', page: 'relay' }], fiction: 'You are a team helper, fictional, and so are Mr Bennett, Lloyd, Mr Hollis, Mr Pryce, Aarne, Jada and Mr Clarke. The runners, the races and the stadiums are real. The stadiums are general pictures, not copies.' };
+export const GAME = { id: 'helsinki-1952', recap: [{ icon: '🥇', label: 'The lost relay', page: 'relay48', img: 'recap/relay48.jpg' }, { icon: '🏟️', label: 'Four runners, one team', page: 'team', img: 'recap/team.jpg' }, { icon: '🇯🇲', label: 'The relay of 1952', page: 'relay', img: 'recap/relay.jpg' }], fiction: 'You are a team helper, fictional, and so are Mr Bennett, Lloyd, Mr Hollis, Mr Pryce, Aarne, Jada and Mr Clarke. The runners, the races and the stadiums are real. The stadiums are general pictures, not copies.' };
 export const CHAPTERS = [
   { id: 'roads', name: 'Four Roads to the Track', year: '1930s', first: 10, last: 13, caption: 'A school ground · Jamaica', intro: 'A school sports day, and a start line in the red earth.' },
   { id: 'london', name: 'London, 1948', year: 'August 1948', first: 20, last: 26, caption: 'Wembley · London · 5 August 1948', intro: 'A club track after work, then Wembley Stadium.' },

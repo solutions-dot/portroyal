@@ -19,6 +19,8 @@ The story is the rumour of **the three-wheeled coffin and the John Crows asking 
 | Lance Neita, *Gleaner* column, 26 May 2011, and Observer, 30 Dec 2018 | 2018 yes, 2011 only as quoted by Williams | Parade, the courthouse steps, "mid-1960s" (wrong, see below). |
 | Atlas Shifted blog ("Delaurence") | Search summary only | Unverified folk explanation. |
 
+**Chapter title cards (15 December 2026).** Each chapter now opens on the shared title card (`titleFade` from `engine/chapter-end.js`, CLAUDE.md rule 26): its name and its first line, read by the Narrator and written as it reads. The card was in the page from the start but nothing showed it, so a chapter began on plain black while its place loaded. The 6 title clips are new Narrator recordings (`06d22dff-...`, neutral, speed 0.95), at -19 LUFS with word times; they have not yet been listened to by a person. A film that opens a chapter waits for the title (`afterTitle`).
+
 ## What the record says
 
 | Claim | Where it comes from | Status |

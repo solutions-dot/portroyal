@@ -300,7 +300,7 @@ function frontier() {
   solid1(Q, stand(1.0, 0.6, 0.5), 4.4, 1.0, 1.1, 0.7);
   solid1(Q, barrel(), 2.8, 0.6, 0.7, 0.7);
   /* the spring and the rocks below the quarters, where the water is fetched */
-  add(Q, S.patch(2.4, 1.6, solid(0x55606a, 0.3), 4, 0.015), -19, 12.6);
+  { const pool = S.patch(2.4, 1.6, solid(0x55606a, 0.3), 4, 0.015); pool.userData.water = true; add(Q, pool, -19, 12.6); }   /* the spring's pool: water, which the plain-surface check leaves to the water's own look */
   for (const [x, z, s] of [[-21.4, 12, 0.6], [-17.6, 14.2, 0.5], [-20, 14.8, 0.7]]) solid1(Q, W.rocks(s, x * 3, 2), x, z, s * 1.2, s * 1.2);
   /* the boiling house, its barrel, and the heap of dry cane trash beside it */
   const works = solid1(Q, boilingHouse(true), WORKS.x, WORKS.z, 9.4, 5.4);

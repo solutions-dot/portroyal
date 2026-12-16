@@ -2,6 +2,7 @@
    the open carriage of the first train, and a hill station (1890s). Each builder returns the group, walking bounds, walls,
    people, background figures and the spots the game's actions use. Coordinates are metres; yaw 0 looks toward -z. */
 import * as THREE from 'three';
+import { kitMat, worldUV } from "../../../engine/building-tex.js";
 import { horse } from '../../../engine/beasts.js';
 import { dressSurfaces } from '../../../engine/surfaces.js';
 import { propWall } from '../../../engine/placement.js';
@@ -40,7 +41,7 @@ export function buildRoad() {
   const bess = mule(); bess.userData.noBatch = true; bess.position.set(-26, 0, 2.8); bess.rotation.y = -0.15; g.add(bess); walls.push([-27, 1.9, -24.4, 3.7]);
   /* the loading place: bare trodden earth from the road's edge to a straw mat, the three loads standing on the mat in a row (the grass, flowers, stones and bushes are kept out of LOADING_AREA, here and in decor.js) */
   const yard = earthPatch(11, 6.4); yard.position.set(-26.4, 0.032, 5.9); g.add(yard);
-  const mat = mesh(new THREE.PlaneGeometry(4.4, 1.5), solid(0x8a7a50, 1, 0, { polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 }), -26.4, 0.04, 5.3, g); mat.rotation.x = -PI / 2;   /* over the earth patch (which is pulled forward a little itself) */
+  const mat = mesh(new THREE.PlaneGeometry(4.4, 1.5), Object.assign(kitMat('drape', 0x8a7a50, { rough: 1, normal: 0.5 }).clone(), { polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 }), -26.4, 0.04, 5.3, g); mat.geometry = worldUV(mat.geometry, 0.5); mat.rotation.x = -PI / 2;   /* woven straw (the shared kit's woven cloth) */   /* over the earth patch (which is pulled forward a little itself) */
   const goods = [yamBasket(), provisionSack(), bananaLoad()]; goods.forEach((o, i) => { o.userData.noBatch = true; o.position.set(-27.6 + i * 1.2, 0.04, 5.3); o.rotation.y = i * 0.9; g.add(o); o.userData.home = o.position.clone(); o.userData.wall = propWall(o, walls); });   /* the three loads, waiting on the mat: solid until each is lifted onto the mule (main.js loadItem takes its wall away, resetMule puts it back) */
   const tc = cart(); tc.position.set(2, 0, -2.5); tc.rotation.y = 0.15; g.add(tc); walls.push([-0.6, -3.5, 5.2, -1.4]);
   people.push(person('dudley', 'muleteer', 'Mass Dudley', -28.4, 2.0, 0.4, { h: 1.78 }));

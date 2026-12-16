@@ -102,7 +102,8 @@ export function actions(n, spec, { welcome = false } = {}) {
 const chat = (id, group, x, z, look, extra = {}) => ({ id, x, z, look, behaviour: { kind: "chat", group }, ...extra });
 const watcher = (id, x, z, look, at, extra = {}) => ({ id, x, z, look, behaviour: { kind: "watch", at, react: ["Wave", "Point", "Clap"], every: [3, 6] }, ...extra });
 // children at play: a real child's body (not whatever the crowd hash gives), running between spots, stopping to cheer or clap, chasing a friend
-const play = (id, x, z, look, area, girl, chaseId) => ({ id, x, z, look, base: girl ? "sel_girl66" : "sel_boy66", sex: girl ? "f" : "m", scale: 0.8 * (0.92 + (look % 5) * 0.03), behaviour: { kind: "play", area, chaseId, min: 0.8, pause: [0.5, 1.5] } });
+const play = (id, x, z, look, area, girl, chaseId) => ({ id, x, z, look, with: chaseId,   /* with: two children chasing come close on purpose (engine/audit.js skips a pair placed together) */
+  base: girl ? "sel_girl66" : "sel_boy66", sex: girl ? "f" : "m", scale: 0.8 * (0.92 + (look % 5) * 0.03), behaviour: { kind: "play", area, chaseId, min: 0.8, pause: [0.5, 1.5] } });
 
 export function enrichYard(Q) {
   put(Q, washingLine(6), 6, 12.5, 0, 6.2, 0.3);

@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { groundTex, groundShape } from '../../../engine/ground.js';
 import { buildingMat, worldUV } from '../../../engine/building-tex.js';
+import { makeStopwatch } from '../../../engine/stopwatch.js';
 import { windCloth } from '../../../engine/cloth-wind.js';
 import { makeCrowd } from '../../../engine/crowd.js';
 import { makeTree } from '../../../engine/flora.js';
@@ -74,18 +75,18 @@ function edgeDetails(g, box, o, { HX, RI, RO }) {
   /* the finish: two white posts with a dark band at each end of the line, and a photo-finish camera tower on the infield opposite the finish (the 1952 Report, p.58, names "a camera tower opposite the finish": its shape here is a stand-in) */
   { const post = solid(0xf4f1e8, 0.7), band = solid(0x1c1c1c, 0.8);
     for (const z of [RI - 0.45, RO + 0.35]) { box(0.1, 1.6, 0.1, T.fx, 0.8, z, post); box(0.11, 0.3, 0.11, T.fx, 1.25, z, band); }
-    const wood = solid(0x7a6a52, 0.9), tz = RI - 3.2, ty = 3.1;
+    const wood = solid(0x7a6a52, 0.9), tz = RI - 9, ty = 3.1;   /* 9 m in, so the cameras that follow the relay on the infield (6 m in) stand in front of it, not behind it */
     for (const [dx, dz] of [[-0.55, -0.55], [0.55, -0.55], [-0.55, 0.55], [0.55, 0.55]]) box(0.09, ty, 0.09, T.fx + dx, ty / 2, tz + dz, wood);
     box(1.5, 0.08, 1.5, T.fx, ty + 0.04, tz, wood); box(0.5, 0.42, 0.7, T.fx, ty + 0.34, tz + 0.05, solid(0x2c2e30, 0.7)); box(0.2, 0.2, 0.3, T.fx, ty + 0.36, tz + 0.5, solid(0x111111, 0.4)); }
   /* the finish tape: a thin white worsted tape across every lane between the posts, breast high; the game lifts it when the winner reaches it (src/main.js boardAt) */
   { const tape = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.07, RO - RI + 0.74), new THREE.MeshStandardMaterial({ color: 0xf6f3ea, roughness: 0.9 })); tape.position.set(T.fx, 1.22, (RI + RO) / 2 - 0.05); tape.userData.still = 'a taut finish tape'; g.add(tape); o._tape = tape; }
   /* field events on the infield (general pictures): a long-jump runway and sand pit, and a shot-put and a discus circle */
-  { const sand = new THREE.MeshStandardMaterial({ color: 0xd8c898, roughness: 1 }), wood = solid(0xf1eee6, 0.8), run = solid(0x9a4a38, 1), conc = solid(0xa3a39c, 1), pz = -4.2;
-    box(28, 0.012, 1.22, -9, 0.022, pz, run);   /* the runway */
+  { const sand = buildingMat('stucco', { tint: 0xd8c898, rough: 1 }), wood = solid(0xf1eee6, 0.8), run = buildingMat('grain', { tint: 0x9a4a38, rough: 1 }), conc = buildingMat('render', { tint: 0xa3a39c, rough: 1 }), pz = -4.2;   /* raked sand, a cinder runway and a concrete circle, each with its grain (engine/building-tex.js) */
+    { const r = box(28, 0.012, 1.22, -9, 0.022, pz, run); r.geometry = worldUV(r.geometry, 1.5); }   /* the runway */
     box(0.2, 0.014, 1.22, 5.9, 0.024, pz, wood);   /* the take-off board */
-    box(9, 0.02, 2.75, 10.5, 0.02, pz, sand);   /* the pit */
+    { const p = box(9, 0.02, 2.75, 10.5, 0.02, pz, sand); p.geometry = worldUV(p.geometry, 1.2); }   /* the pit */
     for (const [w, d, x, z] of [[9.2, 0.1, 10.5, pz - 1.42], [9.2, 0.1, 10.5, pz + 1.42], [0.1, 2.95, 6, pz], [0.1, 2.95, 15, pz]]) box(w, 0.05, d, x, 0.025, z, wood);   /* the pit's edge boards */
-    for (const [r, x, z] of [[1.0675, -19, 4.4], [1.25, -12.5, 4.4]]) { const d = new THREE.Mesh(new THREE.CircleGeometry(r, 28), conc); d.rotation.x = -Math.PI / 2; d.position.set(x, 0.022, z); d.receiveShadow = true; g.add(d);
+    for (const [r, x, z] of [[1.0675, -19, 4.4], [1.25, -12.5, 4.4]]) { const d = new THREE.Mesh(worldUV(new THREE.CircleGeometry(r, 28), 1.2), conc); d.rotation.x = -Math.PI / 2; d.position.set(x, 0.022, z); d.receiveShadow = true; g.add(d);
       const rg = new THREE.Mesh(new THREE.RingGeometry(r, r + 0.06, 28), wood); rg.rotation.x = -Math.PI / 2; rg.position.set(x, 0.026, z); g.add(rg); } }
   /* worn lanes: the inner two lanes are a little darker and scuffed, and the line itself is trodden (soft, low contrast) */
   { const wear = canvasTex(256, 64, (c, w, h) => { c.clearRect(0, 0, w, h); for (let i = 0; i < 120; i++) { c.fillStyle = `rgba(48,20,12,${0.05 + Math.random() * 0.09})`; c.fillRect(Math.random() * w, Math.random() * h, 8 + Math.random() * 60, 1 + Math.random() * 2); } c.fillStyle = 'rgba(40,16,10,0.10)'; c.fillRect(0, 0, w, h); });
@@ -97,9 +98,24 @@ function edgeDetails(g, box, o, { HX, RI, RO }) {
     for (let i = 0; i < 6; i++) { const hx = -15 + i * 1.7, hz = 0.5;   /* deep in the infield, out of the way of the travelling cameras */ const h = new THREE.Group(); h.position.set(hx, 0, hz); h.rotation.y = 0.04 * (i % 3 - 1); g.add(h);
       for (const dz of [-0.55, 0.55]) { const u = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.95, 0.04), wood); u.position.set(0, 0.475, dz); h.add(u); const f = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.035, 0.04), wood); f.position.set(0, 0.018, dz); h.add(f); }
       const top = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.12, 1.3), pl); top.position.set(0, 0.9, 0); h.add(top); } }
-  /* the tunnel the teams come out of, at the west end: a dark opening in a white frame with a low roof slab (a general picture) */
-  if (o.tunnel) { const tx = -(HX + RO + 1.3) + 0.4, fr = solid(0xf4f1e8, 0.8);
-    box(0.34, 2.7, 3.6, tx, 1.35, 0, solid(0x0c0d0f, 1)); box(0.4, 0.22, 4.0, tx, 2.8, 0, fr); box(0.4, 2.7, 0.2, tx, 1.35, -1.9, fr); box(0.4, 2.7, 0.2, tx, 1.35, 1.9, fr); }
+  /* the tunnel the teams come out of, at the west end (a general picture). It is a short covered mouth built out from the stand, open toward the track: its inner walls,
+     floor and ceiling darken from the light at the mouth to near black at the back, so it reads as a passage going in under the stand, not a flat black board
+     (owner, 15 December 2026: the opening "reads as a flat black box"). The side walls are under the audit's plain-surface size; every face takes a texture. */
+  if (o.tunnel) { const sf = -(HX + RO + 1.3), D = 1.05, W = 3.4, H = 2.6, mx = sf + D, fr = buildingMat('render', { tint: 0xf4f1e8 });
+    const shade = (horiz) => { const cv = document.createElement('canvas'); cv.width = 128; cv.height = 32; const x = cv.getContext('2d'), gr = x.createLinearGradient(0, 0, 128, 0);
+      gr.addColorStop(0, '#0a0a0b'); gr.addColorStop(0.55, '#2a2826'); gr.addColorStop(1, horiz ? '#77726a' : '#8a857c'); x.fillStyle = gr; x.fillRect(0, 0, 128, 32);
+      for (let i = 0; i < 260; i++) { x.fillStyle = `rgba(0,0,0,${0.05 + Math.random() * 0.08})`; x.fillRect(Math.random() * 128, Math.random() * 32, 2, 1); }
+      const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide }); };   /* its own light from the mouth to the dark: no sun falls this far in */ 
+    const plane = (w, h, m, x, y, z, rx, ry) => { const o2 = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); o2.position.set(x, y, z); o2.rotation.set(rx, ry, 0, 'YXZ'); o2.receiveShadow = true; g.add(o2); return o2; };
+    const wallM = shade(false), flatM = shade(true);
+    plane(D, H, wallM, sf + D / 2, H / 2, -W / 2 + 0.012, 0, 0);               /* the inner side walls: u runs from the back (dark) to the mouth (lit) */
+    plane(D, H, wallM, sf + D / 2, H / 2, W / 2 - 0.012, 0, Math.PI).scale.x = -1;   /* each just inside the outer wall's face, never at its depth (z-fighting) */
+    plane(D, W, flatM, sf + D / 2, H - 0.012, 0, Math.PI / 2, 0);             /* the ceiling, seen from below */
+    plane(D, W, flatM, sf + D / 2, 0.012, 0, -Math.PI / 2, 0);          /* the floor */
+    plane(W, H, new THREE.MeshBasicMaterial({ color: 0x050506 }), sf + 0.03, H / 2, 0, 0, Math.PI / 2);   /* the far dark where the passage goes on under the stand */
+    box(D + 0.05, H, 0.22, sf + D / 2, H / 2, -W / 2 - 0.11, fr); box(D + 0.05, H, 0.22, sf + D / 2, H / 2, W / 2 + 0.11, fr);   /* the outer walls of the mouth */
+    box(D + 0.25, 0.26, W + 0.7, sf + D / 2 + 0.1, H + 0.13, 0, fr);    /* the roof slab, a little proud of the walls */
+    box(0.12, 0.2, W + 0.44, mx + 0.06, H - 0.1, 0, fr); }
   /* officials and press at the rail near the finish: positions [x, y, z, yaw, kind] for the game to fill with real bodies (main.js addFans) */
   o._staff = o.staffList || [[-2, 0, RO + 0.3, Math.PI, 'photo'], [3.5, 0, RO + 0.3, Math.PI, 'photo'], [9, 0, RO + 0.3, Math.PI, 'photo'], [14, 0, RO + 0.3, Math.PI, 'photo'], [6.4, 0, RO + 0.3, Math.PI, 'official'], [-5.2, 0, RO + 0.3, Math.PI, 'official'], [11.6, 0, RO + 0.3, Math.PI, 'official']];   /* a body's front is +z: yaw PI faces the track from the rail, 0 faces it from the infield */
   /* the scoreboard behind an end stand: the place and year, and a clock stopped at the start. Helsinki's is 12 m wide and 5.5 m high in the north bend (1952 Report, p.67 to 68); Wembley's stands at the east end behind the last tier on a scaffold frame (1948 Report, p.51; its size is not given, so it keeps a stand-in 11.5 x 3.6 m); Kingston's is a stand-in. */
@@ -167,6 +183,7 @@ export function bowl(root, o) {
     const cos = Math.cos(sd.ry), sin = Math.sin(sd.ry);
     for (let n = 0; n < steps; n++) { const cnt = Math.floor(sd.len / 0.62) - 2;
       for (let j = 0; j < cnt; j++) { if (r() > (o.crowd?.fill ?? 0.9) - n * 0.004) continue; const lx = (n + 0.5) * ROW, lz = (j - cnt / 2) * 0.62 + 0.3, lw = (n + 1) * RISE;
+        if (o.tunnel && sd.id === 'W' && Math.abs(lz) < 2.4 && lw < 3.4) continue;   /* no one sits where the tunnel goes in under the stand (their knees came through its walls) */
         seats.push([sd.x + lx * cos + lz * sin, lw, sd.z - lx * sin + lz * cos, sd.ry, n]); } }
   }
   /* the crowd: small people (engine/crowd.js: torso, head, hair or cap, some with raised arms that sway), four instanced draws for thousands */
@@ -257,7 +274,7 @@ function schoolFans() {   /* where the real people stand: two loose rows outside
   return f;
 }
 function schoolDay(g, k) {
-  const wood = solid(0x7a5a38, 0.9), pale = solid(0xe8e2cf, 0.95), sand = solid(0xd9c28a, 1), grp = (x, z, ry = 0) => { const o = new THREE.Group(); o.position.set(x, 0, z); o.rotation.y = ry; g.add(o); return o; };
+  const wood = solid(0x7a5a38, 0.9), pale = solid(0xe8e2cf, 0.95), sand = buildingMat('stucco', { tint: 0xd9c28a, rough: 1 }), grp = (x, z, ry = 0) => { const o = new THREE.Group(); o.position.set(x, 0, z); o.rotation.y = ry; g.add(o); return o; };
   /* a rope on posts round the outside of the track (the lane for the crowd), a post every 4 m on the straights and every 5 degrees round the bends */
   { const post = solid(0xf0ead6, 0.9), rope = solid(0x9a7a4a, 1); let last = null;
     const pts = []; for (let x = -20; x <= 20; x += 4) pts.push([x, 13.45]); for (let a = 8; a <= 172; a += 14) pts.push([20 + Math.sin(a * Math.PI / 180) * 13.45, Math.cos(a * Math.PI / 180) * 13.45]); for (let x = 20; x >= -20; x -= 4) pts.push([x, -13.45]); for (let a = 8; a <= 172; a += 14) pts.push([-20 - Math.sin(a * Math.PI / 180) * 13.45, -Math.cos(a * Math.PI / 180) * 13.45]);
@@ -266,14 +283,12 @@ function schoolDay(g, k) {
   /* the judges' table in the infield, with the stopwatch (the look "stopwatch") */
   { const t = grp(-3, -6.8); k.box(1.6, 0.05, 0.7, 0, 0.8, 0, wood, t); for (const [dx, dz] of [[-0.7, -0.28], [0.7, -0.28], [-0.7, 0.28], [0.7, 0.28]]) k.box(0.06, 0.78, 0.06, dx, 0.39, dz, wood, t);
     const cloth = k.box(1.5, 0.012, 0.6, 0, 0.831, 0, pale, t); cloth.userData.rests = true;
-    const watch = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.022, 20), solid(0xc9ccd0, 0.3, { metalness: 0.8 })); watch.position.set(-0.2, 0.848, 0.03); watch.userData.rests = true; t.add(watch);
-    const face = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.002, 20), solid(0xf6f2e4, 0.6)); face.position.set(-0.2, 0.86, 0.03); face.userData.rests = true; t.add(face);
-    const crown = k.box(0.014, 0.02, 0.014, -0.2, 0.866, -0.04, solid(0x9a9ca0, 0.4, { metalness: 0.8 }), t); crown.userData.rests = true;
+    const watch = makeStopwatch(); watch.position.set(-0.2, 0.837, 0.03); watch.rotation.y = 0.35; watch.userData.rests = true; t.add(watch);   /* Mr Bennett's stopwatch (engine/stopwatch.js): it starts when you look at it */
     const jug = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.06, 0.22, 12), solid(0x6a8fa8, 0.5)); jug.position.set(0.45, 0.947, 0); jug.userData.rests = true; t.add(jug);
     const book = k.box(0.28, 0.025, 0.2, 0.1, 0.848, 0.12, solid(0x2c3f5f, 0.8), t); book.userData.rests = true;
     k.wall(-3.9, -7.2, -2.1, -6.4); }
   /* a long-jump runway and sand pit, and a high-jump mat with two posts and a bar */
-  { k.box(9, 0.012, 1.1, 5.5, 0.018, 0.5, solid(0xb98a5e, 1)); const pit = k.box(3.2, 0.03, 1.8, 11.8, 0.02, 0.5, sand); pit.castShadow = false; for (const z of [-0.45, 1.45]) k.box(3.4, 0.08, 0.1, 11.8, 0.04, z, wood);
+  { k.box(9, 0.012, 1.1, 5.5, 0.018, 0.5, solid(0xb98a5e, 1)); const pit = k.box(3.2, 0.03, 1.8, 11.8, 0.02, 0.5, sand); pit.geometry = worldUV(pit.geometry, 1.2); pit.castShadow = false; for (const z of [-0.45, 1.45]) k.box(3.4, 0.08, 0.1, 11.8, 0.04, z, wood);
     const mat = k.box(3, 0.45, 2.2, -11, 0.225, -2.6, solid(0x3d5f8a, 0.85)); mat.castShadow = true;
     for (const z of [-3.9, -1.3]) { const po = grp(-11, z); k.cyl(0.025, 0.025, 1.6, 0, 0.8, 0, solid(0xd8d8d0, 0.5, { metalness: 0.4 }), po, 8); }
     const bar = k.box(0.03, 0.03, 2.6, -11, 1.2, -2.6, solid(0xf2ede0, 0.8)); bar.castShadow = false; k.wall(-12.6, -4.0, -9.4, -1.2); }

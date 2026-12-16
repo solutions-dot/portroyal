@@ -91,9 +91,9 @@ export const TALK = {
   reporter: () => [
     { who: 'The man from the Gleaner', text: 'Good morning. I write for the Gleaner.' },
     { who: 'The man from the Gleaner', text: 'People say many things this morning.' },
-    { who: 'The man from the Gleaner', text: 'Help me sort what you saw from what you heard.' },
-  ],
-  reporterDone: () => [{ who: 'The man from the Gleaner', text: 'Thank you. I will only print what you saw.', unlock: 'paper' }],
+    { who: 'The man from the Gleaner', text: 'Some saw it. Some only heard it.' },
+    { who: 'The man from the Gleaner', text: 'I will only print what people saw.', unlock: 'paper' },
+  ],   /* the saw-it or heard-it sort is an Activity now, not a stop in the story (owner, 15 December 2026) */
   ivy: () => [
     { who: 'Miss Ivy', text: 'Have you seen my father? Zeke?' },
     { who: '', text: 'Zeke did not come out.' },
@@ -109,8 +109,9 @@ export const TALK = {
   ],
   kemar: () => [
     { who: 'Kemar', text: 'Miss, why did the water come?' },
-    { who: 'Miss Grant', text: 'Good question. Let us sort what we know.' },
-  ],
+    { who: 'Miss Grant', text: 'Good question. Nobody knows for sure.' },
+    { who: 'Miss Grant', text: 'People had guesses. Nobody proved them.', unlock: 'why' },
+  ],   /* the know-it, guess or nobody-knows sort is an Activity now (owner, 15 December 2026) */
   grant2: () => [
     { who: 'Miss Grant', text: 'Now, what happened after that night?' },
     { who: 'Miss Grant', text: 'Put the events in order.' },
@@ -224,11 +225,11 @@ export const LINE_MOOD = {
   /* chapter 5: the morning after (gentle: relief, worry and loss, never happy) */
   "I am here. I made it.": "sad", "Many men are still in the pipe.": "sad", "People have come to help. Look.": "point", "Sit a while. You are safe now.": "calm",
   "Good morning. I write for the Gleaner.": "greet", "What did you see in there?": "question", "People say many things this morning.": "calm", "Help me sort what you saw from what you heard.": "explain",
-  "Thank you. I will only print what you saw.": "thanks", "Only what you saw. That is what I will print.": "explain",
+  "Some saw it. Some only heard it.": "explain", "I will only print what people saw.": "explain", "Only what you saw. That is what I will print.": "explain",
   "Have you seen my father? Zeke?": "afraid", "He helped me find the wall.": "sad", "Thank you for telling me.": "thanks", "He was calm. He helped the young ones.": "sad", "Thank you. I will remember that.": "thanks", "Thank you.": "thanks",
   /* chapter 6: the ruins today */
   "Here we are, class. Bog Walk.": "speech", "This is where the Tube came down to the power station.": "explain", "Those broken walls were the turbine house.": "point", "Go and read the information board.": "point",
-  "Miss, why did the water come?": "question", "Good question. Let us sort what we know.": "explain", "Now, what happened after that night?": "question", "Put the events in order.": "explain",
+  "Miss, why did the water come?": "question", "Good question. Nobody knows for sure.": "explain", "People had guesses. Nobody proved them.": "explain", "Now, what happened after that night?": "question", "Put the events in order.": "explain",
   "Who was to blame?": "question", "That is true. The record does not tell us.": "yes", "Yes. Good history keeps asking.": "yes", "Either way, we remember the men.": "sad",
   "Take your time. Read everything.": "calm", "I want to know more about this place.": "calm",
   /* lines written in main.js */

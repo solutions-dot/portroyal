@@ -214,6 +214,8 @@ const PLACES = stepPlaces({ steps: STEPS, chapters: CHAPTERS, chapterOf: (s) => 
 const { nextPlace, prepare, releaseFar } = PLACES;
 async function buildWorld(id, animationsReady) {
   const Q = buildPlace(id, { phone, reduced });
+  if (Q.waits) await Promise.all(Q.waits);
+  if (__DEV__ && Q.later) await Promise.all(Q.later);   /* models that load in the background in play (the Navy ship): the checks see them whole */   /* a model a place puts in (the Navy ship) is in before the place is checked, merged or shown, so it never pops in */
   Q.group.name = id;
   Q.group.visible = false;
   scene.add(Q.group);
@@ -642,7 +644,7 @@ async function lookAt(id) {
   /* a framing from the look itself, or from the place when it depends on how the place was built (a ship out in the harbour) */
   /* the story line, then what it means, one at a time in the lower bar over the close shot, each read aloud and held until it is finished;
      no pop-up card covers the thing (owner, 27 November 2026) */
-  await LS.play({ view: lk.view || Q.lookViews?.[id], first: Q.lookFirst?.[id], scope: lk.scope, act: lk.act, line: 1.6, sound: lk.sound, lines: SV.lookLines(lk), reveal: (k) => Q.reveal[id]?.(k) });
+  await LS.play({ view: lk.view || Q.lookViews?.[id], first: Q.lookFirst?.[id], scope: lk.scope, act: lk.act, line: 1.6, sound: lk.sound, lines: SV.lookLines(lk), cuts: lk.cuts || Q.lookCuts?.[id], reveal: (k) => Q.reveal[id]?.(k) });
   if (S.stage !== st) return;
   if (openPanel()) {
     LS.cancel();

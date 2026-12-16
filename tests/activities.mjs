@@ -26,7 +26,7 @@ test('activities: the end screen lists Activities after Chapters, before Start T
   assert.deepEqual(END_BUTTONS, ['Read your journey', 'Chapters', 'Activities', 'Start The Story Over', 'Exit']);
 });
 /* The owner kept these four games' own quizzes inside the story (5 December 2026: "those quizzes inside the story (except Beneba) should stay"): Mr Brown's and Bog Walk's sorts, Eventide's sort and timeline, Melissa's kit and storms. Every other game's multiple-choice quizzes are Activities. */
-const KEPT_IN_STORY = new Set(['mr-brown', 'bog-walk', 'eventide', 'melissa']);
+const KEPT_IN_STORY = new Set(['mr-brown', 'eventide', 'melissa']);   /* Bog Walk's two sorts moved to Activities (owner, 15 December 2026: "Move to Activities") */
 test('activities: no other game asks a quiz inside the story; it lists its quizzes with registerActivities instead', () => {
   const bad = [];
   for (const g of readdirSync('games').filter((d) => !d.startsWith('.') && !KEPT_IN_STORY.has(d) && existsSync(`games/${d}/src`))) {

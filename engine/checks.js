@@ -11,6 +11,8 @@
 import { segmentHitsWall, walkRoute } from './placement.js';
 import { tapTargetIssues, contrastIssues, focusOrderIssues } from './ui-audit.js';
 import { skinProbe } from './skinprobe.js';
+import { measureFrameAsync, gpuMemory, frameTimes } from './frame-stats.js';
+import { VIEW } from './perf.js';
 import { flickerProbe, flickerLines } from './flicker.js';
 import { hatIssue } from './audit.js';
 
@@ -273,10 +275,17 @@ export function bannedKind(clip, t = 0) {
 }
 /* samples: [{ id, clip, t (0 to 1 through the clip), dist, inView, stage, hips (hip height / standing hip height) }]
    allow: { stage: ['Block', ...] } clips a game's intense scene may show (Tivoli only, behind its card) */
+/* the clips a table allows at a step: its key is the step, or the start of a longer step name up to a ':' (a game's step names can grow, as Port
+   Royal's did when they gained the journal count and the goal; '1:out:fb1' still covers '1:out:fb1:14:Watch the sword drill on the beach.') */
+function allowFor(allow, stage) {
+  const st = String(stage ?? ''); if (allow[st]) return allow[st];
+  for (const k of Object.keys(allow)) if (st.startsWith(k + ':')) return allow[k];
+  return [];
+}
 export function clipIssues(samples, { near = 12, allow = {} } = {}) {
   const out = [], seen = new Set();
   for (const s of samples) {
-    if (s.inView === false) continue; const k = bannedKind(s.clip, s.t || 0), ok = (allow[s.stage] || []).includes(s.clip);
+    if (s.inView === false) continue; const k = bannedKind(s.clip, s.t || 0), ok = allowFor(allow, s.stage).includes(s.clip);
     let why = null;
     if (k && !ok && (k !== 'fight' || (s.dist ?? 0) < near)) why = k === 'fight' ? `a fight clip (${s.clip}) ${fix(s.dist ?? 0)} m away, in the foreground` : `${k} (${s.clip})`;
     else if (!k && s.hips !== undefined && s.hips < 0.55 && !LOW_OK.test(s.clip || '')) why = `looks fallen (hips at ${Math.round(s.hips * 100)} % of standing, clip ${s.clip || 'none'})`;
@@ -380,19 +389,26 @@ export const CHECKS = [
     for (const id of await g.places()) { await g.goPlace(id); await sleep(T.settle ?? 200); if (g.frame) await g.frame(1 / 30); for (const l of flickerLines(await g.flicker())) out.push(id + ': ' + l); }
     return out; } },
   { id: 'budget', needs: ['places', 'goPlace', 'renderer', 'frame'], async run(g, T) {
-    const out = [], B = T.budget || {}; let most = null;
+    const out = [], B = T.budget || {}; let most = null; const rows = [];
     for (const id of await g.places()) {
-      await g.goPlace(id); await sleep(T.settle ?? 200); const R = g.renderer(); R.info.autoReset = true;
-      /* the budgets are a phone's, and a phone draws no sun shadows (engine/sunshadow.js is desktop only): the shadow pass is counted apart and left out (6 December 2026: 170 of Garvey's 321 street calls on a desktop run were the shadow pass) */
-      const sm = R.shadowMap, own = sm.render; let shC = 0, shT = 0; sm.render = function (...a) { const c0 = R.info.render.calls, t0 = R.info.render.triangles; const r = own.apply(this, a); shC = R.info.render.calls - c0; shT = R.info.render.triangles - t0; return r; };
-      const t0 = performance.now(); let calls = 0, tris = 0, full = 0; const n = 12;
-      try { for (let i = 0; i < n; i++) { shC = shT = 0; await g.frame(1 / 30); full = Math.max(full, R.info.render.calls); calls = Math.max(calls, R.info.render.calls - shC); tris = Math.max(tris, R.info.render.triangles - shT); } } finally { sm.render = own; }
+      await g.goPlace(id); await sleep(T.settle ?? 200); const R = g.renderer();
+      /* counted by engine/frame-stats.js: every render() call of the frame, so a post-processing pass at the end no longer hides the scene (the old
+         reading of renderer.info after the frame said 1 call and 1 triangle wherever engine/look.js was on, 15 December 2026). The budgets are a
+         phone's: a phone draws no sun shadows (engine/sunshadow.js) and no ambient-light pass (engine/look.js), so those are counted apart. */
+      let calls = 0, tris = 0, full = 0, extra = 0, post = 0, shadow = 0; const n = 12, ms = [];
+      for (let i = 0; i < n; i++) { const t = performance.now(); const f = await measureFrameAsync(R, () => g.frame(1 / 30)); ms.push(performance.now() - t);
+        calls = Math.max(calls, f.scene.calls); tris = Math.max(tris, f.scene.triangles); extra = Math.max(extra, f.extra.calls); post = Math.max(post, f.post.calls); shadow = Math.max(shadow, f.shadow.calls); full = Math.max(full, f.total.calls); }
+      const ft = frameTimes(ms), mem = gpuMemory(R, (g.scene && g.scene()) || VIEW.scene);
       if (!most || full > most[1]) most = [id, full, calls];
-      (T._calls || (T._calls = [])).push(id + ' ' + calls);   /* each place's draw calls, in the note, so a change can be measured (owner: "performance is important ... mobile and desktop") */
-      out.push(...budgetIssues({ frameMs: (performance.now() - t0) / n, calls, triangles: tris }, B, id + ': '));
+      const row = { place: id, calls, triangles: tris, extra, shadow, post, frameMs: +ft.mean.toFixed(1), p95: +ft.p95.toFixed(1), stalls: ft.stalls, geometryMB: +(mem.geometryBytes / 1e6).toFixed(1), textureMB: +(mem.textureBytes / 1e6).toFixed(1) };
+      rows.push(row); (T._calls || (T._calls = [])).push(id + ' ' + calls);
+      if (typeof window !== 'undefined') (window.__budgetRows || (window.__budgetRows = [])).push(row);   /* for tools/review/perf-table.mjs */
+      out.push(...budgetIssues({ frameMs: ft.mean, calls, triangles: tris }, B, id + ': '));
+      if (calls <= 1 && tris <= 2) out.push(`${id}: the frame counted ${calls} call and ${tris} triangles: the measurement is not seeing the scene`);
     }
-    try { const per = new Map(); for (const e of performance.getEntriesByType('resource')) per.set(e.name, Math.max(per.get(e.name) || 0, e.transferSize || e.encodedBodySize || 0)); const bytes = [...per.values()].reduce((a, b) => a + b, 0);   /* each address once: a file asked for again comes from the cache (its transferSize is 0 and encodedBodySize was counted again, so Garvey's people were counted two and three times, 6 Dec 2026) */ out.push(...budgetIssues({ bytes }, B, 'download: ')); } catch (e) { /* no timing */ }
-    return { lines: out, note: [most && most[1] > most[2] ? `most calls: ${most[0]}, ${most[2]} without the desktop sun shadows, ${most[1]} with them` : '', T._calls ? 'calls: ' + T._calls.splice(0).join(', ') : ''].filter(Boolean).join('; ') || undefined }; } },
+    try { const per = new Map(); for (const e of performance.getEntriesByType('resource')) per.set(e.name, Math.max(per.get(e.name) || 0, e.transferSize || e.encodedBodySize || 0)); const bytes = [...per.values()].reduce((a, b) => a + b, 0);   /* each address once: a file asked for again comes from the cache (its transferSize is 0 and encodedBodySize was counted again, so Garvey's people were counted two and three times, 6 Dec 2026) */ out.push(...budgetIssues({ bytes }, B, 'download: ')); rows.push({ downloadMB: +(bytes / 1e6).toFixed(2), files: per.size }); } catch (e) { /* no timing */ }
+    const ready = typeof window !== 'undefined' && window.__playableAt;   /* set by wireChecks when the game is ready to play, ms from page start */
+    return { lines: out, note: [most && most[1] > most[2] ? `most calls: ${most[0]}, ${most[2]} in the scene, ${most[1]} with shadows, extra passes and post-processing` : '', T._calls ? 'calls: ' + T._calls.splice(0).join(', ') : '', ready ? `playable after ${(ready / 1000).toFixed(1)} s` : ''].filter(Boolean).join('; ') || undefined, rows }; } },
   { id: 'sound', needs: ['audio'], async run(g, T, ctx) {
     const out = [], AU = g.audio(); out.push(...soundRefIssues(T.soundRefs || {}, { ...SOUNDS, ...(T.sounds || {}) }));
     if (!AU || !AU.ctx) return { lines: out, note: 'sound never started' };
@@ -435,7 +451,7 @@ export function wireChecks(adapter, tables = {}, ready = null) {
   if (!adapter.flicker) adapter.flicker = (o) => flickerProbe(undefined, o);   /* every game: surfaces that flicker in the view now (engine/flicker.js) */
   window.__adapter = adapter; window.__tables = tables;
   const q = new URLSearchParams(location.search);
-  if (q.get('test') === 'all') Promise.resolve(ready && ready()).then(() => checkAll(adapter, tables));
+  if (q.get('test') === 'all') Promise.resolve(ready && ready()).then(() => { window.__playableAt = performance.now(); return checkAll(adapter, tables); });   /* time until playable, for the budget note */
   return adapter;
 }
 export async function checkAll(game, tables = {}, opts = {}) {
@@ -454,6 +470,7 @@ export async function checkAll(game, tables = {}, opts = {}) {
       let timer; const limit = new Promise((_, no) => { timer = setTimeout(() => no(new Error('timed out')), opts.timeout || tables.timeout || 900000); });
       const r = await Promise.race([c.run(game, tables, ctx), limit]).finally(() => clearTimeout(timer));
       lines = Array.isArray(r) ? r : (r && r.lines) || []; note = (r && r.note) || '';
+      if (r && r.rows) ctx.perfRows = r.rows;
     } catch (e) { status = 'error'; lines = [...(ctx.partial || []), `${c.id} ${e.message === 'timed out' ? 'timed out' : 'crashed: ' + e.message}${ctx.progress ? ' after ' + ctx.progress : ''}`]; }
     rows.push({ id: c.id, status, lines, note, ms: Date.now() - t0 });
     if (opts.onRow) opts.onRow(rows[rows.length - 1]);
@@ -462,7 +479,8 @@ export async function checkAll(game, tables = {}, opts = {}) {
   const ran = rows.filter((r) => r.status !== 'skip'), n = ran.reduce((a, r) => a + r.lines.length, 0), skipped = rows.length - ran.length;
   const text = [`ALL ${n}` + (skipped ? ` (${skipped} check${skipped === 1 ? '' : 's'} not wired)` : '') + ` in ${((Date.now() - t00) / 1000).toFixed(1)} s`, '',
     'check       issues  time     status', ...rows.map((r) => `${r.id.padEnd(12)}${(r.status === 'skip' ? '-' : String(r.lines.length)).padEnd(8)}${(r.ms === undefined ? '-' : (r.ms / 1000).toFixed(1) + ' s').padEnd(9)}${r.status === 'skip' ? 'skip: ' + r.why : r.status}${r.note ? ' (' + r.note + ')' : ''}`),
-    ...ran.filter((r) => r.lines.length).flatMap((r) => ['', `--- ${r.id} (${r.lines.length})`, ...r.lines])].join('\n');
+    ...ran.filter((r) => r.lines.length).flatMap((r) => ['', `--- ${r.id} (${r.lines.length})`, ...r.lines]),
+    ...(ctx.perfRows ? ['', '--- performance (one line a place; tools/review/perf-table.mjs reads these)', ...ctx.perfRows.map((x) => 'PERF ' + JSON.stringify(x)), ...(window.__playableAt ? ['PERF ' + JSON.stringify({ playableMs: Math.round(window.__playableAt) })] : [])] : [])].join('\n');
   if (typeof document !== 'undefined') {
     let pre = document.getElementById('autolog'); if (!pre) { pre = document.createElement('pre'); pre.id = 'autolog'; document.body.appendChild(pre); }
     pre.hidden = false; pre.textContent = text; document.title = 'ALL ' + n;

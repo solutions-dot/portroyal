@@ -985,5 +985,69 @@
   "text": "A bill was tabled in twenty twenty-four but fell off the agenda in twenty twenty-five. The sources were read in December twenty twenty-six, so check the news.",
   "emotion": "content",
   "speed": 0.95
+ },
+ {
+  "key": "The Paper on the Gate. Dawn on the street. A paper boy runs past with the news.",
+  "stem": "n-3a41bde0",
+  "text": "The Paper on the Gate. Dawn on the street. A paper boy runs past with the news.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "The Night of the Bells. Uncle Roy has kept a front page. He wants you to see it.",
+  "stem": "n-37ac3c9e",
+  "text": "The Night of the Bells. Uncle Roy has kept a front page. He wants you to see it.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Twenty-Three Colours. Three weeks to go, and a flag still to paint.",
+  "stem": "n-56541fb4",
+  "text": "Twenty-Three Colours. Three weeks to go, and a flag still to paint.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "The Boxing Night, and the Lights. The whole yard is round one radio. Tomorrow is the stadium.",
+  "stem": "n-36baaec3",
+  "text": "The Boxing Night, and the Lights. The whole yard is round one radio. Tomorrow is the stadium.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Midnight. The flag changes at midnight.",
+  "stem": "n-0200d926",
+  "text": "Midnight. The flag changes at midnight.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Monday Morning. Jamaica is a few hours old. The schools are open, in the holidays.",
+  "stem": "n-0e8c81ef",
+  "text": "Monday Morning. Jamaica is a few hours old. The schools are open, in the holidays.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Seven Years. Seven years go by. Then the money changes.",
+  "stem": "n-252f37ea",
+  "text": "Seven Years. Seven years go by. Then the money changes.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Still Here. Sixty-five years on. You are Jada, Trevor's grandchild.",
+  "stem": "n-b7bd3c8a",
+  "text": "Still Here. Sixty-five years on. You are Jada, Trevor's grandchild.",
+  "voice": "06d22dff-4250-4f54-be10-a82700f8d924",
+  "emotion": "neutral",
+  "speed": 0.95
  }
 ]

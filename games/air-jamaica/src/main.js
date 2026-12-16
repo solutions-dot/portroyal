@@ -218,7 +218,8 @@ async function buildWorld(id, animationsReady) {
     Q.propList = propSnap(Q.group);   /* small props, before merging (engine/audit-props.js); Q.props is the place's own */
   }
   mergePlace(Q);
-  if (Q.copies) drawCopies(Q.copies, Q.group, { renderer, camera });   /* the jets, steps and ground gear: one draw call per material, low detail far off (engine/copies.js) */
+  if (Q.copies) drawCopies(Q.copies, Q.group, { renderer, camera });
+  for (const [roots, parent] of Q.moreCopies || []) drawCopies(roots, parent, { renderer, camera });   /* the airport outside the cockpit windows (places.js cockpit) */   /* the jets, steps and ground gear: one draw call per material, low detail far off (engine/copies.js) */
   SH.prepare(Q.group);
   Q.people = [];
   Q.extras = [];
@@ -599,7 +600,7 @@ const LOOK_SFX = {
   click: () => { if (sfx('latch', { vol: 0.8 }) && sfx('latch', { vol: 0.7, delay: 0.35 })) return; [0, 0.3].forEach((d) => noiseHit(2600, 2, 0.06, 0.12, 0, d)); },   /* a lever or a switch clicks (kit `latch`, else code-made) */
   cheer: () => { if (sfx('applause', { vol: 0.5 })) return; crowdCheer(0.05); },   /* kit `applause` turned down (a big hall, a stand-in), else code-made */   /* the crew's soft hurrah, and their gloves (engine/audio.js) */
   page: () => { if (sfx('paper', { vol: 0.9 }) && sfx('page', { delay: 1.5, vol: 0.9 })) return; [0, 0.45, 1.5, 1.75].forEach((d) => noiseHit(4200, 0.7, 0.2, 0.06, 0, d)); },   /* paper: the magazine slides out of the pocket, and its cover turns over */
-  lid: () => { if ([0, 0.3, 0.6, 0.9, 1.2].every((d) => sfx('clink', { delay: d, vol: 0.8 }))) return;   /* five lids clink (kit) */
+  lid: () => { if ([0, 0.3, 0.6, 0.9, 1.2].every((d) => sfx('clink', { delay: d, vol: 0.8 }))) { sfx('steam_hiss', { delay: 0.5, vol: 0.18, rate: 1.4, far: 0.3 }); return; }   /* five lids clink (kit), and the hot food hisses softly under them (the kit's steam hiss, quiet and high: a stand-in for a sizzle) */
     [0, 0.25, 0.5, 0.75, 1.0].forEach((d) => noiseHit(3200, 4, 0.08, 0.1, 0, d)); noiseHit(5200, 0.8, 1.6, 0.03, 0.3, 0.4); },   /* five silver lids clink off, and the food sizzles */
 };
 const _lq = new THREE.Quaternion(),

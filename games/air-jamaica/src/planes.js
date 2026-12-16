@@ -5,9 +5,11 @@
    white fin with a yellow and orange sweep and an orange roundel with a white bird (owner's reference photographs: ref-1969-crew-and-dc8,
    ref-gallery2, ref-dc9-6Y-JGB, ref-727-6Y-JMO). Sizes are the published ones for each type. No registration is drawn, so no number is claimed.
    Local axes: the nose points along +x, the left (port) side is -z, the wheels stand on y = 0. The passenger door is forward on the port side. */
+import { skinRoot } from "../../../engine/building-tex.js";
 import * as THREE from "three";
 import { grp, mesh, box, cyl, solid, cv } from "./gfx.js";
 import { finishSurfaces } from "../../../engine/surfaces.js";
+import { gear, pivot, splitWheels, hubMaterial } from "../../../engine/aircraft.js";
 
 export const ORANGE = 0xe86a1c, RED = 0xc8321e, YELLOW = 0xf3b61f, PINK = 0xd8467a, WHITE = 0xf1efe8;
 /* painted metal is smooth: every material here is the plane's own and marked noGrain, and makeJet marks the whole plane noSurface, so the engine's
@@ -56,7 +58,7 @@ export const DC8 = {
   wing: { root: [3.0, -7.5], tip: [-9.0, -11.8], span: 21.2, y: 2.3, tilt: 0.05, thick: 0.34 },
   engines: { kind: "wing", z: [7.4, 13.2], y: 1.1, len: 4.0, r: 0.62 },
   tail: { fin: [[-13.0, 1.85], [-13.0, 8.55], [-23.3, 8.55], [-23.3, 1.85]], finTop: 8.55, stab: { y: 1.8, pts: [[-18.5, 0], [-22.0, 7.4], [-24.0, 7.4], [-24.0, 0]] }, tee: false }, /* the model's fin and tailplane (their extent: the painted picture is laid over the fin by it) */
-  gear: { noseX: 17.0, mainX: -3.0, mainZ: 3.6, bogie: 4, wheel: 0.62, noseWheel: 0.46 },
+  gear: { noseX: 18.2, mainX: -0.37, mainZ: 3.07, bogie: 4, wheel: 0.55, noseWheel: 0.44, bogieX: 0.67, bogieZ: 0.37 }, /* measured on the model's own wheels (15 December 2026): the old numbers put the chocks, the wheel shadows and the take-off's turn about the main wheels 2.6 m off */
   band: { roundel: [-19.9, 6.0], r: 1.3, phi: 40, R: 3.0 }, /* on the model's fin: near the top of its front, the stripes climbing the leading edge to it */
   finBox: [-23.3, 1.85, -13.0, 8.55], /* the model fin's extent in side view (x0, H0, x1, H1 above Y0), for its painted picture */ /* where the stripes climb the fin and end in the roundel, near the top of the fin's front (ref-1969-crew-and-dc8) */
   stripeEnd: 17.6, roofEnd: 18.3, /* both begin just behind the forward door, the cockpit area all white (photograph of 6Y-JGB, 25 November 2026; they ran on round the windscreen). Earlier: where the orange stripe and the yellow roof band stop; the nose beyond is white (photograph 6Y-JIJ, Airliners Gallery image 102905) */
@@ -445,10 +447,17 @@ function finPaint(S) {
 function decal(w, h, tex) {
   return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
 }
+/* a wheel: tyre, rim and hub in one group on its axle (across the plane, along z), so it can roll. The rim's faces carry a painted
+   ring of holes and bolts, so a turn of the wheel can be seen; it is one shared picture, not more pieces to draw (review, 15 December 2026: the owner
+   asked whether the wheels turn). makeJet registers them with engine/aircraft.js, which rolls them and steers the nose gear. */
+let _hubMat = null;
+const hubMat = () => _hubMat || (_hubMat = hubMaterial(M.metal));   /* the shared hub face (engine/aircraft.js) */
 function wheel(r, w, parent, x, y, z) {
-  const t = cyl(r, r, w, M.tyre, x, y, z, parent, 18); t.rotation.x = Math.PI / 2;
-  const rim = cyl(r * 0.62, r * 0.62, w + 0.015, M.metal, x, y, z, parent, 14); rim.rotation.x = Math.PI / 2;
-  const hub = cyl(r * 0.22, r * 0.22, w + 0.04, M.steel, x, y, z, parent, 8); hub.rotation.x = Math.PI / 2;
+  const g = grp(parent, x, y, z);
+  const t = cyl(r, r, w, M.tyre, 0, 0, 0, g, 18); t.rotation.x = Math.PI / 2;
+  const rim = cyl(r * 0.62, r * 0.62, w + 0.015, hubMat(), 0, 0, 0, g, 14); rim.rotation.x = Math.PI / 2;
+  const hub = cyl(r * 0.22, r * 0.22, w + 0.04, M.steel, 0, 0, 0, g, 8); hub.rotation.x = Math.PI / 2;
+  (parent.userData.wheels ||= []).push({ g, r });   /* registered with engine/aircraft.js gear() by makeJet */
   return t;
 }
 /* a turbofan pod: nacelle, a bright intake lip, the dark intake with the fan face and its spinner, a tail pipe and a cone */
@@ -608,6 +617,26 @@ function jetFromModel(S, opts, MODEL) {
     if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals();
   });
   g.add(P);
+  /* the model's tyres are one joined mesh: cut it into its wheels so each rolls, and gather the nose wheels into a steering pivot at the nose
+     strut (engine/aircraft.js; owner, 15 December 2026: "does the front wheel on the plane turn?") */
+  {
+    g.updateMatrixWorld(true);
+    const tyres = []; P.traverse((o) => { if (o.isMesh && o.material === M.tyre) tyres.push(o); });
+    const wheels = tyres.flatMap((o) => splitWheels(o));
+    g.updateMatrixWorld(true);
+    /* the model's tyres are plain black rings: a hub face on each side (the shared hub picture, engine/aircraft.js) so a rolling wheel is seen
+       to roll, as on the planes built in code (owner, 15 December 2026) */
+    { const HUB = hubMat();
+      for (const o of wheels) { const b = new THREE.Box3().setFromObject(o), c = g.worldToLocal(b.getCenter(new THREE.Vector3())), r = o.userData.radius || S.gear.wheel, hw = (b.max.z - b.min.z) / 2;
+        for (const sd of [-1, 1]) { const h = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.58, r * 0.58, 0.012, 20), HUB); h.rotation.x = Math.PI / 2; h.position.set(c.x, c.y, c.z + sd * (hw + 0.004)); g.add(h); o.attach(h); } } }
+    g.updateMatrixWorld(true);
+    const mid = (S.gear.noseX + S.gear.mainX) / 2, at = (o) => g.worldToLocal(o.getWorldPosition(new THREE.Vector3()));
+    const nose = wheels.filter((o) => at(o).x > mid);
+    const nx = nose.length ? nose.reduce((a, o) => a + at(o).x, 0) / nose.length : S.gear.noseX;
+    const ng = nose.length ? pivot(g, nose, nx, 0) : null;
+    for (const o of wheels) if (!nose.includes(o)) g.attach(o);   /* every wheel turns about an axle across the plane's own frame */
+    gear(g, { nose: ng, wheels: wheels.map((o) => ({ objs: [o], r: o.userData.radius || S.gear.wheel })) });
+  }
   /* where the skin is on each side at a height: a ray in from outside onto the model's body */
   const ray = new THREE.Raycaster(), hitMat = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
   const probe = body.map((o) => { const m = new THREE.Mesh(o.geometry, hitMat); m.matrix.copy(o.matrixWorld); m.matrixWorld.copy(o.matrixWorld); m.matrixAutoUpdate = false; return m; });
@@ -626,6 +655,7 @@ function jetFromModel(S, opts, MODEL) {
     }
     g.userData.hole = { x0: md.x - md.w / 2, x1: md.x + md.w / 2, side: md.side };
   }
+  skinRoot(g);   /* the painted skin: panel seams and rivets on every plain light part (engine/building-tex.js) */
   finishSurfaces(g);   /* wings, tail and engine pods get the engine's faint painted finish (engine/surfaces.js, the vehicle tier only) */
   g.userData.noSurface = true;
   g.traverse((o) => { o.userData.noBatch = true; });
@@ -889,6 +919,9 @@ export function makeJet(S, opts = {}) {
     for (const [dx, dz] of ws) wheel(G.wheel, 0.3, mg, dx, G.wheel, dz);
     box(2.0, 0.04, 0.9, M.grey, -0.2, wg.y - 0.18, s * -0.1, mg);
   }
+  { const ws = []; g.traverse((o) => { if (o.userData.wheels) ws.push(...o.userData.wheels); });
+    gear(g, { nose: ng, wheels: ws.map((w) => ({ objs: [w.g], r: w.r })) }); }   /* the wheels roll and the nose gear steers (engine/aircraft.js) */
+  skinRoot(g);   /* the painted skin: panel seams and rivets on every plain light part (engine/building-tex.js) */
   finishSurfaces(g);   /* wings, tail and engine pods get the engine's faint painted finish (engine/surfaces.js, the vehicle tier only) */
   g.userData.noSurface = true;
   g.traverse((o) => { o.userData.noBatch = true; });

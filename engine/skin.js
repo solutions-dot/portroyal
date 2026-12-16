@@ -16,15 +16,22 @@ export const skinDark = (hemi, sun) => Math.max(0, Math.min(1, (3.0 - (hemi + su
    away from every lamp about 60 of the 55 brightness the face check needs. */
 export const skinFill = (hemi, sun) => 0.1 + 0.25 * skinDark(hemi, sun);
 const MATS = new Set();
+/* the mesh that wears each skin material. Kept here, not in material.userData: material.clone() copies userData through JSON, and a whole body there
+   made Port Royal's load stop when it cloned a skin material (15 December 2026) */
+const OWNER = new WeakMap();
 let timer = 0;
-function sceneOf(m) { let o = m && m.userData && m.userData.skinOwner; while (o && o.parent) o = o.parent; return o && o.isScene ? o : null; }
+function sceneOf(m) { let o = m && OWNER.get(m); while (o && o.parent) o = o.parent; return o && o.isScene ? o : null; }
 function tick() {
   let scene = null; for (const m of MATS) { scene = sceneOf(m); if (scene) break; } if (!scene) return;
   let hemi = 0, sun = 0; scene.traverse((o) => { if (!o.visible) return; if (o.isHemisphereLight) hemi = Math.max(hemi, o.intensity); else if (o.isDirectionalLight) sun = Math.max(sun, o.intensity); });
   applySkinLight(hemi, sun);
 }
 /* set the glow and the cap for the light there is now (a game may call it as soon as its time of day changes; the engine also does it twice a second) */
-export function applySkinLight(hemi, sun) { const k = skinFill(hemi, sun), d = skinDark(hemi, sun); for (const m of MATS) m.emissiveIntensity = k; CAP_U.value.set(SKIN_KNEE - 0.12 * d, SKIN_CAP - 0.17 * d); }
+/* a place drawn darker on purpose (a lower tone-mapping exposure, as Port Royal's camp after the quake) tells the engine how much darker, so faces keep
+   the same glow there: skinExposure(1.3 / 0.98) while it lasts, skinExposure(1) after (15 December 2026) */
+let EXPO = 1;
+export function skinExposure(k = 1) { EXPO = Math.max(0.5, Math.min(2, k)); }
+export function applySkinLight(hemi, sun) { const k = Math.min(0.5, skinFill(hemi, sun) * EXPO), d = skinDark(hemi, sun); for (const m of MATS) m.emissiveIntensity = k; CAP_U.value.set(SKIN_KNEE - 0.12 * d, SKIN_CAP - 0.17 * d); }
 /* Skin never washes out to white (owner, 6 December 2026, Kendal at night: "everyone looks white", "everyone looks light skinned, the lighting / skin colouring is off").
    Skin is lightened 1.55 times so it reads in the dark, but under a strong near light (the coach's ceiling lamps, the lamps and torches at the crash site) the
    red channel went past full, then the green, and a brown face came out pale cream. capSkin lets the lit skin grow only so bright, and scales all three colours
@@ -47,13 +54,20 @@ export function capSkin(material) {
 }
 /* material: a body's Skin material (already its own clone); owner: the mesh that wears it (so the glow can find the scene) */
 /* an unloaded place's skin materials stop being lit twice a second (engine/preload.js unload) */
-export function forgetSkin(objs) { for (const m of [...MATS]) if (m.userData.skinOwner && objs.has(m.userData.skinOwner)) MATS.delete(m); }
+export function forgetSkin(objs) { for (const m of [...MATS]) if (OWNER.has(m) && objs.has(OWNER.get(m))) MATS.delete(m); }
 export function lightSkin(material, { skin = 1, light = SKIN_LIGHT, pale = false, owner = null } = {}) {
   if (!material) return material;
   if (pale) { material.color.setScalar(skin); return material; }
   material.color.setScalar(skin * light); capSkin(material);
-  if ('emissive' in material) { material.emissive = new THREE.Color(SKIN_TONE).multiplyScalar(Math.min(1.1, skin)); material.emissiveIntensity = 0.3; material.userData.skinOwner = owner; MATS.add(material); }
+  if ('emissive' in material) { material.emissive = new THREE.Color(SKIN_TONE).multiplyScalar(Math.min(1.1, skin)); material.emissiveIntensity = 0.3; if (owner) OWNER.set(material, owner); MATS.add(material); }
   if (!timer && typeof setInterval !== 'undefined') { timer = setInterval(tick, 500); setTimeout(tick, 50); }
   return material;
 }
 export const skinMaterials = () => MATS;   /* for the checks */
+/* a copy of a body in other colours (a crowd or camp copy): every mesh gets its own material, the clothes take the tint, and the skin keeps its own colour
+   and goes through lightSkin (a tinted skin turned faces grey-brown and lost the glow; Port Royal's full check, 15 December 2026) */
+export function tintClothes(root, rgb, opts = {}) {
+  root.traverse((o) => { if (!o.isMesh) return; o.material = o.material.clone();
+    if (o.material.name === 'Skin') lightSkin(o.material, { ...opts, owner: o }); else o.material.color.setRGB(...rgb); });
+  return root;
+}

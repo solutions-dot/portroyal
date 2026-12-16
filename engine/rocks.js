@@ -5,6 +5,7 @@
    place is built. Mark a mesh userData.noRock to leave it alone (a cut gem, a die). About 320 triangles a rock, shared between rocks of one size. */
 import * as THREE from 'three';
 import { vnoise } from './ridges.js';
+import { procMaps, procMean } from './building-tex.js';
 
 const Q = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams();
 const geos = new Map(), mats = new Map();
@@ -25,7 +26,9 @@ function rockGeo(rad, variant) {
 export const rockShape = (variant = 3) => rockGeo(1, variant);
 function rockMat(m) {
   const key = m.color.getHexString() + ':' + (m.roughness ?? 1); if (mats.has(key)) return mats.get(key);
-  const out = new THREE.MeshStandardMaterial({ color: m.color.clone(), roughness: Math.max(0.9, m.roughness ?? 1), metalness: 0, vertexColors: true, flatShading: false }); out.name = 'rock'; out.userData.noGrain = true; mats.set(key, out); return out;
+  const out = new THREE.MeshStandardMaterial({ color: m.color.clone(), roughness: Math.max(0.9, m.roughness ?? 1), metalness: 0, vertexColors: true, flatShading: false }); out.name = 'rock'; out.userData.noGrain = true;
+  const pm = procMaps('rock'); if (pm.map) { const mean = procMean('rock'); out.map = pm.map; out.normalMap = pm.normalMap; out.normalScale = new THREE.Vector2(0.6, 0.6); out.color.setRGB(out.color.r / mean[0], out.color.g / mean[1], out.color.b / mean[2]); }   /* the stone's face, one picture shared by every rock (15 December 2026) */
+  mats.set(key, out); return out;
 }
 /* stone colours: low in colour (grey, buff, brown), never clearly green, blue or red */
 const stony = (c) => { const hi = Math.max(c.r, c.g, c.b), lo = Math.min(c.r, c.g, c.b); return hi > 0.03 && hi < 0.75 && (hi - lo) / hi < 0.5 && !(c.g > c.r * 1.1 && c.g > c.b * 1.15); };

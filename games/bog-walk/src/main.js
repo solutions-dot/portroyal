@@ -5,15 +5,16 @@ import { lightBeat } from '../../../engine/look.js';
 import { loadMule } from "../../../engine/mule.js";
 import { addRecap } from '../../../engine/recap.js';   /* three things you learned, on the last card */
 import '../../../engine/textfit.js';   // first: every sign's words fit their board (engine/textfit.js)
-import { offerNextChapter } from '../../../engine/chapter-end.js';
-import { renderFramed, showCinematicSkip, configureCinematicBed, nextCinematicBed } from '../../../engine/cine.js';   /* camera scenes framed for a phone held upright (engine/cine.js) */
+import { offerNextChapter, afterTitle } from '../../../engine/chapter-end.js';
+import { renderFramed, showCinematicSkip, playChapterFade, configureCinematicBed, nextCinematicBed } from '../../../engine/cine.js';   /* camera scenes framed for a phone held upright (engine/cine.js) */
 import { createDialogueCast } from '../../../engine/gesture.js';
 import { createStoryVoice } from '../../../engine/storyvoice.js';
 import { grip, gripTick } from '../../../engine/grip.js';
 import { hudTidy, onceWhenClear, afterYou, goalAnnounced } from '../../../engine/hud.js';
 import { cancelConversation } from '../../../engine/composition.js';
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';
-import { runQuiz, quizOpen, closeQuiz, sortItems } from '../../../engine/quiz.js';   /* one quiz for every game: a wrong pick shows the right answer */   /* the view turns to the person talking */
+import { quizOpen, closeQuiz, sortItems } from '../../../engine/quiz.js';
+import { registerActivities, openActivities } from '../../../engine/activities.js';   /* the two sorts are optional Activities, off the story (owner, 15 December 2026: "Move to Activities") */   /* one quiz for every game: a wrong pick shows the right answer */   /* the view turns to the person talking */
 const TC = createTalkCam({ cameraOf: () => camera });
 import { releaseOnBlur, useInteractionKey } from '../../../engine/input.js';
 /* games/bog-walk/src/main.js: Bog Walk 1904: The Tube. The script is docs/games/bog-walk.md, "The build script (agreed with the owner, 13 Nov 2026)".
@@ -363,7 +364,7 @@ const CARRY = {
   book() { const g = new THREE.Group(), c = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.24, 0.04), new THREE.MeshStandardMaterial({ color: 0x1c1a18, roughness: 0.7 })); c.position.y = 0.12; g.add(c);
     const pg = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.228, 0.032), new THREE.MeshStandardMaterial({ color: 0xe8e0c8, roughness: 0.9 })); pg.position.set(0.006, 0.12, 0); g.add(pg); g.userData.handleY = 0.21; return g; },   /* a Bible, held at its top edge */
   notebook() { const g = new THREE.Group(), c = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.17, 0.02), new THREE.MeshStandardMaterial({ color: 0x5a3a22, roughness: 0.8 })); c.position.y = 0.085; g.add(c);
-    const pg = new THREE.Mesh(new THREE.BoxGeometry(0.104, 0.16, 0.016), new THREE.MeshStandardMaterial({ color: 0xf0ead8, roughness: 0.9 })); pg.position.set(0.004, 0.085, 0); g.add(pg); g.userData.handleY = 0.15; return g; },   /* the reporter's notebook */
+    const pg = new THREE.Mesh(new THREE.BoxGeometry(0.104, 0.16, 0.012), new THREE.MeshStandardMaterial({ color: 0xf0ead8, roughness: 0.9 })); pg.position.set(0.004, 0.085, 0);   /* the pages sit 4 mm inside the cover faces (2 mm made the two flicker), showing only at the open edge */ g.add(pg); g.userData.handleY = 0.15; return g; },   /* the reporter's notebook */
 };
 const PL = {}; let cur = 'tube';
 const BUILD = { station: buildStation, kingston: buildKingston, yard: buildYard, ruins: buildRuins };
@@ -485,13 +486,12 @@ function card(title, paras, btns, { col = false, credit = false } = {}) {
 }
 function hideCard() { SV.stop(); $('card').hidden = true; }
 /* a fade to black with a chapter title, the scene changed while it is dark, then a fade back */
-async function chapterFade(title, sub, fn) { if (afterYou(() => chapterFade(title, sub, fn))) return;   /* the Who you are card first (engine/hud.js) */
-  chapterChime('open');   /* the bell every chapter title rings (engine/audio.js) */
-  const finish = (ms) => { captionOff(); fadeTo('#000', 0, ms); hideHud(false); fading = false; };   /* no skip X on a chapter title card (engine/cine.js, playChapterFade) */
-  fading = true; hideHud(true); fadeTo('#000', 1, 800);
-  NARR.hold(); await wait(0.9); fn(); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); caption(title, sub); NARR.title(title + '. ' + sub);   /* the words and the voice start together, once it is dark and the place is built (engine/cine.js playChapterFade does the same for the other games) */
-  await wait(2.6); await NARR.done(); captionOff();
-  await wait(0.9); finish(1200);
+function chapterFade(title, sub, fn) { if (afterYou(() => chapterFade(title, sub, fn))) return;   /* the Who you are card first (engine/hud.js) */
+  /* the shared chapter title card (engine/cine.js playChapterFade, rule 26), on its own #chfade as Tivoli has, since #fade here is also the game's black and white flashes
+     (owner, 15 December 2026: Bog Walk had its own copy of the title code). The chime, the order (black, words with the voice, the place built behind them) and the fade out are the engine's. */
+  if (QUICK) { fn(); return; } if (fading) return; fading = true; hideHud(true); const f = $('chfade'); $('chfadeT').textContent = title; $('chfadeS').textContent = sub;
+  return new Promise((done) => playChapterFade(f, fn, () => { fading = false; hideHud(false); done(); }, [800, 3200], null, null,
+    { hold: () => NARR.hold(), speak: () => NARR.title(title + '. ' + sub), cover: () => { captionOff(); $('dialogue').hidden = true; } }));
 }
 
 /* ---------- talking: one line at a time; "You" lines get their own colour; the x, Escape or a tap outside ends it ---------- */
@@ -547,10 +547,6 @@ function pickOrder(b) {
   }
   uiSound('tap'); const it = PZ.items[PZ.i], li = document.createElement('li'); li.textContent = PZ.years ? it[1] + ': ' + it[0] : it[0]; $('pzlist').appendChild(li); b.remove(); PZ.i++;
   if (PZ.i >= PZ.items.length) { $('pzmsg').textContent = PZ.years ? 'Yes! That is the order it happened.' : 'Yes! That is the journey of the water.'; $('pzdone').hidden = false; $('pzdone').focus({ preventScroll: true }); } else $('pzmsg').textContent = PZ.years ? 'Good. What came next?' : 'Good. ' + it[1] + ' What comes next?';
-}
-function openSort(set, done) {   /* set: { title, prompt, bins: [[key, label]], cards: [[text, key, reply]], pick } in the shared quiz (engine/quiz.js): four cards, a wrong pick shows the right one */
-  keys.clear(); const items = sortItems({ ...set, pick: set.pick || [0, 1, 2, 3] });   /* the shared builder (engine/quiz.js) */
-  runQuiz({ title: set.title, items, sound: uiSound, fast: QUICK }).then(() => { if (done) done(); });
 }
 function closePuzzle(done) { if ($('puzzle').hidden) return; $('puzzle').hidden = true; $('pztray').hidden = false; if (done && PZ.done) { const f = PZ.done; PZ.done = null; f(); } }
 $('pzx').onclick = () => closePuzzle(false); $('pzdone').onclick = () => closePuzzle(true);
@@ -690,10 +686,12 @@ function onTalked(n) {
   if (!t.every((id) => { const p = byId(id); return p && p.talked; })) return;
   const next = { 10: 11, 11: 12, 12: 13, 14: 15, 20: 21, 50: 51, 60: 61, 64: 65 }[stage];
   if (next) { setStage(next); return; }
-  if (stage === 52) openSort(REPORT, () => convo(TALK.reporterDone(), () => setStage(53), byId('reporter')));
-  if (stage === 53) run([[1.2, () => setStage(54)]]);
-  if (stage === 62) openSort(WHY, () => { unlock('why'); setStage(63); });
-  if (stage === 63) openOrder('What happened next?', AFTER, 'Tap them in order, first to last.', () => setStage(64), { years: true });
+  /* one step per talk: each branch returns, so finishing one talk never runs the next stage's action as well (the Gleaner man's talk at 52 started
+     the train before Miss Ivy was spoken to, and Miss Grant's ordering game opened before her talk; found in review, 15 December 2026) */
+  if (stage === 52) { setStage(53); return; }   /* the two sorts are Activities now (engine/activities.js; owner, 15 December 2026: "Move to Activities") */
+  if (stage === 53) { run([[1.2, () => setStage(54)]]); return; }
+  if (stage === 62) { setStage(63); return; }
+  if (stage === 63) { openOrder('What happened next?', AFTER, 'Tap them in order, first to last.', () => setStage(64), { years: true }); return; }
 }
 
 /* ---------- chapter 0: the station on Sunday evening ---------- */
@@ -755,7 +753,7 @@ const endOffer = (s, show) => offerNextChapter({ still: () => stage === s, clear
 ON[24] = () => endOffer(24, () => card('Chapter 2 is finished', ['That was the first electric tram. Its power came from the Tube at Bog Walk.', 'Now, back to Sunday night, 1904.'], [{ t: 'Into the Tube', go: () => { hideCard(); beginChapter(2); } }]));
 
 /* ---------- chapter 4: the morning after ---------- */
-ON[50] = () => { unlock('morning', true); card('The morning after', ['Of about 61 men in the Tube, 28 came out. 33 did not.'], [{ t: 'Go on', go: () => { hideCard(); refreshGoal(); } }]); };
+ON[50] = () => { unlock('morning', true); afterTitle(() => card('The morning after', ['Of about 61 men in the Tube, 28 came out. 33 did not.'], [{ t: 'Go on', go: () => { hideCard(); refreshGoal(); } }])); };   /* after the chapter's title, never over it (engine/chapter-end.js afterTitle) */
 ON[52] = () => { const a = envNow; tween(8, (k) => setEnv(mixEnv(a, ENV.morning, ease(k)))); };
 ON[53] = () => { showPerson(byId('ivy'), true); };
 ON[54] = async () => {   /* a whistle: the special train comes in at ten to twelve with coffins for the men; the scene fades */
@@ -928,12 +926,16 @@ function devViews() {
     LOOK.id = LOOKDEV; if (LOOKDEV === 'boots') return startBoots(); if (LOOKDEV === 'trickle') { for (let i = 0; i < 20 && !$('card').hidden; i++) hideCard(); return startTrickle(); }
     const a = P_().actions.find((x) => x.look === LOOKDEV); if (!a) { document.title = 'LOOK none'; return; } S.x = a.x; S.z = a.z; a.go(); })(); return; }
   if (__DEV__) import('./dev.js').then((m) => m.dev(DEV)); }
-const DEV = __DEV__ ? { THREE, q, $, S, N, T, PL, hand, keys, camera, scene, renderer, CL, story, ctr, unlocked, doneCh, JOURNAL, CHAPTERS, REPORT, WHY, AFTER, JOURNEY, TALK_TARGETS, BUILD, DONE, SAFE, CH_PLACE,
+const DEV = __DEV__ ? { THREE, q, $, S, N, T, PL, hand, keys, camera, scene, renderer, CL, story, ctr, unlocked, doneCh, JOURNAL, CHAPTERS, REPORT, WHY, AFTER, openActivities, JOURNEY, TALK_TARGETS, BUILD, DONE, SAFE, CH_PLACE,
   get cur() { return cur; }, get stage() { return stage; }, set stage(v) { stage = v; }, get MODE() { return MODE; }, get near() { return near; }, get frozen() { return frozen; }, get fading() { return fading; }, get envNow() { return envNow; }, set manual(v) { manual = v; }, set poster(v) { POSTER = v; }, RIDE, HOLD, TB,
   tick, render, begin, startGame, startWork, startIntro, skipIntro, startRise, startDark, startTrickle, startBoots, skipNight, setPhase, resetNight, setGoal, setClock, say, toast, bars, hideHud, caption, captionOff, fadeTo, calcLift, nearPatch, act, showEnd, showPick,
-  ensurePlace, enterPlace, enterTube, showNudgeAt, placeNudge, NUDGE, beginChapter, setStage, setEnv, showPerson, byId, startTalk, convo, leaveTalk, activate, look, openOrder, openSort, closePuzzle, closeQuiz, card, hideCard, openJournal, closeJournal, openChapters, closeChapters, openCredits, closeChapters2: closeChapters, closeCredits, unlock, saveGame, loadGame, applySave, panelsOpen, locked,
+  ensurePlace, enterPlace, enterTube, showNudgeAt, placeNudge, NUDGE, beginChapter, setStage, setEnv, showPerson, byId, startTalk, convo, leaveTalk, activate, look, openOrder, closePuzzle, closeQuiz, card, hideCard, openJournal, closeJournal, openChapters, closeChapters, openCredits, closeChapters2: closeChapters, closeCredits, unlock, saveGame, loadGame, applySave, panelsOpen, locked,
   auditPlace, auditHeld, auditSeated, snapMeshes, placeFaces, groundFeet, LANE, ZM, ZMIN, ZMAX, R, SAND, ENV, audioState: () => (AU.ctx ? AU.ctx.state : 'none'), wantsTalk, get modelsReady() { return modelsReady; }, ON, noticeTex } : null;
 hudTidy();   /* the toast keeps clear of the action button and wraps its words (engine/hud.js) */
+registerActivities({ game: 'bog-walk', list: [
+  { id: 'saw', title: REPORT.title, blurb: 'Did you see it yourself, or did you hear it? Sort what people said that morning.', chapter: 4, items: sortItems(REPORT) },
+  { id: 'know', title: WHY.title, blurb: 'Do we know it, is it a guess, or does nobody know?', chapter: 5, items: sortItems(WHY) },
+], progress: () => ({ teacher: teacherMode, finished: !!doneCh[5] || stage >= 65 }), sound: uiSound, quick: QUICK, chapterNames: CHAPTERS.map((c) => c.title) });
 addRecap({ restart: eraseAll, items: [{ icon: '\uD83D\uDE8B', label: 'The first electric trams', page: 'trams', img: 'recap/trams.jpg' }, { icon: '\uD83D\uDCA7', label: 'The Tube', page: 'tube', img: 'recap/tube.jpg' }, { icon: '\uD83D\uDCF0', label: 'What the newspaper said', page: 'paper', img: 'recap/paper.jpg' }], open: (pg) => { hideCard(); openJournal(pg); }, title: 'The End', unlocked: () => unlocked });   /* three tappable journal pages on the last card (engine/recap.js) */
 addExit({ url: '../../../menu/', save: () => saveGame(), key: SAVE_KEY });   /* Exit, right of the Journal button, with an "are you sure" (engine/exit.js) */
 

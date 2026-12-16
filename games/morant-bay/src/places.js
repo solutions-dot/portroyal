@@ -3,8 +3,11 @@
    Every place lists its people with something to do (engine/ambient.js behaviours), its walking walls, what the story changes in it
    (Q.reveal, Q.enter), its part in a camera scene (Q.films) and, at Stony Gut in chapter 5, where you can be seen and where you are in cover (Q.danger).
    Story people: person(). Background people: crowd(), each a body made for the year and the place (tools/morant-bay/people). */
+import { ownHand } from "../../../engine/own-hand.js";
+import { droughtTint } from "../../../engine/flora.js";
 import * as THREE from "three";
 import { waterMaterial } from "../../../engine/water.js";
+import { groundTex } from "../../../engine/ground.js";
 import { hillRange } from "../../../engine/hills.js";
 import { makeDoor } from "../../../engine/door.js";
 import { T, std, solid, flat, mesh, box, cyl, plane, grp, rng, batchStatic } from "./gfx.js";
@@ -104,13 +107,13 @@ function fieldWall(Q, x0, z0, x1, z1, h = 1.2, seed = 3) {
 /* the hills of St Thomas-in-the-East: steep, wooded right to the top, ridge behind ridge (the 1865 engravings show them so behind Morant Bay).
    A far ring from the engine, and near and middle rings of steep round wooded hills with only a little rock showing.
    gaps: directions (radians, atan2(z, x)) kept open, such as the track running out of the place. */
-function hills(Q, seed = 3, near = true, gaps = [0, Math.PI]) {
+function hills(Q, seed = 3, near = true, gaps = [0, Math.PI], tone = [0.22, 0.38, 0.18]) {
   /* the far hills are the engine's ridges (engine/ridges.js, made in main.js), going blue into the haze */
   if (!near) return;
   /* three connected wooded ranges, each higher and farther than the one before (engine/hills.js). They were three rings of separate round hills, which
      read as piles set down on the plain (owner, 28 November 2026). */
   for (const [R, depth, height, k] of [[70, 40, 15, 0], [104, 52, 23, 1], [150, 70, 31, 2]])
-    add(Q, hillRange({ radius: R, depth, height, seed: seed * 50 + k * 17 + 3, tone: [0.22, 0.38, 0.18], gaps, gapWidth: 0.26, tile: 30 }), 0, 0, -0.6);
+    add(Q, hillRange({ radius: R, depth, height, seed: seed * 50 + k * 17 + 3, gaps, gapWidth: 0.26, tile: 30, tone }), 0, 0, -0.6);
 }
 const DUST = [186, 168, 132],
   DRY = [150, 144, 96],
@@ -191,18 +194,20 @@ function gut() {
   const Q = base("gut", [-21, -16, 21, 15], [0.6, 13.2, Math.PI]);
   Q.floor = "sand";
   Q.beds = { wind: 0.05, bird: 0.12, fire: 0.08 };
-  const DRY = { top: 0x86b4cc, hor: 0xe8dcb8, fog: [0xdcd8c0, 80, 460], sun: [0xfff0c8, 2.5, -30, 60, 24], hemi: [0xfff4dc, 0x8a8a62, 2.5], ridge: 0x3f6a36 },
+  const DRY = { top: 0x86b4cc, hor: 0xe8dcb8, fog: [0xdcd8c0, 80, 460], sun: [0xfff0c8, 2.5, -30, 60, 24], hemi: [0xfff4dc, 0x8a8a62, 2.5], ridge: 0x5c6440 },
     MORN = { top: 0x7aa8c8, hor: 0xf0dcb0, fog: [0xe2dac0, 70, 420], sun: [0xffe6b0, 2.2, 40, 30, -20], hemi: [0xfff0d8, 0x7a8462, 2.3], ridge: 0x3a6434 },
     NIGHT = { top: 0x0c1220, hor: 0x2a3040, stars: 1, fog: [0x141a24, 30, 220], sun: [0x8aa0c8, 0.35, -20, 60, 30], hemi: [0x4a5878, 0x1a1a1e, 0.9], fill: 1.6, ridge: 0x10161c, haze: 0x1a2030, glow: 0.4 },
     SMOKE = { top: 0x5a5a62, hor: 0xc89068, fog: [0x8a7a6a, 40, 300], sun: [0xffb080, 1.4, 50, 14, 30], hemi: [0xe0c8b0, 0x5a4a3c, 1.8], ridge: 0x3a4a34, haze: 0x8a7a6a, glow: 0.7 };
   Q.light = DRY;
   Q.view = { pos: [3, 2.6, 13], look: [-2, 1.4, 0] };
-  ground(Q, std(T.grass([60, 60], [140, 134, 88])), 700);
+  /* the drought of 1863 to 1865 ("No rain for two years"): straw-coloured grass and dry, olive hills, not a green and lush village (review, 13 December 2026) */
+  ground(Q, std(T.grass([60, 60], [164, 148, 98])), 700);
   strip(Q, 2.8, 34, std(T.dirt([1, 12], DUST)), 0.4, -1);   /* the track up through the village */
   strip(Q, 9, 7, std(T.dirt([3, 2], [168, 150, 116])), -5.2, 4.6, 0.009);   /* the swept yard before the house */
   strip(Q, 9, 8, std(T.dirt([3, 3], [170, 152, 118])), BOGLE.x - 1, BOGLE.z, 0.009);   /* Bogle's yard */
   strip(Q, 7, 4, std(T.dirt([2, 1], [170, 152, 118])), CHAPEL.x, CHAPEL.z + 6.5, 0.008);
-  hills(Q, 5, true, [Math.atan2(40, 0)]);
+  hills(Q, 5, true, [Math.atan2(40, 0)], [0.33, 0.35, 0.2]);   /* dry hills */
+  Q.tickers.push(() => { if (!Q.dried) Q.dried = droughtTint(Q.group, 0.45) || 1; });   /* the leaves dusty and yellowed in the drought (engine/flora.js), once the place is built and its trees made into leaves */
   /* the family's house: wattle and daub, thatch, its door to the track */
   const home = dyn(wattleHouse(4.8, 3.6, { seed: 2 }));
   solid1(Q, home, H.x, H.z, 4.8, 3.6, Math.PI / 2);
@@ -219,8 +224,8 @@ function gut() {
   for (const [x, z, s] of [[-19.5, 2.6, 1], [-11, 2.8, 2], [-20.4, -2, 4]]) solid1(Q, plantain(3.0 + (s % 2) * 0.4, s, true), x, z, 0.5, 0.5);
   solid1(Q, tree(7.5, 8, 1), -13, 9.4, 0.9, 0.9);
   /* the spring below the cane, low in the drought: a pool in the rocks */
-  add(Q, S.patch(3.1, 2.2, solid(0x9a8a6c, 1), 5, 0.012), -16.5, 12.2);
-  const mud = mesh(new THREE.CircleGeometry(1.0, 24), solid(0x5a4630, 1), -16.5, 0.026, 12.2, Q.group);   /* the wet mud ring: the pool has shrunk in the drought and left it */
+  add(Q, S.patch(3.1, 2.2, new THREE.MeshStandardMaterial({ map: groundTex("dirt", [2, 2], [154, 138, 108]), roughness: 1 }), 5, 0.012), -16.5, 12.2);   /* dry earth round the spring */
+  const mud = mesh(new THREE.CircleGeometry(1.0, 24), new THREE.MeshStandardMaterial({ map: groundTex("dirt", [1, 1], [90, 70, 48]), roughness: 0.75 }), -16.5, 0.026, 12.2, Q.group);   /* the wet mud ring: the pool has shrunk in the drought and left it */
   mud.rotation.x = -Math.PI / 2;
   mud.scale.set(1.45, 1.05, 1);
   mud.userData.noBatch = true;
@@ -419,6 +424,13 @@ function gut() {
   cyl(0.0045, 0.0035, 0.15, solid(0x5a3a22, 0.8), 0, 0.087, 0, penTilt, 6);   /* the holder */
   cyl(0.0035, 0.0012, 0.014, solid(0x8a8a90, 0.4, 0.8), 0, 0.007, 0, penTilt, 6);   /* the steel nib */
   pen.position.set(X0, 0.963, CHAPEL.z - 4.16);
+  /* Hannah's own hand on the holder, her arm coming from her side of the table (engine/own-hand.js; review, 13 December 2026: "the pen writes with
+     no hand"): her skin and shirt colours (tools/morant-bay/people/mb_hannah.json), a half sleeve */
+  /* the hand is built round the pen in the pen's own space (nib at the origin, up the holder +y), so it goes inside penTilt; its forearm is
+     turned toward Hannah's side of the table (+z, a little to her right), given here in penTilt's space */
+  const toWriter = new THREE.Vector3(0.35, 0.1, 1).normalize().applyQuaternion(new THREE.Quaternion().setFromEuler(penTilt.rotation).invert());
+  const hand = ownHand({ skin: [150, 102, 74], sleeve: [222, 212, 186], arm: [toWriter.x, toWriter.y, toWriter.z] });
+  penTilt.add(hand);
   Q.group.add(pen);
   pen.traverse((o) => (o.userData.noBatch = true));
   Q.reveal.names = (seen) => {
@@ -1126,11 +1138,23 @@ function bay() {
   const PROC = [["mb_man", "drum"], ["mb_man2", "shell"], ["mb_woman2", 0], ["mb_oldman", 1], ["mb_man2", 2], ["mb_woman", 3], ["mb_man", 4], ["mb_townman", 5], ["mb_woman2", 6], ["mb_oldman", 7], ["mb_man2", 8], ["mb_man", 9], ["mb_woman", 10], ["mb_man2", 11]];
   /* sticks shouldered as muskets (engine/firing.js "stick"): Underhill (1895) says the crowd that came to the Vestry Hall had "cutlasses and sticks"; sticks only here, the plainer reading */
   PROC.forEach(([look, role], i) => crowd(Q, look, 46 + Math.floor(i / 2) * 2.1, 6.4 + (i % 2) * 1.9, -Math.PI / 2, { kind: "watch", at: [0, 0], idles: ["IdleM"], react: [], every: [8, 12], when: [44, 44], proc: i, ...(typeof role === "string" ? { band: role } : i % 3 !== 1 ? { held: "stick" } : {}) }));
-  const dust = add(Q, S.smoke(14, { rise: 1.2, spread: 7, size: 5.5, tint: 0xa88a62, opacity: 0.7 }), 62, 6.4, 1.2);
-  dust.visible = false;
-  dust.traverse((o) => (o.userData.noAudit = true));
+  /* the dust the column raises: a thick cloud behind it and a low trail at its feet (review, 13 December 2026: "Dust over the road" showed no dust) */
+  const dust = add(Q, S.smoke(24, { rise: 1.8, spread: 9, size: 7, tint: 0xb0946a, opacity: 0.9 }), 62, 6.4, 1.0);
+  const feet = add(Q, S.smoke(16, { rise: 0.5, spread: 8, size: 3.2, tint: 0xb89c72, opacity: 0.8 }), 56, 6.4, 0.2);
+  dust.visible = feet.visible = false;
+  for (const d of [dust, feet]) d.traverse((o) => (o.userData.noAudit = true));
   let procBeat = 0;
+  /* the look calls this every frame while it runs, and once when the place is built: "live" is the running look (its progress stays at 1 while the
+     lines show), so Miss Ada and the dust are there for the lines and gone after */
+  const adaHome = (ada) => { const h = ada.atLook; ada.atLook = null; ada.m.position.set(h.x, 0, h.z); ada.m.rotation.y = h.ry; ada.amb.held = false; ada.ctl.rest?.(); };
+  let lastCall = 0;
+  Q.tickers.push((t) => {
+    const live = Q.lookOn ? Q.lookOn() : performance.now() - lastCall < 400;
+    if (live && dust.visible) { dust.userData.tick(t); feet.userData.tick(t + 3); }
+    if (!live) { if (dust.visible && lastCall) dust.visible = feet.visible = false; const ada = Q.people?.find((q) => q.id === "ada"); if (ada?.atLook) adaHome(ada); }
+  });
   Q.reveal.shells = (seen) => {
+    const now = performance.now(), live = Q.lookOn ? Q.lookOn() : now - lastCall < 200; lastCall = now;
     const k = K(seen), on = k > 0.04 && k < 1, lead = 44 - 8 * span(k, 0.04, 1);
     for (const n of (Q.extras || []).filter((n) => n.proc !== undefined)) {
       n.amb.held = true;
@@ -1150,10 +1174,18 @@ function bay() {
         if (n.band === "drum") n.prop.userData.skin.position.y = 0.306 - 0.008 * procBeat;
       } else walkTo(n, x, z, -Math.PI / 2, true, 1.3);
     }
+    /* "Miss Ada pulls you back by the arm": on the second line she steps in at your right shoulder and reaches for you (Greet, the arm out: the
+       library has no pull clip), then goes back to the stall when the look ends (review, 13 December 2026) */
+    const ada = Q.people?.find((q) => q.id === "ada");
+    if (ada) {
+      if (k >= 0.55 && live) { if (!ada.atLook) { ada.atLook = { x: ada.x, z: ada.z, ry: ada.m.rotation.y }; ada.amb.held = true; }   /* her reach (Greet) is the look's cast clip on that line */
+        const g = span(k, 0.55, 0.7); ada.m.visible = true; ada.m.position.set(28.8 - 1.1 * g, 0, 9.95 - 0.45 * g); ada.m.rotation.y = -Math.PI / 2 - 0.35; }
+      else if (ada.atLook) adaHome(ada);
+    }
     procBeat = [0, 0.5, 1.0, 1.25, 1.5].some((b) => k * 4 >= b && k * 4 < b + 0.12) ? 1 : 0;
-    dust.visible = on;
-    dust.position.x = lead + 12;
-    if (dust.visible) dust.userData.tick(k * 9);
+    dust.visible = feet.visible = on || (k >= 1 && live);
+    dust.position.x = lead + 11;
+    feet.position.x = lead + 5;
   };
   point(Q, "road", 19, 4.6, "the east road");
   /* the notice nailed to the shed post (chapter 6) */

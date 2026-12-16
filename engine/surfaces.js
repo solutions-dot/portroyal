@@ -10,7 +10,7 @@
    thickness (the ground, a road, a painted sign), and anything marked userData.noSurface (or a material marked userData.noSurface or noGrain).
    ?nosurf to compare. */
 import * as THREE from 'three';
-import { buildingMat, procMaps, procMean } from './building-tex.js';
+import { buildingMat, procMaps, procMean, kitMat } from './building-tex.js';
 import { leafable } from './flora.js';
 import { isPhone } from './perf.js';
 import { lookHaze, lookKey } from './look.js';
@@ -168,6 +168,15 @@ export function finishSurfaces(root) {
     if (/door|window|shutter|glass|curtain|blind/i.test((o.name || '') + ' ' + (o.material.name || ''))) return; finish(o); });
   return SURF.dressed - n0;
 }
+/* a smooth painted wall or ceiling (gloss or flat paint, kept out of the pictures above by userData.noSurface on its material) still has a
+   faint brush and roller texture, never a flat colour (owner, 14 December 2026: "flat plain surfaces dont help with the realism"). Mark the
+   material userData.paint = true and dressSurfaces gives it the shared 'faint' kit picture, laid in world units, once per material. */
+const PAINTED = new Map();
+function paintFinish(o) {
+  const m = o.material; if (!m || !m.userData || !m.userData.paint || m.map || o.userData.surfaced) return false;
+  let pm = PAINTED.get(m); if (!pm) { pm = kitMat('faint', m.color.getHex(), { rough: m.roughness ?? 0.9, side: m.side, normal: 0.22 }); pm.userData.noSurface = true; PAINTED.set(m, pm); }
+  o.geometry = worldUVm(o.geometry, o.matrixWorld, 2.5, false); o.material = pm; o.userData.surfaced = 'paint'; SURF.dressed++; return true;
+}
 export function dressSurfaces(root) {
   if (Q.has('nosurf') || !root || typeof document === 'undefined') return 0;   /* only in a browser: Node tests batch scenes too */
   SURF.calls++; const why = (r) => { SURF.skip[r] = (SURF.skip[r] || 0) + 1; };
@@ -175,6 +184,7 @@ export function dressSurfaces(root) {
   const base = new THREE.Box3().setFromObject(root).min.y;   /* the place's lowest point: a slab more than 1.8 m above it is a ceiling */
   let n = 0;
   root.traverse((o) => {
+    if (o.isMesh && !o.isSkinnedMesh && !o.isInstancedMesh && !Array.isArray(o.material) && o.geometry && o.geometry.attributes.normal && paintFinish(o)) { n++; return; }
     if (!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || Array.isArray(o.material) || !o.geometry || !o.geometry.attributes.normal || o.userData.noSurface || o.userData.surfaced) return;
     for (let q = o; q; q = q.parent) if (q.userData && (q.userData.noSurface || q.userData.water)) return;
     const nm = (o.name || '') + ' ' + (o.parent && o.parent.name || '') + ' ' + (o.material.name || '');

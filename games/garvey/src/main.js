@@ -1,4 +1,5 @@
 import { autoLook } from "../../../engine/auto-look.js";
+import { buildingMat, kitMat, worldUV, skinRoot } from "../../../engine/building-tex.js";
 import { playChapterFade } from '../../../engine/cine.js';
 import { readWhatHappened } from '../../../engine/scene-warning.js';
 import { createDialogueCast } from '../../../engine/gesture.js';
@@ -406,7 +407,7 @@ function wall(w, cx, cz, ry) { const t = plasterT.clone(); t.needsUpdate = true;
 wall(W, 0, Z0, 0); wall(D, X0, 0, Math.PI / 2); wall(D, X1, 0, -Math.PI / 2);
 const dl = DOOR.x - DOOR.w / 2, dr = DOOR.x + DOOR.w / 2;
 wall(dl - X0, (X0 + dl) / 2, Z1, Math.PI); wall(X1 - dr, (dr + X1) / 2, Z1, Math.PI);
-box(DOOR.w + 0.3, H - DOOR.h, 0.14, solid(0xdccfb0, 1), DOOR.x, (DOOR.h + H) / 2, Z1 - 0.07);
+box(DOOR.w + 0.3, H - DOOR.h, 0.14, kitMat('faint', 0xdccfb0, { normal: 0.25 }), DOOR.x, (DOOR.h + H) / 2, Z1 - 0.07);
 for (const x of [dl - 0.06, dr + 0.06]) box(0.14, DOOR.h, 0.18, beam, x, DOOR.h / 2, Z1 - 0.09);
 box(DOOR.w + 0.34, 0.16, 0.18, beam, DOOR.x, DOOR.h + 0.08, Z1 - 0.09);
 roomDoors(room, DOOR.x, Z1 - 0.18, DOOR.w, DOOR.h, { kind: 'louvre', color: 0x3a6a46, frame: 0xe6dcc0, handle: 'latch', metal: 0x3a3a3a });   /* Kingston, 1908: a pair of tall jalousie (louvred) shop doors, painted green */
@@ -939,7 +940,7 @@ function buildHall() {
   const wallP = (w, cx, cz, ry) => { const t = plasterT.clone(); t.needsUpdate = true; t.repeat.set(w / 3.4, 1); t.wrapT = THREE.ClampToEdgeWrapping; const p = mesh(new THREE.PlaneGeometry(w, H2), std(t, 1), cx, H2 / 2, cz, g); p.rotation.y = ry; };
   wallP(W2, 0, HALL.z0, 0); wallP(D2, HALL.x0, 0, Math.PI / 2); wallP(D2, HALL.x1, 0, -Math.PI / 2);
   const dw = 2.2, dh = 3.0, sw = (W2 - dw) / 2; wallP(sw, HALL.x0 + sw / 2, HALL.z1, Math.PI); wallP(sw, HALL.x1 - sw / 2, HALL.z1, Math.PI);
-  box(dw + 0.3, H2 - dh, 0.14, solid(0xdccfb0, 1), 0, (dh + H2) / 2, HALL.z1 - 0.07, g);
+  box(dw + 0.3, H2 - dh, 0.14, kitMat('faint', 0xdccfb0, { normal: 0.25 }), 0, (dh + H2) / 2, HALL.z1 - 0.07, g);
   for (const x of [-dw / 2 - 0.07, dw / 2 + 0.07]) box(0.16, dh, 0.2, beam, x, dh / 2, HALL.z1 - 0.1, g); box(dw + 0.36, 0.18, 0.2, beam, 0, dh + 0.09, HALL.z1 - 0.1, g);
   const door = roomDoors(g, 0, HALL.z1 - 0.2, dw, dh, { recess: 0, kind: 'six', color: 0x5a3a22, frame: 0xe6dcc0, metal: 0xb08a40 });   /* Kingston, 1914: a Georgian pair of six-panel doors, varnished, as the town's older halls and lodges had */
   hallLeaves = door.children.filter((child) => child.isGroup);
@@ -1043,7 +1044,10 @@ function facadeTex(v) {   /* a brick front: rows of tall windows with stone lint
     x.fillStyle = '#d9cbb0'; x.fillRect(0, 0, w, 26); x.fillStyle = 'rgba(0,0,0,0.25)'; x.fillRect(0, 26, w, 4); x.fillStyle = '#c9bb9f'; x.fillRect(0, h - 70, w, 6);
     grain(x, w, h, 14); });
 }
-facadeTex = memo(facadeTex, (v) => (v % 5) + '/' + (v % 2));   /* the same ten fronts are shared by every street, room window and backdrop */
+facadeTex = memo(facadeTex, (v) => (v % 5) + '/' + (v % 2));
+/* the brick side walls of the street's houses: the shared brick picture (engine/building-tex.js) in the three browns, laid at a true brick size */
+const BRICK = [0x6a4034, 0x5c4034, 0x70483a].map((c) => { const m = buildingMat('brick', { tint: 0xffffff, rough: 1 }); const k = new THREE.Color(c); m.color.setRGB(k.r * 255 / 172, k.g * 255 / 99, k.b * 255 / 67); return m;   /* divided by the picture's own mean, so the wall keeps its brown */ });
+let _brickGeo = null; const brickUV = () => (_brickGeo ||= worldUV(new THREE.BoxGeometry(4.5, 11, 6), 1.6));   /* the same ten fronts are shared by every street, room window and backdrop */
 function buildStreet() {
   if (streetBuilt) return; streetBuilt = true; const g = streetG;
   const road = std(cv(256, 256, (x, w, h) => { x.fillStyle = '#5a5650'; x.fillRect(0, 0, w, h); for (let i = 0; i < 600; i++) { x.fillStyle = `rgba(${40 + Math.random() * 60 | 0},${40 + Math.random() * 60 | 0},${40 + Math.random() * 56 | 0},0.5)`; x.fillRect(Math.random() * w, Math.random() * h, 2 + Math.random() * 5, 2 + Math.random() * 3); } x.fillStyle = 'rgba(30,26,22,0.35)'; x.fillRect(w * 0.3, 0, 6, h); x.fillRect(w * 0.7, 0, 6, h); }, [10, 3]), 1);
@@ -1052,7 +1056,7 @@ function buildStreet() {
   for (const sz of [-1, 1]) { box(60, 0.15, 3.2, walk, 0, 0.075, sz * 6.1, g); box(60, 0.18, 0.25, solid(0x8a8678, 0.9), 0, 0.09, sz * 4.5, g); }
   for (let i = 0; i < 13; i++) for (const sz of [-1, 1]) {   /* a row of tall brick houses on each side, each with a stoop and a door */
     const x = -27 + i * 4.5, z = sz * 10.6, v = i + (sz > 0 ? 2 : 0), f = mesh(new THREE.PlaneGeometry(4.5, 11), std(facadeTex(v), 0.95), x, 5.5, sz * 7.58, g); f.rotation.y = sz > 0 ? Math.PI : 0;
-    box(4.5, 11, 6, solid([0x6a4034, 0x5c4034, 0x70483a][v % 3], 1), x, 5.5, z, g); box(4.7, 0.5, 0.7, solid(0xcfc2a8, 0.9), x, 11.1, sz * 7.35, g);
+    box(4.5, 11, 6, BRICK[v % 3], x, 5.5, z, g).geometry = brickUV(); box(4.7, 0.5, 0.7, solid(0xcfc2a8, 0.9), x, 11.1, sz * 7.35, g);
     for (let k = 0; k < 3; k++) { const top = 0.3 + k * 0.15; box(1.5, top, 0.4, solid(0x9a9486, 0.9), x - 0.5, top / 2, sz * (7.58 - 0.2 - (2 - k) * 0.4), g); }   /* the stoop: three stone steps up from the pavement, each standing on the ground (they ran back into the house, the top one floating) */
     { /* a Harlem row house entrance, after the brownstones and brick houses of Harlem's 1880s and 1890s streets (the Mount Morris Park and Strivers' Row
          historic district reports): a stone surround of two pilasters and a hood, a glass transom light over a pair of heavy timber doors (raised panels,
@@ -1123,7 +1127,7 @@ function buildPress() {
   const brick = brickTex(), wallP = (w, cx, cz, ry) => { const t = brick.clone(); t.needsUpdate = true; t.repeat.set(w / 2.6, H2 / 1.8); const p = mesh(new THREE.PlaneGeometry(w, H2), std(t, 1), cx, H2 / 2, cz, g); p.rotation.y = ry; };
   wallP(W2, 0, PRESS.z0, 0); wallP(D2, PRESS.x0, 0, Math.PI / 2); wallP(D2, PRESS.x1, 0, -Math.PI / 2);
   const dw = 2.2, dh = 3.0, sw = (W2 - dw) / 2; wallP(sw, PRESS.x0 + sw / 2, PRESS.z1, Math.PI); wallP(sw, PRESS.x1 - sw / 2, PRESS.z1, Math.PI);
-  box(dw + 0.3, H2 - dh, 0.14, solid(0x6a4a3a, 1), 0, (dh + H2) / 2, PRESS.z1 - 0.07, g);
+  box(dw + 0.3, H2 - dh, 0.14, kitMat('faint', 0x6a4a3a, { normal: 0.25 }), 0, (dh + H2) / 2, PRESS.z1 - 0.07, g);
   for (const x of [-dw / 2 - 0.07, dw / 2 + 0.07]) box(0.16, dh, 0.2, beam, x, dh / 2, PRESS.z1 - 0.1, g); box(dw + 0.36, 0.18, 0.2, beam, 0, dh + 0.09, PRESS.z1 - 0.1, g);
   roomDoors(g, 0, PRESS.z1 - 0.2, dw, dh, { kind: 'glazed', color: 0x2a2620, frame: 0x3a2a1d, glass: 0x3a4a52, metal: 0xb08a40 });   /* Harlem, 1918: a New York shop front's pair of glazed doors, dark painted, with brass push bars */
   for (let i = 0; i < 4; i++) mesh(new THREE.PlaneGeometry(4.5, 9), new THREE.MeshBasicMaterial({ map: facadeTex(i + 1) }), -6.75 + i * 4.5, 4.5, PRESS.z1 + 3.4, g).rotation.y = Math.PI;   /* the houses across the street, seen through the door */
@@ -1153,10 +1157,10 @@ function buildPress() {
     box(0.34, 0.1, 0.02, brass, px - 1.1, 0.6, pz + 0.62, g); }   /* the maker's plate on the front frame */
   PRESS_WALLS.push([2.2, -2.6, 4.9, -1.1]);
   /* the stone table where a page is locked up, with a forme on it */
-  { const tx = -1.4, tz = -1.2, stone = solid(0x8f9094, 0.75, 0.05);   /* a wooden frame on four legs and a lower shelf, under a thick slab of stone with a pale edge */
+  { const tx = -1.4, tz = -1.2, stone = kitMat('ashlar', 0x8f9094, { rough: 0.75, normal: 0.3 });   /* a wooden frame on four legs and a lower shelf, under a thick slab of stone with a pale edge */
     for (const [dx, dz] of [[-1.12, -0.48], [1.12, -0.48], [-1.12, 0.48], [1.12, 0.48]]) box(0.12, 0.8, 0.12, woodDark, tx + dx, 0.4, tz + dz, g);
     box(2.4, 0.12, 1.04, woodDark, tx, 0.74, tz, g); box(2.3, 0.04, 0.94, wood, tx, 0.2, tz, g); box(2.4, 0.06, 0.06, woodDark, tx, 0.3, tz - 0.48, g);
-    box(2.5, 0.1, 1.2, stone, tx, 0.85, tz, g); box(2.52, 0.025, 1.22, solid(0xb4b3ac, 0.8), tx, 0.9, tz, g);
+    box(2.5, 0.1, 1.2, stone, tx, 0.85, tz, g); box(2.52, 0.025, 1.22, kitMat('ashlar', 0xb4b3ac, { rough: 0.8, normal: 0.3 }), tx, 0.9, tz, g);
     box(0.04, 0.04, 0.2, brass, tx + 0.6, 0.94, tz + 0.1, g); box(0.5, 0.04, 0.1, woodDark, tx + 0.2, 0.94, tz + 0.4, g);   /* a quoin key and a planer block on the slab */
     box(0.22, 0.06, 0.07, woodDark, tx - 0.4, 0.95, tz + 0.42, g); cyl(0.018, 0.018, 0.24, wood, tx - 0.4, 0.97, tz + 0.42, g, 6).rotation.z = Math.PI / 2; }   /* and a mallet */
   mesh(new THREE.PlaneGeometry(2.5, 1.2), std(stoneTex(), 0.7), -1.4, 0.926, -1.2, g).rotation.x = -Math.PI / 2;
@@ -1246,7 +1250,7 @@ function buildDock() {
   for (const bx of [-6.5, -2, 2.5, 7]) { cyl(0.18, 0.26, 0.5, iron, bx, 0.25, 4.0, g, 12); }   /* bollards */
   for (let i = 0; i < 5; i++) mesh(new THREE.PlaneGeometry(4.5, 9), std(facadeTex(i + 3), 0.95), -9 + i * 4.5, 4.5, -4.5, g);   /* warehouses behind the dock */
   /* the old ship, moored on the far side of a gap of water */
-  { const ship = steamer({ L: 60, beam: 8.4, style: 'packet' }); ship.position.set(-5, -0.7, 10.92); g.add(ship); }   /* the shared steamer (engine/boats.js) in her passenger form, after photographs of the Yarmouth herself (a coastal passenger steamer built in 1887): 60 m, the gangway to her fore deck. The real Yarmouth was about 67 m long. */
+  { const ship = steamer({ L: 60, beam: 8.4, style: 'packet' }); skinRoot(ship, { kind: 'faint', tile: 3, minLight: 0, normal: 0.35 }); ship.position.set(-5, -0.7, 10.92); g.add(ship); }   /* the shared steamer (engine/boats.js) in her passenger form, after photographs of the Yarmouth herself (a coastal passenger steamer built in 1887): 60 m, the gangway to her fore deck. The real Yarmouth was about 67 m long. */
   box(0.9, 0.06, 3.1, wood, 0, 1.1, 5.4, g).rotation.x = -0.62;   /* a gangway from the dock to the deck */
   { const c = document.createElement('canvas'); c.width = 512; c.height = 96; const x = c.getContext('2d'); x.fillStyle = '#e8e2d0'; x.font = 'bold 64px Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('YARMOUTH', 256, 50); const nm = mesh(new THREE.PlaneGeometry(3.4, 0.64), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true }), 21.2, 2.5, 9.72, g); nm.rotation.y = Math.PI + 0.3; }   /* her name in pale letters on the bow, where a ship carries it */
   mesh(new THREE.PlaneGeometry(2.2, 0.55), new THREE.MeshBasicMaterial({ map: signTex([['S.S. YARMOUTH', 54]], 512, 128) }), -2.6, 1.75, 3.9, g).rotation.y = Math.PI; box(0.07, 2.05, 0.07, beam, -3.6, 1.02, 3.92, g); box(0.07, 2.05, 0.07, beam, -1.6, 1.02, 3.92, g); DOCK_WALLS.push([-3.75, 3.7, -1.45, 4.1]);   /* a notice board on the dock by the gangway, so the name can be read from where you stand (a game aid: the ship herself carries her name at the bow) */
@@ -1331,7 +1335,7 @@ function buildDeck() {
   const winT = cv(64, 64, (x, w, h) => { const gr = x.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#31424c'); gr.addColorStop(0.45, '#1a242b'); gr.addColorStop(0.5, '#4e6672'); gr.addColorStop(0.56, '#1c272e'); gr.addColorStop(1, '#10171c'); x.fillStyle = gr; x.fillRect(0, 0, w, h); x.strokeStyle = '#5a4630'; x.lineWidth = 7; x.strokeRect(3.5, 3.5, w - 7, h - 7); x.lineWidth = 3; x.beginPath(); x.moveTo(w / 2, 4); x.lineTo(w / 2, h - 4); x.moveTo(4, h / 2); x.lineTo(w - 4, h / 2); x.stroke(); x.strokeStyle = 'rgba(214,190,150,0.5)'; x.lineWidth = 1; x.strokeRect(7.5, 7.5, w - 15, h - 15); });
   const mastT = cv(32, 128, (x, w, h) => { x.fillStyle = '#9a7a4c'; x.fillRect(0, 0, w, h); for (let n = 0; n < 60; n++) { x.fillStyle = 'rgba(' + (Math.random() < 0.5 ? '60,42,22' : '200,170,120') + ',' + (0.1 + Math.random() * 0.15) + ')'; x.fillRect(Math.random() * w, 0, 1 + Math.random() * 1.5, h); } for (let k = 0; k < 3; k++) { x.fillStyle = 'rgba(40,30,20,0.55)'; x.fillRect(0, 20 + k * 40, w, 3); } }, [2, 6]);
   const glassM = new THREE.MeshStandardMaterial({ map: winT, roughness: 0.25, metalness: 0.2 }), win = (w, h, d, x, y, z) => mesh(new THREE.BoxGeometry(w, h, d), glassM, x, y, z, g);
-  const hullM = solid(0x1d1f22, 0.75), white = std(panelT, 0.85), paint = solid(0xe6e0cf, 0.6, 0.15),   /* paint: white-painted iron (rails, stanchions, davits); the planked 'white' is for wooden walls only */ ironP = std(ironT, 0.6, { metalness: 0.3 }), deckM = std(plankTex([150, 126, 94], 7, [60 / 1.05, 8.4 / 2]), 0.9), ironD = solid(0x22262a, 0.6, 0.3), mastM = std(mastT, 0.8), rig = solid(0x2a2826, 0.9), brassM = solid(0xc9a24a, 0.35, 0.8);
+  const hullM = kitMat('skin', 0x1d1f22, { rough: 0.75, normal: 0.4 }), white = std(panelT, 0.85), paint = solid(0xe6e0cf, 0.6, 0.15),   /* paint: white-painted iron (rails, stanchions, davits); the planked 'white' is for wooden walls only */ ironP = std(ironT, 0.6, { metalness: 0.3 }), deckM = std(plankTex([150, 126, 94], 7, [60 / 1.05, 8.4 / 2]), 0.9), ironD = solid(0x22262a, 0.6, 0.3), mastM = std(mastT, 0.8), rig = solid(0x2a2826, 0.9), brassM = solid(0xc9a24a, 0.35, 0.8);
   createSea(g, { kind: 'harbour', y: -3.6, at: [0, 40], size: 260, swell: 0.7, farDrop: 0.3 });   /* the harbour round the ship (engine/sea.js) */
   /* the dock below, where you came from, and its warehouses */
   box(20.4, 0.7, 8.6, woodDark, 5, -3.25, -10.92, g); mesh(new THREE.PlaneGeometry(20.4, 8.6), std(plankTex([118, 90, 62], 7, [20.4 / 1.05, 8.6 / 2]), 0.9), 5, -2.895, -10.92, g).rotation.x = -Math.PI / 2;
@@ -1494,7 +1498,7 @@ function buildLiberty() {
   const wallP = (w, cx, cz, ry) => { const t = plasterT.clone(); t.needsUpdate = true; t.repeat.set(w / 3.4, 1); t.wrapT = THREE.ClampToEdgeWrapping; const p = mesh(new THREE.PlaneGeometry(w, H2), std(t, 1), cx, H2 / 2, cz, g); p.rotation.y = ry; };
   wallP(W2, 0, LIB.z0, 0); wallP(D2, LIB.x0, 0, Math.PI / 2); wallP(D2, LIB.x1, 0, -Math.PI / 2);
   const dw = 2.4, dh = 3.2, sw = (W2 - dw) / 2; wallP(sw, LIB.x0 + sw / 2, LIB.z1, Math.PI); wallP(sw, LIB.x1 - sw / 2, LIB.z1, Math.PI);
-  box(dw + 0.3, H2 - dh, 0.14, solid(0xdccfb0, 1), 0, (dh + H2) / 2, LIB.z1 - 0.07, g); for (const x of [-dw / 2 - 0.07, dw / 2 + 0.07]) box(0.16, dh, 0.2, beam, x, dh / 2, LIB.z1 - 0.1, g);
+  box(dw + 0.3, H2 - dh, 0.14, kitMat('faint', 0xdccfb0, { normal: 0.25 }), 0, (dh + H2) / 2, LIB.z1 - 0.07, g); for (const x of [-dw / 2 - 0.07, dw / 2 + 0.07]) box(0.16, dh, 0.2, beam, x, dh / 2, LIB.z1 - 0.1, g);
   { /* the head of the main doorway: a shallow (segmental) arch, as the Keystone photograph of the front shows ("Outside Liberty Hall, 138th Street", Current History
        Magazine, September 1924; docs/games/garvey.md, Doors). It was a square timber head. The arch springs at the top of the doors and rises 0.32 m; a dark fanlight
        fills it over the doors. */
@@ -1587,7 +1591,7 @@ function buildOffice() {
   const wallP = (w, cx, cz, ry) => { const t = plasterT.clone(); t.needsUpdate = true; t.repeat.set(w / 3.4, 1); t.wrapT = THREE.ClampToEdgeWrapping; const p = mesh(new THREE.PlaneGeometry(w, H2), std(t, 1), cx, H2 / 2, cz, g); p.rotation.y = ry; };
   wallP(W2, 0, OFF.z0, 0); wallP(D2, OFF.x0, 0, Math.PI / 2); wallP(D2, OFF.x1, 0, -Math.PI / 2);
   const dw = 2.0, dh = 2.7, sw = (W2 - dw) / 2; wallP(sw, OFF.x0 + sw / 2, OFF.z1, Math.PI); wallP(sw, OFF.x1 - sw / 2, OFF.z1, Math.PI);
-  box(dw + 0.3, H2 - dh, 0.14, solid(0xdccfb0, 1), 0, (dh + H2) / 2, OFF.z1 - 0.07, g); for (const x of [-dw / 2 - 0.07, dw / 2 + 0.07]) box(0.16, dh, 0.2, beam, x, dh / 2, OFF.z1 - 0.1, g); box(dw + 0.36, 0.18, 0.2, beam, 0, dh + 0.09, OFF.z1 - 0.1, g);
+  box(dw + 0.3, H2 - dh, 0.14, kitMat('faint', 0xdccfb0, { normal: 0.25 }), 0, (dh + H2) / 2, OFF.z1 - 0.07, g); for (const x of [-dw / 2 - 0.07, dw / 2 + 0.07]) box(0.16, dh, 0.2, beam, x, dh / 2, OFF.z1 - 0.1, g); box(dw + 0.36, 0.18, 0.2, beam, 0, dh + 0.09, OFF.z1 - 0.1, g);
   roomDoors(g, 0, OFF.z1 - 0.2, dw, dh, { kind: 'glazed', color: 0x7a5634, frame: 0x5a3e26, glass: 0xc9ccc2, metal: 0x9a8a5a, handle: 'knob' });   /* a Harlem office, 1925: oak doors with frosted (obscure) glass, as 1920s offices had */
   for (let i = 0; i < 4; i++) mesh(new THREE.PlaneGeometry(4.5, 9), new THREE.MeshBasicMaterial({ map: facadeTex(i) }), -6.75 + i * 4.5, 4.5, OFF.z1 + 3.2, g).rotation.y = Math.PI;
   mesh(new THREE.PlaneGeometry(14, 3.0), new THREE.MeshBasicMaterial({ color: 0xa9a291 }), 0, 0.01, OFF.z1 + 1.5, g).rotation.x = -Math.PI / 2;
@@ -1826,7 +1830,7 @@ function dGull(g, x, y, z, ry) { const k = new THREE.Group(); k.position.set(x, 
    1917 (docs/games/garvey.md, "The Shady Side and the Kanawha"). They were a generic cargo steamer and a schooner. The third ship, far off, is harbour
    traffic and stands for no ship in particular: a three-island cargo steamer. */
 function dShip(g, x, z, len, ry = 0, kind = 'steamer') { const k = new THREE.Group(); k.position.set(x, 0, z); k.rotation.y = ry; g.add(k);
-  const s = kind === 'shadyside' ? sideWheeler({ L: len }) : kind === 'kanawha' ? steamYacht({ L: len }) : steamer({ L: len, beam: len * 0.15 }); s.position.y = -0.7; k.add(s); }
+  const s = kind === 'shadyside' ? sideWheeler({ L: len }) : kind === 'kanawha' ? steamYacht({ L: len }) : steamer({ L: len, beam: len * 0.15 }); skinRoot(s, { kind: 'faint', tile: 3, minLight: 0, normal: 0.35 }); s.position.y = -0.7; k.add(s); }
 
 /* the print shop (built when the page loads) */
 { const g = room;
@@ -1852,7 +1856,7 @@ function dShip(g, x, z, len, ry = 0, kind = 'steamer') { const k = new THREE.Gro
     { const st = stripeTex('#b8453d', '#efe3c5'); for (let i = 0; i < 13; i++) for (const sz of [-1, 1]) if ((i + (sz > 0 ? 1 : 0)) % 3 === 0) { const a = box(1.7, 0.04, 1.0, std(st, 0.9), -27 + i * 4.5 - 0.5, 3.45, sz * 7.0, g); a.rotation.x = -sz * 0.28; } }   /* striped awnings over some doors */
     { const c = new THREE.Group(); c.position.set(7.5, 0.15, -5.7);   /* on the pavement, which is 15 cm up */ c.rotation.y = 0.2; g.add(c); box(1.7, 0.1, 0.9, wood, 0, 0.62, 0, c); for (const sz of [-1, 1]) mesh(new THREE.TorusGeometry(0.32, 0.04, 8, 20), iron, 0, 0.34, sz * 0.5, c); dBarrel(c, -0.4, 0.67, 0, 0.8); dBarrel(c, 0.2, 0.67, 0.1, 0.8); dCrate(c, 0.6, 0.67, -0.1, 0.4); for (const sz of [-1, 1]) box(0.9, 0.05, 0.05, wood, 1.3, 0.6, sz * 0.35, c); }   /* a handcart with barrels: the handles run on from the end of the bed */
     { const n = new THREE.Group(); n.position.set(-9.5, 0.15, 5.8); g.add(n); box(1.1, 1.0, 0.7, woodDark, 0, 0.5, 0, n); const roof = box(1.3, 0.06, 0.95, std(stripeTex('#2f5f7a', '#efe3c5'), 0.9), 0, 1.66, 0, n); roof.rotation.x = 0.06; for (const [dx, dz] of [[-0.5, -0.28], [0.5, -0.28], [-0.5, 0.28], [0.5, 0.28]]) box(0.05, 0.55, 0.05, wood, dx, 1.285, dz, n); for (let i = 0; i < 4; i++) { const p = mesh(new THREE.PlaneGeometry(0.28, 0.38), std(sheetTex('NEWS'), 1), -0.4 + i * 0.27, 1.12, 0.36, n); p.rotation.x = -0.25; } }   /* a news stand */
-    for (const sx of [-1, 1]) { const e = box(14, 14, 3, solid(0x6a4034, 1), sx * 32.5, 7, 0, g); mesh(new THREE.PlaneGeometry(14, 14), std(facadeTex(sx > 0 ? 2 : 3), 0.95), sx * 30.98, 7, 0, g).rotation.y = -sx * Math.PI / 2; }   /* a cross street closes each end */
+    for (const sx of [-1, 1]) { const e = box(14, 14, 3, BRICK[0], sx * 32.5, 7, 0, g); e.geometry = worldUV(e.geometry, 1.6); mesh(new THREE.PlaneGeometry(14, 14), std(facadeTex(sx > 0 ? 2 : 3), 0.95), sx * 30.98, 7, 0, g).rotation.y = -sx * Math.PI / 2; }   /* a cross street closes each end */
   }; }
 { const b = buildPress; buildPress = () => { const first = !pressBuilt; b(); if (!first) return; const g = pressG;
     dStove(g, -4.2, 2.9, PRESS.h); PRESS_WALLS.push([-4.6, 2.5, -3.8, 3.3]);
@@ -1869,7 +1873,7 @@ function dShip(g, x, z, len, ry = 0, kind = 'steamer') { const k = new THREE.Gro
     dBarrel(g, -2.2, 0, -3.2, 1); dBarrel(g, -1.6, 0, -3.35, 1); dBarrel(g, -1.9, 0.78, -3.25, 1); DOCK_WALLS.push([-2.6, -3.7, -1.2, -2.8]);
     for (const x of [-7, 0, 7]) { const l = mesh(BLOB, GLOWM, x, 3.7, -3.9, g); l.scale.set(0.12, 0.12, 0.12); }
     dShip(g, -64, 14, 19, 0.5, 'shadyside'); dShip(g, 60, 15, 19, 0.6, 'kanawha'); dShip(g, 8, 52, 24, 0.05);   /* the two Black Star Line ships lie off the Yarmouth's stern and bow, where you can see them from the dock (behind her, nobody could) */
-    for (let i = 0; i < 16; i++) { const h = 7 + ((i * 37) % 17); box(7, h, 6, solid(0x7f8a92, 1), -60 + i * 8, h / 2 - 0.7, 78, g); }   /* a far shore of low buildings, in the haze */
+    for (let i = 0; i < 16; i++) { const h = 7 + ((i * 37) % 17); const fb = box(7, h, 6, kitMat('facade', 0x7f8a92, { normal: 0.3 }), -60 + i * 8, h / 2 - 0.7, 78, g); fb.geometry = worldUV(fb.geometry, 3); }   /* a far shore of low buildings, in the haze */
   }; }
 { const b = buildLiberty; buildLiberty = () => { const first = !libBuilt; b(); if (!first) return; const g = libG;
     dPlant(g, -4.85, -4.5, 1.6, 0.4); dPlant(g, 4.85, -4.5, 1.6, 0.4);   /* on the platform (x -5.2 to 5.2, top 0.4); they stood past its ends, in the air (?test=collision, rest) */

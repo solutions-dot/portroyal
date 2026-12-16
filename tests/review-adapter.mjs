@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { standSpot } from '../engine/placement.js';
 
-const NOT_YET = ['independence'];
+const NOT_YET = [];
 
 test('standSpot: in front of the person, clear of walls and other people', () => {
   const n = { x: 0, z: 0, ry: 0 }, open = () => false;

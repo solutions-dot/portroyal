@@ -48,6 +48,7 @@ import { navvyBarrow } from '../../../engine/barrow.js';   /* a wheelbarrow push
 import { loadProps, propModel } from '../../../engine/propmodels.js';
 import { carryLoad } from '../../../engine/carryload.js';   /* a carried load goes down on the ground and is taken up with the bend (docs/ENGINE.md, "Carried loads") */
 import { G, T, makeSky, ease, clamp01, lerp, rng, batchStatic } from './gfx.js';
+import { drawCopies } from '../../../engine/copies.js';
 import { ENV, mixEnv, makeRig, TRACK_Y, riverBridge } from './common.js';
 import { makeSmoke, spin } from './trains.js';
 import { lantern, hamper, earthHeap, bucket, bananaBunch, flowers, attach, hold, suitcase, guitar, banjo, PM } from './props.js';
@@ -216,7 +217,7 @@ setEnv(ENV.morning);
 const BUILD = { road: buildRoad, station45: buildStation45, ride45: buildRide45, hill: buildHill, kingston57: buildKingston57, coach: buildCoach, beach: buildBeach, crash: buildCrash, memorial: buildMemorial };
 let modelsReady = false, laterClipsHere = false; const placeLoading = {};
 function buildPlace(id) {   /* the geometry only: quick, and enough for a title backdrop. People come later (populate). */
-  if (PL[id]) return PL[id]; const P = BUILD[id](); P.group.visible = false; scene.add(P.group); P.actions = []; P.bodies = []; P.npcs = []; P.specs = { people: P.people, extras: P.extras }; P.people = []; P.extras = []; P.populated = false; PL[id] = P; P.keepOut = []; if (DECOR[id]) DECOR[id](P.group, P); declutter(P); if (__DEV__) P.snap = snapMeshes(P.group); if (!P.group.userData.noBatch) P.batch = batchStatic(P.group);
+  if (PL[id]) return PL[id]; const P = BUILD[id](); P.group.visible = false; scene.add(P.group); P.actions = []; P.bodies = []; P.npcs = []; P.specs = { people: P.people, extras: P.extras }; P.people = []; P.extras = []; P.populated = false; PL[id] = P; P.keepOut = []; if (DECOR[id]) DECOR[id](P.group, P); declutter(P); if (__DEV__) P.snap = snapMeshes(P.group); if (!P.group.userData.noBatch) P.batch = batchStatic(P.group); { const W = []; P.group.traverse((o) => { if (o.isMesh && o.userData.wheelR) W.push(o); }); if (W.length) drawCopies(W, P.group, { renderer, camera }); }   /* the train's turning wheels (96 on the bank at night) draw as one call per material, still turning (engine/copies.js) */;
   P.group.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && !Array.isArray(o.material) && !o.material.transparent && !(o.material.alphaTest > 0)) { o.castShadow = o.receiveShadow = true; } else if (o.isMesh && Array.isArray(o.material)) { o.castShadow = o.receiveShadow = true; } });
   if (ACTIONS_FOR[id]) P.actions = ACTIONS_FOR[id](P); P.reveal = REVEALS[id] ? REVEALS[id](P) : {}; return P;
 }

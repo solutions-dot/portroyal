@@ -6,6 +6,7 @@ import { grassField, flowerField, rockField, blotches, fence, flameTree, mangoTr
 import { palm, tree, banana, bush, boardHouse, hamper, suitcase, sack, bucket, bench, pole, crate, barrel, lantern, lampPost, LOADING_AREA } from './props.js';
 import { TRACK_Y } from './common.js';
 import { propWall } from '../../../engine/placement.js';
+import { mergeProp } from '../../../engine/batch.js';
 
 const PI = Math.PI;
 const mix = (r) => { const k = r(); return k < 0.3 ? 'palm' : k < 0.55 ? 'mango' : k < 0.7 ? 'flame' : 'tree'; };
@@ -70,6 +71,7 @@ export const DECOR = {
     const night = grp(g); night.userData.noBatch = true; P.nightLuggage = night;   /* the bags still lying about in the dark: by morning most are picked up (main.js crashMorning) */
     const clearC = [[-8, 12, -3, 17], [24, 7, 27, 10], [-5.8, 8.2, -2.4, 11.2], [-6.2, 3.4, -3.0, 5.8], [-2.6, 4, 0, 6], [12.8, 3.4, 15.4, 5.4]];
     luggage(night, 16, [-12, 2.8, 36, 16], 15, clearC, 0, P.keepOut, P.walls);
+    mergeProp(night);   /* shown and hidden as one: drawn as one piece per material, not 150 bag parts (engine/batch.js) */
     luggage(g, 10, [-12, 2.8, 36, 16], 5, [[-8, 12, -3, 17], [24, 7, 27, 10], [-5.8, 8.2, -2.4, 11.2], [-6.2, 3.4, -3.0, 5.8], [-2.6, 4, 0, 6], [12.8, 3.4, 15.4, 5.4]], 0, P.keepOut, P.walls);   /* clear of the nurse and the man she tends, the log by the fire, the standing survivors and Gran with Lloyd */ luggage(g, 16, [-40, -22, 6, -4], 9, [], 0, P.keepOut, P.walls);
     for (const [x, z, c] of [[-1, 10.5, 0xb86a3c], [-3.6, 11.4, 0x4a6a8a], [2, 7.4, 0x8a3a3a], [-7, 6.4, 0x8a7a3a]]) { const b = mesh(new THREE.CircleGeometry(0.8, 10), solid(c, 1), x, 0.03, z, g); b.rotation.x = -PI / 2; b.scale.y = 1.4; }
     dustPuffs(g, [[-14, 3.2, -9, 12], [-24, 4.5, -12, 14], [-6, 3, -7, 10], [-32, 4, -10, 12], [-18, 6, -6, 16]], 0.2);

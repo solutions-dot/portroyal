@@ -7,6 +7,7 @@
    tudor({ gear, name, reg }) returns a group; g.userData.props is the list of propeller groups (spun by spinProps), g.userData.gear the legs and wheels. */
 import * as THREE from "three";
 import { loftSkin } from "../../../engine/loft.js";
+import { skinRoot } from "../../../engine/building-tex.js";
 import { cv, solid, grp, box, cyl, mesh, T as TEX } from "./gfx.js";
 
 const own = (c, r = 0.5, m = 0) => {
@@ -269,6 +270,7 @@ export function tudor({ gear = true, name = "STAR ARIEL", reg = "G-AGRE" } = {})
     const tail = leg(T, -10.6, 0, 0.22, 1.1);
     T.userData.gear.push(m1, m2, tail);
   }
+  skinRoot(T);   /* painted aluminium panels, the shared aircraft skin (engine/building-tex.js), as Air Jamaica's jets */
   T.traverse((n) => {
     if (n.isMesh) n.userData.noSurface = true;
   });

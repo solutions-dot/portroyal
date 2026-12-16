@@ -1,5 +1,6 @@
 import { timberRails, runningRig } from '../../../engine/ship-trim.js';
-import { rigSail, windCloth } from "../../../engine/cloth-wind.js";
+import { rigSail, windCloth, flutter } from "../../../engine/cloth-wind.js";
+import { model } from "../../../engine/loader.js";
 /* Ships, their gear and the shark: the builders the three places share. Everything here is drawn in code.
    A hull is a set of lines (how wide she is and how high her rail stands, from stern to bow); the planking, the deck, the bulwarks and the
    stern are made from those lines, so a schooner, a cutter, a brig and a two-decker are the same builder with different numbers.
@@ -1133,5 +1134,73 @@ export function shark(L = 3.4) {
       geo.computeBoundingSphere();
     }
   };
+  return g;
+}
+
+/* The Navy ship at her moorings (owner, 15 December 2026: "Use Poltava 1712"): "Russian ship of the line Poltava (1712)" by LakoGibibi (Sketchfab,
+   CC BY 4.0), a 54-gun two-decker built on English lines, close in size and years to a Navy ship at Port Royal in 1720. tools/pirates-negril/pack_poltava.mjs
+   takes off her set sails, grey pennants and ratline sheets, paints her blue black (the Admiralty's yellow-and-black order of 1715) and slims her for phones.
+   Here her sails are furled on her yards (a ship at her moorings) and she flies the Navy's long pennant at the main masthead and a red ensign with the
+   union of 1707 at her stern, both blowing (rule 22). STAND-IN: she is the look of a ship of her size and years, not any one Navy ship.
+   The group is returned at once and the model drops in when it arrives. Her waterline is y = 0 and her bow points to -z, as every ship here. */
+const POLTAVA = { K: 0.95, WATER: 5.05, MID: 0.6,
+  /* where each sail's head lay on its yard (model units: x along her, bow at -x; y up; z across), measured by the packer */
+  FURLS: [[-30.21, 20.6, -3.6, 3.66], [-27.38, 13.17, -5.07, 5.12], [1.14, 22.89, -11.39, 11.45], [1.72, 37.62, -7.93, 8.03], [-15.93, 35.66, -6.65, 6.74], [-16.06, 22.55, -10.08, 10.14], [13.11, 30.51, -3.75, 3.84]] };
+function ensignTexture() {
+  const u = unionTexture().image;
+  return cv(240, 140, (x, W, H) => { x.fillStyle = "#b8262a"; x.fillRect(0, 0, W, H); x.drawImage(u, 0, 0, W * 0.42, H * 0.5); });
+}
+export function navyShip() {
+  const { K, WATER, MID } = POLTAVA, g = grp(), pol = grp(), inner = grp();
+  /* She shows at once as the complete ship built in code (twoDecker), and the detailed Poltava model (about 2.2 MB) loads in the
+     background. The swap happens when she is out of view (or after 30 s), so nothing pops in, and a failed download simply keeps the
+     complete code-built ship: her flags and furled sails sit in their own group with the model and never show without its hull. */
+  const fb = twoDecker(); fb.position.y = 6.2; g.add(fb);   /* her keel line is her origin: 6.2 m up brings her to her waterline, as she was placed before */
+  { const f = fb.userData.F, z = f.z(0.46); fb.userData.signal = new THREE.Vector3(8.2, 6.2 + f.sheer(f.s(z)) + 27.5, z - 0.46 * 2.9 - 0.14); }   /* the starboard arm of her main topgallant yard, as before */
+  pol.visible = false; g.add(pol);
+  inner.scale.setScalar(K); inner.rotation.y = -Math.PI / 2; inner.position.set(0, -K * WATER, -K * MID);
+  pol.add(inner);
+  /* model coords to this group's: x across = -z, y = (y - WATER), z along = x - MID */
+  const at = (x, y, z) => new THREE.Vector3(-z * K, (y - WATER) * K, (x - MID) * K);
+  const furl = sailMat();
+  for (const [x, y, z0, z1] of POLTAVA.FURLS) {   /* each sail rolled up tight along the top of its yard */
+    const L = (z1 - z0) * 0.86, r = Math.min(0.42, 0.12 + L * 0.016);
+    const roll = cyl(r, r, L, furl, x + 0.05, y + 0.05, (z0 + z1) / 2, inner, 8);
+    roll.rotation.x = Math.PI / 2;
+  }
+  /* the long pennant from the main masthead (red: a stand-in, as on the Sparrow) and the red ensign on a staff at her stern */
+  const red = new THREE.MeshStandardMaterial({ color: 0xb8262a, roughness: 0.9, side: THREE.DoubleSide });
+  const pen = new THREE.Mesh(new THREE.PlaneGeometry(9, 0.5, 16, 1), red);
+  { const p = pen.geometry.attributes.position; for (let k = 0; k < p.count; k++) { const t = (p.getX(k) + 4.5) / 9; p.setY(k, p.getY(k) * (1 - 0.85 * t)); } }
+  pen.geometry.translate(4.5, 0, 0);
+  pen.position.copy(at(2.3, 45.6, 0)); pen.rotation.y = Math.PI / 2 + 0.5;
+  flutter(pen, { kind: "pennant" }); pol.add(pen);
+  const staffTop = at(23.4, 21.5, 0);
+  cyl(0.06, 0.08, 6.0 * K, SM.sparDark, staffTop.x, staffTop.y - 3.0 * K, staffTop.z, pol, 6);
+  const ens = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 2.5, 16, 4), new THREE.MeshStandardMaterial({ map: ensignTexture(), roughness: 0.9, side: THREE.DoubleSide }));
+  ens.geometry.translate(2.1, 0, 0);
+  ens.position.set(staffTop.x, staffTop.y - 1.4, staffTop.z + 0.06); ens.rotation.y = Math.PI / 2 + 0.3;
+  flutter(ens, { kind: "flag" }); pol.add(ens);
+  g.userData.F = { B: 12 * K, L: 45 * K };
+  g.userData.parts = { fallback: fb, detailed: pol };
+  g.userData.signal = fb.userData.signal;
+  const polSignal = at(1.77, 37.67, 7.2);   /* the signal halyard: the port arm of her main topsail yard, the side the quay sees clear of her mizzen */
+  let loaded = 0, seen = 0, t0 = 0;
+  /* places.js calls watch() once the fallback is merged: every mesh of it notes the moment it is drawn */
+  g.userData.watch = () => fb.traverse((o) => { if (o.isMesh) o.onBeforeRender = () => { seen = performance.now(); }; });
+  /* called every frame: swaps to the detailed ship once it is loaded and the old one has not been drawn for half a second */
+  g.userData.tick = () => {
+    if (!loaded || !fb.parent) return;
+    const now = performance.now();
+    if (now - seen < 500 && now - t0 < 30000) return;
+    pol.visible = true; g.remove(fb);
+    fb.traverse((o) => { if (o.isMesh && o.userData.batched) o.geometry.dispose(); });   /* only the merged copies are its own; shared pieces stay */
+    g.userData.signal = polSignal; g.userData.onSwap?.(polSignal);
+  };
+  g.userData.ready = model("poltava").then((m) => {
+    m.scene.traverse((o) => { o.userData.far = true; o.userData.noBatch = true; if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
+    inner.add(m.scene);
+    loaded = 1; t0 = performance.now();
+  }).catch(() => {});   /* no model: the code-built ship stays, whole */
   return g;
 }

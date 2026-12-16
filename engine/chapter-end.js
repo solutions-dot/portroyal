@@ -79,3 +79,14 @@ export function titleFade(fade, title, sub, done, quick = false) {
   /* read aloud (owner rule 17) on the beat the words come up, not before: the card waits for the voice (engine/cine.js). The new place is already on screen when this runs, so the black comes in at once (cut) */
   playChapterFade(fade, () => {}, done, long ? [700, 4600, 5100, 5900] : [700, 3200, 3700, 4500], null, null, { cut: true, hold: holdTitle, speak: () => speakTitle(title + '. ' + (sub || '')) });
 }
+
+/* afterTitle(fn): run fn once the chapter title card (#fade) has gone, so a card a chapter opens with never covers its own title
+   (Bog Walk's "The morning after" card came up over the black and hid the chapter's title words, 15 December 2026). Gives up waiting after 20 s. */
+export function afterTitle(fn) {
+  if (typeof document === 'undefined') { fn(); return; }
+  const t0 = performance.now();
+  const up1 = (f) => !!f && !f.hidden && (f.classList.contains('on') || +getComputedStyle(f).opacity > 0.05);
+  const up = () => up1(document.getElementById('chfade')) || (() => { const f = document.getElementById('fade'); return !!f && (f.classList.contains('on') || +getComputedStyle(f).opacity > 0.05); })();   /* either chapter card (#chfade: Tivoli, Bog Walk) */
+  const go = () => { if (!up() || performance.now() - t0 > 20000) { fn(); return; } setTimeout(go, 120); };
+  setTimeout(go, 200);   /* the fade may start a moment after the step that asks */
+}

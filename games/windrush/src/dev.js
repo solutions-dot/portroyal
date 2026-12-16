@@ -1,6 +1,7 @@
 /* Development checks are stripped from public builds. */
 import { Raycaster, Vector3 } from "three";
 import { createStory, checkFlow, needList } from "../../../engine/story.js";
+import { measureFrame } from '../../../engine/frame-stats.js';
 import { auditReveals } from "../../../engine/audit-reveal.js";
 import { auditProps } from "../../../engine/audit-props.js";
 import { auditCourse } from "../../../engine/audit-course.js";
@@ -505,9 +506,9 @@ export async function dev(A) {
             : -5,
         ],
       };
-      A.tick(0);
+      const frame = measureFrame(A.renderer, () => A.tick(0));   /* engine/frame-stats.js: the scene's own calls, not the last pass */
       results.push(
-        "BUDGET " + world().id + " " + JSON.stringify(A.renderer.info.render),
+        "BUDGET " + world().id + " " + JSON.stringify(frame.scene) + " post " + frame.post.calls,
       );
     }
   if (test === "layout") {

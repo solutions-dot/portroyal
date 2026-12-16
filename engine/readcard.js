@@ -162,19 +162,22 @@ function begin(set, root, { read }) {
     let at = 0.12; return wt.map((x) => { const s = at; at += span * x / sum; return [s, at]; });
   };
   const paced = () => { const k = set.fade ? PACE_FADE : PACE; let at = 0; return all.map((s) => { const a = at; at += k + (/[.!?]$/.test(s.textContent) ? k * 1.5 : /[,;:]$/.test(s.textContent) ? k * 0.7 : 0); return [a, at]; }); };
-  let pace = null, sawVoice = false, lastShow = 0, approx = false;
+  let pace = null, sawVoice = false, lastShow = 0, approx = false, heldAt = 0;
   const tick = () => {
     if (done) return;
     if (!root.isConnected || root.hidden || (set.fade && !root.classList.contains('txt') && !root.classList.contains('on'))) { finish(); return; }
     const p = FV.playing(), now = performance.now();
     let t = -1, tm = null;
-    if (p && AU.on) {
+    if (p && AU.on && !sawVoice && p.t < 0.05) heldAt ||= now; else if (p && p.t >= 0.05) heldAt = 0;
+    const stuck = !!heldAt && (now - heldAt) / 1000 > (set.fade ? WAIT_FADE : WAIT);   /* a clip that has begun but not moved (still loading on a slow line): write at reading pace, never an empty card */
+    if (p && AU.on && !stuck && (!pace || p.t >= 0.05)) {
+      pace = null;   /* a clip that was slow to load and is now really playing takes over from the reading-pace fallback; words already written stay */
       if (p.file !== file) { file = p.file; spans = timesFor(p); approx = !wordsIn; }
       else if (approx && wordsIn) { spans = timesFor(p); approx = false; }   /* the timings arrived after this clip began: use them from now on */
-      t = p.t; tm = spans; sawVoice = true; ended = false;
+      t = p.t; tm = spans; if (p.t >= 0.05) sawVoice = true; ended = false;
     } else if (sawVoice) {
       ended = true;   /* the clip is over: write whatever is left */
-    } else if (!AU.on || (now - t0) / 1000 > (set.fade ? WAIT_FADE : WAIT)) {
+    } else if (stuck || pace || !AU.on || (now - t0) / 1000 > (set.fade ? WAIT_FADE : WAIT)) {
       pace ||= { at: now, w: paced() }; t = (now - pace.at) / 1000; tm = pace.w;
     }
     if (ended) { finish(); return; }

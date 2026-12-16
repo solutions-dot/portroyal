@@ -1,4 +1,5 @@
-/* games/windrush/src/doors.js: the doors of Windrush, each made for its own building, place and year (owner, 17 November 2026: "the doors should
+/* engine/period-doors.js: the period doors first made for Windrush, shared by Windrush and Soundsystem (one copy: rule 10, 15 December 2026; each game had
+   its own, word for word), each made for its own building, place and year (owner, 17 November 2026: "the doors should
    fit their purpose, not one shared one"). Every builder returns a THREE.Group whose origin is the middle of the foot of the opening on the wall's
    outer face, facing +z.
      fretDoor       a Jamaican board house on posts (1948, 1962): a painted door of upright boards under a fretwork vent board, butt hinges, a latch
@@ -9,6 +10,7 @@
      shedDoors      a Kingston transit shed (1948): sliding doors of corrugated iron on a steel frame, hung from a track over the opening
    What each is modelled on, and what is still a stand-in, is in docs/games/windrush.md ("Doors"). */
 import * as THREE from "three";
+import { kitMat } from "./building-tex.js";
 
 const MATS = new Map();
 const mat = (name, color, rough = 0.85, metal = 0) => {
@@ -30,7 +32,7 @@ const B = (g, m, w, h, d, x, y, z) => {
 const tone = (hex, k) => new THREE.Color(hex).multiplyScalar(k).getHex();
 const BRASS = () => mat("DoorMetal", 0xc09a48, 0.3, 0.85),
   IRON = () => mat("DoorMetal", 0x26272a, 0.55, 0.5),
-  DARK = () => mat("DoorFrame", 0x121110, 1);
+  DARK = () => { const m = mat("DoorFrame", 0x121110, 1); m.userData.plain = "the dark inside of a building, seen through its open door"; return m; };
 function boards(g, x0, x1, y0, y1, z, col, n) {
   const bw = (x1 - x0) / n,
     ms = [mat("Door", col), mat("Door", tone(col, 0.88)), mat("Door", tone(col, 1.08))];
@@ -197,7 +199,7 @@ export function upvcDoor({ hw = 1.1, hh = 2.18, depth = 0.3, set = 0.12 } = {}) 
 
 /* corrugated sheet: a row of thin ridges on a flat back */
 function corrugated(g, w, h, x, y, z, col) {
-  const m = mat("Door", col, 0.6, 0.35),
+  const m = kitMat("faint", col, { rough: 0.6, metal: 0.35, normal: 0.4 }),   /* weathered painted iron (the shared kit): a door's name keeps the shared dresser off it */
     r = mat("Door", tone(col, 1.15), 0.5, 0.35);
   B(g, m, w, h, 0.01, x, y, z);
   for (let k = -w / 2 + 0.04; k < w / 2; k += 0.076) B(g, r, 0.03, h, 0.018, x + k, y, z + 0.008);

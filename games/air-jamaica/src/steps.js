@@ -65,7 +65,7 @@ export const STEPS = {
   96: w("arrival", "The last flight home.", "end", null, { end: true, journal: "kept" }),
 };
 export const TASKS = {
-  plate: { place: "cabin", item: "plate", from: [-0.25, -3.4], to: [0.2, -1.6], at: [CABIN.seatX[0], 0.85, CABIN.rows[0] + 0.42], label: "Pick up the ackee and saltfish", put: "Set it on Mr Clarke's tray" },
+  plate: { place: "cabin", item: "plate", from: [-0.25, -3.4], to: [0.2, CABIN.rows[0] + 0.3], at: [CABIN.seatX[0], 0.85, CABIN.rows[0] + 0.42], label: "Pick up the ackee and saltfish", put: "Set it on Mr Clarke's tray" },
 };
 /* Things the player looks at (owner rule 13: a close-up action, engine/lookshot.js). at: where you stand. view: the close framing the camera
    eases to (or the place's own Q.lookViews[id]). sound: LOOK_SFX in main.js. say: the short story line while it happens. lines: the card after. */
@@ -91,7 +91,7 @@ LOOKS.panel = {
 };
 LOOKS.levers = {
   place: "cockpit", at: [0.1, 0.8], label: "Look at the levers", title: "The throttles",
-  sound: "click",
+  sound: "click", act: 11,   /* the levers move over all three lines (places.js Q.reveal.levers): forward with the second, the speed brake with the third */
   say: [],
   lines: ["Each lever with a black knob is for one engine.", "Push them forward and the engines push harder.", "The red knob is for the speed brake."],
 };

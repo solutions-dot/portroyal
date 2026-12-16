@@ -3,6 +3,7 @@
    (Q.reveal, Q.enter) and its part in a camera scene (Q.films).
    Story people: person(). Background people: crowd(), each a body made for the year and the place (tools/rose-hall/people). */
 import * as THREE from "three";
+import { kitMat, worldUV } from "../../../engine/building-tex.js";
 import { vessel } from "../../../engine/vessel.js";   /* small open things with a real opening */
 import { motes } from "../../../engine/life.js";   /* dust turning in the candle light */
 import { T, cv, std, solid, flat, mesh, box, cyl, plane, grp, batchStatic } from "./gfx.js";
@@ -640,7 +641,7 @@ function church() {
   }
   add(Q, W.makeDoor({ w: 1.9, h: 3.0, kind: "panel", leaves: 2, color: 0x4a2418, frame: 0xd8d0bc, handle: "ring" }), 0, 8.79, 0, Math.PI);
   /* a red runner up the middle, dark pews either side */
-  const run = plane(1.5, 14.6, solid(0x7a2226, 1), 0, 0.006, 0.4, G);
+  const run = plane(1.5, 14.6, kitMat('drape', 0x7a2226, { rough: 1, normal: 0.35 }), 0, 0.006, 0.4, G); run.geometry = worldUV(run.geometry, 0.6);   /* a woven wool runner (the shared kit's cloth) */
   run.rotation.x = -Math.PI / 2;
   run.name = "terrain";
   for (let i = 0; i < 9; i++) {
@@ -657,7 +658,7 @@ function church() {
   }
   add(Q, R.altar("c"), 0, -10.1);
   for (const s of [-1, 1]) add(Q, R.flowerStand(s + 3), s * 2.2, -9.9);
-  const carpet = plane(5, 2.6, solid(0x7a2226, 1), 0, 0.007, -9.2, G);
+  const carpet = plane(5, 2.6, kitMat('drape', 0x7a2226, { rough: 1, normal: 0.35 }), 0, 0.007, -9.2, G); carpet.geometry = worldUV(carpet.geometry, 0.6);   /* a woven wool runner (the shared kit's cloth) */
   carpet.rotation.x = -Math.PI / 2;
   carpet.name = "terrain";
   solid1(Q, R.pulpit(), 4.3, -6.3, 1.6, 2.2);

@@ -2,6 +2,7 @@
    Every place lists its people with something to do (engine/ambient.js behaviours), its walking walls and its moving things (Q.tickers).
    Story people: person(). Background people: crowd(), each a body made for that year and place (tools/windrush/people). */
 import * as THREE from "three";
+import { groundTex } from "../../../engine/ground.js";
 import { yardDog } from "../../../engine/dogs.js";
 import { T, cv, std, solid, flat, mesh, box, cyl, plane, grp, batchStatic } from "./gfx.js";
 import { palm, tree, crate, lampPost, bench, banana, marketBasket, truck } from "./period-props.js";
@@ -292,7 +293,7 @@ function quay(Q, x0, x1, z, tex, depth = 40) {
     box(240, 3, depth, solid(0x999789, 0.95), centre, -1.5, z + depth / 2, Q.group);
   }
   // the land behind the quay, out to the horizon
-  const land = plane(1400, 700, solid(0x8a8a78, 1), 0, -0.32, z + depth + 349, Q.group);
+  const land = plane(1400, 700, new THREE.MeshStandardMaterial({ map: groundTex("dirt", [350, 175], [138, 138, 120]), roughness: 1 }), 0, -0.32, z + depth + 349, Q.group);   /* the shared earth (engine/ground.js) */
   land.rotation.x = -Math.PI / 2;
   const stone = std(T.stone([132, 128, 118], [(x1 - x0) / 4, 1.4]), 0.95);
   box(x1 - x0, 5, 0.6, stone, (x0 + x1) / 2, -2.6, z + 0.3, Q.group);
@@ -789,7 +790,7 @@ function home18() {
     box(1.15, 1.45, 0.06, trim, x, 4.3, fw + 0.16, Q.group);
     plane(0.95, 1.25, S.SM.glass, x, 4.3, fw + 0.2, Q.group);
   }
-  // Iris's front door (doors.js): her painted Victorian four-panel door, standing open into the hall, hinged on the east side of the doorway
+  // Iris's front door (engine/period-doors.js): her painted Victorian four-panel door, standing open into the hall, hinged on the east side of the doorway
   {
     const leaf = S.DR.terraceLeaf({ w: 0.9, h: 2.0, color: 0x2f4f6a });
     leaf.position.set(2.96, 0, fw - 0.16);
@@ -896,7 +897,7 @@ function home18() {
   clk.rotation.y = Math.PI / 2;
   Q.group.add(clk);
   // the front garden: a path, beds, the low wall and the gate onto the pavement
-  box(1.2, 0.03, 5.6, solid(0xa8a294, 0.9), 2.5, 0.015, 4.8, Q.group);
+  box(1.2, 0.03, 5.6, new THREE.MeshStandardMaterial({ map: groundTex("asphalt", [1, 4], [168, 162, 148]), roughness: 0.95 }), 2.5, 0.015, 4.8, Q.group);   /* the concrete path (the shared asphalt picture, pale) */
   add(Q, S.bed(3.2, 4), -5, 2.3);
   add(Q, S.bed(2.2, 5), 3.2, 2.3);
   add(Q, S.frontWall(11.4, 7.95), -5.45, 7.6);

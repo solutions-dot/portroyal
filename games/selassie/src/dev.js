@@ -1,6 +1,7 @@
 /* Development-only checks use the real scene and gameplay handlers. */
-import { Color } from "three";
+import { Color, Vector3 } from "three";
 import { checkAll, CHECKS } from "../../../engine/checks.js";
+import { measureFrame } from '../../../engine/frame-stats.js';
 import { auditReveals } from "../../../engine/audit-reveal.js";
 import { auditProps } from "../../../engine/audit-props.js";
 import { auditCourse } from "../../../engine/audit-course.js";
@@ -42,7 +43,7 @@ function crowdClothingIssues(people) {
     if (!n.colors) continue;
     const expected = ["shirt", "legs"].map(key => n.colors[key] === undefined ? null : new Color(n.colors[key]));
     const found = [false, false];
-    const bad = [false, false];
+    const bad = [false, false], hits = [0, 0], seen = [0, 0];
     n.m.traverse(mesh => {
       const tint = mesh.geometry?.getAttribute("_tint");
       const color = mesh.geometry?.getAttribute("color");
@@ -53,9 +54,16 @@ function crowdClothingIssues(people) {
         const tone = expected[part];
         if (!tone) continue;
         found[part] = true;
+        if (n.m.userData.childLook != null) {   /* a child's clothes are shaded (x 0.78 to 1) and may carry the style's accent: the plain parts must be the palette colour, shaded */
+          const k = (color.getX(i) + color.getY(i) + color.getZ(i)) / Math.max(1e-4, tone.r + tone.g + tone.b);
+          if (k > 0.76 && k < 1.02 && Math.max(Math.abs(color.getX(i) - tone.r * k), Math.abs(color.getY(i) - tone.g * k), Math.abs(color.getZ(i) - tone.b * k)) < 0.01) hits[part]++;
+          seen[part]++;
+          continue;
+        }
         if (Math.max(Math.abs(color.getX(i) - tone.r), Math.abs(color.getY(i) - tone.g), Math.abs(color.getZ(i) - tone.b)) > 0.008) bad[part] = true;
       }
     });
+    for (let i = 0; i < 2; i++) if (seen[i] && hits[i] < seen[i] * 0.4) bad[i] = true;   /* most of a child's garment is its own colour */
     for (const [i, part] of ["shirt", "lower garment"].entries())
       if (expected[i] && (!found[i] || bad[i])) issues.push(n.id + " " + part + " does not match its palette");
   }
@@ -77,6 +85,7 @@ export async function dev(A) {
   };
   Object.assign(A.checkAdapter, storyNext(A, STEPS));
   window.__adapter = A.checkAdapter;
+  window.__SEL = { world };   /* dev only: the place, for probes */
   window.__tables = CHECK_TABLES;
   if (q.get("test") === "all") {
     // this game's own check, run after the shared ones: heads and necks, the cinematic's camera and the walk down the steps
@@ -207,6 +216,15 @@ export async function dev(A) {
       S.view = { pos: [25, 6, 12], look: [-4, 4, 34] };
     else if (shot === "adina")
       S.view = { pos: [-3, 1.45, 2.6], look: [-3, 1.35, 0] };
+    if (shot === "arrive") {
+      /* ?shot=arrive&at=<seconds>&near=<0|1>: the arrival posed at that second, seen from beside the aircraft (near: close on the nose wheel), to check her
+         landing, her pitch and bank and the gear (engine/aircraft.js) */
+      A.DIR.start(); A.DIR.fast = false;
+      const T = Number(q.get("at") || 12); for (let t = 0; t <= T; t += 0.1) A.DIR.pose(Math.min(t, T), 0.1);
+      A.DIR.on = false; $("cineControls").hidden = true; document.body.classList.remove("cine"); $("sub").textContent = "";
+      const p = world().props.plane, w = (x, y, z) => p.localToWorld(new Vector3(x, y, z)).toArray();
+      S.view = q.get("near") === "1" ? { pos: w(15.5, 1.1, -5.5), look: w(12.6, 0.6, 0) } : { pos: [p.position.x + 10, Math.max(2, p.position.y + 1.6), p.position.z + 34], look: [p.position.x, p.position.y + 2.5, p.position.z] };
+    }
     if (["emperor", "poster", "face", "salute", "plane"].includes(shot)) {
       // the arrival as the cinematic shows it at the salute: aircraft at the stand, steps at the door, the welcome around them
       A.DIR.start();
@@ -344,9 +362,9 @@ export async function dev(A) {
           : { pos: [Q.start.x, 2, Q.start.z], look: [0, 1, -5] };
       A.camera.position.set(...S.view.pos);
       A.camera.lookAt(...S.view.look);
-      A.renderer.render(A.scene, A.camera);
+      const frame = measureFrame(A.renderer, () => A.renderer.render(A.scene, A.camera));   /* engine/frame-stats.js: the scene's own calls, not the last pass */
       results.push(
-        "BUDGET " + Q.id + " " + JSON.stringify(A.renderer.info.render),
+        "BUDGET " + Q.id + " " + JSON.stringify(frame.scene) + " post " + frame.post.calls,
       );
     }
   }
@@ -373,6 +391,7 @@ export async function dev(A) {
     for (const Q of Object.values(worlds)) {
       const npcs = [...Q.people, ...Q.extras].map((n) => ({
         id: n.id,
+        with: n.with,
         x: n.x,
         z: n.z,
         anim: n.m?.userData.seatAnchor ? "SitIdle" : "Idle",   /* someone on a seat (the bus, the pews) is judged seated, as in Air Jamaica */

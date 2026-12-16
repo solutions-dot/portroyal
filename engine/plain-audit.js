@@ -10,7 +10,7 @@
      measured in its own frame (a rope or spar at a slant is not a surface), and made of broad triangles, not many small pieces (fruit, pebbles);
    - it is not a person (skinned), not far scenery (userData.far), and does not say why it is plain: userData.plain = 'a short reason' (on its material too)
      on the mesh or a parent (a whitewashed wall seen only far off, a painted sign board, a modern plain surface that really is plain).
-   - it is not metal (metalness over 0.5: it reads by its sheen);
+   - it is not metal (metalness over 0.5: it reads by its sheen) and not water (userData.water on it or a parent);
    - it is still plain when the audit runs: engine/surfaces.js (called by engine/batch.js) dresses most big plain surfaces itself, in two tiers, so
      only what it leaves (a level ground sheet, a window, a place that is never batched, a colour or shape it cannot place) is reported.
    Fix one with engine/building-tex.js (buildingMat: brick, plaster, stone, wood, clapboard, carvel planking ...) or the game's own texture. */
@@ -30,6 +30,7 @@ export function plainCandidates(root) {
     if (!o.isMesh || o.isSkinnedMesh || !o.visible || !o.geometry) return;
     const mats = [].concat(o.material);
     if (!mats.every(LIT) || mats.some((m) => m.transparent && m.opacity < 0.95) || mats.some(pictured) || mats.some(shiny)) return;
+    for (let q = o; q; q = q.parent) if (q.userData && q.userData.water) return;   /* water reads by its waves and reflections (engine/sea.js, engine/water.js) */
     if (saysPlain(o) || leafable(o) || o.userData.surfaced || o.userData.batched) return;   /* a mesh engine/batch.js merged: its pieces were each judged by the dresser before merging */   /* a tree crown that engine/flora.js turns into leaf cards is not a plain surface */
     if (!bigPlain(o)) return;
     const d = ownSides(o); b.setFromObject(o); const c = b.getCenter(new THREE.Vector3()), m = mats[0];

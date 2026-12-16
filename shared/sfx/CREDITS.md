@@ -364,6 +364,7 @@ Page: https://archive.org/details/GOLD_TAPE_39_Miscellaneous. Licence: CC0 1.0.
 
 - `G39-17-Flashbulb.mp3`, used for flashbulb
 - `G39-14-Rubber Plunger.mp3`, used for mud_suck
+- `G39-19-Parachute Swish Snap.mp3`, used for sail_flap
 
 ## GOLD_TAPE_40_Motors (USC Cinema and Sunset Editorial Collection, "Gold Tape" sound effects)
 
@@ -520,3 +521,15 @@ Page: https://commons.wikimedia.org/wiki/File:Last_Post_bugle_call.ogg. Licence:
 Page: https://archive.org/details/GOLD_TAPE_52_Wagons. Licence: CC0 1.0.
 
 - `G52-04-Wagon Wheels.mp3`, used for cart_wheels
+
+## action sounds (pauliuw)
+
+Page: https://opengameart.org/content/action-sounds. Licence: CC0.
+
+- `Saw 1.wav`, used for saw
+
+## GOLD_TAPE_27_Creaks (USC Cinema and Sunset Editorial Collection, "Gold Tape" sound effects)
+
+Page: https://archive.org/details/GOLD_TAPE_27_Creaks. Licence: CC0 1.0.
+
+- `G27-04-Wood Pulley Creak.mp3`, used for rig_block

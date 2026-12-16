@@ -44,15 +44,26 @@ const state = (m) => { const v = [m.color.r, m.color.g, m.color.b, m.emissive ? 
 function same(m, v) { if (m.color.r !== v[0] || m.color.g !== v[1] || m.color.b !== v[2]) return false; const e = m.emissive; if ((e ? e.r : 0) !== v[3] || (e ? e.g : 0) !== v[4] || (e ? e.b : 0) !== v[5]) return false;
   let i = 6; for (const k of NUM) if (m[k] !== v[i++]) return false; for (const k of BOOL) if (m[k] !== v[i++]) return false; for (const k of TEX) if (m[k] !== v[i++]) return false; return true; }
 
-export function batchStatic(root, { bake = BAKE, lines = false } = {}) {   /* lines: still plain lines (THREE.Line: wires, cables) of one material join into one LineSegments too (8 December 2026); only for a place that never changes a line it built */
+export function batchStatic(root, { bake = BAKE, lines = false, lights = false, prop = false } = {}) {   /* lights: still lamps that share one material are merged into one mesh that keeps that material, so the glow still finds them (15 December 2026); only for a place that never hides one lamp on its own */   /* lines: still plain lines (THREE.Line: wires, cables) of one material join into one LineSegments too (8 December 2026); only for a place that never changes a line it built */
+  if (!prop) {   /* a held thing (mergeProp) keeps its look exactly: these change scenery, not props */
   smoothRocks(root);   /* twelve-sided grey stones become lumpy rounded ones (engine/rocks.js) */
   leafify(root);   /* every faceted green ball of leaves becomes a clump of real leaves (engine/flora.js) */
   dressSurfaces(root);   /* big plain walls, floors and houses get real surface pictures first (engine/surfaces.js) */
+  }
   settleFights(root);   /* surfaces in one plane are settled first, so nothing flickers (engine/depthfight.js) */
   root.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(root.matrixWorld).invert(), rel = new THREE.Matrix4(), buckets = new Map(), lineBuckets = new Map(), dead = [], keep = ['position', 'normal', 'uv', 'color'];
   (function walk(o, skip) {
     if (o.userData.noBatch || skip) skip = true;
-    if (!skip && o.isMesh && givesLight(o, Array.isArray(o.material) ? o.material[0] : o.material)) { for (const c of o.children) walk(c, skip); return; }   /* a light stays whole, so the glow can find it (engine/lightkind.js) */
+    if (!skip && o.isMesh && givesLight(o, Array.isArray(o.material) ? o.material[0] : o.material)) {
+      /* a lamp lit by its own material (not only by a mark on the mesh) can join the other lamps of that material: the merged mesh keeps the material, so it is still a light */
+      if (lights && !Array.isArray(o.material) && givesLight(null, o.material) && !o.isSkinnedMesh && !o.isInstancedMesh && o.visible && o.geometry.attributes.position && o.geometry.attributes.normal) {
+        rel.multiplyMatrices(inv, o.matrixWorld); if (rel.determinant() > 0) {
+          const g = o.geometry.clone(); for (const k of Object.keys(g.attributes)) if (!keep.includes(k)) g.deleteAttribute(k); else plain(g, k); if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
+          g.applyMatrix4(rel); const ni = g.index ? g.toNonIndexed() : g; const key = 'light:' + o.material.uuid + (ni.attributes.color ? 'c' : ''); let b = buckets.get(key); if (!b) buckets.set(key, (b = { mat: o.material, geos: [], light: true })); b.geos.push(ni); dead.push(o);
+        }
+      }
+      for (const c of [...o.children]) walk(c, skip); return;
+    }   /* a light stays whole, so the glow can find it (engine/lightkind.js) */
     if (!skip && o.isMesh && !o.isSkinnedMesh && !o.isInstancedMesh && !Array.isArray(o.material) && o.visible && o.geometry.attributes.position && o.geometry.attributes.normal) {
       rel.multiplyMatrices(inv, o.matrixWorld); if (rel.determinant() > 0) {
         const g = o.geometry.clone(); for (const k of Object.keys(g.attributes)) if (!keep.includes(k)) g.deleteAttribute(k); else plain(g, k); if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
@@ -67,7 +78,9 @@ export function batchStatic(root, { bake = BAKE, lines = false } = {}) {   /* li
     }
     for (const c of [...o.children]) walk(c, skip);
   })(root, false);
-  for (const o of dead) { o.parent.remove(o); }
+  /* a merged mesh can carry children of its own (dial needles on a panel, a handle on a door): they move up to its parent, in the same place, before
+     it goes. Removed with it, they vanished, kept-apart parts and all (Air Jamaica's flight deck lost every needle, 15 December 2026) */
+  for (const o of dead) { const par = o.parent; for (const c of [...o.children]) if (!dead.includes(c)) par.attach(c); par.remove(o); }
   for (const b of lineBuckets.values()) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(b.pts, 3)); const l = new THREE.LineSegments(g, b.mat); l.name = 'lines'; l.userData.batched = true; l.matrixAutoUpdate = false; root.add(l); }
   /* one mesh per material, as before; then materials that differ only in colour share one mesh */
   /* pieces of one material whose point data differ (a uv of another size, normals of another kind) used to make mergeGeometries give back nothing, and the
@@ -78,9 +91,9 @@ export function batchStatic(root, { bake = BAKE, lines = false } = {}) {   /* li
   for (const b of buckets.values()) {
     const kinds = new Map(); for (const g of b.geos) { const k = sig(g); if (!kinds.has(k)) kinds.set(k, []); kinds.get(k).push(g); }
     if (kinds.size > 1) BATCH_STATS.split = (BATCH_STATS.split || 0) + 1;   /* a material whose pieces were of more than one kind (the merge used to drop it all) */
-    for (const geos of kinds.values()) { const g = mergeGeometries(geos, false); if (g) parts.push({ mat: b.mat, g }); else for (const one of geos) parts.push({ mat: b.mat, g: one }); }
+    for (const geos of kinds.values()) { const g = mergeGeometries(geos, false); if (g) parts.push({ mat: b.mat, g, light: b.light }); else for (const one of geos) parts.push({ mat: b.mat, g: one, light: b.light }); }
   }
-  const looks = new Map(); for (const p of parts) { const k = bake ? look(p.mat) : null; const key = k === null ? p.mat.uuid + ':' + parts.indexOf(p) : k + (p.g.attributes.color && p.mat.vertexColors ? 'v' : '') ; if (!looks.has(key)) looks.set(key, []); looks.get(key).push(p); }
+  const looks = new Map(); for (const p of parts) { const k = bake && !p.light ? look(p.mat) : null; const key = k === null ? p.mat.uuid + ':' + parts.indexOf(p) : k + (p.g.attributes.color && p.mat.vertexColors ? 'v' : '') ; if (!looks.has(key)) looks.set(key, []); looks.get(key).push(p); }
   let made = 0;
   for (const group of looks.values()) {
     if (group.length === 1 || !bake) { for (const p of group) addMesh(root, p.g, p.mat); made += group.length; continue; }
@@ -104,6 +117,21 @@ export function batchPlay(root, keep = [], opts = {}) {
   if (typeof location !== 'undefined' && /[?&](test|nobatch)\b/.test(location.search)) { dressSurfaces(root); return null; }
   root.traverse((o) => { if (o.isMesh && !o.visible) o.userData.noBatch = true; });
   return batchStill(root, keep, opts);
+}
+/* mergeProp(obj): a thing someone holds or carries is drawn as one piece per material, not as its 10 or 20 parts (Kendal's rescue night drew
+   about 300 lantern parts; 16 December 2026). It follows the hand as before, since the merged pieces are its own children. Parts that move on
+   their own stay apart: any part named in a userData of the thing (a flame, a lid, a needle), any named part, anything see-through, and
+   anything marked noBatch. A lamp keeps its own glow (batchStatic keeps lights whole). In a test view (?test=, ?nobatch) nothing is merged,
+   so the held and place audits still see each part. */
+const PROP_TESTVIEW = typeof location !== 'undefined' && /[?&](test|nobatch)\b/.test(location.search);
+export function mergeProp(obj) {
+  if (!obj || obj.isMesh || obj.userData.noMerge || obj.userData.merged) return obj;
+  if (PROP_TESTVIEW) return obj;
+  const refs = new Set();
+  obj.traverse((o) => { for (const v of Object.values(o.userData || {})) { if (v && v.isObject3D) refs.add(v); else if (Array.isArray(v)) for (const x of v) if (x && x.isObject3D) refs.add(x); } });
+  obj.traverse((o) => { if (o !== obj && (refs.has(o) || o.name)) o.userData.noBatch = true; });
+  const nb = obj.userData.noBatch; obj.userData.noBatch = false;   /* its own mark keeps it apart from the place, not its parts from each other */
+  batchStill(obj, [], { prop: true }); obj.userData.noBatch = nb; obj.userData.merged = true; return obj;
 }
 function addMesh(root, g, mat) { const m = new THREE.Mesh(g, mat); m.userData.batched = true; m.matrixAutoUpdate = false; root.add(m); return m; }
 /* several materials alike but for colour: one mesh, colours in its points, watched */

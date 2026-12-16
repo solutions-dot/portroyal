@@ -20,6 +20,8 @@ Every fact below is marked as read at source, or as a lead to verify. Where a li
 - **Other changes in culture are shown too, not just money** (owner, 8 December 2026: "not just money.. anything else in culture").
 - **Some things still remain today, and the government's talk of leaving the monarchy gets a mention** (owner, 8 December 2026). The sources say there has been talk and a bill, **no referendum on the Crown yet**: the game says exactly that. See "Still here".
 
+**Chapter title cards (15 December 2026).** Each chapter now opens on the shared title card (`titleFade` from `engine/chapter-end.js`, CLAUDE.md rule 26): its name and its first line, read by the Narrator and written as it reads. The card was in the page from the start but nothing showed it, so a chapter began on plain black while its place loaded. The 8 title clips are new Narrator recordings (`06d22dff-...`, neutral, speed 0.95), at -19 LUFS with word times; they have not yet been listened to by a person. A film that opens a chapter waits for the title (`afterTitle`). The game also has the shared review hook now (`?review=1`, `window.__adapter`), so `tools/review/story-shots.mjs independence` works like every other game.
+
 ## Idea
 
 Independence told through one fictional Kingston family, as Selassie 1966 and Windrush are. The player lives toward the night of 5 to 6 August 1962 and then past it. Real leaders appear, but the child's eye stays at the centre. Audience: all ages, no violence in the main story.

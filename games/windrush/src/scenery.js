@@ -1,9 +1,10 @@
 /* Lived-in scenery for Windrush, built in code (no image files). Each builder returns a group standing on y = 0 at its own origin,
    facing +z unless it says otherwise. Shapes are reconstructions from period photographs and descriptions (docs/games/windrush.md). */
+import { makeBale } from "../../../engine/bale.js";
 import * as THREE from "three";
 import { makeTree } from "../../../engine/flora.js";
 import { mergeGeometries as mergeGeo } from "three/addons/utils/BufferGeometryUtils.js";
-import * as DR from "./doors.js";
+import * as DR from "../../../engine/period-doors.js";
 export { DR };
 import { T, cv, std, solid, flat, mesh, box, cyl, plane, grp, rng } from "./gfx.js";
 import { pavementTex } from "../../../engine/ground.js";
@@ -315,7 +316,7 @@ export function dockShed(w = 24, d = 10, h = 6, c = [148, 150, 144], door = 0x2d
   z.repeat.set(w / 3, h / 3);
   box(w, h, d, std(z, 0.6), 0, h / 2, 0, g);
   const roof = box(w + 0.6, 0.2, d + 0.6, M.slate, 0, h + 0.1, 0, g);
-  // sliding doors of corrugated iron on a track along the front (doors.js), every other one slid part open
+  // sliding doors of corrugated iron on a track along the front (engine/period-doors.js), every other one slid part open
   let k = 0;
   for (let x = -w / 2 + 3; x < w / 2 - 1; x += 6) {
     const dr = DR.shedDoors({ w: 3.4, h: 3.6, color: door, open: k++ % 2 ? 0.6 : 0 });
@@ -376,7 +377,7 @@ export function terraceHouse(opts = {}) {
   for (const x of [-0.18, 0, 0.18]) cyl(0.07, 0.07, 0.35, solid(0x9a5a3a, 0.9), W / 2 - 0.4 + x, H + 1.55, -D / 2, g, 6);
   box(W + 0.05, 0.22, 0.12, trim, 0, H - 0.2, 0.06, g);
   // door, step and fanlight
-  // the front door (doors.js), set back in the door hole: a painted Victorian four-panel door with its brass, or a 2018 uPVC one; open houses keep the hole and the fanlight
+  // the front door (engine/period-doors.js), set back in the door hole: a painted Victorian four-panel door with its brass, or a 2018 uPVC one; open houses keep the hole and the fanlight
   if (!opts.open) {
     const dr = opts.upvc ? DR.upvcDoor() : DR.terraceDoor({ color: opts.door || 0x2f4f46 });
     dr.position.set(dx, 0.12, 0);
@@ -1330,10 +1331,9 @@ export function cargoStack(seed = 1, marks = ["KINGSTON", "JAMAICA", "LONDON"]) 
     lab.position.set(0, s * 0.55, s / 2 + 0.02);
     c.add(lab);
   };
-  const bale = (x, y, z, k) => {
-    const b = grp(g, x, y, z);
-    box(0.9, 0.55, 0.6, solid([0xc8b48a, 0xb8a47a][k % 2], 1), 0, 0.275, 0, b);
-    for (const dx of [-0.28, 0.28]) box(0.035, 0.57, 0.62, M.rope, dx, 0.275, 0, b);
+  const bale = (x, y, z, k) => {   /* the shared pressed bale (engine/bale.js): sacking weave, bulging sides, two rope bands */
+    const b = makeBale({ w: 0.9, h: 0.55, d: 0.6, seed: k, colour: [0xe0d0b0, 0xd0c09c][k % 2] });
+    b.position.set(x, y, z); g.add(b);
   };
   const sack = (x, z, k) => {
     const s = mesh(new THREE.SphereGeometry(0.3, 10, 7), solid([0xb09a6a, 0xa48e60][k % 2], 1), x, 0.16, z, g);

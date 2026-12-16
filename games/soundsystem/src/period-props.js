@@ -4,7 +4,7 @@ import { makeSack } from "../../../engine/sack.js";
 /* games/kendal/src/props.js: plants, hills, houses, animals and the many small things that fill a scene.
    Each builder returns a THREE.Group sitting on y = 0 at its own origin. */
 import * as THREE from "three";
-import { fretDoor } from "./doors.js";
+import { fretDoor } from "../../../engine/period-doors.js";
 import {
   T,
   std,
@@ -364,7 +364,7 @@ export function boardHouse(
     box(0.4, 0.8, 0.07, shut, x - 0.62, h * 0.62, d / 2 + 0.04, g);
     box(0.4, 0.8, 0.07, shut, x + 0.62, h * 0.62, d / 2 + 0.04, g);
   }
-  // the front door (doors.js): painted boards under a fretwork vent, on the veranda floor
+  // the front door (engine/period-doors.js): painted boards under a fretwork vent, on the veranda floor
   const door = fretDoor({ w: 0.9, h: 1.95, color: 0x5a3c26 });
   door.position.set(0, porch ? 0.27 : 0, d / 2);
   g.add(door);

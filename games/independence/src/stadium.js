@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { groundTex, groundShape } from '../../../engine/ground.js';
 import { createFireworks } from '../../../engine/fireworks.js';
-import { buildingMat, worldUV } from '../../../engine/building-tex.js';
+import { buildingMat, worldUV, kitMat } from '../../../engine/building-tex.js';
 import { jamaicaFlag, unionJackFlag, buntingStrip, solid } from './details.js';
 
 const mat = (c, r = 0.9, x = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...x });
@@ -70,9 +70,9 @@ export function buildStadium(root) {
   };
   place(0); bodies.frustumCulled = false; heads.frustumCulled = false; bodies.userData.noBatch = heads.userData.noBatch = true; g.add(bodies, heads);
   /* the main stand (south): a roof on posts, and the Royal Box at the middle of the third row, with a red carpet, a canopy and a row of chairs */
-  const roofY = 9.2; box(70, 0.25, 11.6, 0, roofY, 25.6, mat(0xd8d6cc, 0.7)); box(70, 0.5, 0.2, 0, roofY - 0.2, 19.9, mat(0x2f5f86, 0.8));   /* the roof and its fascia, in the flag week's blue */
+  const roofY = 9.2; { const rf = box(70, 0.25, 11.6, 0, roofY, 25.6, kitMat('skin', 0xd8d6cc, { rough: 0.7, metal: 0.2, normal: 0.35 })); rf.geometry = worldUV(rf.geometry, 3); }   /* sheet roofing in panels (engine/building-tex.js) */ box(70, 0.5, 0.2, 0, roofY - 0.2, 19.9, mat(0x2f5f86, 0.8));   /* the roof and its fascia, in the flag week's blue */
   for (const px of [-34, -17, 0, 17, 34]) box(0.34, roofY, 0.34, px, roofY / 2, 31.2, solid(0xbfb8a8, 0.8));
-  { const rb = new THREE.Group(); rb.position.set(0, 2.0, 23.4); g.add(rb); box(10, 0.18, 4.4, 0, 0, 0, mat(0x6a1a20, 0.95), rb); box(10.4, 2.6, 0.12, 0, 1.4, 2.2, mat(0xf0e8d0, 0.9), rb); box(10.4, 0.2, 4.6, 0, 2.8, 0.1, mat(0xf4f0e0, 0.85), rb);
+  { const rb = new THREE.Group(); rb.position.set(0, 2.0, 23.4); g.add(rb); { const cp = box(10, 0.18, 4.4, 0, 0, 0, kitMat('drape', 0x6a1a20, { rough: 0.95, normal: 0.3 }), rb); cp.geometry = worldUV(cp.geometry, 1.2); } for (const o of [box(10.4, 2.6, 0.12, 0, 1.4, 2.2, kitMat('faint', 0xf0e8d0, { normal: 0.25 }), rb), box(10.4, 0.2, 4.6, 0, 2.8, 0.1, kitMat('drape', 0xf4f0e0, { rough: 0.85, normal: 0.3 }), rb)]) o.geometry = worldUV(o.geometry, 2);
     for (const bx of [-5.1, 5.1]) box(0.14, 2.8, 0.14, bx, 1.4, -1.9, solid(0xf0e8d0, 0.8), rb);
     for (let c = 0; c < 9; c++) { const ch = box(0.5, 0.45, 0.5, -4.0 + c * 1.0, 0.315, 0.4, mat(0xe8dcc0, 0.8), rb); ch.userData.rests = true; }
     const fl = jamaicaFlag(2.6, 1.1); fl.position.set(-5.1, 2.9, -1.9); rb.add(fl); wall(-5.2, 21.4, 5.2, 25.6);   /* the box is up on the stand: no one walks into it */
@@ -86,7 +86,7 @@ export function buildStadium(root) {
   /* floodlight masts at the four corners: a lattice mast and a bank of lamps, which go dark in the minute without lights */
   const lampMat = new THREE.MeshStandardMaterial({ color: 0xfff6d8, emissive: 0xfff0c0, emissiveIntensity: 2.2, roughness: 0.5 }), masts = [];
   for (const [mx, mz] of [[-48, -34], [48, -34], [-48, 34], [48, 34]]) { const m = new THREE.Group(); m.position.set(mx, 0, mz); g.add(m); box(0.5, 24, 0.5, 0, 12, 0, solid(0x8c8f93, 0.6, { metalness: 0.4 }), m);
-    const bank = box(3.4, 2.2, 0.4, 0, 24.5, 0, mat(0x35373b, 0.6), m); bank.rotation.y = Math.atan2(-mx, -mz);
+    const bank = box(3.4, 2.2, 0.4, 0, 24.5, 0, kitMat('skin', 0x35373b, { rough: 0.6, metal: 0.3, normal: 0.4 }), m); bank.geometry = worldUV(bank.geometry, 2); bank.rotation.y = Math.atan2(-mx, -mz);
     for (let a = 0; a < 3; a++) for (let b = 0; b < 4; b++) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.4, 0.1), lampMat); l.position.set(-1.2 + b * 0.8, 24.5 - 0.7 + a * 0.7, 0.28); bank.add(l); } masts.push(m); }
   const lampLight = new THREE.PointLight(0xfff0d8, 0, 120, 1.4); lampLight.position.set(0, 20, 6); g.add(lampLight);
   /* the flagstaff on the field, in front of the main stand: the Union Jack comes down it and the black, green and gold goes up (chapter 5) */

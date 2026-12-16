@@ -2,7 +2,7 @@
 
 Written 10 December 2026 from the code (`games/shark-papers/src/`), not from listening. Format: `docs/games/_sounds-template.md`. Kit: `node tools/audio/sfx-list.mjs`.
 
-**Coverage:** 34 moments: engine 9, kit 18, code-made 4, NOT WIRED 1, MISSING 1, stand-in 3 (counts approximate, after the 10 December 2026 wiring pass).
+**Coverage:** 34 moments: engine 9, kit 18, code-made 4, NOT WIRED 1, MISSING 0, stand-in 3 (counts approximate, after the 10 December 2026 wiring pass).
 
 This is an all-ages game. Nothing violent is shown or heard: the ship's cannon are never fired, the shark is caught and opened off screen, and no sound is to be added for either.
 
@@ -46,14 +46,14 @@ Places: **deck** (the schooner Ferret in a calm off Jacmel, chapters 1 and 2), *
 | Look: the bundle of papers; the two sets of papers in court | paper unfolded | kit | `paper` | Own `paper` entry removed; engine `LOOK_SOUNDS.paper`. |
 | Look: HMS Abergavenny, flags | a block squeaks, flags shake out | kit | `cloth`, `creak` | `LOOK_SFX.flags`, `main.js:598`. |
 | Look: the Nancy's hatch | canvas drawn back, a creak | kit | `cloth`, `ship_creak` | `LOOK_SFX.canvas`, `main.js:599`. |
-| Court | a clock | MISSING | none | The court room has a clock (`places.js:1418`); it is silent (see Missing). Optional. |
+| Court | a clock | **code-made** | `clockTicker` | The court room's wall clock ticks once a second, heard within 9 m (`engine/audio.js`, 15 December 2026). No free recording of a tick was found (Gold Tape has chimes only). |
 
 ## Missing sounds (copied to docs/TODO.md)
 
 - A shark hauled up a ship's side and dropped on a wooden deck: a heavy wet thump and slap. Search: "fish flop wood", "heavy wet thud deck", CC0, under 2 s. (`thud` and `splash` can stand in until then.)
-- A rope running over a rail under strain. Search: "rope running pulley", "rope creak strain", CC0, 2 s.
+- A rope running over a rail under strain: the catch film plays the kit's `rig_block` (a wood pulley creak, Gold Tape, CC0) at 5.6 and 8.4 s as a stand-in (15 December 2026). A rope over a rail would be better. Search: "rope creak strain", CC0, 2 s.
 - A brass telescope drawn out. Search: "telescope extend", "brass tube slide", CC0, under 1 s.
-- Optional: a clock ticking, slow, for the court (a wall or bracket clock). Search: "clock tick slow", CC0 loop.
+- A clock ticking for the court: made in code since 15 December 2026 (`clockTicker`); a recording would be better. Search: "clock tick slow", CC0 loop.
 - Optional: the creak of a boat rubbing a hull as it comes alongside. Search: "boat bump hull wood", CC0.
 
 ## Stand-ins (the kit has something close, but not the real thing)

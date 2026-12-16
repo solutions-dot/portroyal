@@ -49,6 +49,16 @@ function lookKey(m) { if (Object.prototype.hasOwnProperty.call(m, 'onBeforeCompi
 const eligible = (o) => o.isMesh && !o.isSkinnedMesh && !o.isInstancedMesh && !o.isBatchedMesh && !Array.isArray(o.material) && o.material && !o.material.transparent && o.geometry && o.geometry.attributes.position && o.geometry.attributes.position.count
   && !Object.keys(o.geometry.morphAttributes || {}).length && o.layers.mask !== 0 && !o.userData.noCopies;
 
+/* movingPieces(root): the outermost things inside root marked userData.noBatch (kept out of a merge because they move: dial needles, levers, a tiller).
+   Handed to drawCopies, they still move, each on its own, but draw as one call per material (Air Jamaica's flight deck, 15 December 2026: 32 needles and
+   the throttles were 50 draw calls). A piece whose material the game changes (a light that goes green) is marked userData.noCopies and stays as it is. */
+export function movingPieces(root) {
+  const out = [];
+  const walk = (o) => { for (const c of o.children) { if (c.userData.noBatch && !c.userData.noCopies && !c.userData.copies) out.push(c); else walk(c); } };
+  if (root) walk(root);
+  return out;
+}
+
 /* renderer and camera (optional, recommended): the batches' shaders are compiled in the background first (renderer.compileAsync), and the copies switch over
    only then, so the change never stalls a frame (a batch needs its own version of each material's shader) */
 export function drawCopies(roots, parent, { near = 30, far = 34, ratio = 0.35, error = 0.01, renderer = null, camera = null } = {}) {

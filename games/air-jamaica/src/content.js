@@ -361,7 +361,7 @@ export const FILMS = {
     ],
     fov: [[0, 42], [6, 40], [12, 30], [26, 24], [31, 20], [37, 16], [46, 14]],
     acts: [],
-    sounds: [[0.3, "begin"], [5.4, "jetstart"], [8, "drum"]],   /* the engines are a continuous sound now (places.js Q.jetLevel, engine/audio.js jetEngines), not two short swells */
+    sounds: [[0.3, "begin"], [5.4, "jetstart"], [6.1, "wheels"], [8, "drum"]],   /* the engines are a continuous sound now (places.js Q.jetLevel, engine/audio.js jetEngines), not two short swells */
     duration: 46,
   },
 };
@@ -427,9 +427,10 @@ FILMS.newflight = {
     [38.2, "It lifts off over the sea.", "newflight-36"],   /* her wheels leave the runway at 38 s */
   ],
   shots: [
-    { t: 0, p: [-6, 1.7, 12], look: [6, 3.6, -8] },
-    { t: 8, p: [-8, 1.7, 12], look: [-14, 3.2, -8] },
-    { t: 15, p: [-10, 1.8, 12], look: [-40, 3.0, -16] },
+    /* from behind where the people step back to (places.js SAFE_Z, 19 to 22 m): at z 12 they walked through the camera (review, 15 December 2026: a cap filled the frame) */
+    { t: 0, p: [-6, 3.0, 27], look: [6, 3.0, -8] },
+    { t: 8, p: [-8, 3.0, 27], look: [-14, 3.0, -8] },
+    { t: 15, p: [-10, 2.4, 12], look: [-40, 3.0, -16] },
     { t: 22, p: [-12, 2.6, 12], look: [-46, 3.0, -60] },
     /* up over the onlookers' heads (at 1.9 m behind them their heads hid the plane), and aimed where the plane really is on its way out: the camera ran
        about 100 m ahead of it, so "It lifts off over the sea" showed an empty sky (film review, 29 November 2026). She leaves the ground at 38 s. */

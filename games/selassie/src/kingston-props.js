@@ -8,6 +8,7 @@ import * as THREE from "three";
 import { louvreDoor } from "./doors.js";
 import { croton } from "../../../engine/plants.js";
 import { T, cv, std, solid, flat, glow, mesh, box, cyl, plane, grp, rng } from "./gfx.js";
+import { kitMat, worldUV } from "../../../engine/building-tex.js";
 
 const IRON = solid(0x2b2d31, 0.6, 0.3),
   WOOD = solid(0x7a5a3c, 0.95),
@@ -275,11 +276,12 @@ export function piazzaBuilding(len = 9, opts = {}) {
   g.userData.cols = cols;
   return g;
 }
-/* a far building for the skyline (no detail; outside the bounds) */
+/* a far building for the skyline (outside the bounds): its faces show rows of windows, a storey to a row, from the shared kit's far facade
+   (15 December 2026: a flat box read as a block of colour, and the plain-surface audit listed hundreds of them) */
 export function farBlock(w, h, d, colour = 0xd8cfb4) {
   const g = grp();
-  box(w, h, d, flat(colour), 0, h / 2, 0, g);
-  box(w + 0.2, 0.3, d + 0.2, flat(0xece4d0), 0, h, 0, g);
+  const body = box(w, h, d, kitMat("facade", colour, { normal: 0.4 }), 0, h / 2, 0, g); body.geometry = worldUV(body.geometry, 3);
+  box(w + 0.2, 0.3, d + 0.2, kitMat("faint", 0xece4d0, { normal: 0.3 }), 0, h, 0, g);   /* the roof's parapet cap */
   return g;
 }
 /* The Palisadoes terminal as seen from the road, 1966: a long low two-storey building of plastered concrete with a flat roof and a parapet, a row of glazed

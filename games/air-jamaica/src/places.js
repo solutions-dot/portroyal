@@ -5,6 +5,8 @@
    Story people: person(). Background people: crowd(). Walls: wall(). Every solid thing lists its walking wall; the audits check them. */
 import * as THREE from "three";
 import { T, std, solid, plane, grp, batchStatic, box, cyl, cv } from "./gfx.js";
+import { batchStill } from "../../../engine/batch.js";
+import { movingPieces } from "../../../engine/copies.js";
 import * as P from "./props.js";
 import { dc8, dc9, a320, DC8, A320 } from "./planes.js";
 import { airport, GALLERY, HANGAR } from "./airport.js";
@@ -13,6 +15,7 @@ import { buildCabin, CABIN, DISHES, lidPlace, buildMagazine, magazineAt } from "
 import { AU, noiseHit } from "../../../engine/audio.js";
 import { reachTo, relaxHand, palmTo, steadyBones } from "../../../engine/grip.js";
 import { jetExhaust } from "../../../engine/exhaust.js";
+import { flight, keyPath, gear } from "../../../engine/aircraft.js";
 /* a soft dark patch on the ground under something, so it sits on the ground and does not seem to hover; follow(o) keeps it under a moving thing */
 function groundShadow(Q, w, d, x, z, ry = 0, alpha = 0.55) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: P.shadowTexture(), transparent: true, depthWrite: false, opacity: alpha, polygonOffset: true, polygonOffsetFactor: -1 }));
@@ -144,7 +147,10 @@ function scene(Q, { deck = false, later = false } = {}) {
   add(Q, cart, -17.5, -2.5, 0, 0.2);
   wall(Q, -18.4, -3.0, -16.6, -2.0);
   const clutter = [cart];   /* what the ground crew clear away before the first flight rolls (Q.films.takeoff below): the power cart, the chocks and the cones */
-  for (const dx of [-0.5, 0.5]) clutter.push(add(Q, P.chock(), mainWX + dx * 1.3, APRON.plane.z + G0.mainZ + 0.9, 0, 0));
+  /* against the outer tyres, fore and aft of the bogie: across the tyre, just clear of its tread (bogieX: half the gap between the axles,
+     bogieZ: how far out the outer tyre is from the leg) */
+  const chockR = G0.wheel, meet = Math.sqrt(chockR * chockR - (chockR - 0.13) ** 2);   /* how far the round tyre reaches at the chock's top edge (0.14 m high) */
+  for (const dx of [-1, 1]) clutter.push(add(Q, P.chock(), mainWX + dx * ((G0.bogieX ?? 0.67) + meet + 0.1), APRON.plane.z + G0.mainZ + (G0.bogieZ ?? 0.37), 0, Math.PI / 2));
   for (const [x, z] of [[6.0, 14.5], [17.0, 14.5], [-14.5, -1.4], [3.5, -2.2]]) clutter.push(add(Q, P.cone(), x, z, 0, 0));
   for (const o of clutter) if (o) P.dynamic(o);   /* left unmarked, the place's merge would freeze them where they stand */
   /* the jets, the steps and the ground gear are many plain pieces the game only moves, opens, shows and hides: drawn together, one draw call per material
@@ -168,24 +174,20 @@ function scene(Q, { deck = false, later = false } = {}) {
      (a constant push, not an ease that slows her at each key), 45 m/s after 4 s. The nose rises about her main wheels from 36.8 s to 38 s, the wheels
      leave the runway at 38 s, and she climbs and keeps accelerating. The captions follow (content.js: the nose at 37 s, "falls away below" at 41 s,
      when she is 14 m up). */
-  const RUN = { t0: 34, lift: 4, rot: 2.8, accel: 11.25, x0: -34, z: -83, climb: 2.2, pitch0: 0.14, pitch1: 0.2 };
-  const mainX = S.gear.mainX;   /* the main wheels are this far along the body from its origin: the nose comes up about them */
-  const run = (t) => {
+  const RUN = { t0: 34, lift: 4, accel: 11.25, x0: -34, z: -83, climb: 2.2 };
+  /* her way only: the taxi keys (engine/aircraft.js keyPath: she keeps rolling through each corner, nose along her way), then the run and the climb.
+     The pitch, the rotation about her main wheels from 36 s, the lift-off at 38 s, the climb attitude, the bank and the gear (the wheels roll, the nose
+     wheel steers round the taxiway corners) all come from engine/aircraft.js flight(), as in every game with a plane (owner, 15 December 2026). */
+  const taxi = keyPath(KEYS);
+  const wayAt = (t) => {
+    if (t < RUN.t0) return taxi(t);
     const tr = t - RUN.t0, ground = Math.min(tr, RUN.lift), d = Math.max(0, tr - RUN.lift);
-    let x = RUN.x0 + 0.5 * RUN.accel * ground * ground, y = 0, pitch = 0;
-    const rot = smooth(Math.max(0, Math.min(1, (tr - RUN.rot) / (RUN.lift - RUN.rot))));
-    pitch = RUN.pitch0 * rot + (RUN.pitch1 - RUN.pitch0) * smooth(Math.min(1, d / 4));
-    y = -mainX * Math.sin(pitch);   /* the origin sits above the wheels the nose turns about */
-    if (d > 0) { x += RUN.accel * RUN.lift * d + 1.5 * d * d; y += RUN.climb * Math.pow(d, 1.7); }
-    return [x, RUN.z, 0, y, pitch];
+    let x = RUN.x0 + 0.5 * RUN.accel * ground * ground, h = 0;
+    if (d > 0) { x += RUN.accel * RUN.lift * d + 1.5 * d * d; h = RUN.climb * Math.pow(d, 1.7); }
+    return [x, h, RUN.z, 0];
   };
-  const jetAt = (t) => {
-    if (t >= RUN.t0) return run(t);
-    let i = 0;
-    while (i < KEYS.length - 2 && t > KEYS[i + 1][0]) i++;
-    const a = KEYS[i], b = KEYS[i + 1], k = smooth(Math.max(0, Math.min(1, (t - a[0]) / (b[0] - a[0]))));
-    return a.slice(1).map((v, j) => v + (b[j + 1] - v) * k);
-  };
+  const FL = flight(wayAt, { t0: 0, t1: 70, mainX: S.gear.mainX, base: S.gear.noseX - S.gear.mainX, rotate: 2, climbPitch: 0.2 });
+  const jetAt = (t) => { const P = FL.at(t); return [P.x, P.z, P.yaw, P.y, P.pitch, P]; };
   /* the sun sinks toward the west behind the jet as she rolls: low, warm, and in the camera's eye along the runway, so she is lit from behind as she lifts off */
   const warm = gradeLight(Q, { top: 0x3a6fb5, hor: 0xffb066, fog: [0xf2c89a], sun: [0xffa550, 2.7, -70, 14, -25], hemi: [0xffe0c0, 0xa08a7c, 2.9] }, (t) => 0.35 + 0.65 * ease01(t / 38));
   Q.films.takeoff = (t) => {
@@ -193,9 +195,10 @@ function scene(Q, { deck = false, later = false } = {}) {
     /* "The families wave." (the caption at 6.1 s): the families along the gallery rail wave then, together, not at random (engine/ambient.js life.cue). The crew
        are aboard by now, so they do not wave from the apron line (owner, 30 November 2026). */
     if (t < 0) Q.waved = false; else if (t >= 6.1 && !Q.waved && Q.life) { Q.waved = true; for (const n of Q.extras) if (n.line || Q.id === "gallery") Q.life.cue(n, "Wave"); }
-    const [x, z, yaw, y, pitch] = t < 0 ? [APRON.plane.x, APRON.plane.z, Math.PI, 0, 0] : jetAt(t);
+    const [x, z, yaw, y, pitch, FP] = t < 0 ? [APRON.plane.x, APRON.plane.z, Math.PI, 0, 0, null] : jetAt(t);
     jet.position.set(x, y, z);
-    jet.rotation.set(0, yaw, pitch, "YXZ");
+    jet.rotation.set(FP ? FP.roll : 0, yaw, pitch, "YXZ");
+    if (FP) { gear(jet).drive(FP); if (shut) gear(shut).drive(FP); }
     if (shut) { const closed = t >= 5.5; if (closed && !shut.parent) Q.group.add(shut); if (!closed && shut.parent) shut.parent.remove(shut); shut.position.copy(jet.position); shut.rotation.copy(jet.rotation); shut.visible = closed; jet.visible = !closed; }
     for (const sh of [...shadows, ...wheelShadows]) sh.visible = t < 0 || y < 1.0;
     if (t >= 0) { shadows[0].position.set(x, 0.02, z); shadows[0].rotation.z = yaw; shadows[0].scale.setScalar(Math.max(0.05, 1 - y / 14)); wheelShadows.forEach((w) => (w.visible = false)); }
@@ -239,13 +242,17 @@ function scene(Q, { deck = false, later = false } = {}) {
     const [x, z, , y] = jetAt(t), d = Math.hypot(cam.x - x, cam.z - z, cam.y - y);
     return thrustAt(t) * Math.max(0.2, 1 - d / 650);
   };
-  Q.jetPose = (x, z, yaw, y, pitch) => {   /* for a place's own camera scene: put the jet and its shadow somewhere */
+  Q.jetPose = (x, z, yaw, y, pitch, FP) => {   /* for a place's own camera scene: put the jet and its shadow somewhere (FP: an engine/aircraft.js pose, for the bank and the gear) */
     jet.position.set(x, y, z);
-    jet.rotation.set(0, yaw, pitch, "YXZ");
+    jet.rotation.set(FP ? FP.roll : 0, yaw, pitch, "YXZ");
+    if (FP) gear(jet).drive(FP);
     shadows[0].visible = y < 14; shadows[0].position.set(x, 0.02, z); shadows[0].rotation.z = yaw; shadows[0].scale.setScalar(Math.max(0.05, 1 - y / 14));
     wheelShadows.forEach((w) => (w.visible = false));
   };
-  Q.jetKeys = (KEYS) => (t) => { let i = 0; while (i < KEYS.length - 2 && t > KEYS[i + 1][0]) i++; const a = KEYS[i], b = KEYS[i + 1], k = smooth(Math.max(0, Math.min(1, (t - a[0]) / (b[0] - a[0])))); return a.slice(1).map((v, j) => v + (b[j + 1] - v) * k); };
+  Q.jetKeys = (KEYS, o = {}) => {   /* a film's keys [t, x, z, yaw, height] made into her flight (engine/aircraft.js): the pitch, the flare, the touchdown, the bank, the gear */
+    const FL = flight(keyPath(KEYS), { t0: KEYS[0][0], t1: KEYS[KEYS.length - 1][0], mainX: S.gear.mainX, base: S.gear.noseX - S.gear.mainX, ...o });
+    return (t) => { const P = FL.at(t); return [P.x, P.z, P.yaw, P.y, P.pitch, P]; };
+  };
   return { jet, steps };
 }
 
@@ -280,7 +287,10 @@ function apron() {
   const scarves = new Map(), _t = new THREE.Vector3(), _d = new THREE.Vector3(), _po = new THREE.Vector3(), _q = new THREE.Quaternion();
   Q.posers.push(() => {
     for (const n of [...Q.people.filter((p) => p.id === "marcia"), ...Q.extras.filter((e) => looks.includes(e.look))]) {
-      if (!n.m || !n.m.visible) continue;
+      if (!n.m) continue;
+      n.m.userData.subject = true;   /* the line of crew is what "Look along the line of crew" is about: engine/lookshot.js never hides them (marked before the visible test: a body the look had already hidden never got the mark) */
+      if (n.m.userData.lsHidden) { n.m.visible = true; n.m.userData.lsHidden = false; }   /* the look clears its frame once as it starts, before this poser has run: a crew member it hid then comes back */
+      if (!n.m.visible) continue;
       let sc = scarves.get(n);
       if (!sc) { sc = P.scarf(scarves.size * 1.7); Q.group.add(sc); scarves.set(n, sc); }
       reachTo(n.m, "Left", n.m.localToWorld(_t.set(0.04, 1.02, 0.3)), _po.set(0.45, -1, -0.45).applyQuaternion(n.m.getWorldQuaternion(_q)));   /* the elbow down, back and a little out (engine/grip.js pole) */   /* the wrist in front of her middle, the forearm across the front of her waist as in the 1969 advertisement. At x -0.03 and 0.2 forward the left arm
@@ -330,8 +340,9 @@ function cockpit() {
   Q.light = { top: 0x6fa8dc, hor: 0xe3eef2, fog: [0xdce8ee, 900, 9000], sun: [0xfff2d0, 2.6, -30, 60, 40], hemi: [0xffffff, 0x9aa8a8, 2.5], fill: 1.35 };
   Q.beds = { ...PLACE_BEDS.cockpit };
   const room = buildCockpit();
-  P.dynamic(room);
+  mergeRoom(Q, room);
   Q.group.add(room);
+  (Q.moreCopies || (Q.moreCopies = [])).push([movingPieces(room), Q.group]);   /* the needles, levers and tiller: they still move, drawn one call per material (engine/copies.js) */
   /* the world outside: the airport, rotated so that its runway (along +x) runs ahead of the nose (-z), held on a pivot at the pilots' eyes */
   const X = base("outside", [-1, -1, 1, 1], [0, 0, 0]);
   scene(X);
@@ -340,7 +351,8 @@ function cockpit() {
   const ext = grp(pivot);
   ext.rotation.y = Math.PI / 2;
   ext.add(X.group);
-  P.dynamic(X.group);   /* kept out of the place's merged scenery: merged, the airport stood still at its first place while only this group moved, so the landing had no movement at all (owner, 30 November 2026) */
+  if (X.copies) (Q.moreCopies || (Q.moreCopies = [])).push([X.copies, Q.group]);   /* the parked jets, steps and ground gear outside the windscreen, drawn together as on the apron (main.js); the batch sits in the place, which never moves, and follows each copy's own place every frame (engine/copies.js), so they move with the airport */
+  mergeRoom(Q, X.group);   /* merged inside itself, so it still moves as one with the pivot; kept out of the place's merged scenery: merged, the airport stood still at its first place while only this group moved, so the landing had no movement at all (owner, 30 November 2026) */
   Q.tickers.push(...X.tickers);
   Q.props.pivot = pivot;
   Q.props.ext = ext;
@@ -423,8 +435,14 @@ function cockpit() {
     const T = Q.dialT >= 0 ? Q.dialT : 0, F = flight(T), wob = Q.dialT >= 0 ? 0 : 1;
     const th = [0, 1, 2, 3].map((e) => Math.max(0, Math.min(1, F.power + 0.015 * Math.sin(clock * 1.3 + e * 2.1) * wob)));
     inst?.set({ t: clock, alt: F.y + 3.8 + wob * 2 * Math.sin(clock * 0.3), kt: F.v * 1.944, fpm: F.vs * 196.85, hdg: 120 + 1.5 * Math.sin(clock * 0.2), roll: F.roll, pitch: F.pitch, thrust: th, gear: Q.dialT >= 0 ? F.gear : 0, gearT: F.gearT });
-    room.userData.setThrottles?.(F.reverse ? 0 : Math.max(0, (F.power - 0.2) / 0.6), F.reverse ? 1 : 0);
+    if (performance.now() - leverAt > 300) room.userData.setThrottles?.(F.reverse ? 0 : Math.max(0, (F.power - 0.2) / 0.6), F.reverse ? 1 : 0);
   });
+  /* "Look at the four levers": the levers do what the words say (rule 13; review, 15 December 2026: they stood still through "Push them forward"). Over the
+     look's three lines the four throttles go forward together and come back, then the red speed brake lever lifts and goes down again. */
+  let leverAt = -1e9;
+  const bell = (k, a, b) => (k <= a || k >= b ? 0 : Math.sin(((k - a) / (b - a)) * Math.PI));
+  Q.reveal = Q.reveal || {};
+  Q.reveal.levers = (k) => { k = Number(k); leverAt = performance.now(); room.userData.setThrottles?.(0.12 + 0.88 * bell(k, 0.3, 0.68), bell(k, 0.7, 0.98)); };
   /* the engines heard from the flight deck: muffled, rising with the reversers */
   Q.jetLevel = (t) => (t < 0 ? 0 : 0.18 + 0.32 * flight(t).power);
   /* the landing is flown into a low late-afternoon sun ahead, through the windscreen: the sky warms and the glare rises as she comes down */
@@ -456,7 +474,7 @@ function cabin() {
   Q.beds = { ...PLACE_BEDS.cabin };
   const room = buildCabin();
   Q.posers.push((t) => { if (room.userData.sky) room.userData.sky.offset.x = (t * 0.005) % 1; });   /* the clouds slide slowly past the windows */
-  P.dynamic(room);
+  mergeRoom(Q, room);
   Q.group.add(room);
   const { plates, lids } = room.userData.parts;
   /* the plate the player carries is a thing of the place, not of the trolley */
@@ -479,7 +497,7 @@ function cabin() {
   const seatAt = (x, z, clips = ["SitIdle"]) => ({ kind: "sit", seat: { top, x, z, ry: Math.PI }, clips });
   /* Mum in her seat near the back, beside Tia's empty aisle seat (row 4 on the left); she stood behind the seats with her head in the bins (owner, 25 November 2026) */
   person(Q, "dee2", "dee2", -X[1], R[3], Math.PI, seatAt(-X[1], R[3], ["SitIdle", "SitTalk"]));
-  person(Q, "chef", "chef", 0.44, -3.7, face(0.44, -3.7, -0.1, -2.8), { kind: "idle" });   /* in the galley's opening, just in front of his trolley's end: at x 0.92 he stood behind the right-hand screen, half hidden from the aisle, and level with the trolley his foot went into it (the sweep and the owner, 26 November 2026) */
+  person(Q, "chef", "chef", 0.37, -3.69, face(0.37, -3.69, -0.1, -2.8), { kind: "idle" });   /* in the galley's opening, just in front of his trolley's end (at x 0.44 his left hand hung against the edge of the right-hand screen: owner, 16 December 2026): at x 0.92 he stood behind the right-hand screen, half hidden from the aisle, and level with the trolley his foot went into it (the sweep and the owner, 26 November 2026) */
   person(Q, "clarke", "clarke", X[0], R[1], Math.PI, seatAt(X[0], R[1]));
   crowd(Q, "aj_pass04", X[1], R[2], Math.PI, seatAt(X[1], R[2]));   /* moved across the aisle: Mum has his old seat; the middle seat, as in the window seat his arm went 6 cm into the wall (the sweep, 26 November 2026) */
   /* the walls: the two blocks of seats with the galley's side screens, the counter, the trolley */
@@ -541,6 +559,15 @@ function newlook() {
 }
 /* 6. Aunt Marcia's front room in Kingston, April 2010, in the evening: tiled floor, painted walls, a louvre window with a grille, a sofa, a low table
    with her old box on it, a television, pictures. A general picture of a Kingston home of the time, made for the game. */
+/* a flower head seen close in the box look (review, 15 December 2026: the heads were eight-sided balls, faceted lumps in front of the box): five smooth
+   petals opening round a yellow centre, one mesh per flower */
+const _petal = new THREE.SphereGeometry(0.02, 14, 10);
+function bloom(c) {
+  const f = new THREE.Group(), pm = solid(c, 0.8);
+  for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2, pt = new THREE.Mesh(_petal, pm); pt.scale.set(1.25, 0.32, 0.7); pt.position.set(Math.cos(a) * 0.02, 0.004, Math.sin(a) * 0.02); pt.rotation.set(0, -a, 0.25); f.add(pt); }
+  const eye = new THREE.Mesh(new THREE.SphereGeometry(0.009, 10, 8), solid(0xf2c230, 0.7)); eye.position.y = 0.008; f.add(eye);
+  return f;
+}
 export const ROOM = { x0: -2.6, x1: 2.6, z0: -2.2, z1: 2.4, h: 2.7, box: [0.35, 0.47, -0.55] };
 function home() {
   const R = ROOM, Q = base("home", [R.x0 + 0.1, R.z0 + 0.1, R.x1 - 0.1, R.z1 - 0.1], [0.4, 1.9, 0.4]); /* clear of Mum by the door (the audit had her on the start) */
@@ -657,7 +684,7 @@ function home() {
   /* on the table, inside its group: a lace doily with a glass vase of flowers, and two magazines */
   cyl(0.15, 0.15, 0.006, solid(0xf4eedc, 0.95), 0.38, 0.453, 0.14, table, 16);
   cyl(0.045, 0.06, 0.16, solid(0x7fb4b8, 0.3), 0.38, 0.536, 0.14, table, 12).userData.rests = true;
-  for (const [dx, dz, h, c] of [[-0.03, 0.0, 0.22, 0xd8322a], [0.03, 0.02, 0.26, 0xf2c230], [0.0, -0.03, 0.2, 0xf4f0e6], [0.04, -0.02, 0.24, 0xe8742b], [-0.04, 0.03, 0.27, 0xd8322a]]) { cyl(0.004, 0.004, h, solid(0x3f7a3a, 0.8), 0.38 + dx, 0.6 + h / 2 - 0.06 + 0.0, 0.14 + dz, table, 5); const f = new THREE.Mesh(new THREE.SphereGeometry(0.033, 8, 6), solid(c, 0.8)); f.position.set(0.38 + dx * 1.6, 0.6 + h - 0.06, 0.14 + dz * 1.6); table.add(f); }
+  for (const [dx, dz, h, c] of [[-0.03, 0.0, 0.22, 0xd8322a], [0.03, 0.02, 0.26, 0xf2c230], [0.0, -0.03, 0.2, 0xf4f0e6], [0.04, -0.02, 0.24, 0xe8742b], [-0.04, 0.03, 0.27, 0xd8322a]]) { cyl(0.004, 0.004, h, solid(0x3f7a3a, 0.8), 0.38 + dx, 0.6 + h / 2 - 0.06 + 0.0, 0.14 + dz, table, 5); const f = bloom(c); f.position.set(0.38 + dx * 1.6, 0.6 + h - 0.06, 0.14 + dz * 1.6); f.rotation.set(0.5 * dz * 20, dx * 30, 0.4 * dx * 20); table.add(f); }
   box(0.3, 0.012, 0.22, solid(0xd8b060, 0.8), -0.38, 0.456, 0.1, table); box(0.28, 0.012, 0.2, solid(0x5a86a8, 0.8), -0.37, 0.468, 0.11, table).rotation.y = 0.2;
   wall(Q, -0.25, -0.78, 0.95, -0.12);
   const tv = grp(g, 2.2, 0, 0.3);
@@ -849,7 +876,7 @@ function lastflight() {
   Q.indoor = true;
   Q.beds = { ...PLACE_BEDS.lastflight };
   const room = buildCabin({ dusk: true, trolley: false });
-  P.dynamic(room);
+  mergeRoom(Q, room);
   Q.group.add(room);
   Q.posers.push((t) => { if (room.userData.sky) room.userData.sky.offset.x = (t * 0.006) % 1; });   /* the coast and the clouds slide slowly past the windows: she is flying */
   const { blinds } = room.userData.parts, R = CABIN.rows, X = CABIN.seatX, top = CABIN.seatTop;
@@ -880,7 +907,7 @@ function arrival() {
     [19, 160, -83, Math.PI, 0, 0], [27, -30, -83, Math.PI, 0, 0], [30, -44, -79, Math.PI * 1.25, 0, 0], [33, -46, -62, Math.PI * 1.5, 0, 0],
     [40, -46, -28, Math.PI * 1.5, 0, 0], [44, -40, -14, Math.PI * 1.75, 0, 0], [48, -26, -8, Math.PI * 2, 0, 0], [55, 8, -8, Math.PI * 2, 0, 0], [70, 8, -8, Math.PI * 2, 0, 0],
   ]);
-  Q.films.lastlanding = (t) => { const [x, z, yaw, y, pitch] = t < 0 ? [8, -8, Math.PI * 2, 0, 0] : pose(t); Q.jetPose(x, z, yaw, y, pitch); };
+  Q.films.lastlanding = (t) => { const [x, z, yaw, y, pitch, FP] = t < 0 ? [8, -8, Math.PI * 2, 0, 0, null] : pose(t); Q.jetPose(x, z, yaw, y, pitch, FP); };
   Q.films.lastlanding(-1);
   /* her engines: a landing's roar, reverse thrust on the runway, then the quiet taxi (engine/audio.js jetEngines); louder the nearer the camera */
   Q.jetLevel = (t, cam) => {
@@ -913,6 +940,13 @@ export function buildPlace(id, opts = {}) {
   Q.itemStarts = Object.fromEntries(Object.entries(Q.items).map(([k, o]) => [k, { at: o.position.toArray(), scale: o.scale.toArray(), ry: o.rotation.y }]));
   return Q;
 }
+/* a room (the cabin, the flight deck) or the airport outside the cockpit windows: merged inside itself when the place is merged, so its still parts
+   (seats, panels, racks, switches, the airport's buildings) become one mesh per material, while the parts marked userData.noBatch where they are made
+   (needles, levers, the tiller, dishes, domes, blinds, the jets and steps) and everything see-through stay apart. The merged meshes are children of
+   the room, so a room that moves (the airport sliding past the windscreen on landing) still moves whole. Before 15 December 2026 each room was marked
+   as moving all through, and the cabin drew about 860 calls, the flight deck 1,350. */
+function mergeRoom(Q, root) { root.userData.noBatch = true; (Q.rooms || (Q.rooms = [])).push(root); return root; }
 export function mergePlace(Q) {
-  batchStatic(Q.group);
+  for (const r of Q.rooms || []) { r.userData.noBatch = false; batchStill(r, [], { lights: true }); r.userData.noBatch = true; }
+  batchStatic(Q.group, { lights: true });   /* no lamp here is hidden on its own: the gear lights, which change, are kept apart (cockpit.js) */
 }

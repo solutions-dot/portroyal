@@ -6,6 +6,7 @@
    Local axes: the nose points along +x, the left (port) side is -z, the wheels stand on y = 0. */
 import * as THREE from "three";
 import { grp, mesh, box, cyl, solid, cv, std, batchStatic } from "./gfx.js";
+import { gear, pivot, hubMaterial } from "../../../engine/aircraft.js";
 export const DC6 = {
   R: 1.65, // fuselage radius
   Y0: 3.5, // height of the fuselage centre line
@@ -13,6 +14,8 @@ export const DC6 = {
   TAIL_Y: 3.5 + 0.66, // height of the horizontal tail's plane
   FIN_TOP: 8.74, // the top of the fin above the ground
 };
+let _hub = null;
+const HUB = () => _hub || (_hub = hubMaterial(metal));   /* the shared wheel-hub face, so a turning wheel shows it turns (engine/aircraft.js) */
 const metal = solid(0xb4bab6, 0.34, 0.65),
   dark = solid(0x262d2b, 0.55),
   tyre = solid(0x1f2221, 0.9),
@@ -280,6 +283,7 @@ export function dc6() {
       }
     }
   /* main gear under the inner engines, nose gear under the cockpit: every tyre touches y = 0 */
+  const wheels = [];
   for (const side of [-1, 1]) {
     const z = side * 4.9;
     box(0.16, 1.55, 0.16, metal, 0.3, 1.28, z, g);
@@ -289,17 +293,23 @@ export function dc6() {
     for (const dz of [-0.34, 0.34]) {
       const w = cyl(0.55, 0.55, 0.26, tyre, 0.3, 0.55, z + dz, g, 20);
       w.rotation.x = Math.PI / 2;
-      const hub = cyl(0.25, 0.25, 0.27, metal, 0.3, 0.55, z + dz, g, 12);
+      const hub = cyl(0.25, 0.25, 0.27, HUB(), 0.3, 0.55, z + dz, g, 12);
       hub.rotation.x = Math.PI / 2;
+      wheels.push({ objs: [w, hub], r: 0.55 });
     }
   }
   const noseX = 12.6,
     noseBottom = Y0 - radiusAt(noseX);
-  box(0.12, noseBottom - 0.38 + 0.1, 0.12, metal, noseX, (noseBottom + 0.38) / 2, 0, g);
+  const strut = box(0.12, noseBottom - 0.38 + 0.1, 0.12, metal, noseX, (noseBottom + 0.38) / 2, 0, g), nosePieces = [strut];
   for (const dz of [-0.2, 0.2]) {
     const w = cyl(0.38, 0.38, 0.2, tyre, noseX, 0.38, dz, g, 18);
     w.rotation.x = Math.PI / 2;
+    const hub = cyl(0.17, 0.17, 0.21, HUB(), noseX, 0.38, dz, g, 12);
+    hub.rotation.x = Math.PI / 2;
+    wheels.push({ objs: [w, hub], r: 0.38 }); nosePieces.push(w, hub);
   }
+  /* the wheels roll and the nose gear steers about its strut (engine/aircraft.js; owner, 15 December 2026: "does the front wheel on the plane turn?") */
+  gear(g, { nose: pivot(g, nosePieces, noseX, 0), wheels });
   /* fin and rudder: the DC-6's large fin, its straight leading edge swept back from a long dorsal fillet that rises out of
      the top of the fuselage behind the door, a rounded tip 8.7 m above the ground, and a nearly upright rudder whose
      trailing edge comes down to the end of the tail cone. One outline, so the fillet runs into the fin without a seam.

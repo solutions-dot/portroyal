@@ -4,6 +4,10 @@ import { autoLook } from "../../../engine/auto-look.js";
 import '../../../engine/textfit.js';   // first: every sign's words fit their board (engine/textfit.js)
 import { releaseOnBlur, useInteractionKey } from '../../../engine/input.js';
 import { hudTidy } from '../../../engine/hud.js';
+import { titleFade, afterTitle } from '../../../engine/chapter-end.js';
+import { screenBusy } from '../../../engine/story-next.js';
+import { flickerProbe } from '../../../engine/flicker.js';
+import { standSpot } from '../../../engine/placement.js';
 /* games/independence/src/main.js: Independence, 1962. First playable build: chapters 1 to 3 in one Kingston lane (July 1962).
    Script and rules: docs/games/independence.md, docs/games/independence/script.md. The page, panels and many patterns are the shared ones every game uses
    (site/index.html and src/ui.js, copied from Mr Brown, 1970: the goal, hint, toasts, talk bubble, dialogue, cards, Journal, Chapters, credits).
@@ -12,6 +16,7 @@ import { hudTidy } from '../../../engine/hud.js';
    (engine/loader.js queued, engine/laterclips.js). STILL TO DO (docs/games/independence.md, "Build status"): voices, the island map of the bells, the audits of
    CLAUDE.md rule 8 other than ?test=audit and ?test=flow. */
 import * as THREE from 'three';
+import { treeBox } from '../../../engine/flora.js';
 import { mixers, loadClips, animate, groundFeet } from '../../../engine/anim.js';
 import { soundPref, setSound, audioInit, stepSound, uiSound, mixBeds, bedLoop, chirp, dogFar, hornFar, AU } from '../../../engine/audio.js';
 import { model, onLoadFail, queued } from '../../../engine/loader.js';
@@ -304,7 +309,7 @@ function enter(n, instant = false) {
 function setStage(n) {
   stage = n; STORY.sync(n); handSync(n); if (state.started) save();
   if (P.cissie) animate(P.cissie.m, n === 12 ? 'WaveSlow' : (CAST.cissie.idle || 'Idle'));   /* when the paper is to go to her, Grandma waves from her gate so you can see where she is */
-  const film1 = (fn) => { if (!restoring) setTimeout(() => sceneWarning(card, { what: [], scary: false, watch: fn }), 600); };
+  const film1 = (fn) => { if (!restoring) setTimeout(() => afterTitle(() => sceneWarning(card, { what: [], scary: false, watch: fn })), 600); };   /* a chapter's opening film waits for its title card (engine/chapter-end.js afterTitle) */
   if (n === 14) film1(() => film('memory', 15)); if (n === 15) { unlock('trevor'); chapterEnd(1); }
   if (n === 20) { setLight('night'); film1(() => film('bells', 21, 'noon')); }   /* "Night", the words say */
   if (n === 24) chapterEnd(2);
@@ -550,17 +555,19 @@ function showChapters() {
     choose: (c) => { closeAll(); begin(); STARTS[CHAPTERS.findIndex((x) => x.id === c.id) + 1](); },
     toggle: () => { teacherMode = !teacherMode; try { localStorage.setItem('independence-teacher', teacherMode ? '1' : '0'); } catch (e) { /* ignore */ } showChapters(); }, erase });
 }
+/* every chapter opens on the shared title card (engine/chapter-end.js titleFade, rule 26): its name and its first line, written as they are read (owner, 15 December 2026: Independence had the card in its page but never showed it) */
+function chapterTitle(i) { if (AUTO) return; const c = CHAPTERS[i]; titleFade($('fade'), c.name, c.intro, () => {}); }
 function place1(ch, x, z, yaw) { closeAll(); setCast(ch); state.x = x; state.z = z; state.yaw = yaw; state.pitch = 0; }
-function startChapter1() { board.length = 0; place1(1, LANE.spots.start[0], LANE.spots.start[1], -Math.PI / 2); setLight('morning'); dress(1); setStage(10); faceFirst(); }
-function startChapter2() { place1(2, -5.5, 1.0, -1.1); setLight('noon'); dress(2); setStage(20); faceFirst(); }   /* the town centre */
-function startChapter3() { place1(3, -5.5, 1.0, -1.1); setLight('noon'); dress(3); LANE.reveal.flag(0); setStage(30); faceFirst(); }
+function startChapter1() { board.length = 0; place1(1, LANE.spots.start[0], LANE.spots.start[1], -Math.PI / 2); setLight('morning'); dress(1); setStage(10); faceFirst(); chapterTitle(0); }
+function startChapter2() { place1(2, -5.5, 1.0, -1.1); setLight('noon'); dress(2); setStage(20); faceFirst(); chapterTitle(1); }   /* the town centre */
+function startChapter3() { place1(3, -5.5, 1.0, -1.1); setLight('noon'); dress(3); LANE.reveal.flag(0); setStage(30); faceFirst(); chapterTitle(2); }
 /* chapters 4 to 8 need the people and clips only they use: they are loaded in a quiet moment after the first place, and awaited here (usually long arrived) */
 async function needLate() { if (!lateDone) toast('Loading', 3000); await Promise.all([loadLate(0), laterClips(0).catch(() => {})]); }
-async function startChapter4() { await needLate(); place1('n', 1.5, 2.6, 0.39); setLight('night'); setStage(40); faceFirst(); }
-async function startChapter5() { await needLate(); place1('m', -1.6, 17.0, 0); setLight('night'); setStage(50); }
-async function startChapter6() { await needLate(); place1('k', 0, 6.0, 0); setLight('morning'); setStage(60); faceFirst(); }
-async function startChapter7() { await needLate(); place1('v', 1.5, 2.6, 0.39); setLight('night'); setStage(70); }
-async function startChapter8() { await needLate(); place1('w', 0, 6.0, 0); setLight('noon'); setStage(80); faceFirst(); }
+async function startChapter4() { await needLate(); place1('n', 1.5, 2.6, 0.39); setLight('night'); setStage(40); faceFirst(); chapterTitle(3); }
+async function startChapter5() { await needLate(); place1('m', -1.6, 17.0, 0); setLight('night'); setStage(50); chapterTitle(4); }
+async function startChapter6() { await needLate(); place1('k', 0, 6.0, 0); setLight('morning'); setStage(60); faceFirst(); chapterTitle(5); }
+async function startChapter7() { await needLate(); place1('v', 1.5, 2.6, 0.39); setLight('night'); setStage(70); chapterTitle(6); }
+async function startChapter8() { await needLate(); place1('w', 0, 6.0, 0); setLight('noon'); setStage(80); faceFirst(); chapterTitle(7); }
 /* the end of the afternoon: Roy shuts the shop and everyone goes home to the street, where the bunting is up (a short fade) */
 let fading = false;
 function fadeTo(go, instant = false) {
@@ -606,7 +613,7 @@ function syncSound() { $('snd').setAttribute('aria-pressed', AU.on); $('snd').se
 $('snd').onclick = () => { setSound(!AU.on); syncSound(); };
 goalSetup({ started: () => state.started && !busy, tap: null });
 addExit({ url: '../../../menu/', save, key: SAVE });   /* Exit, right of the Journal button, with an "are you sure" (engine/exit.js) */
-addRecap({ restart: erase, items: [{ icon: '🕛', label: 'Midnight, 6 August 1962', page: 'midnight' }, { icon: '🏳️', label: 'How the flag was chosen', page: 'flag' }, { icon: '📖', label: 'After independence', page: 'after' }], open: () => { closeAll(); showJournal(); }, title: 'Chapter 8 is finished!' });   /* the shared end screen, as in every game (engine/recap.js): three journal pages, Read your journey, Chapters, Start The Story Over, Exit */
+addRecap({ restart: erase, items: [{ icon: '🕛', label: 'Midnight, 6 August 1962', page: 'midnight', img: 'recap/midnight.jpg' }, { icon: '🏳️', label: 'How the flag was chosen', page: 'flag', img: 'recap/flag.jpg' }, { icon: '📖', label: 'After independence', page: 'after', img: 'recap/after.jpg' }], open: () => { closeAll(); showJournal(); }, title: 'Chapter 8 is finished!' });   /* the shared end screen, as in every game (engine/recap.js): three journal pages, Read your journey, Chapters, Start The Story Over, Exit */
 
 /* ---------- loading: the first place's bodies and clips first; chapters 4 to 8's people, clips and places later, in quiet moments (docs/ENGINE.md, "Loading in turn") ---------- */
 const LATE_BG = new Set(['sel_police66_lo', 'girl_small', 'girl_small_b_lo', 'girl_small_c_lo', 'girl_b_lo', 'sel_boy66_c_crowd', 'sg_mp63a_crowd', 'sg_mp63b_crowd']);   /* the 2027 school's girls; the two suited men at the stadium (chapter 4) */
@@ -672,11 +679,35 @@ async function runAuto() {
   const el = $('autolog'); el.hidden = false; el.textContent = log.join('\n'); document.title = r.ok ? 'AUTO END' : 'AUTO STALL';
 }
 
+/* ---------- dev builds only: the shared review hook (engine/checks.js; tools/review/story-shots.mjs, ?review=1), the same as every game's (owner, 15 December 2026:
+   "Independence needs its testing hook"). next() does what the autoplayer does at each need, but the looks play in full: you stand in front of the person (the
+   shared standSpot rule) facing them, or at the look's spot; the tool clicks the cards and the dialogue itself. ---------- */
+function reviewHooks() {
+  const last = CHAPTERS.length - 1, face = (x, z) => { state.yaw = Math.atan2(-(x - state.x), -(z - state.z)); state.pitch = 0; };
+  const finishedCard = () => !$('card').hidden && /is finished!$/.test($('ctitle').textContent);
+  window.__adapter = {
+    flicker: (o) => flickerProbe(undefined, o),   /* surfaces that flicker in the view now (engine/flicker.js), for story-shots.mjs --flicker */
+    chapters: () => CHAPTERS.map((c) => c.name),
+    openChapter: async (i) => { begin(); closeAll(); await STARTS[i + 1](); },
+    /* a chapter is done on its "... is finished!" card, or once the story has gone past it */
+    chapterDone: (i) => chapterOf(stage) > i || (stage >= END[i] && (finishedCard() || i === last)),
+    step: () => stage,
+    busy: () => !!(busy || LS.on || talking || screenBusy()),
+    next: () => {
+      if (busy || LS.on || talking) return '';
+      const pk = STORY.pick(); if (!pk) return '';
+      if (P[pk.id]) { const p = P[pk.id], at = standSpot({ x: p.x, z: p.z, ry: p.m.rotation.y }, () => false) || [p.x + 1.2, p.z]; [state.x, state.z] = at; face(p.x, p.z); startTalk(p); return 'talk ' + pk.id; }
+      if (ACTS[pk.id]) { [state.x, state.z] = ACTS[pk.id].at; const v = LOOKS[pk.id] && LOOKS[pk.id].view; if (v && v.look) face(v.look[0], v.look[2]); lookAt(pk.id); return 'look ' + pk.id; }
+      return '';
+    },
+  };
+}
 /* ---------- dev builds only: the automatic checks (CLAUDE.md rule 8; docs/TESTING.md, section 5). ?test=audit, ?test=flow. Each prints its lines in #autolog and its count in the title. ---------- */
 async function devTests() {
   if (!DEV) return;
   const q = new URLSearchParams(location.search);
   if (q.has('auto')) { runAuto(); return; }
+  if (q.has('review')) reviewHooks();   /* the review tools' hook (engine/checks.js), as every game has */
   const test = q.get('test'); if (!test) return;
   const out = []; let n = 0; const all = test === 'all';
   if (test === 'audit' || all) {   /* every chapter's place with that chapter's people standing where they stand in it */
@@ -689,7 +720,7 @@ async function devTests() {
       const acts = Object.entries(ACTS).filter(([, a]) => a.pl.includes(place)).map(([k, a]) => ({ label: k + ' look', x: a.at[0], z: a.at[1], r: a.r }));
       const r = auditPlace({ passage: false, props: false, id: place + (ch === 'w' || ch === 'n' || ch === 'v' || ch === 'm' || ch === 'b' ? '/' + ch : ''), snap: snapMeshes(PL.group, { shown: true }), npcs: people, people, walls: PL.WALLS, groundAt: () => 0, bounds: PL.bounds || BOUNDS, start: { x: PL.spots.start[0], z: PL.spots.start[1] }, actions: [...acts, ...people.map((p) => ({ label: 'talk ' + p.id, x: p.x, z: p.z, r: 2.6 }))] });
       PL.group.updateMatrixWorld(true);   /* a tree must never touch a power line (owner, 8 December 2026): every wire point against every tree's box, with a 0.4 m margin */
-      const touch = []; for (const tr of PL.trees) { const bb = new THREE.Box3().setFromObject(tr).expandByScalar(0.4); for (const wl of PL.wires) { const a = wl.geometry.attributes.position; for (let q = 0; q < a.count; q++) if (bb.containsPoint(new THREE.Vector3().fromBufferAttribute(a, q).applyMatrix4(wl.matrixWorld))) { touch.push('a tree at ' + tr.position.x.toFixed(1) + ',' + tr.position.z.toFixed(1) + ' touches a power line'); q = a.count; break; } } }
+      const touch = []; for (const tr of PL.trees) { const bb = treeBox(tr).expandByScalar(0.4);   /* treeBox: the tree's own box, kept before its meshes were batched (engine/flora.js) */ for (const wl of PL.wires) { const a = wl.geometry.attributes.position; for (let q = 0; q < a.count; q++) if (bb.containsPoint(new THREE.Vector3().fromBufferAttribute(a, q).applyMatrix4(wl.matrixWorld))) { touch.push('a tree at ' + tr.position.x.toFixed(1) + ',' + tr.position.z.toFixed(1) + ' touches a power line'); q = a.count; break; } } }
       /* no two people with one face or one outfit side by side (docs/PEOPLE.md 5b): the story people and the place's background people, each over where it goes */
       const W = Object.fromEntries((BG_SPEC[place] ? BG_SPEC[place].who : []).map((w) => [w.id, w]));
       const faces = faceCheck([...Object.values(P).filter((p) => p.m.visible).map((p) => ({ id: p.id, face: CAST[p.id].base, x: p.m.position.x, z: p.m.position.z, m: p.m, story: true, who: CAST[p.id].who })),

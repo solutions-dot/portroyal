@@ -1,5 +1,6 @@
 /* Development checks are stripped from public builds. */
 import { auditReveals } from "../../../engine/audit-reveal.js";
+import { measureFrame } from '../../../engine/frame-stats.js';
 import { auditProps } from "../../../engine/audit-props.js";
 import { auditCourse } from "../../../engine/audit-course.js";
 import { auditPassage, passageSpots } from "../../../engine/audit-passage.js";
@@ -429,8 +430,8 @@ export async function dev(A) {
       await go(+Object.keys(STEPS).find((k) => STEPS[k].place === id));
       closeAll();
       S.view = world().view || { pos: [world().start.x, 2.2, world().start.z], look: [0, 1.5, 0] };
-      A.tick(0);
-      results.push("BUDGET " + world().id + " " + JSON.stringify(A.renderer.info.render));
+      const frame = measureFrame(A.renderer, () => A.tick(0));   /* engine/frame-stats.js: the scene's own calls, not the last pass (it said 1 call where post-processing is on) */
+      results.push("BUDGET " + world().id + " " + JSON.stringify(frame.scene) + " post " + frame.post.calls + " shadow " + frame.shadow.calls);
     }
   if (test === "layout") {
     const bad = [],

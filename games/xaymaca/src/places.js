@@ -920,7 +920,7 @@ function shore() {
   const sand = std(T.sand([40, 40]), 1);
   ground(Q, sand, 600, 100, 295.5, -0.02);   /* the sand ends at the water's edge; it runs on east along the coast the canoes follow */
   /* the wet sand at the water's edge */
-  const wet = plane(300, 2.2, solid(0xc8b894, 1), 0, -0.012, -3.9, Q.group);
+  const wet = plane(300, 2.2, std(T.sand([150, 1]), 1), 0, -0.012, -3.9, Q.group); wet.material = wet.material.clone(); wet.material.color.setHex(0xd2c8b4);   /* the shared sand, a shade darker where it is wet */
   wet.rotation.x = -Math.PI / 2;
   wet.name = "terrain";
   const sea = createSea(Q.group, { kind: "caribbean", y: SEA, at: [80, -120], size: 520, swell: 0.3 });   /* out past where the canoes go east (the film looked past its edge) */

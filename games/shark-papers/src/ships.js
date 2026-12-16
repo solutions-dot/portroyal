@@ -556,7 +556,7 @@ export function belfry() {
   box(0.5, 0.05, 0.12, SM.woodDark, 0, 1.32, 0, g);
   const sw = grp(g, 0, 1.17, 0);
   const pr = [[0.012, 0], [0.05, -0.01], [0.075, -0.06], [0.082, -0.14], [0.1, -0.2], [0.125, -0.235], [0.118, -0.24], [0.09, -0.2]];
-  mesh(new THREE.LatheGeometry(pr.map((p) => new THREE.Vector2(p[0], p[1])), 14), SM.brass, 0, 0, 0, sw).material.side = THREE.DoubleSide;
+  mesh(new THREE.LatheGeometry(pr.map((p) => new THREE.Vector2(p[0], p[1])), 32), SM.brass, 0, 0, 0, sw).material.side = THREE.DoubleSide;   /* 32 round: it is seen close up in the bell look */
   cyl(0.008, 0.008, 0.2, SM.iron, 0, -0.15, 0, sw, 5);
   mesh(new THREE.SphereGeometry(0.022, 8, 6), SM.iron, 0, -0.25, 0, sw);
   rope([0, -0.26, 0], [0, -0.5, 0], 0.008, SM.hemp, sw, 4);

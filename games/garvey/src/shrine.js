@@ -20,6 +20,7 @@
    The bust is cast from the game's own Marcus Garvey (garvey1914, whose face was shaped against a photograph, docs/PEOPLE.md): his
    posed body is cut under the chest and turned to bronze (castBust). Until that body has loaded, nothing stands on the ledge. */
 import * as THREE from 'three';
+import { kitMat, worldUV } from '../../../engine/building-tex.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const PI = Math.PI;
@@ -97,10 +98,10 @@ export function castBust(body, { cut = 0.715 } = {}) {
 export function buildShrine(parent, { x = 0, z = -4.0 } = {}) {
   const g = new THREE.Group(); g.position.set(x, 0, z); parent.add(g); const walls = [];
   const lime = limestoneTex();
-  const coping = mat(0x55585c, 0.75), pebbles = mat(0xffffff, 0.95, 0, { map: pebbleTex() }); pebbles.map.repeat.set(5, 5);
-  const marble = mat(0xf1f0eb, 0.32), dark = mat(0x45474b, 0.6), cream = mat(0xf2efe6, 0.6), paving = mat(0xb9b4a8, 0.95);
+  const coping = kitMat('ashlar', 0x55585c, { rough: 0.75, normal: 0.35 }), pebbles = mat(0xffffff, 0.95, 0, { map: pebbleTex() }); pebbles.map.repeat.set(5, 5);
+  const marble = mat(0xf1f0eb, 0.32), dark = kitMat('faint', 0x45474b, { rough: 0.6, normal: 0.3 }), cream = mat(0xf2efe6, 0.6), paving = kitMat('ashlar', 0xb9b4a8, { rough: 0.95, normal: 0.35 });   /* polished grey stone and the paved apron (engine/building-tex.js) */
   /* the paved apron in front, and the grey path edge */
-  const ring = add(new THREE.CircleGeometry(5.6, 48), paving, 0, 0.012, -0.4, g); ring.rotation.x = -PI / 2;
+  const ring = add(new THREE.CircleGeometry(5.6, 48), paving, 0, 0.012, -0.4, g); ring.rotation.x = -PI / 2; ring.geometry = worldUV(ring.geometry, 1.2);
   /* the star: limestone sides 0.6 m high, a dark coping round the edge, pebbles inside */
   const R = 3.6, r = 1.45, HS = 0.6;
   const sl = lime.clone(); sl.needsUpdate = true; g.add(new THREE.Mesh(starSides(R, r, HS, 1.4), mat(0xffffff, 0.92, 0, { map: sl, side: THREE.DoubleSide })));

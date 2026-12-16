@@ -67,7 +67,7 @@ Sampled 17 conversation openings, six Look actions and six films. Verified autom
 - **"Doors swing open all along the lane"** was shot from 14 m up, over the roofs; it is now at door height down the lane.
 - **The newspaper's headline** was cut off at the top; now whole.
 - **Sound**: the far rumble after the school bell (the kit's far thunder, a stand-in) and the dusk radio's crackle are wired (`docs/games/mr-brown/sounds.md`).
-Still open: the paper rises by itself and hangs beside Tiny while the line says "Tiny holds out the morning paper"; the washing look opens on a blank wall for a moment; children's voices in the yard and the coffin's rolling wheels have no sound (MISSING in the kit); the end screen uses icons, not pictures.
+Then fixed (15 December 2026): Tiny holds the paper from the start and the look comes closer; the washing look no longer opens on a wall; children's voices in the yard and the coffin's wheels have sound; the end screen has pictures; the place audit is 0, plain surfaces included.
 
 ## Nanny Town sprint follow-up
 
@@ -76,6 +76,15 @@ Mama and Quamin switched to RunSprint on the trail. After that check, sprint pla
 ## Port Royal
 
 Checked objective destinations and sampled dialogue, Look views and earthquake shots. Verified the tavern door and desk letter targets and retook the letter, tent and harbour shots. Some staged conversation views showed walls, including Symon and the surgeon. Recheck those from actual walking approaches. These samples do not cover every line, portrait mode or audio.
+
+**Full review (15 December 2026).** Port Royal now has the shared review hook (`window.__adapter` in `games/port-royal/src/checks.js`), so `story-shots.mjs` drives it like every other game; its own autoplayer is unchanged. Each chapter start was also filmed (a video probe that measures the black between scenes). Fixed:
+- **"Who you are" showed over the desk talk** (owner's picture) when a chapter was opened by a script; and picking a chapter from the list could show a Begin / Not now card first. A pick now goes straight in, and only the first chapter shows "Who you are".
+- **The old place showed through** before a chapter's title card: the wharf flashed while the next chapter's people loaded. The black now comes up first, in the engine (`chapterJump` in `engine/hud.js`, for every game; `docs/ENGINE.md`, "Picking a chapter"), and the goal, hint and toast stay hidden under any card.
+- **Ned's story (1670)** lost its "go straight" mark when its people loaded late; kept now.
+- **"Sit at the desk"** left you standing at the side with the scale out of sight; you now sit behind the desk with the scale, coins and ledger in view.
+- **The end** counts as the last chapter done.
+- **Sound**: the sheet is up to date (`docs/games/port-royal/sounds.md`).
+Filmed after the fixes: all six chapter starts with no flash. Still open: Ned's story shows about 10 seconds of plain black before its 1670 title while its people load in the test browser, with no "Getting ready" note above the black; the tight corner from the quay into the market street (`docs/TODO.md`).
 
 ## Helsinki 1952
 
@@ -115,6 +124,13 @@ The gallery and chef goals now ask for a conversation. The shared Automatic Look
 At step 42, facing away gave zero automatic clicks. Facing the aircraft with a temporary solid mesh in the way still gave zero. Removing it without moving triggered exactly one click and opened the Look.
 
 **Still open.** Check ordinary walking approaches, other Look locations, full-speed rendering on devices and spoken delivery by ear. Check the final tail logo in sunset light on a phone. It was dark in the browser sample.
+
+
+**Follow-up, 15 December 2026.**
+- **Cabin seats (owner: "are they leaning the right way?" and "Puffy? pillows etc?"):** the seat backs were tipped about 7 degrees forward over the cushion. They now lean about 14 degrees back, and the stowed tray, seat pocket and magazine lean with them. The seats are padded like economy seats of about 1970: a deep cushion with a rolled front edge, swells at the small of the back and the shoulders, a rolled top, and a soft headrest under its white cover, with the cover's flap over the top at the back. The aisle stays at its full width (owner). Held, layout and the cabin audit are as before (only the 5 plain cabin walls).
+- **Selassie crowd colours:** two child styles used fixed colour sets, so many children shared one set and the palette check failed. `dressChild` (`engine/child-looks.js`) now takes the child's own shirt and lower colours in the style's cut; Mr Brown calls it as before. Palette faults: 0.
+- **Separate seats and more cabin detail (owner: "without a line inbetween, it reads like a bench"; "add more detail to the interior plane"):** each seat is 40 cm wide on 45 cm spacing, so a gap shows between neighbours, with one shared armrest in each gap (two in one place would flicker). The armrests have ashtray lids (smoking was allowed on flights then), each rack door has a latch over each row, and seat rails run along the floor. The lining and racks are an embossed vinyl, the ceiling perforated panels and the curtain soft folds, from three new kinds in the shared texture kit (`engine/building-tex.js`: `vinyl`, `perforated`, `drape`). The cabin and last-flight audits are now 0.
+- **Mr Clarke's head in the corner (chapter 4, setting down his plate):** the guide sent the player to a spot just past his seat, so his head filled the bottom corner while the player faced away. The spot is now in the aisle in front of his row (owner chose: move the camera), so he is seen from about a metre, in the middle of the view.
 
 ## Wax and Bass
 
@@ -565,3 +581,66 @@ Automated checks (14 December 2026): `?test=all` gives ALL 0 for chapters, steps
 ## Remaining review
 
 Wax and Bass, Selassie, Independence, Sangster, Eventide, Garvey, Star Ariel, The Golden Table, Hurricane Melissa, Kendal, Hutchinson, Kemp's Hill, Morant Bay, Tacky, Windrush, Nanny Town and Xaymaca are reviewed above. Still to review: Tivoli, Rose Hall, Mr Brown, Port Royal, Helsinki 1952, Bog Walk, Pirates of Negril, Shark Papers and Air Jamaica (only sampled before), then the model-quality pass over the games reviewed earlier. These games have not yet received this complete review. Their existing build/smoke results must not be reported as full visual approval.
+
+## Pirates of Negril, 1720 (full review, 15 December 2026)
+
+Every line, card, look and film of the six chapters shot (412 frames, 0 errors), with the flicker check (0). Audit, held and layout 0 in every place.
+
+Fixed:
+- The hold close-up ("Casks, bales and sacks") showed the bales as plain cream boxes, two cutting into each other. Bales are now one shared model (`engine/bale.js`: sacking weave, bulging sides, rope bands), stowed two side by side with one on top, clear of the casks. The quay's cotton bales use it too.
+- "A Navy ship lies at her moorings": the look showed only her mast tops for every line. It opens on her signal running up, then cuts to the whole ship. Pirates' looks now pass the shared cut angles (`cuts`) as other games do.
+- The Rackham's Cay look: a sheer wall of mountain stood in the sky on the left. The Blue Mountains range now slopes down over a third of its length at each end (`ends` in `engine/ridges.js`).
+- The night battle: "They call for quarter" was filmed from our own deck, behind a sail. The last two shots are now from the sea, the two sloops side by side.
+- The spyglass look: Hosea's shoulder filled the close first shot of the glass. The shared look now clears people from a look's first shot too (`engine/lookshot.js`), in every game.
+- The saw pit's dark mouth is marked as a hole in shadow (it was the quay's one plain-surface fault).
+- The windlass on the deck by day creaks now and then (kit `creak`).
+
+Seen and fine: the talks, the chapter titles, the Mary taken at Dry Harbour, the clothes kit look, the white pendant, the court and the record, the end screen with its pictures.
+
+Fixed after the review (15 December 2026): the clothes kit is laid out from the shared `engine/laid-kit.js` (folded coats with sleeves, collar and buttons, folded breeches, a kerchief, a cutlass-like machete with a riveted grip, a pistol); the verdict film cuts from the Governor to the dock (its director now uses the shared `engine/shotpath.js`, so `cut: true` works); the Navy two-decker rides at her moorings with `sea.moor`; the deck has sail and block sounds, and the yard a slow saw (a stand-in). Still open: nobody works at the saw pit, so the saw is not placed there.
+
+## Bog Walk 1904 (full review, 15 December 2026)
+
+Every line, card, look and film of the six chapters shot (279 frames, 0 errors), with the flicker check. Audit, held and layout 0.
+
+Fixed:
+- Films (midnight, the tram rolling out, the ride, the special train) left the goal flag, the controls tip and "Leave Zeke's story" on screen. They now hide in every film, as in the other games.
+- Look words (the notice board, the Tube looks) sat across the middle of the picture, over the board's pictures. In a close-up look they now sit at the foot of the picture, above the black bar (only in looks: in the Tube's dark scenes the foot would cover the torch hand, which the layout check caught).
+- The two sorts (the Gleaner man's saw-it or heard-it, Miss Grant's know-it or guess) left the story and are Activities now (owner, 15 December 2026: "Move to Activities"). Four new lines, recorded in the Gleaner man's and Miss Grant's voices, carry their point in the talk. Checked: chapters 5 and 6 run with no quiz stop, and the Activities list shows both.
+- Rudy's notebook flickered (its pages sat 2 mm inside the cover). The pages now sit 4 mm inside; the re-shoot of chapters 1 and 2 found 0 flickers.
+- The sound sheet listed the resting mules as MISSING. They bray through the shared mule (`engine/beasts.js`); the sheet now says so (checked in the code, not listened to).
+
+Seen and fine: the chapter titles (Bog Walk now on the shared `playChapterFade`), the Tube scrape and water scenes, the morning-after talks, the in-story quizzes (kept in the story by the owner's 5 December exception), the order puzzle and the information board, which carries the real Gleaner headline.
+
+Still open: the Helsinki-style review run opens "The water" on its own after "Inside the Tube" has run into it, so the title shows twice in the review only; in play it shows once.
+
+## Shark Papers (15 December 2026)
+
+- 463 story shots, 0 errors, 0 flicker pairs. Place, held-item and layout checks 0 in the deck, quay and court.
+- Fixed: the "Ring the bell" close-up showed the bell through its frame post and cut a sailor off at the edge of the shot. The camera now sits lower and closer, the bell is rounder (32 sides), and the shared close-up rule (`clearFrame` in `engine/lookshot.js`) now hides anyone standing beside the thing in a close shot under 2.5 m, in every game.
+- Fixed: Fitton and Wylie are real people, now listed as real in the check table; their pages already say their words are imagined.
+- Sounds: the court clock ticks (code-made, `clockTicker` in `engine/audio.js`), and the catch film has block and sail sounds (stand-ins).
+- Still open: the plain-surface count, for the surfaces work.
+
+## Air Jamaica (15 December 2026)
+
+All 655 story moments of the six chapters were photographed and looked at (`story-shots.mjs air-jamaica 1 9 --flicker`), with chapters 1 and 6 shot again after the fixes.
+
+Fixed:
+- "Look along the line": the crew were hidden by the shared close-shot rule and the shot showed bags and scarves alone. Bodies marked `userData.subject` are never hidden, and the crew get the mark before the look's first frame (`engine/lookshot.js`, `games/air-jamaica/src/places.js`).
+- "Look at the four levers": the levers stood still. The four throttles now go forward and back and the speed brake lifts, over the look's three lines (`Q.reveal.levers`, `act: 11`).
+- The 1994 new-colours film: a cap filled the camera; the camera now stands clear of the crowd.
+- Aunt Marcia's box close-up: the flowers were eight-sided balls; they are now five-petal flowers with a yellow centre.
+- Flicker: the clipboard sheet on its board (drawn a hair forward), Mr Grant's belt on his shirt (every belt and buckle in every game is now drawn a hair forward, `engine/joinbody.js`), and the sea's swell under the grass by the runway (the sea lies 0.3 m down).
+
+Checks: held and layout 0 in all eight places; the place audit reports only plain, untextured surfaces (66, the jets' skins and the taxiway), left for the surfaces work.
+
+Plane motion (owner, 15 December 2026): every plane now moves through `engine/aircraft.js`: the wheels roll, the nose wheel steers into taxiway turns, she rotates about her main wheels before lift-off, flares and touches down on her main wheels, lowers her nose, and banks in turns. The taxi keys no longer stop her at each corner. Checked by eye in Air Jamaica's first flight and last landing and Selassie's DC-6 arrival.
+
+Still open: a passenger's head passes close in front of the camera once in chapter 6 (frame 0491).
+
+
+## Plain surfaces, game by game (from 15 December 2026)
+
+- **Selassie:** 432 faults to 0. The far skyline blocks behind the bus ride and the road (`farBlock`) now show rows of windows from a new shared surface (`facade`), with a weathered cap; Kingston across the harbour reads as buildings. The bus's "rain gutters" were one dark sheet over the whole roof; they are two strips now. The runway is weathered concrete. The far town's rows are spaced so no two blocks cut into each other, and the two children playing chase are marked as a pair placed together.
+- **Air Jamaica:** 56 to 0. The jets' wings, tails and engine pods carry faint panel seams and rivets (new shared `skin` surface and `skinRoot` in `engine/building-tex.js`); the runway is the shared asphalt and the taxiway pale concrete (`engine/ground.js`); the flight deck's lining, ceiling and floor are dressed by the shared `kitDress`, which the cabin now uses too.
