@@ -123,13 +123,15 @@ export function batchPlay(root, keep = [], opts = {}) {
    their own stay apart: any part named in a userData of the thing (a flame, a lid, a needle), any named part, anything see-through, and
    anything marked noBatch. A lamp keeps its own glow (batchStatic keeps lights whole). In a test view (?test=, ?nobatch) nothing is merged,
    so the held and place audits still see each part. */
+const PROP_TESTVIEW = typeof location !== 'undefined' && /[?&](test|nobatch)\b/.test(location.search);
 export function mergeProp(obj) {
   if (!obj || obj.isMesh || obj.userData.noMerge || obj.userData.merged) return obj;
-  if (typeof location !== 'undefined' && /[?&](test|nobatch)\b/.test(location.search)) return obj;
+  if (PROP_TESTVIEW) return obj;
   const refs = new Set();
   obj.traverse((o) => { for (const v of Object.values(o.userData || {})) { if (v && v.isObject3D) refs.add(v); else if (Array.isArray(v)) for (const x of v) if (x && x.isObject3D) refs.add(x); } });
   obj.traverse((o) => { if (o !== obj && (refs.has(o) || o.name)) o.userData.noBatch = true; });
-  batchStill(obj, [], { prop: true }); obj.userData.merged = true; return obj;
+  const nb = obj.userData.noBatch; obj.userData.noBatch = false;   /* its own mark keeps it apart from the place, not its parts from each other */
+  batchStill(obj, [], { prop: true }); obj.userData.noBatch = nb; obj.userData.merged = true; return obj;
 }
 function addMesh(root, g, mat) { const m = new THREE.Mesh(g, mat); m.userData.batched = true; m.matrixAutoUpdate = false; root.add(m); return m; }
 /* several materials alike but for colour: one mesh, colours in its points, watched */

@@ -7,10 +7,12 @@
    draws back toward the eyes, and a little down, until its ball (its centre lifted by opts.lift, radius opts.margin) is clear, at once, then eases back
    out when there is room. home: [x, y, z], where the thing hangs in the camera's frame when nothing is in the way. Cheap: at most 21 tries a frame. */
 import * as THREE from 'three';
+import { mergeProp } from './batch.js';
 const v = new THREE.Vector3();
 const posAt = (home, t, out) => out.set(home[0] * (1 - t), home[1] - t * 0.12, home[2] * (1 - 0.6 * t));   /* t 0: where it hangs; t 1: in front of the chest, in the middle */
 export function keepHeldOut(obj, camera, walls, home, { margin = 0.1, lift = 0.12, people = null, dt = 1 / 60 } = {}) {
   if (!obj || !obj.visible) return;
+  if (!obj.userData.merged) mergeProp(obj);   /* the thing in your hand draws as one piece per material (engine/batch.js), once */
   camera.updateMatrixWorld();
   const blocked = (t) => { posAt(home, t, v).applyMatrix4(camera.matrixWorld); const cy = v.y + lift;
     if (walls) for (const w of walls) if (v.x > w[0] - margin && v.x < w[2] + margin && v.z > w[1] - margin && v.z < w[3] + margin && (w.length < 5 || cy - margin < w[4])) return true;
