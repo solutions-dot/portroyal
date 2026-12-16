@@ -62,6 +62,12 @@ const state = (m) => { const v = [m.color.r, m.color.g, m.color.b, m.emissive ? 
 function same(m, v) { if (m.color.r !== v[0] || m.color.g !== v[1] || m.color.b !== v[2]) return false; const e = m.emissive; if ((e ? e.r : 0) !== v[3] || (e ? e.g : 0) !== v[4] || (e ? e.b : 0) !== v[5]) return false;
   let i = 6; for (const k of NUM) if (m[k] !== v[i++]) return false; for (const k of BOOL) if (m[k] !== v[i++]) return false; for (const k of TEX) if (m[k] !== v[i++]) return false; return true; }
 
+/* a mirrored piece (a scale of -1, as Kendal's curved track) turns its triangles inside out when its matrix is baked in: each triangle's last two corners
+   swap so its front faces out again. Mirrored pieces were left out of the merge, and Kendal's rescue night drew its 70 track boxes one by one (16 December 2026). */
+function flipWinding(g) {
+  for (const a of Object.values(g.attributes)) { const n = a.itemSize, arr = a.array;
+    for (let t = 0; t + 2 < a.count; t += 3) for (let k = 0; k < n; k++) { const i1 = (t + 1) * n + k, i2 = (t + 2) * n + k, x = arr[i1]; arr[i1] = arr[i2]; arr[i2] = x; } a.needsUpdate = true; }
+}
 export function batchStatic(root, { bake = BAKE, lines = false, lights = false, prop = false } = {}) {   /* lights: still lamps that share one material are merged into one mesh that keeps that material, so the glow still finds them (15 December 2026); only for a place that never hides one lamp on its own */   /* lines: still plain lines (THREE.Line: wires, cables) of one material join into one LineSegments too (8 December 2026); only for a place that never changes a line it built */
   if (!prop) {   /* a held thing (mergeProp) keeps its look exactly: these change scenery, not props */
   smoothRocks(root);   /* twelve-sided grey stones become lumpy rounded ones (engine/rocks.js) */
@@ -83,9 +89,9 @@ export function batchStatic(root, { bake = BAKE, lines = false, lights = false, 
       for (const c of [...o.children]) walk(c, skip); return;
     }   /* a light stays whole, so the glow can find it (engine/lightkind.js) */
     if (!skip && o.isMesh && !o.isSkinnedMesh && !o.isInstancedMesh && !Array.isArray(o.material) && o.visible && o.geometry.attributes.position && o.geometry.attributes.normal) {
-      rel.multiplyMatrices(inv, o.matrixWorld); if (rel.determinant() > 0) {
+      rel.multiplyMatrices(inv, o.matrixWorld); const det = rel.determinant(); if (det !== 0) {
         const g = o.geometry.clone(); for (const k of Object.keys(g.attributes)) if (!keep.includes(k)) g.deleteAttribute(k); else plain(g, k); if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
-        g.applyMatrix4(rel); const ni = g.index ? g.toNonIndexed() : g; const key = o.material.uuid + (ni.attributes.color ? 'c' : ''); let b = buckets.get(key); if (!b) buckets.set(key, (b = { mat: o.material, geos: [] })); b.geos.push(ni); dead.push(o);
+        g.applyMatrix4(rel); const ni = g.index ? g.toNonIndexed() : g; if (det < 0) flipWinding(ni); const key = o.material.uuid + (ni.attributes.color ? 'c' : ''); let b = buckets.get(key); if (!b) buckets.set(key, (b = { mat: o.material, geos: [] })); b.geos.push(ni); dead.push(o);
       }
     }
     if (lines && !skip && o.isLine && !o.isLineSegments && !o.isLineLoop && o.visible && !Array.isArray(o.material) && o.material.isLineBasicMaterial && !o.material.transparent && o.geometry.attributes.position) {

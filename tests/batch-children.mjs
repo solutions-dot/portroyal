@@ -34,3 +34,20 @@ test('pieces of one picture tiled apart merge into one mesh with the tiling bake
   const uv = m.geometry.attributes.uv, xs = []; for (let i = 0; i < uv.count; i++) xs.push(uv.getX(i));
   assert.ok(Math.max(...xs) > 2.9, 'the widest tiling is baked into its uv (u reaches 3)');
 });
+
+/* a mirrored piece (scale -1) merges too, its faces still facing out (16 December 2026: Kendal's curved track is mirrored and drew 70 boxes one by one) */
+test('a mirrored piece is merged with its faces still facing out', () => {
+  const g = new THREE.Group(), mat = new THREE.MeshStandardMaterial();
+  const a = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mat); a.position.x = 2; g.add(a);
+  const m = new THREE.Group(); m.scale.x = -1; g.add(m); const b = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mat); b.position.x = 2; m.add(b);
+  batchStill(g); g.updateMatrixWorld(true);
+  const left = []; g.traverse((o) => { if (o.isMesh) left.push(o); });
+  assert.equal(left.length, 1, 'both boxes are in one mesh');
+  const pos = left[0].geometry.attributes.position, A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), n = new THREE.Vector3(), mid = new THREE.Vector3();
+  for (let t = 0; t < pos.count; t += 3) {
+    A.fromBufferAttribute(pos, t); B.fromBufferAttribute(pos, t + 1); C.fromBufferAttribute(pos, t + 2);
+    n.subVectors(C, B).cross(new THREE.Vector3().subVectors(A, B)).normalize();
+    mid.copy(A).add(B).add(C).divideScalar(3); const centre = new THREE.Vector3(mid.x > 0 ? 2 : -2, 0, 0);
+    assert.ok(n.dot(mid.sub(centre)) > 0, 'each face points away from its box centre');
+  }
+});
