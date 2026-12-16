@@ -182,18 +182,20 @@ function instruments(pan, meta) {
     if (d.label === "HORIZON") {
       const disc = at(new THREE.Mesh(new THREE.CircleGeometry(r * 0.92, 28), new THREE.MeshBasicMaterial({ map: hTex })), 0.003); disc.material.userData.noGlow = true;
       at(new THREE.Mesh(new THREE.PlaneGeometry(r * 1.3, r * 0.65), new THREE.MeshBasicMaterial({ map: chev, transparent: true, depthWrite: false })), 0.006);
-      horizon.push(disc); return;
+      disc.userData.noBatch = true; horizon.push(disc); return;
     }
     const len = r * 0.72, geo = new THREE.PlaneGeometry(Math.max(0.004, r * 0.08), len); geo.translate(0, len / 2, 0);
     const n = at(new THREE.Mesh(geo, cream), 0.004);
     at(new THREE.Mesh(new THREE.CircleGeometry(r * 0.1, 10), new THREE.MeshBasicMaterial({ color: 0x2a2c2d })), 0.005);
     const col = d.cx > 452 && d.cx < 698 ? Math.round((d.cx - 483) / 61) : -1;
-    needles.push({ m: n, label: d.label, col, side: d.cx < 512 ? 0 : 1, seed: i * 1.7 });
+    n.userData.noBatch = true; needles.push({ m: n, label: d.label, col, side: d.cx < 512 ? 0 : 1, seed: i * 1.7 });
   });
   /* the gear lever: a wheel-shaped knob in its slot (UP at the top, DN at the bottom), and the three lights beside it */
   const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.02, 14), new THREE.MeshStandardMaterial({ color: 0xe9e7df, roughness: 0.5 })); knob.rotation.x = Math.PI / 2; pan.add(knob);
   const stem = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.012, 0.03), new THREE.MeshStandardMaterial({ color: 0x9aa0a0, metalness: 0.5 })); pan.add(stem);
   const lights = [0, 1, 2].map((k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(14 * K, 18 * K), new THREE.MeshBasicMaterial({ color: 0x1f4a2a })); m.position.set(U(783), V(69 + k * 30), 0.003); pan.add(m); return m; });
+  for (const o of [knob, stem, ...lights]) o.userData.noBatch = true;   /* the parts that move or light up stay apart when the room is merged (places.js mergeRoom) */
+  for (const l of lights) l.userData.noCopies = true;   /* they change colour: a copy in a shared batch would keep the first colour (engine/copies.js) */
   const ROW = { EPR: [0.12, 0.55], N1: [0.15, 0.55], EGT: [0.16, 0.45], N2: [0.3, 0.42], FF: [0.06, 0.55] };
   const set = (S) => {
     const t = S.t || 0;
@@ -294,10 +296,10 @@ export function buildCockpit() {
     box(0.014, 0.2, 0.014, M.metal, 0, 0.1, 0, pv);   /* the lever */
     box(0.05, 0.028, 0.032, M.knob, 0, 0.205, 0.0, pv);   /* the paddle handle, black */
     box(0.054, 0.006, 0.036, solid(0x2a2c2d, 0.5), 0, 0.22, 0.0, pv);
-    pv.rotation.x = -0.25; throttles.push(pv);
+    pv.rotation.x = -0.25; pv.userData.noBatch = true; throttles.push(pv);
   }
   const flap = grp(quad, 0.27, 0.02, 0.06); box(0.014, 0.16, 0.014, M.metal, 0, 0.08, 0, flap); mesh(new THREE.SphereGeometry(0.022, 10, 8), solid(0xe8e6dc, 0.5), 0, 0.17, 0, flap); flap.rotation.x = 0.2;
-  const sbk = grp(quad, -0.27, 0.02, 0.08); box(0.014, 0.15, 0.014, M.metal, 0, 0.075, 0, sbk); mesh(new THREE.SphereGeometry(0.024, 10, 8), M.red, 0, 0.16, 0, sbk); sbk.rotation.x = 0.25;
+  const sbk = grp(quad, -0.27, 0.02, 0.08); box(0.014, 0.15, 0.014, M.metal, 0, 0.075, 0, sbk); mesh(new THREE.SphereGeometry(0.024, 10, 8), M.red, 0, 0.16, 0, sbk); sbk.rotation.x = 0.25; flap.userData.noBatch = sbk.userData.noBatch = true;
   g.userData.setThrottles = (k, brake = 0) => { for (const t of throttles) t.rotation.x = -0.05 - 0.55 * k; sbk.rotation.x = 0.25 + 0.6 * brake; };   /* k: 0 idle (back) to 1 full power (forward) */
   /* the radio panels behind the throttles, one unit to a row (as in the photograph): COMM 1 and 2, NAV 1 and 2, with each unit's frequency in a small
      lit window between its two tuning knobs (15 December 2026: they were rows of knobs on a bare top) */
@@ -352,7 +354,7 @@ export function buildCockpit() {
       const rim = new THREE.Mesh(new THREE.TorusGeometry(0.065, 0.011, 8, 22), M.black); rim.rotation.x = Math.PI / 2; rim.position.y = 0.012; tl.add(rim);
       for (let k = 0; k < 3; k++) { const sp = box(0.12, 0.008, 0.008, M.black, 0, 0.012, 0, tl); sp.rotation.y = (k * Math.PI) / 3; }
       cyl(0.012, 0.012, 0.035, M.knob, 0.06, 0.03, 0, tl, 8);
-      g.userData.tiller = tl;
+      tl.userData.noBatch = true; g.userData.tiller = tl;
     }
   }
   /* the ledge under each angled side pane, from the side wall to the panel's end: without it the sky showed through a gap at the sill, a pale blue

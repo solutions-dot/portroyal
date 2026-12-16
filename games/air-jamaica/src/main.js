@@ -218,7 +218,8 @@ async function buildWorld(id, animationsReady) {
     Q.propList = propSnap(Q.group);   /* small props, before merging (engine/audit-props.js); Q.props is the place's own */
   }
   mergePlace(Q);
-  if (Q.copies) drawCopies(Q.copies, Q.group, { renderer, camera });   /* the jets, steps and ground gear: one draw call per material, low detail far off (engine/copies.js) */
+  if (Q.copies) drawCopies(Q.copies, Q.group, { renderer, camera });
+  for (const [roots, parent] of Q.moreCopies || []) drawCopies(roots, parent, { renderer, camera });   /* the airport outside the cockpit windows (places.js cockpit) */   /* the jets, steps and ground gear: one draw call per material, low detail far off (engine/copies.js) */
   SH.prepare(Q.group);
   Q.people = [];
   Q.extras = [];

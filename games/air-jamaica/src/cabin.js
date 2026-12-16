@@ -28,6 +28,7 @@ const M = {
   wall: solid(0xdedcd4, 0.8),
   ceiling: solid(0xeceae2, 0.8),
   bin: solid(0xd6d4cc, 0.75),
+  binDoor: (() => { const m = solid(0xe2e0d8, 0.7); m.side = THREE.DoubleSide; return m; })(),
   floor: solid(0x56607a, 0.95),
   metal: solid(0xb8bcbc, 0.35, 0.7),
   steel: solid(0xc9cdcf, 0.25, 0.85),
@@ -121,7 +122,6 @@ function seat(g, x, z, trayDown = false, firstInBlock = false) {
   for (const sx of firstInBlock ? [-1, 1] : [1]) {   /* a padded arm in the gap on each side, on its post: neighbours share the arm between them, so each seat draws the one on its +x side and the first in a block also its -x one (two arms in one place flickered) */
     const arm = pad(s, 0.045, 0.4, 0.05, M.seatDark, sx * 0.225, CABIN.seatTop + 0.14, 0.04, 0.02); arm.rotation.x = Math.PI / 2;
     box(0.03, 0.2, 0.05, M.dark, sx * 0.225, CABIN.seatTop + 0.02, 0.06, s);
-    const tray = box(0.03, 0.005, 0.06, M.metal, sx * 0.225, CABIN.seatTop + 0.167, -0.06, s); tray.userData.rests = true;   /* the ashtray's lid in the arm: smoking was allowed on flights then */
   }
   box(0.36, 0.42, 0.11, M.seatDark, 0, 0.21, 0.02, s);   /* the pedestal under the cushion */
   box(0.4, 0.04, 0.34, M.dark, 0, 0.02, 0.02, s);   /* its foot on the floor rails */
@@ -132,6 +132,16 @@ function seat(g, x, z, trayDown = false, firstInBlock = false) {
   if (trayDown) { box(0.38, 0.02, 0.26, M.tray, 0, 0.84, 0.42, s); box(0.38, 0.022, 0.012, M.metal, 0, 0.84, 0.552, s); }   /* 84 cm up: over the thighs and the hands resting on them, with room; a bright rim at its edge */
   else { box(0.34, 0.26, 0.02, M.tray, 0, 0.42, 0.055, bk); box(0.05, 0.02, 0.012, M.metal, 0, 0.52, 0.067, bk); }   /* the stowed tray and its latch, on the back */
   return s;
+}
+/* one overhead bin door: a curved face from its foot at (xi, bot) up to the ceiling's edge at the top, bulging toward the aisle (the -x side; mirrored for the
+   other side), len long along z, with a little uv for the surface picture */
+function binDoor(xi, bot, top, len, side = 1, mat = M.binDoor) {
+  const N = 10, pos = [], uv = [], idx = [];
+  for (let i = 0; i <= N; i++) { const t = i / N, x = xi + 0.18 * t * t - 0.05 * Math.sin(Math.PI * t), y = bot + (top - bot) * t;
+    for (const [zz, u] of [[-len / 2, 0], [len / 2, 1]]) { pos.push(side * x, y, zz); uv.push(u * len, t * (top - bot)); } }
+  for (let i = 0; i < N; i++) { const a = i * 2; if (side > 0) idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); else idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }   /* the faces turned toward the aisle on both sides */
+  const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; return m;
 }
 /* a plate of food: a white plate and the dish on it, made of small soft pieces in the dish's colours */
 function dish(kind) {
@@ -208,20 +218,30 @@ export function buildCabin(opts = {}) {
       g.add(fr);
       blinds[s + ":" + r] = (b => (b.userData.fixed = true, b))(box(0.012, 0.1, 0.26, M.bin, s * (H - 0.04), WY + 0.2, WZ, g)); /* the blind, pushed up; fixed in its track in the wall (audit-reveal) */
     }
-    /* the overhead bins: a deep box over the seats with a curved door; a reading-light strip under them */
-    box(0.82, 0.42, len - 1.6, M.bin, s * (H - 0.41), 1.83, mid + 0.4, g);
-    box(0.5, 0.05, len - 1.6, M.dark, s * (H - 0.62), 1.6, mid + 0.4, g);
-    for (const z of CABIN.rows) {   /* a latch on each rack door, over each row, and the seat rails on the floor under the row of seats */
-      box(0.012, 0.03, 0.12, M.metal, s * (H - 0.825), 1.7, z + 0.1, g);
+    /* the overhead bins, as on a single-aisle jet of the 2000s: deep enough to reach over all three seats, a door to each row that bulges out toward the
+       aisle with a latch handle at its foot, the seams between the doors, and the service strip set flush into the bins' underside, with a reading light,
+       an air nozzle and a call button over each seat and the row's number on a plate (owner, 15 December 2026: the units hung in the air past a shallow bin) */
+    const XI = 0.68, BOT = 1.62, TOP = 2.15, z0 = mid + 0.4 - (len - 1.6) / 2, z1 = mid + 0.4 + (len - 1.6) / 2;
+    box(H - 0.02 - XI - 0.1, TOP - BOT, z1 - z0, M.bin, s * ((H - 0.02 + XI + 0.1) / 2), (BOT + TOP) / 2, (z0 + z1) / 2, g);   /* the bin's body against the wall */
+    box(H - 0.02 - XI, 0.02, z1 - z0, M.wall, s * ((H - 0.02 + XI) / 2), BOT + 0.01, (z0 + z1) / 2, g);   /* the service strip under it, pale */
+    const edges = [z0, ...CABIN.rows.slice(0, -1).map((z, k) => (z + CABIN.rows[k + 1]) / 2 + 0.1), z1];
+    for (let k = 0; k < edges.length - 1; k++) {
+      const a0 = edges[k] + 0.006, a1 = edges[k + 1] - 0.006;   /* a 12 mm seam between doors */
+      const door = binDoor(XI, BOT, TOP, a1 - a0, s); door.position.set(0, 0, (a0 + a1) / 2); g.add(door);
+      const zc = (a0 + a1) / 2;
+      box(0.022, 0.03, 0.16, M.dark, s * (XI - 0.012), BOT + 0.06, zc, g);   /* the latch handle, a dark grip at the door's foot */
+      box(0.006, 0.012, 0.1, M.metal, s * (XI - 0.026), BOT + 0.06, zc, g);
     }
-    for (const rx of [CABIN.seatX[0] - 0.12, CABIN.seatX[2] + 0.12]) box(0.035, 0.01, CABIN.rows[4] - CABIN.rows[0] + 1.0, M.metal, s * rx, 0.005, (CABIN.rows[0] + CABIN.rows[4]) / 2, g);
-    /* the passenger service unit over each seat: a reading light, an air nozzle and a call button, on a pale strip under the bin; and a lit seat-number plate on the bin edge */
-    for (const z of CABIN.rows) for (const sx of CABIN.seatX) {
-      const px = s * sx;
-      box(0.2, 0.012, 0.3, M.wall, px, 1.595, z, g);
-      const lamp = cyl(0.016, 0.016, 0.01, new THREE.MeshBasicMaterial({ color: 0xfff3c8 }), px - 0.05, 1.59, z - 0.05, g, 10); lamp.userData.glow = true;
-      cyl(0.012, 0.014, 0.025, M.metal, px + 0.04, 1.585, z - 0.06, g, 10);
-      cyl(0.008, 0.008, 0.008, new THREE.MeshBasicMaterial({ color: 0xe8e6dc }), px + 0.05, 1.59, z + 0.06, g, 8);
+    for (const e of edges.slice(1, -1)) { const gap = binDoor(XI + 0.006, BOT, TOP, 0.016, s, M.dark); gap.position.z = e; gap.castShadow = false; g.add(gap); }   /* the dark gap seen through each seam: the door's own curve, set just behind it (straight bars cut across the curve: owner, 16 December 2026) */
+    for (const [r, z] of CABIN.rows.entries()) {
+      const plate = cv(64, 32, (x, W, Hh) => { x.fillStyle = "#e8e6de"; x.fillRect(0, 0, W, Hh); x.fillStyle = "#2a2c30"; x.font = "bold 20px sans-serif"; x.textAlign = "center"; x.fillText(String(r + 1) + (s < 0 ? " ABC" : " DEF"), W / 2, 23); });
+      const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.1, 0.05), new THREE.MeshBasicMaterial({ map: plate })); pl.rotation.x = Math.PI / 2; pl.position.set(s * (XI + 0.08), BOT - 0.002, z + 0.2); pl.userData.noGlow = true; g.add(pl);
+      for (const sx of CABIN.seatX) {   /* over each seat, set into the strip */
+        const px = s * sx;
+        const lamp = cyl(0.016, 0.016, 0.006, new THREE.MeshBasicMaterial({ color: 0xfff3c8 }), px - 0.05, BOT - 0.002, z - 0.05, g, 10); lamp.userData.glow = true;
+        cyl(0.014, 0.016, 0.018, M.metal, px + 0.04, BOT - 0.008, z - 0.06, g, 10);   /* the air nozzle */
+        cyl(0.008, 0.008, 0.006, new THREE.MeshBasicMaterial({ color: 0xe8e6dc }), px + 0.05, BOT - 0.002, z + 0.06, g, 8);   /* the call button */
+      }
     }
   }
   box(H * 2, 0.06, len, M.ceiling, 0, 2.18, mid, g);
@@ -276,12 +296,13 @@ export function buildCabin(opts = {}) {
   g.add(lamp);
   g.userData.noSurface = true;   /* a plastic lining, not plastered walls (the engine's plaster picture speckled them: engine/surfaces.js) */
   dressCabin(g);
+  for (const o of [...Object.values(plates), ...Object.values(lids), ...Object.values(blinds)]) o.userData.noBatch = true;   /* the dishes, their domes and the blinds move: they stay apart when the room is merged (places.js mergeRoom) */   /* here, at the end: the trolley's dishes and domes are made after the parts list */
   return g;
 }
 /* the cabin's surfaces (owner, 15 December 2026: "if you can add more detail to the interior plane, please do"): the lining, the racks and the
    bulkheads in an embossed vinyl, the ceiling in perforated panels, the curtain in soft folds, from the shared texture kit, each keeping its own
    colour on average. Each plain material gets one textured copy, so the merged cabin still draws one piece per material */
-const DRESS = [[M.wall, "vinyl", 0.45, { normal: 0.22 }], [M.bin, "vinyl", 0.45, { normal: 0.22 }], [M.ceiling, "perforated", 0.6, { normal: 0.45 }], [M.curtain, "drape", 0.9, { normal: 0.45 }]];
+const DRESS = [[M.wall, "vinyl", 0.45, { normal: 0.22 }], [M.bin, "vinyl", 0.45, { normal: 0.22 }], [M.binDoor, "vinyl", 0.45, { normal: 0.22 }], [M.ceiling, "perforated", 0.6, { normal: 0.45 }], [M.curtain, "drape", 0.9, { normal: 0.45 }]];
 const dressCabin = (g) => kitDress(g, DRESS);   /* the shared dresser (engine/building-tex.js) */
 /* where each lid goes when it is lifted: off the plate, up, and set down in a row on the galley counter behind */
 export function lidPlace(i, k) {

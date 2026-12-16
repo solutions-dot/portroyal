@@ -5,6 +5,8 @@
    Story people: person(). Background people: crowd(). Walls: wall(). Every solid thing lists its walking wall; the audits check them. */
 import * as THREE from "three";
 import { T, std, solid, plane, grp, batchStatic, box, cyl, cv } from "./gfx.js";
+import { batchStill } from "../../../engine/batch.js";
+import { movingPieces } from "../../../engine/copies.js";
 import * as P from "./props.js";
 import { dc8, dc9, a320, DC8, A320 } from "./planes.js";
 import { airport, GALLERY, HANGAR } from "./airport.js";
@@ -338,8 +340,9 @@ function cockpit() {
   Q.light = { top: 0x6fa8dc, hor: 0xe3eef2, fog: [0xdce8ee, 900, 9000], sun: [0xfff2d0, 2.6, -30, 60, 40], hemi: [0xffffff, 0x9aa8a8, 2.5], fill: 1.35 };
   Q.beds = { ...PLACE_BEDS.cockpit };
   const room = buildCockpit();
-  P.dynamic(room);
+  mergeRoom(Q, room);
   Q.group.add(room);
+  (Q.moreCopies || (Q.moreCopies = [])).push([movingPieces(room), Q.group]);   /* the needles, levers and tiller: they still move, drawn one call per material (engine/copies.js) */
   /* the world outside: the airport, rotated so that its runway (along +x) runs ahead of the nose (-z), held on a pivot at the pilots' eyes */
   const X = base("outside", [-1, -1, 1, 1], [0, 0, 0]);
   scene(X);
@@ -348,7 +351,8 @@ function cockpit() {
   const ext = grp(pivot);
   ext.rotation.y = Math.PI / 2;
   ext.add(X.group);
-  P.dynamic(X.group);   /* kept out of the place's merged scenery: merged, the airport stood still at its first place while only this group moved, so the landing had no movement at all (owner, 30 November 2026) */
+  if (X.copies) (Q.moreCopies || (Q.moreCopies = [])).push([X.copies, Q.group]);   /* the parked jets, steps and ground gear outside the windscreen, drawn together as on the apron (main.js); the batch sits in the place, which never moves, and follows each copy's own place every frame (engine/copies.js), so they move with the airport */
+  mergeRoom(Q, X.group);   /* merged inside itself, so it still moves as one with the pivot; kept out of the place's merged scenery: merged, the airport stood still at its first place while only this group moved, so the landing had no movement at all (owner, 30 November 2026) */
   Q.tickers.push(...X.tickers);
   Q.props.pivot = pivot;
   Q.props.ext = ext;
@@ -470,7 +474,7 @@ function cabin() {
   Q.beds = { ...PLACE_BEDS.cabin };
   const room = buildCabin();
   Q.posers.push((t) => { if (room.userData.sky) room.userData.sky.offset.x = (t * 0.005) % 1; });   /* the clouds slide slowly past the windows */
-  P.dynamic(room);
+  mergeRoom(Q, room);
   Q.group.add(room);
   const { plates, lids } = room.userData.parts;
   /* the plate the player carries is a thing of the place, not of the trolley */
@@ -493,7 +497,7 @@ function cabin() {
   const seatAt = (x, z, clips = ["SitIdle"]) => ({ kind: "sit", seat: { top, x, z, ry: Math.PI }, clips });
   /* Mum in her seat near the back, beside Tia's empty aisle seat (row 4 on the left); she stood behind the seats with her head in the bins (owner, 25 November 2026) */
   person(Q, "dee2", "dee2", -X[1], R[3], Math.PI, seatAt(-X[1], R[3], ["SitIdle", "SitTalk"]));
-  person(Q, "chef", "chef", 0.44, -3.7, face(0.44, -3.7, -0.1, -2.8), { kind: "idle" });   /* in the galley's opening, just in front of his trolley's end: at x 0.92 he stood behind the right-hand screen, half hidden from the aisle, and level with the trolley his foot went into it (the sweep and the owner, 26 November 2026) */
+  person(Q, "chef", "chef", 0.37, -3.69, face(0.37, -3.69, -0.1, -2.8), { kind: "idle" });   /* in the galley's opening, just in front of his trolley's end (at x 0.44 his left hand hung against the edge of the right-hand screen: owner, 16 December 2026): at x 0.92 he stood behind the right-hand screen, half hidden from the aisle, and level with the trolley his foot went into it (the sweep and the owner, 26 November 2026) */
   person(Q, "clarke", "clarke", X[0], R[1], Math.PI, seatAt(X[0], R[1]));
   crowd(Q, "aj_pass04", X[1], R[2], Math.PI, seatAt(X[1], R[2]));   /* moved across the aisle: Mum has his old seat; the middle seat, as in the window seat his arm went 6 cm into the wall (the sweep, 26 November 2026) */
   /* the walls: the two blocks of seats with the galley's side screens, the counter, the trolley */
@@ -872,7 +876,7 @@ function lastflight() {
   Q.indoor = true;
   Q.beds = { ...PLACE_BEDS.lastflight };
   const room = buildCabin({ dusk: true, trolley: false });
-  P.dynamic(room);
+  mergeRoom(Q, room);
   Q.group.add(room);
   Q.posers.push((t) => { if (room.userData.sky) room.userData.sky.offset.x = (t * 0.006) % 1; });   /* the coast and the clouds slide slowly past the windows: she is flying */
   const { blinds } = room.userData.parts, R = CABIN.rows, X = CABIN.seatX, top = CABIN.seatTop;
@@ -936,6 +940,13 @@ export function buildPlace(id, opts = {}) {
   Q.itemStarts = Object.fromEntries(Object.entries(Q.items).map(([k, o]) => [k, { at: o.position.toArray(), scale: o.scale.toArray(), ry: o.rotation.y }]));
   return Q;
 }
+/* a room (the cabin, the flight deck) or the airport outside the cockpit windows: merged inside itself when the place is merged, so its still parts
+   (seats, panels, racks, switches, the airport's buildings) become one mesh per material, while the parts marked userData.noBatch where they are made
+   (needles, levers, the tiller, dishes, domes, blinds, the jets and steps) and everything see-through stay apart. The merged meshes are children of
+   the room, so a room that moves (the airport sliding past the windscreen on landing) still moves whole. Before 15 December 2026 each room was marked
+   as moving all through, and the cabin drew about 860 calls, the flight deck 1,350. */
+function mergeRoom(Q, root) { root.userData.noBatch = true; (Q.rooms || (Q.rooms = [])).push(root); return root; }
 export function mergePlace(Q) {
-  batchStatic(Q.group);
+  for (const r of Q.rooms || []) { r.userData.noBatch = false; batchStill(r, [], { lights: true }); r.userData.noBatch = true; }
+  batchStatic(Q.group, { lights: true });   /* no lamp here is hidden on its own: the gear lights, which change, are kept apart (cockpit.js) */
 }
