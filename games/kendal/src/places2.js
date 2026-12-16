@@ -227,7 +227,7 @@ export function buildCrash() {
   /* survivors rest by the fire: two sit on the log, two stand and watch the flames, one of them hurt */
   for (const [i, x] of [-5.2, -4.2].entries()) extras.push({ ...crowd57(1, 50 + i, [0, 0, 1, 1], { anims: ['SitIdle'] })[0], x, z: 4.58, ry: i ? 0.38 : 0.58, anim: 'SitIdle', seat: 0.34, feetForward: true, seated: true, fire: true, props: undefined });
   for (const [i, [x, z]] of [[-5.9, 7.0], [-1.3, 4.9]].entries()) extras.push({ ...crowd57(1, 52 + i, [0, 0, 1, 1], { anims: ['Sad1'] })[0], x, z, ry: Math.atan2(-3 - x, 6 - z), anim: 'Sad1', fire: true, hurt: i === 1, props: undefined });
-  extras.push(...villagers(16, 61, [-14, 2.8, 22, 13], { faceZ: PI }).filter(free(walls)));
+  extras.push(...villagers(10, 61, [-14, 2.8, 22, 13], { faceZ: PI }).filter(free(walls)));   /* ten helpers about the field (sixteen made the night cost too much on a phone; owner, 16 December 2026: "could possibly be less persons") */
   /* the lamp scene's helpers (main.js holdLamp: "Helpers carry people up the path, safe in your light"): a man carrying a small girl in his arms, and a
      woman helping a hurt passenger along, coming up from the wreck past your lamp. Hidden until then; main.js lampParty walks them and holds the girl. */
   extras.push({ base: 'man_work', hat: 'Cap', tint: { Shirt: 0xd8d0b8, Breeches: 0x3a3a40, Cap: 0x2a2a30, Waistcoat: 0x5a4a3a, Shoes: 0x2a2018 }, skin: 1.0, x: -2.3, z: 1.0, ry: 0, anim: 'Idle', party: 'carrier', hidden: true },
