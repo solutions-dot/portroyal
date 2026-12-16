@@ -1151,9 +1151,15 @@ function ensignTexture() {
   return cv(240, 140, (x, W, H) => { x.fillStyle = "#b8262a"; x.fillRect(0, 0, W, H); x.drawImage(u, 0, 0, W * 0.42, H * 0.5); });
 }
 export function navyShip() {
-  const { K, WATER, MID } = POLTAVA, g = grp(), inner = grp();
+  const { K, WATER, MID } = POLTAVA, g = grp(), pol = grp(), inner = grp();
+  /* She shows at once as the complete ship built in code (twoDecker), and the detailed Poltava model (about 2.2 MB) loads in the
+     background. The swap happens when she is out of view (or after 30 s), so nothing pops in, and a failed download simply keeps the
+     complete code-built ship: her flags and furled sails sit in their own group with the model and never show without its hull. */
+  const fb = twoDecker(); fb.position.y = 6.2; g.add(fb);   /* her keel line is her origin: 6.2 m up brings her to her waterline, as she was placed before */
+  { const f = fb.userData.F, z = f.z(0.46); fb.userData.signal = new THREE.Vector3(8.2, 6.2 + f.sheer(f.s(z)) + 27.5, z - 0.46 * 2.9 - 0.14); }   /* the starboard arm of her main topgallant yard, as before */
+  pol.visible = false; g.add(pol);
   inner.scale.setScalar(K); inner.rotation.y = -Math.PI / 2; inner.position.set(0, -K * WATER, -K * MID);
-  g.add(inner);
+  pol.add(inner);
   /* model coords to this group's: x across = -z, y = (y - WATER), z along = x - MID */
   const at = (x, y, z) => new THREE.Vector3(-z * K, (y - WATER) * K, (x - MID) * K);
   const furl = sailMat();
@@ -1168,18 +1174,33 @@ export function navyShip() {
   { const p = pen.geometry.attributes.position; for (let k = 0; k < p.count; k++) { const t = (p.getX(k) + 4.5) / 9; p.setY(k, p.getY(k) * (1 - 0.85 * t)); } }
   pen.geometry.translate(4.5, 0, 0);
   pen.position.copy(at(2.3, 45.6, 0)); pen.rotation.y = Math.PI / 2 + 0.5;
-  flutter(pen, { kind: "pennant" }); g.add(pen);
+  flutter(pen, { kind: "pennant" }); pol.add(pen);
   const staffTop = at(23.4, 21.5, 0);
-  cyl(0.06, 0.08, 6.0 * K, SM.sparDark, staffTop.x, staffTop.y - 3.0 * K, staffTop.z, g, 6);
+  cyl(0.06, 0.08, 6.0 * K, SM.sparDark, staffTop.x, staffTop.y - 3.0 * K, staffTop.z, pol, 6);
   const ens = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 2.5, 16, 4), new THREE.MeshStandardMaterial({ map: ensignTexture(), roughness: 0.9, side: THREE.DoubleSide }));
   ens.geometry.translate(2.1, 0, 0);
   ens.position.set(staffTop.x, staffTop.y - 1.4, staffTop.z + 0.06); ens.rotation.y = Math.PI / 2 + 0.3;
-  flutter(ens, { kind: "flag" }); g.add(ens);
+  flutter(ens, { kind: "flag" }); pol.add(ens);
   g.userData.F = { B: 12 * K, L: 45 * K };
-  g.userData.signal = at(1.77, 37.67, 7.2);   /* the signal halyard: the port arm of her main topsail yard, the side the quay sees clear of her mizzen */
+  g.userData.parts = { fallback: fb, detailed: pol };
+  g.userData.signal = fb.userData.signal;
+  const polSignal = at(1.77, 37.67, 7.2);   /* the signal halyard: the port arm of her main topsail yard, the side the quay sees clear of her mizzen */
+  let loaded = 0, seen = 0, t0 = 0;
+  /* places.js calls watch() once the fallback is merged: every mesh of it notes the moment it is drawn */
+  g.userData.watch = () => fb.traverse((o) => { if (o.isMesh) o.onBeforeRender = () => { seen = performance.now(); }; });
+  /* called every frame: swaps to the detailed ship once it is loaded and the old one has not been drawn for half a second */
+  g.userData.tick = () => {
+    if (!loaded || !fb.parent) return;
+    const now = performance.now();
+    if (now - seen < 500 && now - t0 < 30000) return;
+    pol.visible = true; g.remove(fb);
+    fb.traverse((o) => { if (o.isMesh && o.userData.batched) o.geometry.dispose(); });   /* only the merged copies are its own; shared pieces stay */
+    g.userData.signal = polSignal; g.userData.onSwap?.(polSignal);
+  };
   g.userData.ready = model("poltava").then((m) => {
     m.scene.traverse((o) => { o.userData.far = true; o.userData.noBatch = true; if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
     inner.add(m.scene);
-  }).catch(() => {});
+    loaded = 1; t0 = performance.now();
+  }).catch(() => {});   /* no model: the code-built ship stays, whole */
   return g;
 }

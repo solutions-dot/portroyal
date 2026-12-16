@@ -734,29 +734,33 @@ function quay() {
     sealG.visible = fold < -HX + 0.3;   /* shown once the cover is drawn nearly off: rope and seal were under it */
   };
   /* a Navy two-decker at her moorings out in the harbour (Port Royal was the Navy's base in 1720): the Poltava model, see navyShip in ships.js */
-  const ab = far(S.navyShip());
-  (Q.waits ||= []).push(ab.userData.ready);
+  const ab = far(S.navyShip());   /* not waited for: the detailed model loads in the background (see navyShip) */
+  (Q.later ||= []).push(ab.userData.ready);   /* only the dev build's checks wait for it, so they see both ships whole */
   ab.position.set(-92, SEA, -150);
   ab.rotation.y = 1.15;
   /* she rides at her moorings like every other vessel in the harbour, as in Shark Papers (owner, 15 December 2026: "is this boat modelled like the others ... up and down in water") */
-  batchStatic(ab, { lines: true });
+  { const P = ab.userData.parts; for (const part of [P.fallback, P.detailed]) { batchStatic(part, { lines: true }); part.userData.noBatch = true; } }
   ab.userData.noBatch = true;
+  ab.userData.watch();
   Q.group.add(ab);
-  { const { B, L } = ab.userData.F; Q.tickers.push(() => sea.moor(ab, B, L, 0)); }
+  { const { B, L } = ab.userData.F; Q.tickers.push(() => { ab.userData.tick(); sea.moor(ab, B, L, 0); }); }
   /* she makes a signal when you look at her: a hoist of flags runs up (plain colours; no real signal is copied) */
   /* the flags hang on a halyard from the arm of her main topsail yard that the quay sees clear */
   const hoist = dyn(grp()),
-    sig = ab.userData.signal,
-    yardY = sig.y;
+    sig = ab.userData.signal;
+  let yardY = sig.y;
   for (const [i, c] of [0xc8342c, 0xf0ead8, 0x2a4a8a, 0xe8c040].entries()) box(0.06, 1.5, 2.2, solid(c, 1, 0, { side: THREE.DoubleSide }), 0, -0.9 - i * 1.6, 1.15, hoist);
   cyl(0.04, 0.04, 6.6, S.SM.hemp, 0, -3.43, 0.02, hoist, 5);   /* the halyard, from just under the yard down the flags' edge */
   hoist.traverse((o) => (o.userData.far = true));
   hoist.position.set(sig.x, yardY - 0.005, sig.z);
   hoist.visible = false;
   ab.add(hoist);
+  /* when the detailed ship takes over, the halyard moves to her yard arm */
+  let hk = 0;
+  ab.userData.onSwap = (p) => { yardY = p.y; hoist.position.set(p.x, yardY - 0.005 - (1 - hk * hk * (3 - 2 * hk)) * 14, p.z); };
   /* the hoist runs up her halyard to the yard as you watch (k from 0 to 1) */
   Q.reveal.abergavenny = (k) => {
-    k = Math.min(1, +k);
+    k = hk = Math.min(1, +k);
     hoist.visible = k > 0;
     hoist.position.y = yardY - 0.005 - (1 - k * k * (3 - 2 * k)) * 14;
   };

@@ -214,7 +214,8 @@ const PLACES = stepPlaces({ steps: STEPS, chapters: CHAPTERS, chapterOf: (s) => 
 const { nextPlace, prepare, releaseFar } = PLACES;
 async function buildWorld(id, animationsReady) {
   const Q = buildPlace(id, { phone, reduced });
-  if (Q.waits) await Promise.all(Q.waits);   /* a model a place puts in (the Navy ship) is in before the place is checked, merged or shown, so it never pops in */
+  if (Q.waits) await Promise.all(Q.waits);
+  if (__DEV__ && Q.later) await Promise.all(Q.later);   /* models that load in the background in play (the Navy ship): the checks see them whole */   /* a model a place puts in (the Navy ship) is in before the place is checked, merged or shown, so it never pops in */
   Q.group.name = id;
   Q.group.visible = false;
   scene.add(Q.group);
