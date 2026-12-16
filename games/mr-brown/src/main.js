@@ -1,4 +1,5 @@
 import { screenBusy } from '../../../engine/story-next.js';
+import { grassOnGround } from '../../../engine/grass.js';
 import { handsOn } from '../../../engine/grip.js';
 import { dressChild } from '../../../engine/child-looks.js';
 import { sceneWarning } from '../../../engine/scene-warning.js';   /* every film starts through the shared scene card (off: it plays at once) */
@@ -96,6 +97,7 @@ addEventListener('resize', resize); resize();
 
 /* ---------- the place ---------- */
 const Y = buildYard(scene), LANE = buildLane(scene), PAR = buildParade(scene); LANE.group.visible = false; PAR.group.visible = false;
+for (const P0 of [Y, LANE, PAR]) grassOnGround(P0.group, { h: 0.15, flowers: 0.04 });   /* blades on the grass ground only, nothing moved (engine/grass.js) */
 let WALLS = Y.WALLS, place = 'yard';   /* two places in one scene: the school yard (chapter 1) and the lane (chapter 2); only one shows */
 const claims = [];   /* what the Rumour board shows: one line for each person you have passed the word to */
 function renderBoard() {

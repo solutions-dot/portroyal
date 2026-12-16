@@ -1,4 +1,5 @@
 import { dressHistoricalChild } from '../../../engine/child-looks.js';
+import { grassOnGround } from '../../../engine/grass.js';
 import { autoLook } from "../../../engine/auto-look.js";
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { touchFirst } from '../../../engine/device.js';
@@ -206,6 +207,7 @@ function ensure(id, animationsReady) {
    so arriving there does not wait on a build. go() awaits the same cached ensure() promise, so nothing is built twice. */
 const PLACES = stepPlaces({ steps: STEPS, chapters: CHAPTERS, chapterOf: (s) => chapterOf(s), worlds, ensure: (id) => ensure(id), current: () => current, renderer, camera, scene, forget: (id, Q) => { MARKS.drop(Q.people); delete worlds[id]; delete worldLoads[id]; } });   /* forget: places neither this chapter nor the next uses are unloaded for good and built again on return (engine/preload.js unload, 7 December 2026) */
 const { nextPlace, prepare, releaseFar } = PLACES;
+const GRASS_LOOK = (id) => (id === 'lawn' ? { h: 0.18, flowers: 0.04 } : { h: 0.3 });   /* a dance lawn is short */
 async function buildWorld(id, animationsReady) {
   const Q = buildPlace(id, { phone, reduced });
   Q.group.name = id;
@@ -215,6 +217,7 @@ async function buildWorld(id, animationsReady) {
     Q.snap = snapMeshes(Q.group);
     Q.propList = propSnap(Q.group);   /* small props, before merging (engine/audit-props.js); Q.props is the place's own */
   }
+  grassOnGround(Q.group, GRASS_LOOK(id));   /* blades on the grass ground only, nothing moved (engine/grass.js) */
   mergePlace(Q);
   SH.prepare(Q.group);
   Q.people = [];

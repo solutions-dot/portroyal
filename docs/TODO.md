@@ -121,7 +121,8 @@ Build a game with test views first: `node tools/build.mjs <game> --dev`, then se
 - [ ] Grass still grows in Bog Walk's yard puddles where a grass field overlaps a rut. Give `grassField` a `keep` that leaves the ruts bare, or have `muddy` clear them.
 - [ ] Mud is on in Bog Walk's yard only. Other wet places (Melissa after the storms, Morant Bay's roads in October rain, Kendal's line) could call `muddy()` where their sources describe mud.
 - [ ] Blades part round the camera, not the player's body: in third person they part a little behind the player.
-- [ ] Games with open ground but no grass yet (Port Royal, Nanny Town, Xaymaca, Pirates of Negril, Air Jamaica) could use `grassField` (`heads: 'spike'` before about 1790).
+- [ ] `grassOnGround` (16 December 2026) is in 17 more games. Pirates of Negril, The Shark Papers, Tivoli and Nanny Town have no grass ground in their places, so they show none yet: if their open ground should be grassy, give it `T.grass()` and the blades follow. Mr Brown's parade lawn is fully covered by other surfaces, so it gets none.
+- [ ] Mown grass (airfields, stadiums, Helsinki's tracks) is 13 cm high and hard to see from standing height. Look at it on a device and decide whether it should be a little taller.
 
 First pass done: trees, palms, bushes, hills, ground, grass and rocks are shared and made from photographs (`docs/ENGINE.md`, "Trees, hills, ground and rocks for every game"). The audit and what is open: `docs/reviews/environment-20261128.md`. Next, in the owner's order of mention:
 

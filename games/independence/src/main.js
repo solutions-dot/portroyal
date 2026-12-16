@@ -1,4 +1,5 @@
 import { dressHistoricalChild } from '../../../engine/child-looks.js';
+import { grassOnGround } from '../../../engine/grass.js';
 import { sceneWarning } from '../../../engine/scene-warning.js';   /* every film starts through the shared scene card (off: it plays at once) */
 import { autoLook } from "../../../engine/auto-look.js";
 import '../../../engine/textfit.js';   // first: every sign's words fit their board (engine/textfit.js)
@@ -103,13 +104,14 @@ addEventListener('resize', resize); resize();
    (src/stadium.js, src/school.js) the first time the story goes there. One is shown at a time (owner, 8 December 2026: "i need variety of locations"). The yard by night and the school
    in 2027 are the same group dressed again, so they have keys of their own. ---------- */
 const LANE = buildStreet(scene), TOWN = buildTown(scene), YARD = buildYard(scene);
+for (const P0 of [LANE, TOWN, YARD]) grassOnGround(P0.group, { h: 0.3 });   /* blades on the grass ground only, nothing moved (engine/grass.js) */
 const PLACES = { street: LANE, town: TOWN, yard: YARD, yardn: YARD };
 const BUILD = { stadium: () => buildStadium(scene), school: () => buildSchool(scene) };
 let BY = {};   /* the packed bodies, by base name (early ones at the start, late ones when they arrive) */
 function ensure(pl) {
   if (PLACES[pl]) return PLACES[pl];
   const base = pl === 'school27' ? 'school' : pl;
-  if (!PLACES[base]) { PLACES[base] = BUILD[base](); PLACES[base].group.visible = false; SH.prepare(PLACES[base].group); makeLifeFor(base); }
+  if (!PLACES[base]) { PLACES[base] = BUILD[base](); grassOnGround(PLACES[base].group, base === 'stadium' ? { h: 0.12, w: 0.45, flowers: 0 } : { h: 0.2, flowers: 0.05 }); PLACES[base].group.visible = false; SH.prepare(PLACES[base].group); makeLifeFor(base); }
   if (pl !== base) { PLACES[pl] = PLACES[base]; makeLifeFor(pl); }
   return PLACES[pl];
 }

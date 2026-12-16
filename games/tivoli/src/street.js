@@ -5,6 +5,7 @@
    hills. Vehicles are code-built (vehicles.js). At the far end a barricade of debris and an overturned minibus lies across the road (barricades at the vehicle entrances
    are agreed by every source). Metres. The street runs along x (east is +x, where the soldiers come from; west is -x, the barricade) and is 9 m wide (z -4.5 to 4.5).
    Everything static is merged into one mesh per material, and textures are mapped by world position (one repeat = a few metres), so walls never stretch. */
+import { grassOnGround } from '../../../engine/grass.js';
 import * as THREE from 'three';
 import { bake } from './bake.js';
 import { hillRange } from '../../../engine/hills.js';
@@ -178,6 +179,8 @@ export function buildStreet(opts = {}) {
   for (const w of wires) { const p = w.geometry.attributes.position; for (let i = 0; i + 1 < p.count; i++) segs.push(p.getX(i), p.getY(i), p.getZ(i), p.getX(i + 1), p.getY(i + 1), p.getZ(i + 1)); }
   if (wires.length) { const ws = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(segs, 3)), wires[0].material); ws.name = 'wires'; out.add(ws); }
   for (const l of lines) if (!l.isLine) out.add(l);
+
+  grassOnGround(out, { h: 0.25, flowers: 0.05 });   /* blades on the grass ground only, nothing moved (engine/grass.js) */
 
   const sun = addSky(out, rnd, { shadows: opts.shadows });
   /* vehicles: boxes from their real bounds, found after they are placed */

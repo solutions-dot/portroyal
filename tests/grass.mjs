@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import * as THREE from 'three';
-import { grassField, groundStep, grassAt, GRASS } from '../engine/grass.js';
+import { grassField, grassOnGround, groundStep, grassAt, GRASS } from '../engine/grass.js';
 import { muddy } from '../engine/mud.js';
 import { groundTex } from '../engine/ground.js';
 /* One grass for every game (owner, 16 December 2026, rule 10): engine/grass.js. Blades in clumps on the graphics card, wind from the shared breeze,
@@ -49,4 +49,26 @@ test('muddy() puts mud in rutted dirt roads only, on a copy of the material, kep
   assert.notEqual(a.material, road, 'a copy: the dry road elsewhere stays dry'); assert.equal(c.material, road);
   assert.equal(a.material.customProgramCacheKey(), 'mud-ruts'); assert.ok(a.userData.noBatch);
   assert.notEqual(b.material.customProgramCacheKey && b.material.customProgramCacheKey(), 'mud-ruts', 'dirt with no ruts is left alone');
+});
+
+test('grassOnGround grows grass only where grass ground is the top surface, at its height, and moves nothing', () => {
+  const s = new THREE.Scene(), place = new THREE.Group(); s.add(place);
+  const lawn = new THREE.Mesh(new THREE.PlaneGeometry(30, 30).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: groundTex('grass', [4, 4]) }));
+  const hill = new THREE.Mesh(new THREE.PlaneGeometry(10, 10).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: groundTex('grass', [4, 4]) })); hill.position.set(30, 2, 0);
+  const path = new THREE.Mesh(new THREE.PlaneGeometry(2, 30).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x998877 })); path.position.y = 0.01;
+  const hut = new THREE.Mesh(new THREE.BoxGeometry(4, 3, 4), new THREE.MeshStandardMaterial()); hut.position.set(8, 1.5, 8);
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(3, 3).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.3 })); shadow.position.set(-8, 0.02, -8);
+  const tree = new THREE.Group(); tree.userData.veg = true; tree.add(new THREE.Mesh(new THREE.SphereGeometry(2), new THREE.MeshStandardMaterial())); tree.position.set(-8, 3, 8);
+  const yard = new THREE.Mesh(new THREE.PlaneGeometry(4, 4).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ transparent: true, opacity: 0.85, depthWrite: false })); yard.position.set(8, 0.015, -8);
+  place.add(yard);
+  place.visible = false;   /* games build a place hidden */
+  place.add(lawn, hill, path, hut, shadow, tree); const before = place.children.map((o) => o.position.toArray().join());
+  const m = grassOnGround(place, { h: 0.4 }); assert.ok(m && m.userData.grass); place.visible = true;
+  assert.deepEqual(place.children.filter((o) => o !== m).map((o) => o.position.toArray().join()), before, 'nothing in the place moved');
+  assert.ok(grassAt(-8, 0) > 0, 'on the lawn'); assert.equal(grassAt(0, 5), 0, 'not on the path'); assert.equal(grassAt(8, 8), 0, 'not under the hut');
+  assert.ok(grassAt(-8, -8) > 0, 'a see-through shadow does not hide the ground'); assert.equal(grassAt(8, -8), 0, 'a dirt yard laid at 85% covers it'); assert.ok(grassAt(-8, 8) > 0, 'grass grows under a tree');
+  assert.ok(grassAt(30, 0) > 0, 'on the raised ground'); assert.ok(m.material.onBeforeCompile && m.geometry.boundingBox.max.y > 2, 'the field reaches the raised ground');
+  const bare = new THREE.Group(); s.add(bare); bare.add(new THREE.Mesh(new THREE.PlaneGeometry(10, 10), new THREE.MeshStandardMaterial()));
+  assert.equal(grassOnGround(bare), null, 'a place with no grass ground gets none');
+  m.removeFromParent();
 });

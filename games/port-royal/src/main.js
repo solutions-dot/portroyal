@@ -1,4 +1,5 @@
 import { harbourTrim } from '../../../engine/ship-trim.js';
+import { grassOnGround } from '../../../engine/grass.js';
 import { makeBale } from '../../../engine/bale.js';
 import { autoLook } from '../../../engine/auto-look.js';
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
@@ -1292,7 +1293,7 @@ function buildYard() { if (yardG) return; yardG = new THREE.Group(); scene.add(y
       [YX + 2.5, YZ - 15.5, Math.PI, 'stone', 0.6], [YX + 4.6, YZ - 15.6, Math.PI, 'table', 0], [YX + 7, YZ - 15.4, Math.PI, 'stone', 0.9], [YX + 9, YZ - 15.6, Math.PI, 'stone', 0.4],
       [YX - 10.5, YZ - 7, 0, 'stone', 0.7], [YX - 10.4, YZ - 10, 0, 'table', 0], [YX - 12.8, YZ + 3, 0, 'stone', 0.4]]) grave(x, z, ry, kind, k); }
   cur = scene; }
-function toYard() { hideCard(); if (state.place !== 'out') setPlace('out'); state.ch.after = true; saveGame(); buildYard(); resetWorld(); Q.on = true; Q.phase = 'yard'; for (const o of townObjs) o.m.visible = false; shipsM.merchant.visible = shipsM.sloop.visible = false; abba.visible = false; npcShow(false); yardG.visible = true;
+function toYard() { hideCard(); if (state.place !== 'out') setPlace('out'); state.ch.after = true; saveGame(); buildYard(); if (!yardG.userData.grassed) { yardG.userData.grassed = true; grassOnGround(yardG, { h: 0.2, flowers: 0.05 }); }   /* St Peter's churchyard today: blades on its grass only (engine/grass.js) */ resetWorld(); Q.on = true; Q.phase = 'yard'; for (const o of townObjs) o.m.visible = false; shipsM.merchant.visible = shipsM.sloop.visible = false; abba.visible = false; npcShow(false); yardG.visible = true;
   state.place = 'yard'; state.x = YX + 11; state.z = YZ + 3.5; state.yaw = 0.95; state.pitch = 0.06; ABBA.x = 9999; goalText = 'Find the tomb beside the church.'; showGoal(); toast('St Peter\u2019s Church, Port Royal'); }
 const STONE_WORDS = ['\u201cHere Lyes the Body of LEWIS GALDY Esq. who departed this Life at Port Royal the 22d December 1739, Aged 80.', 'He was Born at Montpelier in France, but left that Country for his Religion, and came to settle in this Island, where he was swallowed up in the Great Earthquake in the Year 1692,', 'and By the Providence of God was by another Shock thrown into the Sea, and Miraculously saved by swimming until a Boat took him up.', 'He lived many Years after in great Reputation, Beloved by all that knew him, and much Lamented at his Death.\u201d'];   /* the real inscription, read under the picture of the stone in the look scene (owner, 6 December 2026: not a page to read at the end) */
 function readStone() { endStory(); }

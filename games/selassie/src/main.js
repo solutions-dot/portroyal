@@ -1,4 +1,5 @@
 import { dressChild } from '../../../engine/child-looks.js';
+import { grassOnGround } from '../../../engine/grass.js';
 import { autoLook } from "../../../engine/auto-look.js";
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { touchFirst } from '../../../engine/device.js';
@@ -336,6 +337,8 @@ function ensure(id, animationsReady) {
    only waits as before. ahead() is not used: a place's people are known only once buildPlace has run, and the job downloads them itself. */
 const PLACES = stepPlaces({ steps: STEPS, chapters: CHAPTERS, chapterOf: (s) => chapterOf(s), worlds, ensure: (id) => ensure(id), current: () => current, renderer, camera, scene, forget: (id, Q) => { MARKS.drop(Q.people); delete worlds[id]; delete worldLoads[id]; } });   /* forget: places neither this chapter nor the next uses are unloaded for good and built again on return (engine/preload.js unload, 7 December 2026) */
 const { nextPlace, prepare, releaseFar } = PLACES;   /* engine/preload.js: the next place built and warmed in quiet moments, far places let go */
+const MOWN = { h: 0.13, w: 0.45, flowers: 0, vary: 0.18 };
+const GRASS_LOOK = (id) => (id === 'airport' ? MOWN : id === 'road' ? { h: 0.45 } : { h: 0.3 });   /* Palisadoes airfield is mown; the road's verges are rough */
 async function buildWorld(id, animationsReady) {
   if (worlds[id]) return worlds[id];
   const Q = buildPlace(id);
@@ -363,6 +366,7 @@ async function buildWorld(id, animationsReady) {
     batchStatic(Q.props.plane);
     Q.props.plane.userData.noBatch = true;
   }
+  grassOnGround(Q.group, GRASS_LOOK(id));   /* blades on the grass ground only, nothing moved (engine/grass.js) */
   Q.batch = mergePlace(Q);
   Q.people = [];
   Q.extras = [];

@@ -3,6 +3,7 @@
    (the journal says families built their own homes of zinc and board), a lane, a yard, laundry, buckets, a mango tree. No claim is made about particular objects or customs,
    and the journal page says the scenes are our own imagining. Metres. The lane runs along x (west is -x, where the lane ends); the yard is on the south side (+z).
    Everything static is merged by material (bake.js) and textured by world position, like the street. */
+import { grassOnGround } from '../../../engine/grass.js';
 import * as THREE from 'three';
 import * as TX from './textures.js';
 import { bake } from './bake.js';
@@ -77,6 +78,7 @@ export function buildBackOWall(opts = {}) {
   g.add(hillRange({ radius: 205, depth: 120, height: 46, seed: 23, tone: [0.13, 0.2, 0.12], shape: (x, z) => Math.max((0.3 - z) * 4, (-x - 0.5) * 4), y: -2 }));   /* the hills round Kingston as one hazy range (engine/hills.js); they were green cones */
 
   const out = bake(g, [X.dirt, X.grass]);
+  grassOnGround(out, { h: 0.25, flowers: 0.05 });   /* blades on the grass ground only, nothing moved (engine/grass.js) */
   const sun = addSky(out, rnd, { shadows: opts.shadows, target: [-2, 0, 2], extent: [34, 26] });
   const NP = [['ivy', 3.4, 5.6], ['pearl', 6.5, 8.3], ['roy', -8.6, 0.9]]; for (const [n, x, z] of NP) SC('person', n, x, z, 0.3, 1.7); SC('person', 'start', 2.2, 1.0, 0.3, 1.7);
   return { group: out, walls, sun, raw: g, solids, bounds: { x0: -23, x1: 17.5, z0: -13.6, z1: 14.2 },   /* the fences; the open lane end stops at x -23 (the chapter ends at -20.6) */
