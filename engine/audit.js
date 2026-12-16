@@ -529,7 +529,7 @@ export function auditSeated(id, body, snap, ground = 0, stats) {
       const c = m.b.getCenter(new THREE.Vector3()), side = Math.abs((c.x - hips.x) * fwd.z - (c.z - hips.z) * fwd.x) - Math.max(sz.x, sz.z) / 2; void sMin;
       if (side > 0.2 || lo <= 0) continue;
       if (m.b.min.y < hips.y + 0.5 && m.b.max.y > hips.y + 0.25 && lo > chest - 0.02 && lo - chest < 0.15) out.push(`${id} has no room in front: a ${sz.x.toFixed(2)}x${sz.y.toFixed(2)}x${sz.z.toFixed(2)} box ${((lo - chest) * 100).toFixed(0)} cm from the chest`);
-      if (sz.y < 0.08 && m.b.min.y > hips.y - 0.15 && m.b.min.y < hips.y + 0.3) { let top = -1e9; for (const [p] of lap) if (p.x > m.b.min.x && p.x < m.b.max.x && p.z > m.b.min.z && p.z < m.b.max.z) top = Math.max(top, p.y); if (top > -1e9 && m.b.min.y - top < 0.06 && m.b.min.y - top > -0.03) out.push(`${id} has a tray or shelf on the lap: ${((m.b.min.y - top) * 100).toFixed(0)} cm over the thighs and hands`); }
+      if (sz.y < 0.08 && m.b.min.y > hips.y - 0.15 && m.b.min.y < hips.y + 0.3) { let top = -1e9; for (const [p] of lap) if (p.x > m.b.min.x && p.x < m.b.max.x && p.z > m.b.min.z && p.z < m.b.max.z) top = Math.max(top, p.y); if (top > -1e9 && m.b.min.y - top < 0.06 && m.b.min.y - top > -0.03) out.push(`${id} has a tray or shelf on the lap at (${c.x.toFixed(2)},${m.b.min.y.toFixed(2)},${c.z.toFixed(2)}), ${sz.x.toFixed(2)} by ${sz.z.toFixed(2)} m: ${((m.b.min.y - top) * 100).toFixed(0)} cm over the thighs and hands`); }
     }
   }
   /* the seat under the hips: the lowest part of the pelvis may sink a little into a cushion, but not far, and the person must not hover */

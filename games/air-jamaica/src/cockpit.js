@@ -387,8 +387,8 @@ export function buildCockpit() {
     const lv = box(0.09, 0.018, 0.018, M.metal, 1.26, y, z, g); lv.rotation.z = -0.35;
     mesh(new THREE.SphereGeometry(0.02, 8, 6), solid(0xeeeee6, 0.5), 1.215, y + 0.016, z, g);
   }
-  box(0.2, 0.035, ew, solid(0x55595b, 0.7), 1.25, EP.y0 - 0.075, ez, g);   /* a narrow desk, clear of his knees (the audit found it over his lap), 5.5 cm lower so his fingertips stop on it, not in it, as he flips the switches */
-  const log = box(0.16, 0.012, 0.32, solid(0xeeebdf, 0.85), 1.25, EP.y0 - 0.051, ez + 0.5, g);   /* along the desk, out of his hand's path to the switches */ log.rotation.y = 0.05;
+  box(0.2, 0.035, ew, solid(0x55595b, 0.7), 1.3, EP.y0 - 0.075, ez, g);   /* a narrow desk, clear of his knees (the audit found it over his lap; 5 cm nearer the wall again for the refitted suits, 16 December 2026), 5.5 cm lower so his fingertips stop on it, not in it, as he flips the switches */
+  const log = box(0.16, 0.012, 0.32, solid(0xeeebdf, 0.85), 1.3, EP.y0 - 0.051, ez + 0.5, g);   /* along the desk, out of his hand's path to the switches */ log.rotation.y = 0.05;
   box(0.15, 0.008, 0.28, solid(0xe6e2d2, 0.85), 1.26, EP.y0 + 0.012, ez - 0.32, g);
   /* the roof over the nose: a brow from the windscreen's head rail up to the roof, and the roof itself, so no sky shows above the panes */
   for (let i = 0; i < FOOT.length - 1; i++) seg(FOOT[i], FOOT[i + 1], HEAD + 0.05, 2.05, M.ceiling, 0.05, 0, -LEAN);

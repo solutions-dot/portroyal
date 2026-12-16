@@ -9,6 +9,7 @@ import * as THREE from "three";
 import { grp, mesh, box, cyl, solid, cv } from "./gfx.js";
 import { drawBird } from "./planes.js";
 import { kitDress } from "../../../engine/building-tex.js";
+import { dishPlate } from "../../../engine/dishes.js";
 
 export const CABIN = {
   half: 1.95, // the side walls: 3.9 m across, a little wider than a real A320's 3.7 m, so the aisle can be wider (owner, 25 November 2026: "the cabin needs a bit more space to move")
@@ -143,31 +144,10 @@ function binDoor(xi, bot, top, len, side = 1, mat = M.binDoor) {
   const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
   const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; return m;
 }
-/* a plate of food: a white plate and the dish on it, made of small soft pieces in the dish's colours */
-function dish(kind) {
-  const d = grp();
-  mesh(new THREE.CylinderGeometry(0.068, 0.058, 0.012, 24), M.plate, 0, 0.006, 0, d);
-  const piece = (c, r, x, z, sy = 0.5, y = 0.016) => { const m = mesh(new THREE.SphereGeometry(r, 10, 7), solid(c, 0.75), x, y, z, d); m.scale.y = sy; return m; };
-  const R = (i) => ((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1;
-  if (kind === "ackee") { /* ackee and saltfish: soft yellow ackee, pale flakes of fish, a few red and green peppers */
-    for (let i = 0; i < 9; i++) piece(0xf0c63a, 0.016, (R(i) - 0.5) * 0.07, (R(i + 9) - 0.5) * 0.07, 0.6);
-    for (let i = 0; i < 6; i++) piece(0xece2c8, 0.012, (R(i + 20) - 0.5) * 0.08, (R(i + 30) - 0.5) * 0.08, 0.5);
-    for (let i = 0; i < 3; i++) piece(i ? 0x3f8a2e : 0xc8322a, 0.007, (R(i + 40) - 0.5) * 0.06, (R(i + 50) - 0.5) * 0.06, 0.6, 0.024);
-  } else if (kind === "calaloo") { /* calaloo and saltfish: dark green leaves with flakes of fish */
-    for (let i = 0; i < 10; i++) piece(0x2f6a2a, 0.017, (R(i + 3) - 0.5) * 0.08, (R(i + 13) - 0.5) * 0.08, 0.4);
-    for (let i = 0; i < 4; i++) piece(0xe8dcc0, 0.011, (R(i + 23) - 0.5) * 0.06, (R(i + 33) - 0.5) * 0.06, 0.5, 0.022);
-  } else if (kind === "rundung") { /* run dung: fish cooked down in a creamy coconut sauce */
-    const s = mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.008, 20), solid(0xe8d6a8, 0.6), 0, 0.016, 0, d); void s;
-    for (let i = 0; i < 3; i++) piece(0xd9b98a, 0.02, (i - 1) * 0.03, 0.005, 0.45, 0.022);
-    for (let i = 0; i < 4; i++) piece(0xd8452e, 0.006, (R(i + 60) - 0.5) * 0.06, (R(i + 70) - 0.5) * 0.06, 0.6, 0.026);
-  } else if (kind === "festival") { /* festival: sweet fried dumplings, long and golden */
-    for (let i = 0; i < 3; i++) { const f = piece(0xd49a3c, 0.016, (i - 1) * 0.032, 0, 0.7, 0.02); f.scale.z = 2.4; f.scale.x = 0.9; f.rotation.y = 0.2 * (i - 1); }
-  } else if (kind === "jerk") { /* jerk chicken: dark, spiced pieces */
-    for (let i = 0; i < 5; i++) { const p = piece(0x5a2e18, 0.019, (R(i + 80) - 0.5) * 0.07, (R(i + 90) - 0.5) * 0.07, 0.6, 0.02); p.scale.x = 1.3; }
-    for (let i = 0; i < 4; i++) piece(0x8a3a1c, 0.008, (R(i + 100) - 0.5) * 0.08, (R(i + 110) - 0.5) * 0.08, 0.6, 0.03);
-  }
-  return d;
-}
+/* a plate of food: the shared dishes (engine/dishes.js), each built from real shapes (owner, 16 December 2026: "food needs to be more detailed and look
+   more like what it is"); the game's own names for them stay as they were */
+const DISH_OF = { ackee: "ackee", calaloo: "callaloo", rundung: "rundown", festival: "festival", jerk: "jerk" };
+function dish(kind) { return dishPlate(DISH_OF[kind] || kind, { r: 0.068, seed: Object.keys(DISH_OF).indexOf(kind) + 1 }); }
 /* a silver dome that covers a plate */
 function cloche() {
   const c = grp();
