@@ -12,6 +12,7 @@
      - The monument follows a 2025 photograph (Jamaica Observer): a white concrete triangle on a low tiled base in a round brick circle,
        with a black triangular plaque. The plaque's small emblem is not shown because it cannot be made out. */
 import { spriteBatch } from '../../../engine/spritebatch.js';
+import { batchStill } from '../../../engine/batch.js';
 import { kitMat, worldUV } from '../../../engine/building-tex.js';
 import { clothesLine } from '../../../engine/laundry.js';   /* washing that looks like washing, one builder for every game */
 import { yardDog } from '../../../engine/dogs.js';
@@ -323,9 +324,11 @@ export function buildSlipe(g) {
 
   /* lights that come on at dusk: the avenue lamps, the lamp under the arch, and warm windows in the wards */
   const lamps = [], glowM = new THREE.MeshBasicMaterial({ color: 0xffe2a0, fog: false }), lampG = grp(g); lampG.userData.noBatch = true; lamps.push(lampG);
-  for (const z of [-17, -31, -45, -59]) { box(0.42, 0.06, 0.24, glowM, -2.55, 4.56, z, lampG); const pl = new THREE.PointLight(0xffd9a0, 14, 16, 1.8); pl.position.set(-2.4, 4.2, z); lampG.add(pl); }
-  box(0.28, 0.36, 0.28, glowM, 0, PH + 0.14 + 2.0 - 0.85, -7, lampG); { const pl = new THREE.PointLight(0xffd9a0, 10, 14, 1.8); pl.position.set(0, 4.4, -6.6); lampG.add(pl); }
-  for (let k = 0; k < 12; k += 1) for (const fy of [0.6, 3.9]) { if (k % 3 === 1) continue; const [x, z] = toMy(-18 + 1.5 + k * 3, -20.4 + 0.07); const w = box(0.03, 1.3, 0.9, new THREE.MeshBasicMaterial({ color: 0xffd890, fog: false }), x, fy + 1.55, z, lampG); w.userData.win = true; }
+  const glowG = grp(lampG), winG = grp(lampG), winM = new THREE.MeshBasicMaterial({ color: 0xffd890, fog: false });   /* the lamp glass and the windows, each set drawn as one light (16 December 2026: 21 draws, now 2) */
+  for (const z of [-17, -31, -45, -59]) { box(0.42, 0.06, 0.24, glowM, -2.55, 4.56, z, glowG); const pl = new THREE.PointLight(0xffd9a0, 14, 16, 1.8); pl.position.set(-2.4, 4.2, z); lampG.add(pl); }
+  box(0.28, 0.36, 0.28, glowM, 0, PH + 0.14 + 2.0 - 0.85, -7, glowG); { const pl = new THREE.PointLight(0xffd9a0, 10, 14, 1.8); pl.position.set(0, 4.4, -6.6); lampG.add(pl); }
+  for (let k = 0; k < 12; k += 1) for (const fy of [0.6, 3.9]) { if (k % 3 === 1) continue; const [x, z] = toMy(-18 + 1.5 + k * 3, -20.4 + 0.07); box(0.03, 1.3, 0.9, winM, x, fy + 1.55, z, winG); }
+  batchStill(glowG, [], { prop: true, lights: true }); batchStill(winG, [], { prop: true, lights: true }); winG.userData.win = true;   /* the windows switch on and off together (main.js wardLights) */
   lampG.visible = false;
   const groundAt = (x, z) => { for (const f of out.floors) { const y = f(x, z); if (y) return y; } return Math.abs(x) < 65 && Math.abs(z) > 4.0 && Math.abs(z) < 5.8 ? 0.15 : 0; };   /* the pavements stand 15 cm above the road */
   const [ix, iz] = toMy(...myers.iris);

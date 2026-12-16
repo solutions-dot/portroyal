@@ -38,3 +38,13 @@ test('in the gap between the two distances nobody changes; closer, the real pers
   far.root.position.z = -30; tick(); assert.notEqual(far.body.layers.mask, 0, 'the real body is back at 30 m'); assert.equal(figures().count, 0, 'no figure left');
   far.root.position.z = -40; tick(); assert.notEqual(far.body.layers.mask, 0, 'and stays real at 40 m (a stand-in only past 42 m)');
 });
+test('the eyes of a person past 16 m are not drawn, and come back inside 14 m, even if something else turns them on', () => {
+  const p = person(10), eg = new THREE.BoxGeometry(0.06, 0.02, 0.02); eg.translate(0, 1.62, 0.1);
+  const eyes = new THREE.Mesh(eg, new THREE.MeshStandardMaterial({ name: 'Human.low-poly', transparent: true })); eyes.name = 'Eyes'; p.root.add(eyes); scene.add(p.root);
+  tick(); assert.notEqual(eyes.layers.mask, 0, 'eyes drawn at 10 m');
+  p.root.position.z = -18; tick(); assert.equal(eyes.layers.mask, 0, 'off at 18 m');
+  eyes.layers.mask = 1; tick(); assert.equal(eyes.layers.mask, 0, 'kept off when another step puts them back');
+  p.root.position.z = -15; tick(); assert.equal(eyes.layers.mask, 0, 'still off in the gap');
+  p.root.position.z = -12; tick(); assert.notEqual(eyes.layers.mask, 0, 'back at 12 m');
+  scene.remove(p.root); tick();
+});

@@ -51,7 +51,8 @@ function joinable(o) {
 function sig(o) {
   const mt = o.material; let s = mt.type + '|' + o.parent.id + '|' + o.castShadow + o.receiveShadow + '|' + o.renderOrder + '|' + o.frustumCulled;
   if (HAIR.test(mt.name || '') && HAIR_APART_NOW()) s += '|hair';   /* hair keeps its own material, so engine/look.js can draw its strands (it was drawn as part of the clothes, under the first garment's material) */
-  for (const k of NUM) if (mt[k] !== undefined) s += '|' + mt[k];
+  const near = !/skin/i.test(mt.name || '');   /* roughness and metalness count to the nearest 0.05: a trim at 0.91 on a coat at 0.90 looks the same, and was a draw of its own for every crowd member (16 December 2026, Selassie's airport). Skin keeps its own exact material. */
+  for (const k of NUM) if (mt[k] !== undefined) s += '|' + (near && (k === 'roughness' || k === 'metalness') ? Math.round(mt[k] * 20) / 20 : mt[k]);
   for (const k of BOOL) if (mt[k] !== undefined) s += mt[k] ? 1 : 0;
   if (mt.userData.skinCap) s += '|skincap';
   if (mt.emissive) s += '|e' + mt.emissive.getHexString();

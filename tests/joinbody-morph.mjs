@@ -38,3 +38,17 @@ test('the joined face follows the mouth the face code sets on the first piece', 
   splitBody(f.m);
   assert.notEqual(f.a.layers.mask, 0, 'split: the pieces are drawn again');
 });
+
+/* clothes whose roughness differs by under 0.05 join (a coat trim at 0.91 on a coat at 0.90: Selassie's airport, 16 December 2026); skin keeps its exact material */
+test('clothes a hair apart in roughness join; skin does not join the clothes', () => {
+  const root = new THREE.Bone(); root.name = 'mixamorigHips'; const skel = new THREE.Skeleton([root]), m = new THREE.Group(); m.add(root);
+  const piece = (name, mat) => { const g = new THREE.BoxGeometry(0.1, 0.1, 0.1); g.clearGroups(); const n = g.attributes.position.count;
+    g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(new Uint16Array(n * 4), 4)); const w = new Float32Array(n * 4); for (let i = 0; i < n; i++) w[i * 4] = 1; g.setAttribute('skinWeight', new THREE.BufferAttribute(w, 4));
+    const sm = new THREE.SkinnedMesh(g, mat); sm.name = name; sm.bind(skel); m.add(sm); return sm; };
+  const coat = piece('Coat', new THREE.MeshStandardMaterial({ name: 'Coat', color: 0x333333, roughness: 0.9 }));
+  const trim = piece('Trim', new THREE.MeshStandardMaterial({ name: 'Tailoring', color: 0xffffff, roughness: 0.91 }));
+  const skin = piece('Skin', new THREE.MeshStandardMaterial({ name: 'Skin', color: 0x9a6a4a, roughness: 0.91 }));
+  joinBody(m);
+  assert.equal(coat.layers.mask, 0, 'the coat is drawn in the joined mesh'); assert.equal(trim.layers.mask, 0, 'and so is the trim');
+  assert.notEqual(skin.layers.mask, 0, 'the skin at 0.91 stays apart: its roughness is not rounded'); splitBody(m);
+});

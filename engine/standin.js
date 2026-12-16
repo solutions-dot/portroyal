@@ -145,9 +145,9 @@ function standing(root) {
 /* every body the detail switch knows (engine/lod.js), each frame */
 export function standInTick(scene, camera, frame) {
   if (frame === lastFrame) return; lastFrame = frame;
-  if (!ON() || !scene || !camera) { if (STATE.size) { for (const st of STATE.values()) if (st.out) show(st); STATE.clear(); } if (mesh) mesh.count = 0; return; }
+  if (!ON() || !scene || !camera) { if (STATE.size) { for (const st of STATE.values()) { if (st.out) show(st); if (st.eyesOff) for (const [o, m] of st.eyes) o.layers.mask = m || 1; } STATE.clear(); } if (mesh) mesh.count = 0; return; }
   const roots = new Set(); for (const m of farMeshes()) { const r = rootOf(m); if (r) roots.add(r); }
-  for (const [r, st] of STATE) if (!roots.has(r)) { if (st.out) show(st); STATE.delete(r); }
+  for (const [r, st] of STATE) if (!roots.has(r)) { if (st.out) show(st); if (st.eyesOff) for (const [o, m] of st.eyes) o.layers.mask = m || 1; STATE.delete(r); }
   camera.getWorldPosition(_cam);
   let n = 0; const list = [];
   for (const r of roots) {
@@ -157,6 +157,7 @@ export function standInTick(scene, camera, frame) {
     const want = vis && standing(r) && (st.out ? d > NEAR : d > FAR) && lookOf(r);
     if (want && !st.out) { hide(r, st); st.out = true; }
     else if (!want && st.out) { show(st); st.out = false; }
+    eyesAt(r, st, d);
     if (st.out) { if ((frame & 15) === 0) hideNew(r, st); list.push(r); n++; }   /* now and then: a piece the game or the joiner put back on the camera goes off again */
   }
   STANDIN_STATS.bodies = roots.size; STANDIN_STATS.standing = n;
@@ -170,6 +171,16 @@ export function standInTick(scene, camera, frame) {
     const l = limbs(r); A.iL0.array.set(l.slice(0, 4), i * 4); A.iL1.array.set(l.slice(4, 8), i * 4); A.iL2.array.set(l.slice(8, 12), i * 4);
   });
   mesh.count = n; mesh.instanceMatrix.needsUpdate = true; for (const k of ['iC0', 'iC1', 'iC2', 'iL0', 'iL1', 'iL2']) A[k].needsUpdate = true;
+}
+/* the eyes of a person more than EYE_FAR (16) metres off are not drawn: on a phone an eye is under a pixel there, upright or on its side, and each pair is a draw of its own
+   (16 December 2026: 41 of the 269 draws at Selassie's airport). They come back inside EYE_NEAR. */
+const EYE_NEAR = 14, EYE_FAR = 16, EYE = /^Eyes?(\.|_|$)|Human\.low-poly/;
+function eyesAt(r, st, d) {
+  if (!st.eyes) { st.eyes = []; r.traverse((o) => { if (o.isMesh && o.geometry.attributes.position.count <= 400 && (EYE.test(o.name || '') || [].concat(o.material).some((m) => m && EYE.test(m.name || '')))) st.eyes.push([o, o.layers.mask]);   /* only a small piece: a pair of eyes is 96 points */ }); }
+  if (!st.eyes.length) return;
+  if (!st.eyesOff && d > EYE_FAR) { for (const e of st.eyes) { e[1] = e[0].layers.mask || e[1]; e[0].layers.mask = 0; } st.eyesOff = true; STANDIN_STATS.eyesOff = (STANDIN_STATS.eyesOff || 0) + 1; }
+  else if (st.eyesOff && d < EYE_NEAR && !st.out) { for (const [o, m] of st.eyes) o.layers.mask = m || 1; st.eyesOff = false; }
+  else if (st.eyesOff) for (const e of st.eyes) if (e[0].layers.mask) { e[1] = e[0].layers.mask; e[0].layers.mask = 0; }   /* another step can put the eyes back on the camera: kept off while far */
 }
 function hideNew(r, st) { r.traverse((o) => { if ((o.isMesh || o.isSkinnedMesh) && o.layers.mask !== 0 && o !== mesh) { st.hid.push([o, o.layers.mask]); o.layers.mask = 0; } }); }
 if (typeof window !== 'undefined') window.__standin = { lookOf, STATE, STANDIN_STATS };   /* for tools and tests */
