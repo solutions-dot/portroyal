@@ -1,5 +1,5 @@
 import { autoLook } from "../../../engine/auto-look.js";
-import { grassOnGround } from '../../../engine/grass.js';
+import { grassOnGround, LAWN } from '../../../engine/grass.js';
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';   /* the view turns to the person talking (every game) */
 import { LOOK_SOUNDS } from "../../../engine/look-sounds.js";   /* the engine's look sounds fill any name this game's own table lacks (10 December 2026) */
@@ -210,7 +210,7 @@ function ensure(id, animationsReady) {
    so arriving there does not wait on a build. go() awaits the same cached ensure() promise, so nothing is built twice. */
 const PLACES = stepPlaces({ steps: STEPS, chapters: CHAPTERS, chapterOf: (s) => chapterOf(s), worlds, ensure: (id) => ensure(id), current: () => current, renderer, camera, scene, forget: (id, Q) => { MARKS.drop(Q.people); delete worlds[id]; delete worldLoads[id]; } });   /* forget: places neither this chapter nor the next uses are unloaded for good and built again on return (engine/preload.js unload, 7 December 2026) */
 const { nextPlace, prepare, releaseFar } = PLACES;
-const GRASS_LOOK = (id) => (id === 'church' ? { h: 0.25 } : { h: 0.4 });   /* estate grass */
+const GRASS_LOOK = () => LAWN;   /* the estate and church are kept grounds today */
 async function buildWorld(id, animationsReady) {
   const Q = buildPlace(id, { phone, reduced });
   Q.group.name = id;

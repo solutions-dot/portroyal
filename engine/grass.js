@@ -287,6 +287,11 @@ export function grassAt(x, z) {
 const OPEN = new Set([undefined, null, '', 'sand', 'dirt', 'gravel', 'grass', 'drysand']);
 export function groundStep(kind, x, z) { return OPEN.has(kind) && grassAt(x, z) > 0.1 ? 'grass' : kind; }
 
+/* kept grass (owner, 16 December 2026: "These areas would have been manicured and cared for by these monuments, so the wild high grass effect would not
+   work here"): a mown lawn, short and even, with no seed heads or flowers. For heritage sites, monuments, schools, churchyards, parks and lawns today,
+   and for airfields and sports grounds. */
+export const LAWN = Object.freeze({ h: 0.12, w: 0.45, flowers: 0, vary: 0.15 });
+
 /* grass on a place's grass ground (owner, 16 December 2026: "add the grass in the correct places", without moving the environment).
      grassOnGround(root, opts) -> the grass mesh, or null where the place has no grass ground
    Call it once the place is built, before it is merged (batchStatic) and before its people are added. It finds the meshes under root whose picture

@@ -1,5 +1,5 @@
 import { dressHistoricalChild } from '../../../engine/child-looks.js';
-import { grassOnGround } from '../../../engine/grass.js';
+import { grassOnGround, LAWN } from '../../../engine/grass.js';
 import { autoLook } from "../../../engine/auto-look.js";
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { touchFirst } from '../../../engine/device.js';
@@ -210,8 +210,7 @@ function ensure(id, animationsReady) {
    so arriving there does not wait on a build. go() awaits the same cached ensure() promise, so nothing is built twice. */
 const PLACES = stepPlaces({ steps: STEPS, chapters: CHAPTERS, chapterOf: (s) => chapterOf(s), worlds, ensure: (id) => ensure(id), current: () => current, renderer, camera, scene, forget: (id, Q) => { MARKS.drop(Q.people); delete worlds[id]; delete worldLoads[id]; } });   /* forget: places neither this chapter nor the next uses are unloaded for good and built again on return (engine/preload.js unload, 7 December 2026) */
 const { nextPlace, prepare, releaseFar } = PLACES;
-const MOWN = { h: 0.13, w: 0.45, flowers: 0, vary: 0.18 };
-const GRASS_LOOK = (id) => (id === 'seawall' ? { h: 0.3 } : MOWN);   /* airfields are mown, and Bermuda gets no Jamaican flowers */
+const GRASS_LOOK = () => LAWN;   /* airfields and the sea wall today are mown; no Jamaican flowers in Bermuda */
 async function buildWorld(id, animationsReady) {
   if (id !== STEPS[FIRST].place) await laterClips(0).catch(() => {});   /* a later place may play the later clips: they are almost always here by now */
   const Q = buildPlace(id, { phone, reduced });

@@ -1,5 +1,5 @@
 import { screenBusy } from '../../../engine/story-next.js';
-import { grassOnGround } from '../../../engine/grass.js';
+import { grassOnGround, LAWN } from '../../../engine/grass.js';
 import { dressSurfaces } from '../../../engine/surfaces.js';
 import { sceneWarning } from '../../../engine/scene-warning.js';   /* every film starts through the shared scene card (off: it plays at once) */
 import { dressHistoricalChild } from '../../../engine/child-looks.js';
@@ -133,7 +133,7 @@ function addFans(P0, pl) {
 function ensure(pl) {
   if (PLACES[pl]) return PLACES[pl];
   const P0 = BUILD[pl](scene); PLACES[pl] = P0; P0.group.visible = false;
-  grassOnGround(P0.group, { h: 0.12, w: 0.45, flowers: 0, vary: 0.15 });   /* mown sports grounds, at home and abroad: no seed heads or Jamaican flowers (engine/grass.js) */
+  grassOnGround(P0.group, LAWN);   /* mown sports grounds, at home and abroad: no seed heads or Jamaican flowers (engine/grass.js) */
   dressSurfaces(P0.group);   /* big plain surfaces get the engine's pictures (engine/surfaces.js), as engine/batch.js gives every game that batches */
   if (HILLS[pl]) P0.group.add(hillRange(HILLS[pl]));
   addFans(P0, pl); SH.prepare(P0.group); return P0;

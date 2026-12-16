@@ -3,7 +3,7 @@
    west). The buren and the boat-shaped bowl follow the White Marl pieces found there. The caravels are a general picture of a small
    caravel of about 1500 (no plan of La Capitana or the Santiago exists), run aground side by side with straw roofs on deck (Ferdinand; Mendez). */
 import * as THREE from "three";
-import { cv, std, solid, mesh, box, cyl, plane, grp, rng } from "./gfx.js";
+import { cv, std, solid, mesh, box, cyl, plane, grp, rng, grain } from "./gfx.js";
 import { lines, hull, spar, rope, sail, shrouds, SM } from "./ships.js";
 import { dugOut } from "../../../engine/boats.js";
 import { flutter } from "../../../engine/cloth-wind.js";
@@ -616,17 +616,106 @@ export function replicaHut(r = 1.5, { h = 1.85, seed = 1, window = true } = {}) 
 export function replicaThatch() { return keep("m-replica-thatch", () => { const m = std(greyThatchTex(), 1); m.side = THREE.DoubleSide; return m; }); }
 
 /* a replica house of the enslaved Africans of the Seville estate, as built in the park in March 2026: about 3 by 4 metres (the panel: "about 3 x 4 metres to
-   4 x 6 metres"), walls of wattle and daub, a thatched palm roof, one doorway and one window */
+   4 x 6 metres"), walls of wattle and daub, a thatched palm roof, one doorway and one window. Rebuilt 16 December 2026 (owner: "These buildings are low
+   level quality"; it was a flat box under a four-sided cone): walls of earth plaster laid by hand on woven sticks, a little uneven, cracked, darker where
+   the rain splashes at the foot, the weave showing where the plaster has worn; rough corner posts; a plank door in a frame of poles, standing open; a
+   window with a board shutter; a thick hipped roof of fresh palm thatch with a ridge bundle and a ragged hanging eave; a flat stone at the door. */
+const daubTex = () =>
+  keep("daub", () =>
+    cv(512, 256, (x, w, h) => {
+      const r = rng(41);
+      x.fillStyle = "#a9774f"; x.fillRect(0, 0, w, h);
+      for (let i = 0; i < 1400; i++) {   /* the plaster, pressed on by hand: soft blotches of lighter and darker earth */
+        const g = r() - 0.5, cx = r() * w, cy = r() * h, rr = 6 + r() * 22;
+        x.fillStyle = `rgba(${g > 0 ? "196,150,108" : "112,74,48"},${0.06 + r() * 0.1})`;
+        x.beginPath(); x.ellipse(cx, cy, rr * 1.4, rr, r() * 3, 0, 6.283); x.fill();
+      }
+      x.strokeStyle = "rgba(84,56,36,0.1)"; x.lineWidth = 2;   /* the wattle showing faintly through where the daub is thin: rows of woven sticks */
+      for (let y = 14; y < h * 0.9; y += 16 + r() * 4) { x.beginPath(); for (let px = 0; px <= w; px += 16) x.lineTo(px, y + Math.sin(px * 0.09 + y) * 2.2); x.stroke(); }
+      for (let i = 0; i < 9; i++) {   /* worn patches where the sticks show */
+        const cx = r() * w, cy = 30 + r() * h * 0.6; x.fillStyle = "rgba(92,62,40,0.55)"; x.beginPath(); x.ellipse(cx, cy, 12 + r() * 16, 6 + r() * 6, 0, 0, 6.283); x.fill();
+        x.strokeStyle = "rgba(150,112,70,0.9)"; x.lineWidth = 2.5; for (let k = -1; k <= 1; k++) { x.beginPath(); x.moveTo(cx - 14, cy + k * 4); x.lineTo(cx + 14, cy + k * 4 + 1); x.stroke(); }
+      }
+      x.strokeStyle = "rgba(70,46,30,0.6)"; x.lineWidth = 1;   /* cracks as the plaster dried */
+      for (let i = 0; i < 26; i++) { let px = r() * w, py = r() * h; x.beginPath(); x.moveTo(px, py); for (let k = 0; k < 5; k++) { px += (r() - 0.5) * 18; py += 4 + r() * 10; x.lineTo(px, py); } x.stroke(); }
+      const gr = x.createLinearGradient(0, h * 0.78, 0, h);   /* darker at the foot, where rain splashes the earth back on */
+      gr.addColorStop(0, "rgba(70,44,28,0)"); gr.addColorStop(1, "rgba(70,44,28,0.55)"); x.fillStyle = gr; x.fillRect(0, h * 0.78, w, h * 0.22);
+      grain(x, w, h, 18);
+    }),
+  );
+const palmThatchTex = () =>
+  keep("palmthatch", () =>
+    cv(256, 256, (x, w, h) => {   /* fresh palm thatch, laid in rows down the roof: golden brown leaves, the older ones greyer (v runs down the slope) */
+      x.fillStyle = "#7a6440"; x.fillRect(0, 0, w, h);
+      const r = rng(57);
+      for (let row = 0; row < 8; row++) for (let i = 0; i < 260; i++) {
+        const g = 110 + r() * 80, grey = r() < 0.2 ? 0.86 : 1;
+        x.strokeStyle = `rgba(${(g * 1.08 * grey) | 0},${(g * 0.9 * grey) | 0},${(g * 0.56 * (grey < 1 ? 1.25 : 1)) | 0},0.8)`; x.lineWidth = 1 + r() * 1.6;
+        const px = r() * w, py = row * (h / 8) + r() * 6; x.beginPath(); x.moveTo(px, py); x.lineTo(px + (r() - 0.5) * 5, py + h / 8 + 10 + r() * 8); x.stroke();
+      }
+      for (let row = 1; row < 8; row++) { x.fillStyle = "rgba(40,30,18,0.35)"; x.fillRect(0, row * (h / 8) - 1, w, 3); }   /* the shadow under each course */
+    }, [3, 1]),
+  );
+/* one face of a hipped roof as a grid of points between its four corners (a triangle has two corners the same), the eave row cut ragged */
+function roofFace(a, b, c, d, nu, nv, rand, hem) {
+  const P = [], U = [], I = [], e = new THREE.Vector3(), f = new THREE.Vector3(), q = new THREE.Vector3();
+  for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
+    const u = i / nu, v = j / nv;
+    e.copy(a).lerp(b, u); f.copy(d).lerp(c, u); q.copy(e).lerp(f, v);   /* a, b along the eave (v = 0); d, c along the ridge (v = 1) */
+    const out = new THREE.Vector3(q.x, 0, q.z).normalize();
+    if (j === 0) { q.y -= hem * (0.4 + rand() * 0.9); q.addScaledVector(out, 0.04 * rand()); }   /* the ragged hem of hanging leaves */
+    else if (j < nv) { q.y += (rand() - 0.5) * 0.05; q.addScaledVector(out, (rand() - 0.5) * 0.03); }   /* a thatch is never flat */
+    P.push(q.x, q.y, q.z); U.push(u * Math.max(1, a.distanceTo(b) / 1.2), (1 - v) * 1.6);
+  }
+  for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const k = j * (nu + 1) + i; I.push(k, k + 1, k + nu + 1, k + 1, k + nu + 2, k + nu + 1); }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute("uv", new THREE.Float32BufferAttribute(U, 2)); geo.setIndex(I);
+  return geo;
+}
 export function africanHouse() {
-  const g = grp(), W = 3.6, D = 2.8, H = 2.0;
-  const daub = keep("m-daub", () => solid(0xa8744e, 1)), dark = keep("m-daub-dark", () => solid(0x3a2a20, 1));
-  box(W, H, D, daub, 0, H / 2, 0, g);
-  box(0.8, 1.7, 0.04, dark, -0.5, 0.85, D / 2 + 0.01, g);   /* the doorway */
-  box(0.55, 0.45, 0.04, dark, 0.95, 1.25, D / 2 + 0.01, g);   /* the window */
-  /* a hipped roof of palm thatch, overhanging */
-  const geo = new THREE.ConeGeometry(Math.SQRT1_2, 1, 4, 1).rotateY(Math.PI / 4);
-  const roof = mesh(geo, replicaThatch(), 0, H + 0.75, 0, g);
-  roof.scale.set(W + 1.0, 1.5, D + 1.0);
+  const g = grp(), W = 3.6, D = 2.8, H = 2.0, rand = rng(83);
+  /* the walls: one box of earth plaster, its faces pushed in and out a little, as hand-laid daub is */
+  const wallGeo = new THREE.BoxGeometry(W, H, D, 12, 6, 10), wp = wallGeo.attributes.position;
+  for (let i = 0; i < wp.count; i++) {
+    const x = wp.getX(i), y = wp.getY(i), z = wp.getZ(i), edge = Math.abs(Math.abs(x) - W / 2) < 0.01 && Math.abs(Math.abs(z) - D / 2) < 0.01;
+    if (edge || Math.abs(y - H / 2) < 0.01) continue;   /* the corners stay plumb, by the posts, and the top stays level for the wall plate */
+    const n = 0.018 * Math.sin(x * 5.1 + y * 3.3) * Math.cos(z * 4.7 - y * 2.1);
+    if (Math.abs(Math.abs(x) - W / 2) < 0.01) wp.setX(i, x + Math.sign(x) * n); else if (Math.abs(Math.abs(z) - D / 2) < 0.01) wp.setZ(i, z + Math.sign(z) * n);
+  }
+  wallGeo.computeVertexNormals();
+  mesh(wallGeo, keep("m-daub2", () => std(daubTex(), 0.97)), 0, H / 2, 0, g);
+  const pole = keep("m-house-pole", () => solid(0x6e5236, 0.92)), board = keep("m-house-board", () => solid(0x7d5f3e, 0.9)), dark = keep("m-daub-dark", () => solid(0x2a1e16, 1));
+  /* rough corner posts and a wall plate under the eaves */
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) cyl(0.065, 0.075, H + 0.12, pole, sx * (W / 2 + 0.02), (H + 0.12) / 2, sz * (D / 2 + 0.02), g, 7).rotation.y = rand() * 3;
+  for (const sz of [-1, 1]) { const b = cyl(0.05, 0.05, W + 0.2, pole, 0, H + 0.02, sz * (D / 2 + 0.03), g, 7); b.rotation.z = Math.PI / 2; }
+  for (const sx of [-1, 1]) { const b = cyl(0.05, 0.05, D + 0.2, pole, sx * (W / 2 + 0.03), H + 0.02, 0, g, 7); b.rotation.x = Math.PI / 2; }
+  /* the doorway, in a frame of poles, with a plank door standing open into the dark inside */
+  const dx = -0.5, dw = 0.8, dh = 1.72, fz = D / 2 + 0.012;
+  box(dw, dh, 0.02, dark, dx, dh / 2, fz, g);
+  for (const s of [-1, 1]) cyl(0.04, 0.045, dh + 0.06, pole, dx + s * (dw / 2 + 0.04), (dh + 0.06) / 2, fz + 0.02, g, 6);
+  { const l = cyl(0.04, 0.04, dw + 0.24, pole, dx, dh + 0.05, fz + 0.02, g, 6); l.rotation.z = Math.PI / 2; }
+  { const door = grp(g, dx - dw / 2 + 0.02, 0, fz + 0.03); door.rotation.y = -1.25;   /* hung on the left post, swung back against the wall */
+    for (let k = 0; k < 4; k++) box(dw / 4 - 0.012, dh - 0.06, 0.035, board, (k + 0.5) * (dw / 4), dh / 2, 0.02, door);
+    for (const y of [0.32, dh - 0.32]) box(dw - 0.06, 0.09, 0.03, pole, dw / 2, y, 0.05, door); }
+  /* the window, with a board shutter propped open below it */
+  const wx = 0.95, wy = 1.25, ww = 0.56, wh = 0.46;
+  box(ww, wh, 0.02, dark, wx, wy, fz, g);
+  for (const s of [-1, 1]) { const v = box(0.06, wh + 0.1, 0.05, pole, wx + s * (ww / 2 + 0.03), wy, fz + 0.02, g); void v; const hb = box(ww + 0.16, 0.06, 0.05, pole, wx, wy + s * (wh / 2 + 0.03), fz + 0.02, g); void hb; }
+  { const sh = grp(g, wx, wy - wh / 2 - 0.06, fz + 0.05); sh.rotation.x = 1.15;   /* hinged at the sill, let down open */
+    for (let k = 0; k < 3; k++) box(ww / 3 - 0.01, wh, 0.03, board, (k - 1) * (ww / 3), -wh / 2, 0, sh); }
+  /* a flat stone at the door */
+  { const st = mesh(new THREE.CylinderGeometry(0.42, 0.46, 0.08, 9), keep("m-doorstone", () => solid(0x8c8478, 0.95)), dx, 0.04, fz + 0.34, g); st.scale.z = 0.6; }
+  /* the roof: a hipped roof of palm thatch, deep and overhanging, its ridge along the long side, the hem ragged, with a ridge bundle on top */
+  const o = 0.55, y0 = H + 0.05, y1 = H + 1.45, rx = (W - D) / 2 + 0.15, hem = 0.18, V = THREE.Vector3;
+  const E = [new V(-W / 2 - o, y0, -D / 2 - o), new V(W / 2 + o, y0, -D / 2 - o), new V(W / 2 + o, y0, D / 2 + o), new V(-W / 2 - o, y0, D / 2 + o)];
+  const R0 = new V(-rx, y1, 0), R1 = new V(rx, y1, 0);
+  const faces = [roofFace(E[3], E[2], R1, R0, 12, 6, rand, hem), roofFace(E[1], E[0], R0, R1, 12, 6, rand, hem), roofFace(E[2], E[1], R1, R1, 8, 6, rand, hem), roofFace(E[0], E[3], R0, R0, 8, 6, rand, hem)];
+  const roofGeo = mergeGeometries(faces); roofGeo.computeVertexNormals();
+  const thatch = keep("m-palm-thatch", () => { const m = std(palmThatchTex(), 1); m.side = THREE.DoubleSide; return m; });
+  mesh(roofGeo, thatch, 0, 0, 0, g);
+  const under = mergeGeometries(faces.map((f) => f.clone())); under.translate(0, -0.1, 0); under.computeVertexNormals();
+  mesh(under, keep("m-thatch-under", () => { const m = solid(0x4a3a26, 1); m.side = THREE.DoubleSide; return m; }), 0, 0, 0, g);   /* the thickness of the thatch, seen under the eaves */
+  { const ridge = cyl(0.13, 0.13, rx * 2 + 0.3, thatch, 0, y1 + 0.02, 0, g, 10); ridge.rotation.z = Math.PI / 2; }
+  g.userData.r = Math.hypot(W, D) / 2 + o;
   return g;
 }
 

@@ -1,5 +1,5 @@
 import { lightSkin } from "../../../engine/skin.js";   /* skin that reads in every light (owner rule 9) */
-import { grassOnGround } from '../../../engine/grass.js';
+import { grassOnGround, LAWN } from '../../../engine/grass.js';
 import { dressHistoricalChild } from '../../../engine/child-looks.js';
 import { autoLook } from "../../../engine/auto-look.js";
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
@@ -214,7 +214,7 @@ const PLACES = stepPlaces({ steps: STEPS, chapters: CHAPTERS, chapterOf: (s) => 
 const { nextPlace, prepare, releaseFar } = PLACES;
 /* the title's place and chapter 1's places are posed with the start clips; any other place waits for the later clips (anim-clips.json "later", 7 December 2026) */
 const EARLY_PLACES = new Set([GAME.title.place, ...Object.keys(STEPS).map(Number).filter((s) => s >= CHAPTERS[0].first && s <= CHAPTERS[0].last).map((s) => STEPS[s].place)]);
-const GRASS_LOOK = (id) => (id === 'today' ? { h: 0.35 } : { h: 0.55, heads: 'spike' });   /* 1503: native grasses only; today Guinea grass */
+const GRASS_LOOK = (id) => (id === 'today' ? LAWN : { h: 0.55, heads: 'spike' });   /* 1503: native grasses only; Seville Heritage Park today is a kept lawn */
 async function buildWorld(id, animationsReady) {
   if (!EARLY_PLACES.has(id)) await laterClips(0);
   const Q = buildPlace(id, { phone, reduced });

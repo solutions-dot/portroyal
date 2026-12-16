@@ -1,5 +1,5 @@
 import { dressHistoricalChild } from '../../../engine/child-looks.js';
-import { grassOnGround } from '../../../engine/grass.js';
+import { grassOnGround, LAWN } from '../../../engine/grass.js';
 import { sceneWarning } from '../../../engine/scene-warning.js';   /* every film starts through the shared scene card (off: it plays at once) */
 import { autoLook } from "../../../engine/auto-look.js";
 import '../../../engine/textfit.js';   // first: every sign's words fit their board (engine/textfit.js)
@@ -111,7 +111,7 @@ let BY = {};   /* the packed bodies, by base name (early ones at the start, late
 function ensure(pl) {
   if (PLACES[pl]) return PLACES[pl];
   const base = pl === 'school27' ? 'school' : pl;
-  if (!PLACES[base]) { PLACES[base] = BUILD[base](); grassOnGround(PLACES[base].group, base === 'stadium' ? { h: 0.12, w: 0.45, flowers: 0 } : { h: 0.2, flowers: 0.05 }); PLACES[base].group.visible = false; SH.prepare(PLACES[base].group); makeLifeFor(base); }
+  if (!PLACES[base]) { PLACES[base] = BUILD[base](); grassOnGround(PLACES[base].group, LAWN); PLACES[base].group.visible = false; SH.prepare(PLACES[base].group); makeLifeFor(base); }
   if (pl !== base) { PLACES[pl] = PLACES[base]; makeLifeFor(pl); }
   return PLACES[pl];
 }
