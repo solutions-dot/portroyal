@@ -50,6 +50,7 @@ const BODIES = new Set(), HI = new WeakMap(); const _v = new THREE.Vector3(), _c
 /* every piece of a body back to its own shape, before engine/joinbody.js joins it again (the joined shape is made from the pieces' shapes) */
 export function fullShapes(root) { root.traverse((o) => { const h = HI.get(o); if (h && o.geometry !== h) o.geometry = h; }); }
 export const hasFar = (o) => HI.has(o);
+export const farMeshes = () => BODIES;   /* for engine/standin.js: every body piece the switch knows */
 /* engine/joinbody.js hands over each joined mesh it makes, and each piece it leaves as it is (a body's skin and its face, which has the talking shapes) */
 /* a person's eyes (MakeHuman's "Human.low-poly", see-through, a few centimetres wide) are left out past FAR2 and come back inside NEAR2: at 34 m an eye is a
    fifth of a pixel on a phone and about one on a wide screen, yet each was a draw of its own (Sangster's funeral: 91 people, 91 draws for their eyes,
