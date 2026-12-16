@@ -116,6 +116,14 @@ Build a game with test views first: `node tools/build.mjs <game> --dev`, then se
 
 ## The environment (owner, 28 November 2026)
 
+**Shared grass and mud (16 December 2026, `engine/grass.js`, `engine/mud.js`, `docs/ENGINE.md`):**
+- [ ] Look at the new grass and the mud on a real phone and a real computer: frame time was measured only in headless software drawing (triangles and draw calls are as on a device). On a computer the grass adds up to about a million triangles (Kendal road field 378k to 1.44M; Bog Walk yard 694k to 1.63M). If a computer struggles, lower `budget` in `GRASS` (`engine/grass.js`).
+- [ ] Grass still grows in Bog Walk's yard puddles where a grass field overlaps a rut. Give `grassField` a `keep` that leaves the ruts bare, or have `muddy` clear them.
+- [ ] Mud is on in Bog Walk's yard only. Other wet places (Melissa after the storms, Morant Bay's roads in October rain, Kendal's line) could call `muddy()` where their sources describe mud.
+- [ ] Blades part round the camera, not the player's body: in third person they part a little behind the player.
+- [ ] `grassOnGround` (16 December 2026) is in 17 more games. Pirates of Negril, The Shark Papers, Tivoli and Nanny Town have no grass ground in their places, so they show none yet: if their open ground should be grassy, give it `T.grass()` and the blades follow. Mr Brown's parade lawn is fully covered by other surfaces, so it gets none.
+- [ ] Mown grass (airfields, stadiums, Helsinki's tracks) is 13 cm high and hard to see from standing height. Look at it on a device and decide whether it should be a little taller.
+
 First pass done: trees, palms, bushes, hills, ground, grass and rocks are shared and made from photographs (`docs/ENGINE.md`, "Trees, hills, ground and rocks for every game"). The audit and what is open: `docs/reviews/environment-20261128.md`. Next, in the owner's order of mention:
 
 - [ ] **Buses, vans and lorries**: still flat-sided in `engine/roadcars.js` and Selassie's own `kingston-vehicles.js`. The saloon cars are named models (`engine/cars.js`, `engine/carmodels.js`); the Morris Minor, Cambridge, Beetle, Corolla E70 and Probox are code-built and still to check against photographs. No free period bus or lorry model was found: photographs to model from, or models from the owner.
@@ -282,3 +290,5 @@ Playable end to end (autoplayer reaches step 73; audit, held, layout and ambient
 - Port Royal's Kofi and Melissa's walkers now have footsteps through `walkerSteps` (not heard in a run: the autoplayer stays away from them). Nanny's horn needs a real abeng with permission.
 - Soundsystem chapters 5 and 7 were built but not played through by the autoplayer.
 
+
+- Xaymaca, Seville Heritage Park: the two far-off visitors are copies of the near visitor and his daughter (the game has no other present-day bodies). Give the park two or three more present-day visitors.

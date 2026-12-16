@@ -8,6 +8,7 @@ import { bake } from "../../../engine/beasts.js";
    The turbine house, the valve wheel, the switchboard and the trams are a general picture: the record does not say how they looked or where the valve was. */
 import * as THREE from 'three';
 import { clothesLine } from '../../../engine/laundry.js';   /* washing that looks like washing, one builder for every game */
+import { muddy } from '../../../engine/mud.js';
 import { T, cv, grain, std, solid, flat, glow, mesh, box, cyl, plane, grp, rng } from './wgfx.js';
 import { palm, tree, banana, bush, boardHouse, hillRing, scatter, mule, bench, lampPost, crate, barrel, bucket, sack, lantern, cart } from './props.js';
 import { grassField, flowerField, rockField, blotches, fence, mangoTree, bamboo, flameTree, hibiscus, croton, stump } from './detail.js';
@@ -602,6 +603,7 @@ export function buildYard() {   /* chapter 4: the morning after. Dawn going to d
   /* the special train, standing inside the east fence on the siding (empty vans), until the whistle brings it up to the platform */
   const train = grp(g, 28, 1.69, -16); train.rotation.y = PI / 2; train.userData.noBatch = true; const loco = steamLoco('late'); train.add(loco); const van = wagon(); van.position.x = 9.4; train.add(van); const van2 = wagon(); van2.position.x = 16.1; train.add(van2); P.train = train; P.spots.trainStart = -16; P.spots.trainStop = 6;
   P.tick = (dt, t) => { g.userData.river.offset.x = (t * 0.02) % 1; };
+  muddy(g, 1, { puddles: 0.35 });   /* the morning after the water: the yard's cart ruts are churned mud with puddles that hold the sky (engine/mud.js) */
   return P;
 }
 export function buildRuins() {   /* chapter 5: today, bright day among trees */

@@ -1,6 +1,7 @@
 /* The larger scenery of the five places: the limestone country, the cattle pen, Edinburgh Castle, the hall, the sinkhole and the square at
    Spanish Town. Each builder returns a THREE.Group standing on y = 0 at its own origin. What each is modelled on, and what is still a general
    picture, is in docs/games/hutchinson.md ("Places"). Everything here is still scenery: it is merged into a few meshes when the place is built. */
+import { grassField } from '../../../engine/grass.js';
 import * as THREE from "three";
 import { firePool } from "../../../engine/flame.js";
 import { daubTex, sashWindow, thatchTex } from "../../../engine/house-detail.js";
@@ -162,49 +163,13 @@ export function stonePound(w = 7, d = 6, h = 1.3, seed = 2) {
   for (const y of [0.4, 0.8, 1.15]) box(0.06, 0.07, gap + 0.3, W.WM.wood, w / 2 + 0.05, y, 0, g);
   return g;
 }
-/* grass in tufts: n clumps over an area as one mesh of crossed cards. tint multiplies the green (dry Guinea grass is gold). */
-const TUFT = () => keep("m-tuft", () => new THREE.MeshStandardMaterial({ map: T.tuft(), alphaTest: 0.4, side: THREE.DoubleSide, vertexColors: true, roughness: 1 }));
+/* grass: the engine's (engine/grass.js grassField): curved blades in clumps that bend in the wind, with seed heads and wild flowers, in a ring round the
+   camera. It was crossed cards with a photograph on them, the same code as The Mad Master's and Kemp's Hill's (rule 10, 16 December 2026).
+   tint multiplies the green as before (dry Guinea grass is gold): the old cards' own factors (1.1, 0.72, 1.2) are kept. Guinea grass in 1865 (the old tufts' colour).
+   Returns the mesh, not yet in a place, as before (add(Q, ...)). */
 export function tufts(n, area, { seed = 1, clear = [], h = 0.6, tint = [1.25, 0.98, 0.6], round = null } = {}) {
-  const r = rng(seed),
-    P = [],
-    U = [],
-    C = [],
-    N = [];
-  let placed = 0,
-    tries = 0;
-  while (placed < n && tries++ < n * 20) {
-    const x = area[0] + r() * (area[2] - area[0]),
-      z = area[1] + r() * (area[3] - area[1]);
-    if (clear.some((c) => x > c[0] && x < c[2] && z > c[1] && z < c[3])) continue;
-    if (round && Math.hypot(x - round[0], z - round[1]) > round[2]) continue;
-    placed++;
-    const s = h * (0.7 + r() * 0.7),
-      w = s * (0.8 + r() * 0.5),
-      a = r() * Math.PI,
-      k = 0.8 + r() * 0.4,
-      c = [tint[0] * k * 1.1, tint[1] * k * 0.72, tint[2] * (0.85 + r() * 0.3) * 1.2];   /* the card is a bright green: this takes it toward the dull olive and straw of St Ann grass */
-    for (const b of [a, a + Math.PI / 2]) {
-      const dx = (Math.cos(b) * w) / 2,
-        dz = (Math.sin(b) * w) / 2,
-        q = [x - dx, 0, z - dz, x + dx, 0, z + dz, x + dx, s, z + dz, x - dx, s, z - dz],
-        uv = [0, 0, 1, 0, 1, 1, 0, 1];
-      for (const i of [0, 1, 2, 0, 2, 3]) {
-        P.push(q[i * 3], q[i * 3 + 1], q[i * 3 + 2]);
-        U.push(uv[i * 2], uv[i * 2 + 1]);
-        C.push(c[0], c[1], c[2]);
-        N.push(0, 1, 0);
-      }
-    }
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3));
-  g.setAttribute("uv", new THREE.Float32BufferAttribute(U, 2));
-  g.setAttribute("color", new THREE.Float32BufferAttribute(C, 3));
-  g.setAttribute("normal", new THREE.Float32BufferAttribute(N, 3));
-  const m = new THREE.Mesh(g, TUFT());
-  m.userData.noAudit = true;   /* grass tufts: ground cover that stands into everything, as real grass does */
-  m.name = "grass";
-  return m;
+  const m = grassField(new THREE.Group(), area, n, { seed, clear, round, h, w: h * 1.1, tint: [tint[0] * 1.1, tint[1] * 0.72, tint[2] * 1.2], vary: 0.3, heads: 'panicle' });
+  m.removeFromParent(); return m;
 }
 /* a patch of ground that is not the rest: a dry pond's cracked mud, a worn yard. A flat disc with a ragged edge, just over the terrain. */
 export function patch(rx, rz, mat, seed = 1, y = 0.014, hole = null) {

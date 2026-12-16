@@ -11,6 +11,7 @@ import { hudTidy } from '../../../engine/hud.js';
    outfit, the films' own crowds included; docs/PEOPLE.md 5b) and a layout test into the dev build, and fix everything they report.
    See docs/TESTING.md section 5 and games/kendal/src/main.js ("the place audit"). */
 import * as THREE from 'three';
+import { grassField, groundStep } from '../../../engine/grass.js';
 import { CL, mixers, loadClips, animate } from '../../../engine/anim.js';
 import { soundPref, setSound, audioInit, stepSound, uiSound, AU } from '../../../engine/audio.js';
 import { model, onLoadFail } from '../../../engine/loader.js';
@@ -48,6 +49,9 @@ addEventListener('resize', resize); resize();
 /* ---------- the world: ground and a few buildings (each building is also a wall you cannot walk through) ---------- */
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({ color: 0xd8c8a0, roughness: 1 }));
 ground.rotation.x = -Math.PI / 2; scene.add(ground);
+/* grass: the engine's (engine/grass.js), never a game's own: blades in clumps that bend in the wind, seed heads and wild flowers, in a ring round the
+   camera. clear: boxes [x0, z0, x1, z1] left bare (paths, floors, yards). heads: 'spike' for a story before about 1790 (no Guinea grass yet). */
+grassField(scene, [-40, -40, 40, 40], 3000, { seed: 1, h: 0.45, tint: 0xc8cc90, clear: [[-14, -14, 14, 14]] });   /* the street and its houses stay bare */
 const WALLS = [];   // [x0, z0, x1, z1] boxes the player cannot enter
 function building(x, z, w, d, h, color) {
   const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color, roughness: 0.9 })); b.position.set(x, h / 2, z); scene.add(b);
@@ -148,7 +152,7 @@ function frame(t) {
     const len = Math.hypot(f, r);
     if (len > 0.05) { const sp = (keys.has('shift') ? 4.2 : 2.6) * Math.min(1, len), fx = -Math.sin(state.yaw), fz = -Math.cos(state.yaw);
       [state.x, state.z] = clampPos(state.x + (fx * f - fz * r) / Math.max(1, len) * sp * dt, state.z + (fz * f + fx * r) / Math.max(1, len) * sp * dt);
-      stepT -= dt * sp; if (stepT <= 0) { stepT = 1.4; stepSound('sand'); } }
+      stepT -= dt * sp; if (stepT <= 0) { stepT = 1.4; stepSound(groundStep('sand', state.x, state.z)); } }   /* grass underfoot sounds like grass (engine/grass.js) */
   }
   near = state.started && !busy && Math.hypot(state.x - PERSON.x, state.z - PERSON.z) < 2.6; $('talk').hidden = !near;
   if (person) { const want = Math.atan2(state.x - PERSON.x, state.z - PERSON.z); let e = want - person.rotation.y; e = Math.atan2(Math.sin(e), Math.cos(e)); if (near || busy) person.rotation.y += e * Math.min(1, dt * 5); }   // turn to face you

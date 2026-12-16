@@ -283,3 +283,5 @@ After the logo and its sound, the menu asks for a password, **once for each brow
 ## Card pictures follow the title scene (owner, 5 December 2026)
 
 A game's menu card picture is a capture of its live title scene, so the picture and the animated scene behind Start and Journal match. When a card changes, change the game's `title` camera too (`GAME.title`, or `TITLE` in Mr Brown), and the other way round. 5 December 2026: Mr Brown, The Pirates of Negril and Port Royal were re-shot this way; the crop variables are in `menu/index.html` (`--s`, `--ar`, `--a`, `--x`). Tacky, Sound System and Selassie are still to refresh.
+
+**Card hover** (owner, 16 December 2026): on a mouse or pen, a card lifts 6 px, grows a little, its gold edge and picture brighten and its words rise (`menu/library.css`, end). Nothing moves for reduced motion, and touch screens get no hover.

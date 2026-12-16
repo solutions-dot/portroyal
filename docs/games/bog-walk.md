@@ -389,3 +389,7 @@ The mule car's two mules are the shared rigged mule (`engine/mule.js`, Quaterniu
 ## Memory (7 December 2026)
 
 Places the player has finished with are unloaded completely when a chapter starts (`tidyPlaces` calls `PLACES_KEEP.drop`; engine/preload.js `unload`), and built again if the player goes back, and the background load builds only this chapter's and the next chapter's places. Before, every place visited stayed in memory, which on an iPhone ends in the page reloading. See `docs/ENGINE.md`, "Load and draw less".
+
+## Grass, mud and footsteps (16 December 2026)
+
+The grass is the shared blade grass (`engine/grass.js`; this game's `grassField` in `src/detail.js` only sets its short, pale-green look). The yard on the morning after the water has mud and puddles in its wheel ruts (`muddy(g, 1, { puddles: 0.35 })` at the end of `buildYard`, `engine/mud.js`). Footsteps say `dirt` on the open ground and `grass` where grass grows (`groundStep`). Details: `docs/ENGINE.md`, "Grass, mud and footsteps in the grass".

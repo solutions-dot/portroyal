@@ -341,3 +341,5 @@ Stand-ins and open questions (rule 3):
 - Jamaicans.com, "On this day": https://jamaicans.com/?p=120770
 - Wikipedia: https://en.wikipedia.org/wiki/Donald_Sangster (secondary: used only where another source agrees)
 - In the repo: `docs/games/independence/sources/` (Sangster at the stadium lights, the Consultative Committee, the $100 and $5,000 notes).
+
+**Black River, 1933, the cart** (16 December 2026): the mule faced the cart; it now faces away from it, between the shafts, as the owner asked. The town's grass is short wild grass, and the school, the churchyard and the present-day veranda are mown (`LAWN`).

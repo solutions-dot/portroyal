@@ -610,7 +610,7 @@ function dressTown(Q) {
   solid1(Q, PP.cart(2.6, 1.4), 4.2, 10.2, 3.0, 1.6, 0.3);
   const mu = M.mule(0x6a5644, { pack: false });
   mu.scale.setScalar(0.95);
-  solid1(Q, noBatch(mu), 7.4, 9.4, 2.0, 0.8, Math.PI + 0.2);
+  solid1(Q, noBatch(mu), 7.4, 9.4, 2.0, 0.8, 0.2);   /* facing on, away from the cart, as it stood in the shafts (owner, 16 December 2026: it faced the cart) */
   /* a dry-stone wall along the far verge, where the town's yards begin */
   solid1(Q, W.fieldWall(16, 0.9, 5), 2, 13.6, 16, 0.6);
   /* market women selling by the road: each sits on a box with her baskets of food before her */

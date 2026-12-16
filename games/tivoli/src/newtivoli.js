@@ -3,6 +3,7 @@
    and the West Kingston Trust paid for a clinic, a creche, schools and a community centre (with drama, singing and a steel band).
    What is NOT sourced: how the 1960s estate looked. This is a GENERAL PICTURE (new blocks of flats round open courts, paths, young trees, a community centre and a clinic),
    not a copy of the real streets, and the journal says so. Metres. The courtyard runs along x; the community centre is at the east end (+x), the clinic at the west end. */
+import { grassOnGround } from '../../../engine/grass.js';
 import * as THREE from 'three';
 import * as TX from './textures.js';
 import { bake } from './bake.js';
@@ -144,6 +145,7 @@ export function buildNewTivoli(opts = {}) {
   /* the flower beds' bushes and the shrubs at the trees' feet: one mesh of leaf cards for the green ones and one for the crotons (engine/flora.js leafCrownGeo), so every bed costs no extra draw */
   { const m1 = new THREE.Mesh(leafCrownGeo(green, { seed: 3 }), leafMat()), m2 = new THREE.Mesh(leafCrownGeo(warm, { seed: 5, tint: [1.0, 0.62, 0.34] }), leafMat()); for (const m of [m1, m2]) { m.userData.floraPart = true; m.userData.noAudit = true; g.add(m); } }
   const out = bake(g, [X.grass]);
+  grassOnGround(out, { h: 0.25, flowers: 0.05 });   /* blades on the grass ground only, nothing moved (engine/grass.js) */
   const sun = addSky(out, rnd, { shadows: opts.shadows, target: [0, 0, 0], extent: [48, 22] });
   const DOORS = [-24, -6, 12];   /* door paths run from each block door to the main path */
   const groundAt = (x, z) => ((Math.abs(z) <= 1.6 && Math.abs(x) <= 39) || (Math.abs(x) <= 1.6 && Math.abs(z) <= 7.5) || (DOORS.some((d) => Math.abs(x - d) <= 0.8) && Math.abs(z) > 1.6 && Math.abs(z) < 8.5) ? 0.06 : 0);   /* paths 6 cm, grass 0 */

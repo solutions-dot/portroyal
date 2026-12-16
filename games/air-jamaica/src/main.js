@@ -1,4 +1,5 @@
 import { dressHistoricalChild } from '../../../engine/child-looks.js';
+import { grassOnGround, LAWN } from '../../../engine/grass.js';
 import { autoLook } from "../../../engine/auto-look.js";
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { touchFirst } from '../../../engine/device.js';
@@ -207,6 +208,7 @@ function ensure(id, animationsReady) {
    so arriving there does not wait on a build. go() awaits the same cached ensure() promise, so nothing is built twice. */
 const PLACES = stepPlaces({ steps: STEPS, chapters: CHAPTERS, chapterOf: (s) => chapterOf(s), worlds, ensure: (id) => ensure(id), current: () => current, renderer, camera, scene, forget: (id, Q) => { MARKS.drop(Q.people); delete worlds[id]; delete worldLoads[id]; } });   /* forget: places neither this chapter nor the next uses are unloaded for good and built again on return (engine/preload.js unload, 7 December 2026) */
 const { nextPlace, prepare, releaseFar } = PLACES;
+const GRASS_LOOK = (id) => (id === 'home' ? { h: 0.3 } : LAWN);   /* airfields are mown; the family's yard is Jamaican grass */
 async function buildWorld(id, animationsReady) {
   await planeParts();   /* the DC-8's glass, wings, engines, gear and tail come from a model (planes.js setPlaneParts) */
   const Q = buildPlace(id, { phone, reduced });
@@ -217,6 +219,7 @@ async function buildWorld(id, animationsReady) {
     Q.snap = snapMeshes(Q.group);
     Q.propList = propSnap(Q.group);   /* small props, before merging (engine/audit-props.js); Q.props is the place's own */
   }
+  grassOnGround(Q.group, GRASS_LOOK(id));   /* blades on the grass ground only, nothing moved (engine/grass.js) */
   mergePlace(Q);
   if (Q.copies) drawCopies(Q.copies, Q.group, { renderer, camera });
   for (const [roots, parent] of Q.moreCopies || []) drawCopies(roots, parent, { renderer, camera });   /* the airport outside the cockpit windows (places.js cockpit) */   /* the jets, steps and ground gear: one draw call per material, low detail far off (engine/copies.js) */

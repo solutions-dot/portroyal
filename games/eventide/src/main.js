@@ -1,3 +1,4 @@
+import { groundStep } from '../../../engine/grass.js';   /* footsteps sound like grass where grass grows */
 import { blobShadows, blobUnder } from '../../../engine/blob.js';
 import { dressHistoricalChild } from '../../../engine/child-looks.js';
 import { autoLook } from "../../../engine/auto-look.js";
@@ -773,7 +774,7 @@ function update(dt, now) {
       const fx = -Math.sin(state.yaw), fz = -Math.cos(state.yaw), dx = (fx * f - fz * r) / len, dz = (fz * f + fx * r) / len;
       const hurry = keys.has('shift'), sp = guidedSpeed([gran], state, dx, dz, hurry ? 3.6 : 2.3) * Math.min(1, len);
       [state.x, state.z] = clampPos(state.x + dx * sp * dt, state.z + dz * sp * dt);
-      stepT -= dt * sp; if (stepT <= 0) { stepT = 1.35; stepSound(P.groundAt(state.x, state.z) > 0.3 ? 'wood' : FOOT[cur]); }
+      stepT -= dt * sp; if (stepT <= 0) { stepT = 1.35; stepSound(P.groundAt(state.x, state.z) > 0.3 ? 'wood' : groundStep(FOOT[cur], state.x, state.z)); }
     }
   }
   for (const n of SC.extras) if (n.walker && n.m.visible) walkTick(n, dt);
