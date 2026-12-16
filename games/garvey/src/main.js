@@ -985,7 +985,7 @@ const HALL_PEOPLE = [
         { who: NAR, text: 'The first poster needs one big word. Which word?', choices: [word('LEARN'), word('WORK'), word('UNITY')] }],
     later: () => ({ 10: [{ who: 'Marcus Garvey', imagined: true, text: 'Let me read my notes once more.' }], 11: [{ who: 'Marcus Garvey', imagined: true, text: 'Let me read my notes once more.' }], 12: [{ who: 'Marcus Garvey', imagined: true, text: 'Look. People are coming in.' }], 14: [{ who: 'Marcus Garvey', imagined: true, text: 'Welcome, neighbours. Thank you for coming.', act: 'Handshake' }] })[stage] || [{ who: 'Marcus Garvey', imagined: true, text: 'There is much to do before we begin.' }] },
   { id: 'elder', model: 'nb_elder', who: 'Older man', label: 'Talk to the older man', x: -0.6, z: 6.5, ry: Math.PI, base: 'Idle', walkSpeed: 1.0, seat: [-1.9, 0.2], route: [[0, 3.4], [0, -0.5], [-1.9, -0.5]], lines: () => neighbourLines('elder'), later: () => ['I am glad I came.', 'Will Mr Garvey speak soon?'] },
-  { id: 'seller', model: 'nb_seller', who: 'Market seller', label: 'Talk to the market seller', x: 0.6, z: 6.5, ry: Math.PI, base: 'Idle', seat: [1.9, 0.2], route: [[0, 3.4], [0, -0.5], [1.9, -0.5]], lines: () => neighbourLines('seller'), later: () => ['I closed my stall early to come.', 'What a good idea.'] },
+  { id: 'seller', model: 'nb_seller', who: 'Market seller', label: 'Talk to the market seller', x: 0.6, z: 6.5, ry: Math.PI, base: 'Idle', seat: [1.32, 0.2], route: [[0, 3.4], [0, -0.5], [1.32, -0.5]], lines: () => neighbourLines('seller'), later: () => ['I closed my stall early to come.', 'What a good idea.'] },
   { id: 'youth', model: 'nb_youth', who: 'Young man', label: 'Talk to the young man', x: 0, z: 7.2, ry: Math.PI, base: 'Idle', seat: [-1.9, 1.4], route: [[0, 3.4], [0, 0.83], [-1.9, 0.83]], lines: () => neighbourLines('youth'), later: () => ['I told my friends too.', 'Can I help next time?'] },
 ];
 for (const n of HALL_PEOPLE) initPerson(n);
@@ -1265,7 +1265,7 @@ function buildDock() {
   for (const lx of [-7, 0, 7]) { cyl(0.05, 0.07, 3.6, solid(0x202428, 0.6), lx, 1.8, -3.9, g, 8); cyl(0.22, 0.16, 0.34, new THREE.MeshStandardMaterial({ color: 0xfff1c9, emissive: 0xffd48a, emissiveIntensity: 0.5, transparent: true, opacity: 0.85 }), lx, 3.7, -3.9, g, 8); }
   still(g);   /* the still scenery drawn merged (engine/batch.js) */
 }
-const DOCK_SPOTS = { garvey5: [1.4, -0.4], clerk: [-4.5, -1.8], engineer: [5.0, 2.0], friend: [-1.6, 1.4] };
+const DOCK_SPOTS = { garvey5: [1.4, -0.4], clerk: [-4.5, -1.95], engineer: [5.0, 2.0], friend: [-1.6, 1.4] };
 let inspected = 0;
 const INSPECT = { hull: ['Hull', 'The paint looks fresh. Under it, the plates are rusty.'], engine: ['Engine', 'The engineer says it runs. But it is very old and needs many repairs.'], deck: ['Deck', 'The planks are worn, and some of the rails are loose.'] };
 let inspectDone = null, inspectSeen = {};

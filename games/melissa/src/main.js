@@ -1,3 +1,4 @@
+import { drawCopies, movingPieces } from '../../../engine/copies.js';
 import { blobShadows, blobUnder } from '../../../engine/blob.js';
 import { dressHistoricalChild } from '../../../engine/child-looks.js';
 import { makeBaby } from './baby.js';
@@ -179,6 +180,7 @@ function buildPlace(id) {   /* the geometry only: quick, and enough for a title 
     }
   }
   if (!P.group.userData.noBatch) P.batch = batchStatic(P.group);
+  P.copies = drawCopies(movingPieces(P.group), P.group, { renderer, camera });   /* the storm's loose things (boards, drums, banana leaves, roof sheets) still move each on its own, but draw as one call per material (engine/copies.js) */
   P.group.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && !Array.isArray(o.material) && !o.material.transparent && !(o.material.alphaTest > 0)) { o.castShadow = o.receiveShadow = true; } else if (o.isMesh && Array.isArray(o.material)) { o.castShadow = o.receiveShadow = true; } });
   if (ACTIONS_FOR[id]) P.actions = ACTIONS_FOR[id](P); P.reveal = REVEALS[id] ? REVEALS[id](P) : {}; return P;
 }
