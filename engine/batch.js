@@ -44,10 +44,12 @@ const state = (m) => { const v = [m.color.r, m.color.g, m.color.b, m.emissive ? 
 function same(m, v) { if (m.color.r !== v[0] || m.color.g !== v[1] || m.color.b !== v[2]) return false; const e = m.emissive; if ((e ? e.r : 0) !== v[3] || (e ? e.g : 0) !== v[4] || (e ? e.b : 0) !== v[5]) return false;
   let i = 6; for (const k of NUM) if (m[k] !== v[i++]) return false; for (const k of BOOL) if (m[k] !== v[i++]) return false; for (const k of TEX) if (m[k] !== v[i++]) return false; return true; }
 
-export function batchStatic(root, { bake = BAKE, lines = false, lights = false } = {}) {   /* lights: still lamps that share one material are merged into one mesh that keeps that material, so the glow still finds them (15 December 2026); only for a place that never hides one lamp on its own */   /* lines: still plain lines (THREE.Line: wires, cables) of one material join into one LineSegments too (8 December 2026); only for a place that never changes a line it built */
+export function batchStatic(root, { bake = BAKE, lines = false, lights = false, prop = false } = {}) {   /* lights: still lamps that share one material are merged into one mesh that keeps that material, so the glow still finds them (15 December 2026); only for a place that never hides one lamp on its own */   /* lines: still plain lines (THREE.Line: wires, cables) of one material join into one LineSegments too (8 December 2026); only for a place that never changes a line it built */
+  if (!prop) {   /* a held thing (mergeProp) keeps its look exactly: these change scenery, not props */
   smoothRocks(root);   /* twelve-sided grey stones become lumpy rounded ones (engine/rocks.js) */
   leafify(root);   /* every faceted green ball of leaves becomes a clump of real leaves (engine/flora.js) */
   dressSurfaces(root);   /* big plain walls, floors and houses get real surface pictures first (engine/surfaces.js) */
+  }
   settleFights(root);   /* surfaces in one plane are settled first, so nothing flickers (engine/depthfight.js) */
   root.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(root.matrixWorld).invert(), rel = new THREE.Matrix4(), buckets = new Map(), lineBuckets = new Map(), dead = [], keep = ['position', 'normal', 'uv', 'color'];
   (function walk(o, skip) {
@@ -115,6 +117,19 @@ export function batchPlay(root, keep = [], opts = {}) {
   if (typeof location !== 'undefined' && /[?&](test|nobatch)\b/.test(location.search)) { dressSurfaces(root); return null; }
   root.traverse((o) => { if (o.isMesh && !o.visible) o.userData.noBatch = true; });
   return batchStill(root, keep, opts);
+}
+/* mergeProp(obj): a thing someone holds or carries is drawn as one piece per material, not as its 10 or 20 parts (Kendal's rescue night drew
+   about 300 lantern parts; 16 December 2026). It follows the hand as before, since the merged pieces are its own children. Parts that move on
+   their own stay apart: any part named in a userData of the thing (a flame, a lid, a needle), any named part, anything see-through, and
+   anything marked noBatch. A lamp keeps its own glow (batchStatic keeps lights whole). In a test view (?test=, ?nobatch) nothing is merged,
+   so the held and place audits still see each part. */
+export function mergeProp(obj) {
+  if (!obj || obj.isMesh || obj.userData.noMerge || obj.userData.merged) return obj;
+  if (typeof location !== 'undefined' && /[?&](test|nobatch)\b/.test(location.search)) return obj;
+  const refs = new Set();
+  obj.traverse((o) => { for (const v of Object.values(o.userData || {})) { if (v && v.isObject3D) refs.add(v); else if (Array.isArray(v)) for (const x of v) if (x && x.isObject3D) refs.add(x); } });
+  obj.traverse((o) => { if (o !== obj && (refs.has(o) || o.name)) o.userData.noBatch = true; });
+  batchStill(obj, [], { prop: true }); obj.userData.merged = true; return obj;
 }
 function addMesh(root, g, mat) { const m = new THREE.Mesh(g, mat); m.userData.batched = true; m.matrixAutoUpdate = false; root.add(m); return m; }
 /* several materials alike but for colour: one mesh, colours in its points, watched */

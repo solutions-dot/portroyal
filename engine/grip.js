@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { calmHands, fitRig } from './anim.js';
 import { pickUp } from './audio.js';
 import { beginPoseCorrection, clearPoseCorrection, endPoseCorrection, jointTurnLimiter } from './bone-pose.js';
+import { mergeProp } from './batch.js';
 
 const wp = (b) => b.getWorldPosition(new THREE.Vector3()), wq = (o) => o.getWorldQuaternion(new THREE.Quaternion());
 function turnWorld(bone, axis, angle) {   /* turn a bone about an axis given in world space */
@@ -57,6 +58,7 @@ export function grip(model, side, obj, { handleY = 0.4, scale = 1, yaw = 0, lift
   const wrap = new THREE.Group(); hand.add(wrap); wrap.position.copy(hand.worldToLocal(gp.clone())); wrap.scale.setScalar(scale / bs); wrap.quaternion.copy(wq(hand)).invert().multiply(wq(model));
   { const bx = new THREE.Box3().setFromObject(obj); g.hangs = hangs !== null ? !!hangs : (bx.isEmpty() ? false : handleY - bx.min.y > bx.max.y - handleY); }   /* more of it below the handle than above: it hangs from the hand */
   obj.userData.gripHandle=[0,handleY,0]; obj.position.set(0, -handleY, 0); obj.rotation.y = yaw; wrap.add(obj); g.wrap = wrap;
+  mergeProp(obj);   /* drawn as one piece per material (engine/batch.js) */
   endPoseCorrection(bones);
   (model.userData.grips = model.userData.grips || []).push(g); model.updateMatrixWorld(true);
   calmHands(model);   /* someone who stood on a talking clip stands on the Idle now: the hand that holds this does not gesture (engine/anim.js) */

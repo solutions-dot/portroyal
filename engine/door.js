@@ -24,6 +24,7 @@
 import * as THREE from 'three';
 import { doorSound } from './audio.js';
 import { grainMaps } from './building-tex.js';
+import { mergeProp } from './batch.js';
 
 const MATS = new Map();
 function mat(name, color, rough = 0.7, metal = 0, extra = {}) {
@@ -96,7 +97,13 @@ export function makeDoor(opts = {}) {
     const hingeLeft = i === 0, L = leaf(o, lw - 0.004, lh, M, hingeLeft); L.position.set(hingeLeft ? -o.w / 2 + 0.005 : o.w / 2 - 0.005, y0, set > 0 ? -set : 0.047);   /* on a solid wall the leaf stands just proud of it, inside the deeper frame */
     L.rotation.y = (hingeLeft ? 1 : -1) * -o.open * 1.4; g.add(L);
   }
-  g.userData.w = o.w; g.userData.noBatch = true; return g;   /* a door that may open must stay its own object: a place's static merge would bake the leaves in */
+  g.userData.w = o.w;
+  /* drawn as few pieces as it can be (16 December 2026: Kendal's street drew 600 door parts one by one): the still frame, step and reveal
+     merge into one piece per material, and each leaf into its own, so it still swings on its hinge (swingDoor finds the leaf groups as before) */
+  const L = g.children.filter((c) => c.isGroup && c.userData.side);
+  for (const l of L) l.userData.noBatch = true; mergeProp(g);
+  for (const l of L) { l.userData.noBatch = false; mergeProp(l); }
+  g.userData.noBatch = true; return g;   /* a door that may open must stay its own object: a place's static merge would bake the leaves in */
 }
 
 /* swingDoor(leaves, open, dt, opts): eases a door's leaves (the groups makeDoor puts in it, or a list of them) open or shut, and makes the sound:
