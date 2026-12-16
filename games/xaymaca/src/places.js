@@ -12,7 +12,7 @@ import * as P from "./props.js";
 import * as X from "./xaymaca.js";
 import { TASKS } from "./steps.js";
 import { createSea, createStream, gulls } from "../../../engine/sea.js";
-import { rowBoat, rowStroke, waterRing } from "../../../engine/boats.js";
+import { rowBoat, rowStroke, waterRing, dugOut } from "../../../engine/boats.js";
 import { AU, tone, noiseHit, gullCry } from "../../../engine/audio.js";
 import { makeRidges } from "../../../engine/ridges.js";
 import { isPhone } from "../../../engine/perf.js";
@@ -577,7 +577,7 @@ function maima({ night = false } = {}) {
   ranges(Q, { centre: -Math.PI / 2 - 0.9, spread: 0.7, y: BAY.y, seed: 3, green: SEA_GREEN, haze: 0xcfd8d0, layers: [{ r: 330, base: 4, amp: 26, k: 0.3 }] });
   ranges(Q, { centre: -Math.PI / 2 + 0.95, spread: 0.7, y: BAY.y, seed: 5, green: SEA_GREEN, haze: 0xcfd8d0, layers: [{ r: 360, base: 6, amp: 30, k: 0.35 }] });
   ranges(Q, { centre: Math.PI / 2, spread: 2.6, y: -6, seed: 7, green: 0x4f7a40, haze: 0xc8d4cc, layers: [{ r: 80, base: 8, amp: 18, k: 0.2 }, { r: 160, base: 30, amp: 50, k: 0.5 }, { r: 300, base: 70, amp: 110, k: 0.8 }] });
-  Q.group.add(hillRange({ radius: 105, depth: 75, height: 36, seed: 19, tone: [0.17, 0.34, 0.18], shape: (x, z) => (z + 0.15) * 3.5, y: -1.5 }));   /* Maima's hillside runs on up into the wooded hills of St Ann behind it, to the south; the bay (north) stays open (owner, 16 December 2026) */
+  Q.group.add(hillRange({ radius: 105, depth: 75, height: 36, seed: 19, tone: [0.17, 0.34, 0.18], shape: (x, z) => (z + 0.15) * 3.5, y: -1.5, sink: -80 }));   /* Maima's hillside runs on up into the wooded hills of St Ann behind it, to the south; the bay (north) stays open (owner, 16 December 2026) */
   /* the two caravels aground, side by side, bows to the beach */
   const ships = wrecks(Q, [(BAY.ships[0][0] + BAY.ships[1][0]) / 2, BAY.shipZ], BAY.y + 0.5, Math.PI - 0.55);   /* three-quarter on from the hill */
   for (const sh of ships) shipWater(Q, sh, { water: BAY.y, sea, foam: night ? 0x55607a : 0xffffff });
@@ -1178,7 +1178,12 @@ function today() {
   Q.beds = { wind: 0.05, bird: 0.08, crowd: 0.02 };
   Q.light = { top: 0x5aa2d6, hor: 0xe6eadc, fog: [0xd6e2e2, 180, 1100], sun: [0xfff4dc, 2.5, -30, 60, -10], hemi: [0xffffff, 0x8a9a70, 2.6] };
   Q.view = { pos: [6, 2.4, 8], look: [-6, 0, -20] };
-  ground(Q, std(T.grass([50, 50], [92, 134, 62]), 1), 300, 0, 0, -0.02);
+  {   /* the lawn: it ends at its brow 12.5 m north of the path's end, where the land falls away to the bay (the drop below), so the sea shows over
+         it, the view the Great House was set high for (owner, 16 December 2026: the flat lawn ran to the sky and hid it) */
+    const lawn = plane(300, 162.5, std(T.grass([50, 27], [92, 134, 62]), 1), 0, -0.02, 68.75, Q.group);
+    lawn.rotation.x = -Math.PI / 2;
+    lawn.name = "terrain";
+  }
   /* a gravel path */
   const path = plane(2.2, 20, std(X.earthTex([2, 12], [196, 184, 158]), 1), 1.5, 0.006, 0, Q.group);
   path.rotation.x = -Math.PI / 2;
@@ -1280,9 +1285,37 @@ function today() {
   drop.rotation.x = -Math.PI / 2 - 0.2;
   far(drop);
   ranges(Q, { centre: Math.PI / 2, spread: 2.6, y: 0, seed: 8, green: 0x4f7a40, haze: 0xc8d4cc, layers: [{ r: 120, base: 10, amp: 30, k: 0.35 }, { r: 260, base: 50, amp: 80, k: 0.7 }] });
-  Q.group.add(hillRange({ radius: 120, depth: 80, height: 34, seed: 17, tone: [0.17, 0.34, 0.18], shape: (x, z) => (z + 0.15) * 3.5, y: -1 }));   /* the wooded hills of St Ann close behind the park, inland to the south; the sea side (north) stays open (owner, 16 December 2026) */
+  Q.group.add(hillRange({ radius: 120, depth: 80, height: 34, seed: 17, tone: [0.17, 0.34, 0.18], shape: (x, z) => (z + 0.15) * 3.5, y: -1, sink: -80 }));   /* the wooded hills of St Ann close behind the park, inland to the south; the sea side (north) stays open (owner, 16 December 2026) */
   woods(Q, [[-12.2, -9, "tree", 1.3], [-11.5, 3, "tree", 1.4], [12.6, -6.6, "palm"], [11, 9.5, "tree", 1.3], [-6, 9.6, "palm"], [-3.6, -9.8, "palm"], [-11.6, 8.5, "bush"]], 8);
   for (const [x, z] of [[-12.2, -9], [-11.5, 3], [12.6, -6.6], [11, 9.5], [-6, 9.6], [-3.6, -9.8]]) wall(Q, x, z, 0.9, 0.9);
+  {   /* the trees of the coast along the lawn's brow and down the slope to the bay: almond, coconut palms and big shade trees (guango), all at home on
+         this coast. Thick at the two ends, in clumps lower down, open in the middle so the bay shows. The slope's height at z (the drop: y -0.1 at z -12,
+         falling 0.2 m a metre). */
+    const slopeY = (z) => (z >= -12 ? 0 : -0.1 + (z + 12) * 0.203);
+    const r = rng(41), coast = [];
+    for (const [x0, x1, z0, z1, n] of [[-60, -16, -13, -22, 9], [16, 60, -13, -22, 9], [-14, 14, -30, -46, 4], [-70, 70, -50, -90, 14]])
+      for (let i = 0; i < n; i++) coast.push([x0 + r() * (x1 - x0), z0 + r() * (z1 - z0), r()]);
+    for (const [x, z, k] of coast) {
+      const o = k < 0.4 ? palm(6 + r() * 3, (x * 7) | 0) : tree(5 + r() * 3.5, (z * 3) | 0, r() * 0.4);
+      if (k >= 0.4) o.scale.setScalar(1.1 + r() * 0.5);
+      add(Q, o, x, z, slopeY(z) - 0.1, r() * 6);
+    }
+  }
+  /* small signs of life (owner, 16 December 2026): two fishing canoes out on the bay, painted as St Ann's Bay's are, rocking on the swell; sea birds
+     over the coast trees; and, far off on the lawn, a visitor at the brow looking out to sea and a girl near the Great House steps. The park's only
+     present-day bodies are the visitor and his daughter, so these two are copies of them, seen too far off to tell (said so in docs/games/xaymaca.md). */
+  {
+    const boats = [];
+    for (const [x, z, ry, col] of [[-26, -250, 0.5, 0x2f6fa8], [38, -290, -0.3, 0xd8c24a]]) {
+      const c = dugOut({ L: 7, beam: 1.4, depth: 0.6, gear: false, wood: new THREE.MeshStandardMaterial({ color: col, roughness: 0.8, vertexColors: true }) });
+      add(Q, dyn(far(c)), x, z, -39.9, ry);
+      boats.push(c);
+    }
+    Q.tickers.push((t) => boats.forEach((c, i) => { c.position.y = -39.9 + 0.12 * Math.sin(t * 0.9 + i * 2.1); c.rotation.z = 0.05 * Math.sin(t * 0.7 + i); }));
+    Q.tickers.push(gulls(Q.group, 6, [4, -40], 12, 26, 7));
+  }
+  crowd(Q, "xa_visitor", 22, -10.6, face(22, -10.6, 22, -60), { kind: "watch", at: [22, -60], idles: ["IdleM"], react: ["HeadTurn"], every: [7, 12] }, { raw: true });
+  crowd(Q, "xa_girl", -9, 21, 0, { kind: "wander", area: [-12, 18.5, -5, 23], pause: [3, 7] });
   Q.lookViews = {};
   Q.enter = () => {};
   person(Q, "guide", "guide", 0.6, 1.6, face(0.6, 1.6, 3.5, 6), { kind: "watch", at: [3.5, 6], idles: ["Idle"], react: ["Point", "Talk1"], every: [6, 10] });

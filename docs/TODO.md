@@ -290,3 +290,5 @@ Playable end to end (autoplayer reaches step 73; audit, held, layout and ambient
 - Port Royal's Kofi and Melissa's walkers now have footsteps through `walkerSteps` (not heard in a run: the autoplayer stays away from them). Nanny's horn needs a real abeng with permission.
 - Soundsystem chapters 5 and 7 were built but not played through by the autoplayer.
 
+
+- Xaymaca, Seville Heritage Park: the two far-off visitors are copies of the near visitor and his daughter (the game has no other present-day bodies). Give the park two or three more present-day visitors.

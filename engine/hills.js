@@ -34,7 +34,7 @@ function shadeHill(geo, tone, hMax, seed, fold) {
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
 }
 
-export function hillRange({ radius = 150, depth = 110, height = 50, seed = 3, tone = [0.2, 0.42, 0.22], shape = null, gaps = [], gapWidth = 0.2, tile = 34, segments = 0, y = -1.5 } = {}) {
+export function hillRange({ radius = 150, depth = 110, height = 50, seed = 3, tone = [0.2, 0.42, 0.22], shape = null, gaps = [], gapWidth = 0.2, tile = 34, segments = 0, y = -1.5, sink = -6 } = {}) {   /* sink: how far below its place the hidden part of the ring (a gap, or where shape is 0) is drawn: deeper where the sea lies far below */
   const N = segments || clamp(Math.round(radius * 0.9), 96, 220), M = 9, pos = new Float32Array((N + 1) * (M + 1) * 3), uv = new Float32Array((N + 1) * (M + 1) * 2), fold = new Float32Array((N + 1) * (M + 1)), idx = [];
   const open = (a) => { let k = 1; for (const g of gaps) { const d = Math.abs(Math.atan2(Math.sin(a - g), Math.cos(a - g))); k = Math.min(k, sm((d - gapWidth * 0.5) / gapWidth)); } return k; };
   for (let i = 0; i <= N; i++) {
@@ -47,7 +47,7 @@ export function hillRange({ radius = 150, depth = 110, height = 50, seed = 3, to
       const t = j / M, q = i * (M + 1) + j, rad = radius + wob + (t - 0.42) * depth * (0.85 + 0.3 * spur * (t < 0.42 ? 1 : 0.3));
       const prof = Math.pow(Math.sin(Math.PI * Math.pow(t, 0.85)), 0.8), x = cx * rad, z = sz * rad;
       const lump = (fbm(x * 0.05, z * 0.05, 3, seed + 67) - 0.5) * height * 0.22 * prof, rib = (spur - 0.5) * height * 0.16 * prof * (1 - prof) * 4;   /* crowns and hollows on the slopes */
-      pos[q * 3] = x; pos[q * 3 + 1] = keep <= 0.001 ? -6 : crest * prof + (lump + rib) * keep - (1 - keep) * 4; pos[q * 3 + 2] = z;
+      pos[q * 3] = x; pos[q * 3 + 1] = keep <= 0.001 ? sink : crest * prof + (lump + rib) * keep - (1 - keep) * 4; pos[q * 3 + 2] = z;
       uv[q * 2] = (i / N) * Math.PI * 2 * radius / tile; uv[q * 2 + 1] = (rad + pos[q * 3 + 1]) / tile; fold[q] = 0.86 + 0.28 * spur;   /* the picture runs along the range and up its slopes, so it never smears down a steep side */
       if (i < N && j < M) idx.push(q, q + M + 1, q + 1, q + 1, q + M + 1, q + M + 2);   /* wound so each face looks up and out (it looked down: the near slopes were culled) */
     }
