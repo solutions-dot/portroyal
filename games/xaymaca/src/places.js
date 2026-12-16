@@ -16,6 +16,7 @@ import { rowBoat, rowStroke, waterRing } from "../../../engine/boats.js";
 import { AU, tone, noiseHit, gullCry } from "../../../engine/audio.js";
 import { makeRidges } from "../../../engine/ridges.js";
 import { isPhone } from "../../../engine/perf.js";
+import { hillRange } from "../../../engine/hills.js";
 const phone = typeof window !== "undefined" && isPhone();   /* fewer cassava mounds and less scrub on a phone */
 
 
@@ -576,6 +577,7 @@ function maima({ night = false } = {}) {
   ranges(Q, { centre: -Math.PI / 2 - 0.9, spread: 0.7, y: BAY.y, seed: 3, green: SEA_GREEN, haze: 0xcfd8d0, layers: [{ r: 330, base: 4, amp: 26, k: 0.3 }] });
   ranges(Q, { centre: -Math.PI / 2 + 0.95, spread: 0.7, y: BAY.y, seed: 5, green: SEA_GREEN, haze: 0xcfd8d0, layers: [{ r: 360, base: 6, amp: 30, k: 0.35 }] });
   ranges(Q, { centre: Math.PI / 2, spread: 2.6, y: -6, seed: 7, green: 0x4f7a40, haze: 0xc8d4cc, layers: [{ r: 80, base: 8, amp: 18, k: 0.2 }, { r: 160, base: 30, amp: 50, k: 0.5 }, { r: 300, base: 70, amp: 110, k: 0.8 }] });
+  Q.group.add(hillRange({ radius: 105, depth: 75, height: 36, seed: 19, tone: [0.17, 0.34, 0.18], shape: (x, z) => (z + 0.15) * 3.5, y: -1.5 }));   /* Maima's hillside runs on up into the wooded hills of St Ann behind it, to the south; the bay (north) stays open (owner, 16 December 2026) */
   /* the two caravels aground, side by side, bows to the beach */
   const ships = wrecks(Q, [(BAY.ships[0][0] + BAY.ships[1][0]) / 2, BAY.shipZ], BAY.y + 0.5, Math.PI - 0.55);   /* three-quarter on from the hill */
   for (const sh of ships) shipWater(Q, sh, { water: BAY.y, sea, foam: night ? 0x55607a : 0xffffff });
@@ -1281,8 +1283,9 @@ function today() {
   drop.rotation.x = -Math.PI / 2 - 0.2;
   far(drop);
   ranges(Q, { centre: Math.PI / 2, spread: 2.6, y: 0, seed: 8, green: 0x4f7a40, haze: 0xc8d4cc, layers: [{ r: 120, base: 10, amp: 30, k: 0.35 }, { r: 260, base: 50, amp: 80, k: 0.7 }] });
-  woods(Q, [[-12.2, -9, "tree", 1.3], [-11.5, 3, "tree", 1.4], [11.5, -6, "palm"], [11, 9.5, "tree", 1.3], [-6, 9.6, "palm"], [0, -9.6, "palm"], [-11.6, 8.5, "bush"]], 8);
-  for (const [x, z] of [[-12.2, -9], [-11.5, 3], [11.5, -6], [11, 9.5], [-6, 9.6], [0, -9.6]]) wall(Q, x, z, 0.9, 0.9);
+  Q.group.add(hillRange({ radius: 120, depth: 80, height: 34, seed: 17, tone: [0.17, 0.34, 0.18], shape: (x, z) => (z + 0.15) * 3.5, y: -1 }));   /* the wooded hills of St Ann close behind the park, inland to the south; the sea side (north) stays open (owner, 16 December 2026) */
+  woods(Q, [[-12.2, -9, "tree", 1.3], [-11.5, 3, "tree", 1.4], [12.6, -6.6, "palm"], [11, 9.5, "tree", 1.3], [-6, 9.6, "palm"], [0, -9.6, "palm"], [-11.6, 8.5, "bush"]], 8);
+  for (const [x, z] of [[-12.2, -9], [-11.5, 3], [12.6, -6.6], [11, 9.5], [-6, 9.6], [0, -9.6]]) wall(Q, x, z, 0.9, 0.9);
   Q.lookViews = {};
   Q.enter = () => {};
   person(Q, "guide", "guide", 0.6, 1.6, face(0.6, 1.6, 3.5, 6), { kind: "watch", at: [3.5, 6], idles: ["Idle"], react: ["Point", "Talk1"], every: [6, 10] });
