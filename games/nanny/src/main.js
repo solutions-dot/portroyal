@@ -1,3 +1,4 @@
+import { blobShadows, blobUnder } from '../../../engine/blob.js';
 import { screenBusy } from '../../../engine/story-next.js';
 import { dressHistoricalChild } from '../../../engine/child-looks.js';
 import { autoLook } from "../../../engine/auto-look.js";
@@ -153,7 +154,7 @@ function makeBody(s) {
   SH.prepare(m);
   dressHistoricalChild(m, s, 'nanny');
   m.scale.setScalar((s.scale || 1) * (m.userData.childHeight || 1)); m.position.set(s.x, s.ground || 0, s.z); m.rotation.y = s.ry || 0; m.userData.ground = s.ground || 0;
-  const b = new THREE.Mesh(BLOB_GEO, BLOB_MAT); b.rotation.x = -PI / 2; b.position.y = 0.06; b.renderOrder = 1; m.add(b);
+  blobUnder(m, 0.06);
   const ctl = animate(m, s.life?.idle === 'CarryHeadIdle' ? 'CarryHeadIdle' : s.anim || 'Idle'); m.userData.anim = ctl; m.userData.held = []; if (s.id === 'nanny') m.userData.silent = true;   /* Nanny never speaks (docs/games/nanny.md): the dialogue model never gives her a talking gesture */ ctl.mx.update(0);   /* pose the body once, so the grips below are measured on the real hand */
   for (const [bone, prop] of s.props || []) { const o = PROPS[prop](s), G = GRIP[prop]; grip(m, bone.replace('Hand', ''), o, { handleY: o.userData.handleY, scale: G.scale, yaw: G.yaw || 0, lift: Math.max(0.3, G.lift || 0), straighten: G.straighten ?? 0.8 }); m.userData.held.push({ obj: o, bone, label: prop }); if (o.userData.flame) m.userData.flame = o.userData.flame; }
   if (s.lampLight) { const L = new THREE.PointLight(0xffc878, 5.5, 15, 1.6); L.position.set(0.35, 0.95, 0.35); m.add(L); m.userData.lamp = L; }
@@ -170,7 +171,7 @@ function makeBody(s) {
   return m;
 }
 const HEAD_LOAD = { maroon_woman: 0.215, maroon_elder_woman: 0.215, maroon_man: 0.21, maroon_scout: 0.19, maroon_elder: 0.21 };   /* how far above the head bone a load sits: on the wrap or the cap */
-const BLOB_GEO = new THREE.PlaneGeometry(1.0, 1.0), BLOB_MAT = new THREE.MeshBasicMaterial({ map: (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 31); g.addColorStop(0, 'rgba(0,0,0,0.5)'); g.addColorStop(0.6, 'rgba(0,0,0,0.22)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+const BLOBS = blobShadows(scene);   /* the soft shadow under each person, all drawn in one call (engine/blob.js) */
 const PL = {}; let cur = null;
 const BUILD = { estate: buildEstate, town: buildTown, watch: buildWatch, newtown: buildNewTown };
 let modelsReady = false; const placeLoading = {};

@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import { roundDot } from './dot.js';
 import { fireCrackle } from './flame.js';
+import { spriteBatch } from './spritebatch.js';
 
 let flameTex, puffTex;
 function canvasTex(draw) { const c = document.createElement('canvas'); c.width = c.height = 64; draw(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
@@ -35,6 +36,7 @@ export function blaze({ w = 10, d = 6, eave = 3.5, ridge = 5.5, seed = 7, flames
      (review, 13 December 2026: Stony Gut's chapel and houses burned with no flames in play; only a posed test frame, which never ticks, showed them) */
   const clockG = new THREE.BufferGeometry(); clockG.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3));
   const clock = new THREE.Mesh(clockG, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, depthTest: false })); clock.frustumCulled = false; g.add(clock);
+  spriteBatch([...fl, ...sm], g);   /* the flames and the puffs draw in one call each (engine/spritebatch.js): a house fire was some 40 draws */
   g.traverse((o) => { o.userData.noBatch = true; o.userData.noAudit = true; });   /* light, glow and smoke: nothing to stand on or bump into */
   let level = 0, last = -1; const snd = fireCrackle(), wp = new THREE.Vector3(), still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const tick = (t, dt) => {

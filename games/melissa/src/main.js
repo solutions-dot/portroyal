@@ -1,3 +1,4 @@
+import { blobShadows, blobUnder } from '../../../engine/blob.js';
 import { dressHistoricalChild } from '../../../engine/child-looks.js';
 import { makeBaby } from './baby.js';
 import { autoLook } from "../../../engine/auto-look.js";
@@ -148,7 +149,7 @@ function makeBody(s) {
   SH.prepare(m);
   dressHistoricalChild(m, s, 'melissa');
   m.scale.setScalar((s.scale || 1) * (m.userData.childHeight || 1)); m.position.set(s.x, s.ground || 0, s.z); m.rotation.y = s.ry || 0; m.userData.ground = s.ground || 0;
-  if (!/^Sit/.test(s.anim || '')) { const b = new THREE.Mesh(BLOB_GEO, BLOB_MAT); b.rotation.x = -PI / 2; b.position.y = 0.05; b.renderOrder = 1; m.add(b); }
+  if (!/^Sit/.test(s.anim || '')) { blobUnder(m, 0.05); }
   const ctl = animate(m, s.anim || 'Idle'); m.userData.anim = ctl;
   m.userData.held = []; ctl.mx.update(0);   /* pose the body once, so the grips below are measured on the real hand */
   if (/^Sit/.test(s.anim || '')) m.userData.noGround = true;   /* a seated body is placed on its seat, so the per-frame foot grounding must leave it alone */
@@ -161,7 +162,7 @@ function makeBody(s) {
   if (!/^Sit/.test(s.anim || '')) spreadArms(m, /^(woman|girl|guide)/.test(s.base) ? 0.15 : s.base === 'man_suit' ? 0.11 : 0.05);   /* arms hang clear of skirts and jackets (engine/grip.js) */
   return m;
 }
-const BLOB_GEO = new THREE.PlaneGeometry(1.0, 1.0), BLOB_MAT = new THREE.MeshBasicMaterial({ map: (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 31); g.addColorStop(0, 'rgba(0,0,0,0.5)'); g.addColorStop(0.6, 'rgba(0,0,0,0.22)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); return t; })(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+const BLOBS = blobShadows(scene);   /* the soft shadow under each person, all drawn in one call (engine/blob.js) */
 const PL = {}; let cur = null;
 setEnv(ENV.morning);
 const BUILD = { yard51: buildYard51, room51: buildRoom51, yard88: buildYard88, room88: buildRoom88, kingston88: buildKingston88, yard25: buildYard25, hall: buildHall, after: buildAfter, today: buildToday };

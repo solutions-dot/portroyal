@@ -19,3 +19,18 @@ test('a kept-apart child of a merged mesh survives the merge where it was', () =
   assert.ok(!panelLeft, 'the panel itself was merged');
   assert.ok(needle.getWorldPosition(new THREE.Vector3()).distanceTo(at) < 1e-6, 'in the same place');
 });
+
+/* walls cut from one picture, each tiled to its own size, merge into one draw and sample as before (16 December 2026: Eventide's 41 plaster walls) */
+test('pieces of one picture tiled apart merge into one mesh with the tiling baked in', () => {
+  const g = new THREE.Group(), base = new THREE.Texture(); base.wrapS = base.wrapT = THREE.RepeatWrapping;
+  const uvs = [];
+  for (let i = 0; i < 3; i++) { const t = base.clone(); t.repeat.set(i + 1, 1); const m = new THREE.MeshStandardMaterial({ map: t, color: i === 2 ? 0xff0000 : 0xffffff });
+    const w = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m); w.position.x = i * 2; g.add(w); t.updateMatrix(); uvs.push(t.matrix.clone()); }
+  batchStill(g);
+  const meshes = []; g.traverse((o) => { if (o.isMesh) meshes.push(o); });
+  assert.equal(meshes.length, 1, 'one mesh for the three walls');
+  const m = meshes[0], map = m.material.map;
+  assert.equal(map.repeat.x, 1, 'drawn with an untiled copy'); assert.equal(map.source, base.source, 'of the same picture');
+  const uv = m.geometry.attributes.uv, xs = []; for (let i = 0; i < uv.count; i++) xs.push(uv.getX(i));
+  assert.ok(Math.max(...xs) > 2.9, 'the widest tiling is baked into its uv (u reaches 3)');
+});

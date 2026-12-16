@@ -51,9 +51,13 @@ const BODIES = new Set(), HI = new WeakMap(); const _v = new THREE.Vector3(), _c
 export function fullShapes(root) { root.traverse((o) => { const h = HI.get(o); if (h && o.geometry !== h) o.geometry = h; }); }
 export const hasFar = (o) => HI.has(o);
 /* engine/joinbody.js hands over each joined mesh it makes, and each piece it leaves as it is (a body's skin and its face, which has the talking shapes) */
-export function farBody(mesh) { if (LOD_ON && mesh && mesh.geometry && mesh.geometry.index && !HI.has(mesh)) { HI.set(mesh, mesh.geometry); BODIES.add(mesh); } }
+/* a person's eyes (MakeHuman's "Human.low-poly", see-through, a few centimetres wide) are left out past FAR2 and come back inside NEAR2: at 34 m an eye is a
+   fifth of a pixel on a phone and about one on a wide screen, yet each was a draw of its own (Sangster's funeral: 91 people, 91 draws for their eyes,
+   16 December 2026). Kept off the camera by its layers, as a joined piece is, so the game and the checks see it as before. */
+const EYE = /^(Human\.low-poly|Eyes?)$/, EYES = new Set();
+export function farBody(mesh) { if (!LOD_ON || !mesh || !mesh.geometry) return; if (mesh.material && !Array.isArray(mesh.material) && EYE.test(mesh.material.name || '')) { EYES.add(mesh); return; } if (mesh.geometry.index && !HI.has(mesh)) { HI.set(mesh, mesh.geometry); BODIES.add(mesh); } }
 /* an unloaded place's pieces leave the list (engine/preload.js unload) */
-export function forgetLOD(objs) { for (const m of [...BODIES]) if (objs.has(m)) BODIES.delete(m); }
+export function forgetLOD(objs) { for (const m of [...BODIES]) if (objs.has(m)) BODIES.delete(m); for (const m of [...EYES]) if (objs.has(m)) EYES.delete(m); }
 let lastFrame = -1;
 export function lodTick(camera, frame) {
   if (!LOD_ON || !camera || frame === lastFrame) return; lastFrame = frame;
@@ -74,5 +78,13 @@ export function lodTick(camera, frame) {
     }
     if (m.geometry !== hi) low++; if (d > FAR) far++;
   }
-  LOD_STATS.bodies = BODIES.size; LOD_STATS.bodiesLow = low; LOD_STATS.far = far;
+  let eyesOut = 0;
+  for (const m of EYES) {
+    if (!m.parent) { EYES.delete(m); continue; }
+    const out = m.userData._emask !== undefined, d = _v.setFromMatrixPosition(m.matrixWorld).distanceTo(_c);
+    if (!out && d > FAR2 && m.layers.mask !== 0) { m.userData._emask = m.layers.mask; m.layers.mask = 0; }
+    else if (out && d < NEAR2) { m.layers.mask = m.userData._emask; delete m.userData._emask; }
+    if (m.userData._emask !== undefined) eyesOut++;
+  }
+  LOD_STATS.bodies = BODIES.size; LOD_STATS.bodiesLow = low; LOD_STATS.far = far; LOD_STATS.eyesOut = eyesOut;
 }
