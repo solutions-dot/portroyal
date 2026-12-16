@@ -1272,10 +1272,7 @@ function today() {
   }
   add(Q, sign, 4.0, -6.2, 0, 0);
   wall(Q, 4.0, -6.2, 0.9, 0.3);
-  for (const [x, z, w, d] of [[7, 3, 5, 0.5], [9.25, 5, 0.5, 4], [7, 7, 5, 0.5]]) {
-    box(w, 0.45, d, X.M.stone(), x, 0.225, z, Q.group);
-    wall(Q, x, z, w, d);
-  }
+  /* (three plain stone blocks stood on the lawn here, from no source: removed at the owner's word, 16 December 2026) */
   /* the bay below, the trees round the lawn */
   const sea = createSea(Q.group, { kind: "caribbean", y: -40, at: [0, -260], size: 200, swell: 0.3 });
   Q.tickers.push((t) => sea.tick && sea.tick(t));
@@ -1284,8 +1281,8 @@ function today() {
   far(drop);
   ranges(Q, { centre: Math.PI / 2, spread: 2.6, y: 0, seed: 8, green: 0x4f7a40, haze: 0xc8d4cc, layers: [{ r: 120, base: 10, amp: 30, k: 0.35 }, { r: 260, base: 50, amp: 80, k: 0.7 }] });
   Q.group.add(hillRange({ radius: 120, depth: 80, height: 34, seed: 17, tone: [0.17, 0.34, 0.18], shape: (x, z) => (z + 0.15) * 3.5, y: -1 }));   /* the wooded hills of St Ann close behind the park, inland to the south; the sea side (north) stays open (owner, 16 December 2026) */
-  woods(Q, [[-12.2, -9, "tree", 1.3], [-11.5, 3, "tree", 1.4], [12.6, -6.6, "palm"], [11, 9.5, "tree", 1.3], [-6, 9.6, "palm"], [0, -9.6, "palm"], [-11.6, 8.5, "bush"]], 8);
-  for (const [x, z] of [[-12.2, -9], [-11.5, 3], [12.6, -6.6], [11, 9.5], [-6, 9.6], [0, -9.6]]) wall(Q, x, z, 0.9, 0.9);
+  woods(Q, [[-12.2, -9, "tree", 1.3], [-11.5, 3, "tree", 1.4], [12.6, -6.6, "palm"], [11, 9.5, "tree", 1.3], [-6, 9.6, "palm"], [-3.6, -9.8, "palm"], [-11.6, 8.5, "bush"]], 8);
+  for (const [x, z] of [[-12.2, -9], [-11.5, 3], [12.6, -6.6], [11, 9.5], [-6, 9.6], [-3.6, -9.8]]) wall(Q, x, z, 0.9, 0.9);
   Q.lookViews = {};
   Q.enter = () => {};
   person(Q, "guide", "guide", 0.6, 1.6, face(0.6, 1.6, 3.5, 6), { kind: "watch", at: [3.5, 6], idles: ["Idle"], react: ["Point", "Talk1"], every: [6, 10] });
