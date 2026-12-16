@@ -1,7 +1,7 @@
 # PastPort Jamaica  •  Jamaica 65
 **Trailer review   /   August 2027 launch   /   60 seconds**
 
-The proposal uses 31 game shots across 21 titles, one library transition and a five-second end card. The last board covers five more games and three alternate camera angles. The first cut is unchanged.
+The proposal uses 31 game shots across 21 titles, one library transition and a five-second end card. The last board covers four more games and three alternate camera angles. The first cut is unchanged.
 
 **Opening voice**  “Before we were sixty-five… our story had already begun.”
 
@@ -82,12 +82,13 @@ Scene captures are taken in the games, including scripted camera sequences. Desk
 | A | Xaymaca | Recap still | An everyday detail from the Taíno village. Hold back the group canoe and the distant ships. |
 | B | Marcus Garvey | Recap still | Keep out of the proposed cut. The park scene is dropped and Mr Brown keeps its place. |
 | C | Star Ariel | Recap still | Leave out of this cut. Air Jamaica gets the aviation sequence. |
-| D | Sir Donald Sangster | Recap still | A possible match cut to the colours of the flag if a quieter moment is needed. |
 | E | Morant Bay | Recap still | A possible replacement for Eventide in 23. Use only one fire sequence so the two histories stay distinct. |
 | F | Nanny Town | Menu still | A closer angle if the high view in 10 feels too distant. |
 | G | Bog Walk | [Full size](frames/G.jpg) | Swap this closer first-person angle into 06 if the player’s viewpoint matters more than the flooded tunnel. |
 | H | Kendal | [Full size](frames/H.jpg) | A darker alternative for 09 that stays in the same night as the coach interior. |
 
 ## Before the next edit
+
+**Art revision pending.** Keep option D out of the trailer until the banknote in Sir Donald Sangster matches the design of the original Jamaican note.
 
 Review real-time motion at each selected point. Check the shark lift, runner contact with the track and the timing of the hat tip in particular. Re-record the approved shots with desktop lighting, shadows, antialiasing and post-processing enabled where supported. Use separate vertical camera framing for the crow trio, the relay and the entire jet. Keep a single audio timeline for both formats.
