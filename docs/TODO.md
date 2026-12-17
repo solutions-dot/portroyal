@@ -256,6 +256,10 @@ The audit and what changed: `docs/reviews/people-20261121.md`. Left to do, in or
 - [x] Keep more detail around brows, eyes and mouths in the shared character packer. Protect the crown and hairline on joined crowd and phone models without adding a draw call.
 - [x] Rebuild the affected models in Bog Walk, Eventide, Kendal, Hurricane Melissa, Tivoli, The Emperor’s Arrival and Windrush. The model regression test checks facial geometry and textured eyes in representative lightweight and phone copies.
 
+## Pick-up close-ups in the games with their own hand (17 December 2026)
+- [ ] The pick-up close-up lives in `engine/story.js` `createCarry`. Bog Walk, Eventide, Garvey, Gold in Helsinki, Hurricane Melissa, Mr Brown, Nanny Town, Port Royal and Tivoli carry things with their own code, so they do not get it yet: move each onto `createCarry` (rule 10), then check every pick-up by eye.
+- [ ] Look at "The End" and the pick-up close-up on a real phone and computer.
+
 ## Not done yet (ask the owner first)
 
 - [ ] **The main site menu** (`menu/index.html`) still uses its own fonts (Inter and Fraunces). The games now share one set of fonts. Ask the owner whether the menu should use them too.

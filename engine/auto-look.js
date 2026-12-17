@@ -61,7 +61,7 @@ const seen = new Map(), REARM = 2000;
    13 December 2026: "if look is automatic now, do we really need to show the look prompt again? seems like one less onscreen text"; the goal line and
    the button said nearly the same words). It fades in as the manual way only when the look has not started after WAIT_MS within reach (facing away,
    or something in the way), and always when Automatic Look is off. It stays clickable underneath (opacity only), so a key or a tap still works. */
-const WAIT_MS = 2000, near = new Map(), blockedAt = new Map();
+const WAIT_MS = 2000, near = new Map(), blockedAt = new Map(), lastCall = new Map();
 function waitStyle() {
   if (typeof document === 'undefined' || typeof document.getElementById !== 'function' || !document.head || document.getElementById('autoLookCss')) return;
   const st = document.createElement('style'); st.id = 'autoLookCss'; st.textContent = '.auto-wait{opacity:0!important;pointer-events:none!important;transition:opacity .4s}'; document.head.appendChild(st);
@@ -81,6 +81,11 @@ export function autoLook(player, camera, scene, button, item, id, at, view) {
       waitStyle();
       const reach = Math.hypot(at[0] - player.x, at[1] - player.z) <= 2.5;   /* at: where the player stands, [x, z], as below */
       if (!reach) near.delete(id); else if (!near.has(id)) near.set(id, now);
+      /* a look that is playing, or a film or talk, starts the wait again, so the button stays out of sight for WAIT_MS after the close-up ends
+         (owner, 17 December 2026: "at the end, it seems to still flash the look button momentarily that looks like a glitch": the wait had long
+         run out, so the button showed between the close-up's end and the next goal) */
+      if (document.body?.matches?.('.cine,.ls-cine,.talking') || now - (lastCall.get(id) ?? now) > 300) near.set(id, now);   /* (a game that stops calling this while its close-up runs counts too) */
+      lastCall.set(id, now);
       const since = near.get(id), blocked = blockedAt.has(id) && now - blockedAt.get(id) < 1500;
       const hide = !blocked && (since === undefined || now - since < WAIT_MS);
       button.classList?.toggle('auto-wait', hide);

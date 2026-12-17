@@ -105,6 +105,8 @@ let step = 0, goalDone = false;
 function startTalk() { busy = true; keys.clear(); step = 0; uiSound('tap'); $('dialogue').hidden = false; $('talk').hidden = true; showLine(); }
 function showLine() { const s = TALK[step], me = s.who === 'You'; SV.line(s.who, s.text, me); if (person) DC.line(s, { body: person, isMe: me }); $('who').textContent = s.who; $('line').textContent = s.text; $('dialogue').classList.toggle('me', me); $('next').focus(); }
 function nextLine() { uiSound('tap'); step++; if (step >= TALK.length) { endTalk(true); return; } showLine(); }
+/* the story's last card: never at once. theEnd (engine/the-end.js) holds the last moment on a clear screen, fades in "The End", then shows the card:
+   theEnd(() => card(END.title, END.lines, buttons), { still: () => stage === LAST, clear: () => nothingOpen(), quick: QUICK }) */
 function endTalk(finished) { busy = false; $('dialogue').hidden = true; DC.end(); SV.stop(); if (finished && !goalDone) { goalDone = true; setGoal('Well done! Now build your own story.'); uiSound('goal'); } }
 function leaveTalk() { if (!$('dialogue').hidden) endTalk(false); }
 $('next').onclick = nextLine; $('dclose').onclick = leaveTalk; $('talk').onclick = startTalk;

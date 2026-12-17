@@ -1,4 +1,5 @@
 import { autoLook } from "../../../engine/auto-look.js";
+import { theEnd } from '../../../engine/the-end.js';   /* the last moment held, then "The End", then the card */
 import { buildingMat, kitMat, worldUV, skinRoot } from "../../../engine/building-tex.js";
 import { playChapterFade } from '../../../engine/cine.js';
 import { readWhatHappened } from '../../../engine/scene-warning.js';
@@ -1762,7 +1763,7 @@ function refreshJourney() {
 }
 const PARK_ACTIONS = [{ id: 'timeline', label: 'Read the timeline board', x: -5.0, z: 1.4, r: 1.4, on: () => stage === 71, go: () => closeUp({ p: [-5.0, 1.65, 2.1], look: [-5.0, 1.6, 0.0], fov: 44 }   /* the board's face, square on (it aimed at the grass in front of it) */, { lines: ['A board tells the story of his life.'], sound: 'wood' }).then(() => openTime(() => { setStage(72); uiSound('goal'); })) },
   { id: 'answer', label: 'Answer at the shrine', x: 0, z: -0.3, r: 1.7, on: () => stage === 73, go: () => openAnswer(() => { story.final = ansText(); unlock('shrine'); unlock('pardon'); refreshJourney(); unlock('journey'); setStage(74); uiSound('goal'); endCard(); }) }];
-function endCard() { cue('end'); card('The End', ['Marcus Garvey, Amy Ashwood and Amy Jacques Garvey were real people. Their words here are fictional. Check the facts in the Journal against books and archives, and ask your own questions.', 'Thank you for walking through this story. You can read your journey in the Journal.'], [{ t: 'Read my journey', go: () => { hideCard(); openJournal('journey'); } }, { t: 'Keep exploring', go: hideCard }]); }
+function endCard() { cue('end'); theEnd(() => card('The End', ['Marcus Garvey, Amy Ashwood and Amy Jacques Garvey were real people. Their words here are fictional. Check the facts in the Journal against books and archives, and ask your own questions.', 'Thank you for walking through this story. You can read your journey in the Journal.'], [{ t: 'Read my journey', go: () => { hideCard(); openJournal('journey'); } }, { t: 'Keep exploring', go: hideCard }]), { quick: QUICK }); }
 const PARK_PEOPLE = [
   { id: 'guide', model: 'guide2020', who: 'Guide', label: 'Talk to the guide', x: -1.8, z: 2.2, ry: faceToward(-1.8, 2.2, 0, -3), base: 'Idle',
     lines: () => [{ who: 'Guide', text: 'This shrine is for Marcus Garvey.', unlock: 'shrine' }, { who: 'Guide', text: 'In 1927 he came home to Jamaica.', unlock: 'later' }, { who: 'Guide', text: 'In 1929 he started a political party here.' }, { who: 'Guide', text: 'In 1935 he moved to London.' }, { who: 'Guide', text: 'In 1937 he gave a speech in Nova Scotia, in Canada.' }, { who: 'Guide', text: 'He said these real words there:', unlock: 'mind' }, { who: 'Guide', text: '“... none but ourselves can free the mind.”' }, { who: 'Guide', text: 'He died in London in 1940.' }, { who: 'Guide', text: 'In 1964 his remains came home, to this shrine.' }, { who: 'Guide', text: 'In 1969 he was named a National Hero.' }],

@@ -12,6 +12,7 @@ import '../../../engine/textfit.js';   // first: every sign's words fit their bo
 import { renderFramed, playChapterFade, showCinematicSkip, configureCinematicBed, nextCinematicBed } from '../../../engine/cine.js';   /* camera scenes framed for a phone held upright (engine/cine.js) */
 import { createStoryVoice } from '../../../engine/storyvoice.js';
 import { offerNextChapter } from '../../../engine/chapter-end.js';
+import { theEnd } from '../../../engine/the-end.js';   /* the last moment held, then "The End", then the card */
 import { spreadBodies, reachOf, placeFaces } from '../../../engine/faces.js';
 import { hudTidy, onceWhenClear, afterYou } from '../../../engine/hud.js';
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';   /* the view turns to the person talking */
@@ -1031,7 +1032,7 @@ async function leaveFlower(P) {
     reveal: (k) => { const t = ease(Math.min(1, +k * 1.4)); b.position.set(fx + 0.1 * (1 - t), 0.75 + (0.09 - 0.75) * t, fz + 0.55 * (1 - t)); b.rotation.set(-1.45 * t, 0.2 * t, 0); } });   /* it comes down from your hand and lies on the pavers, its flowers toward the stone */
   if (ep !== EP) return; b.position.set(fx, 0.09, fz); b.rotation.set(-1.45, 0.2, 0); await LOOK.back(); STORY.done('flower');
 }
-ON[74] = () => { unlock('remember'); unlock('railend'); unlock('journey'); setTimeout(() => { cue('end'); card('The End', ['The Kendal train crash was a very sad day for Jamaica.', 'It was also a day when many people helped.', 'Thank you for remembering. You can read your journey in the Journal.'], [{ t: 'Read your journey', go: () => { hideCard(); openJournal('journey'); } }, { t: 'Chapters', go: () => { hideCard(); openChapters(); } }, ...(MENU.ok ? [{ t: 'Exit', go: toMenu }] : [])], { col: true }); }, 1200 * TS); };
+ON[74] = () => { unlock('remember'); unlock('railend'); unlock('journey'); cue('end'); theEnd(() => card('The End', ['The Kendal train crash was a very sad day for Jamaica.', 'It was also a day when many people helped.', 'Thank you for remembering. You can read your journey in the Journal.'], [{ t: 'Read your journey', go: () => { hideCard(); openJournal('journey'); } }, { t: 'Chapters', go: () => { hideCard(); openChapters(); } }, ...(MENU.ok ? [{ t: 'Exit', go: toMenu }] : [])], { col: true }), { quick: QUICK }); };
 
 /* ---------- the helper arrow (engine/story.js): 2.5 s after a new goal (5 s when you are looking about), even while you walk, it points at what the step still needs ---------- */
 const _nv = new THREE.Vector3();

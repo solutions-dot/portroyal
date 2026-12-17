@@ -19,6 +19,7 @@ import { renderFramed, playChapterFade, showCinematicSkip, configureCinematicBed
 import { createDialogueCast } from '../../../engine/gesture.js';
 import { createStoryVoice } from '../../../engine/storyvoice.js';
 import { offerNextChapter } from '../../../engine/chapter-end.js';
+import { theEnd } from '../../../engine/the-end.js';   /* the last moment held, then "The End", then the card */
 import { slideWalls, routeIssues, walkRoute, standSpot, useSpot } from '../../../engine/placement.js';
 import { wireChecks } from '../../../engine/checks.js';
 import { hudTidy, onceWhenClear, afterYou } from '../../../engine/hud.js';
@@ -1176,7 +1177,7 @@ function kitQuiz(round) {
     quiz(STORMS, 0, () => { if (ep === EP) { unlock('storms'); setStage(73); } });
   });
 }
-ON[74] = () => { unlock('journey'); setTimeout(() => { cue('end'); card('The End', LINES.end, [{ t: 'Read your journey', go: () => { hideCard(); openJournal('journey'); } }, { t: 'Chapters', go: () => { hideCard(); openChapters(); } }, ...(MENU.ok ? [{ t: 'Exit', go: toMenu }] : [])], { col: true }); }, 1200 * TS); };
+ON[74] = () => { unlock('journey'); cue('end'); theEnd(() => card('The End', LINES.end, [{ t: 'Read your journey', go: () => { hideCard(); openJournal('journey'); } }, { t: 'Chapters', go: () => { hideCard(); openChapters(); } }, ...(MENU.ok ? [{ t: 'Exit', go: toMenu }] : [])], { col: true }), { quick: QUICK }); };
 
 /* ---------- the helper arrow: stand still or stall for a while and the goal pops open and a gold arrow shows the way ---------- */
 const NUDGE = { goal: '', since: 0, still: 0, lx: 0, lz: 0, on: false }, _nv = new THREE.Vector3();

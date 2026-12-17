@@ -26,7 +26,7 @@ import { buildingMat } from "../../../engine/building-tex.js";
 import { cow, bull, COATS } from "../../../engine/beasts.js";
 import { hen } from "../../../engine/animals.js";
 import { yardDog } from "../../../engine/dogs.js";
-import { garment } from "../../../engine/laundry.js";
+import { laidGarment, washBasin } from "../../../engine/laundry.js";
 import { hearthFire, firePool } from "../../../engine/flame.js";
 import { fireflies, flock } from "../../../engine/life.js";
 import { lightBeat } from "../../../engine/look.js";
@@ -159,6 +159,25 @@ const unit = (r, m) => new THREE.Mesh(new THREE.CylinderGeometry(r, r, 1, 6), m)
 /* Q.reveal: a look's own change, from 0 (as you find it) to 1 (changed) */
 const span = (k, a, b) => smooth(a, b, +k);
 const tale = (o) => { o.traverse((n) => (n.userData.noBatch = true)); return o; };
+/* boulders along a river's edge in loose groups of mixed sizes: a big one half sunk in the bank, smaller ones round it, a few out in the shallows,
+   with stretches of bare gravel between (owner, 17 December 2026: "rocks ... look unrealistic, place them better": they had stood in one even
+   row, each about the same size and spacing, each alone in the water). edge is the water line's z; skip is a list of [x, half-width] to keep clear. */
+function shoreStones(Q, { from, to, edge, y, skip = [], seed = 1 }) {
+  const rr = (k) => { const v = Math.sin(k * 127.1 + seed * 71.3 + 311.7) * 43758.5453; return v - Math.floor(v); };
+  let x = from, i = 0;
+  while (x < to) {
+    x += 2.4 + rr(i * 3 + 1) * 5.5;
+    if (skip.some(([sx, w]) => Math.abs(x - sx) < w)) continue;
+    const n = 1 + Math.floor(rr(i * 3 + 2) * 4), big = 0.32 + rr(i * 3 + 3) * 0.3;
+    for (let j = 0; j < n; j++, i++) {
+      const sz = j === 0 ? big : 0.1 + rr(i * 7 + 4) * big * 0.55,
+        dx = j === 0 ? 0 : (rr(i * 7 + 5) - 0.5) * 1.8, dz = (rr(i * 7 + 6) - 0.6) * (j === 0 ? 0.9 : 1.8),
+        z = edge + dz, sink = 0.1 + rr(i * 7 + 8) * 0.2;
+      add(Q, rock(sz, i + seed * 3, rr(i * 7 + 9) < 0.6 ? 0x7e786a : 0x958d7c), x + dx, z, y + dz * 0.3 - sz * sink, rr(i * 7 + 10) * 6.28);   /* the bank falls toward the water, and each stone sits a little way into it */
+    }
+    i++;
+  }
+}
 /* a rock of limestone, rough and pale, flat-bottomed */
 function rock(s = 1, seed = 1, tint = 0x8e8878) {
   const g = new THREE.IcosahedronGeometry(1, 1),
@@ -271,12 +290,10 @@ function river() {
   const bankGeo = new THREE.PlaneGeometry(220, 1.8, 110, 1);
   const bank = mesh(bankGeo, new THREE.MeshStandardMaterial({ map: groundTex("dirt", [80, 1], [110, 96, 70]), roughness: 1 }), 0, -0.66, -0.75, Q.group);
   bank.rotation.x = -Math.PI / 2 - 0.85;
-  /* boulders along the water's edge, a few standing in the shallows */
-  for (let i = 0; i < 26; i++) {
-    const x = -30 + i * 2.4 + Math.sin(i * 7.1) * 0.8;
-    if (Math.abs(x - 10.4) < 1.6 || Math.abs(x - 0.6) < 2.8) continue;   /* clear of the washing rock and the boat */
-    add(Q, rock(0.22 + Math.abs(Math.sin(i * 3.3)) * 0.3, i, i % 3 ? 0x7e786a : 0x9a9282), x, -0.6 - Math.abs(Math.sin(i * 5.7)) * 0.5, -0.25, i);
-  }
+  /* boulders along the water's edge in loose groups of mixed sizes, big ones half sunk in the bank, small ones round them and a few out in the
+     shallows, with stretches of bare gravel between (owner, 17 December 2026: "rocks ... look unrealistic, place them better": they had stood in
+     one even row, each the same size and spacing, each alone in the water) */
+  shoreStones(Q, { from: -30, to: 30, edge: -0.75, y: -0.2, skip: [[10.4, 2.0], [0.6, 3.0], [POOL[0], 2.5]], seed: 1 });   /* clear of the washing rock, the boat and the pool's view */
   /* the river: a broad slow stream, and the pool's deep water over it */
   const stream = createStream(Q.group, { points: [[-90, -9.5], [-40, -8.6], [0, -8.4], [40, -9.2], [90, -8.4]], width: 17, y: WATER, seed: 5, kind: "thames", pools: [[POOL[0], POOL[1], 3.2], [-14, -7, 3]] });
   Q.tickers.push((t) => stream.tick?.(t));
@@ -322,17 +339,12 @@ function river() {
   flat.scale.set(1.6, 0.42, 1.2);
   add(Q, flat, 10.4, -0.3, -0.22);
   wall(Q, 10.4, -0.3, 2.6, 1.6);
-  for (const [dx, dz, c, ry, k] of [[-0.6, -0.1, 0xd04a3a, 0.3, "shirt"], [0.5, 0.1, 0xf0ece0, -0.4, "dress"], [0.0, 0.55, 0x3a6ac0, 1.2, "shirt"]]) {
-    const gm = garment(k, c, 7);
-    gm.rotation.x = -Math.PI / 2;
-    gm.rotation.z = ry;
-    gm.scale.setScalar(0.8);
-    gm.position.set(10.4 + dx, 0.22, -0.3 + dz);
-    gm.traverse((n) => (n.userData.rests = true));
-    Q.group.add(gm);
-  }
-  const basin = cyl(0.3, 0.2, 0.16, solid(0x9aa4a6, 0.4, 0.6), 11.7, 0.08, 0.5, Q.group, 16);
-  basin.userData.rests = true;
+  /* the washing spread on it to dry, lying on the rock's own shape and hanging over its edge (engine/laundry.js laidGarment; owner, 17 December 2026:
+     "the clothes on the rock needs to be fixed": line garments with their pegs had been laid flat and floated over it) */
+  for (const [dx, dz, c, ry, k] of [[-0.55, -0.12, 0xd04a3a, 0.3, "shirt"], [0.5, 0.05, 0xf0ece0, -0.4, "dress"], [-0.05, 0.5, 0x3a6ac0, 1.2, "shirt"]])
+    Q.group.add(laidGarment(k, c, 7, { on: flat, x: 10.4 + dx, z: -0.3 + dz, ry, scale: 0.8 }));
+  const basin = washBasin();   /* an open tin pan with soapy water in it (engine/laundry.js) */
+  add(Q, basin, 11.7, 0.5, 0.0);
   /* the effects of noon: sun shafts standing in the pool, glints rising off it, rings spreading, a glow deep down, and the table itself, deep under the water */
   const shafts = lightShafts(Q.group, { spots: [[POOL[0] - 0.8, POOL[1] + 0.4, 1.4], [POOL[0] + 0.6, POOL[1] - 0.5, 1.8], [POOL[0] + 1.6, POOL[1] + 0.6, 1.1], [POOL[0] - 1.6, POOL[1] - 0.9, 1.2]], top: 4.2, bottom: WATER - 1.2, lean: [-1.2, 0.7], seed: 2 });
   const rings = ripples(Q.group, { x: POOL[0], z: POOL[1], y: WATER + 0.03, n: 5, maxR: 3.2, period: 6 });
@@ -340,7 +352,7 @@ function river() {
   const deep = glowDisc(Q.group, { x: POOL[0], y: WATER + 0.02, z: POOL[1], r: 2.2 });
   air(Q, { n: 70, min: [-12, 0.3, -2.5], max: [12, 2.6, 8], rise: 0.6, size: 0.05, color: 0xfff2c8, speed: 0.05, seed: 31 }, 0.45);   /* pollen and dust drifting in the sun */
   const table = goldTable(1.25);
-  const TABLE_H = 0.87 * 1.25, TABLE_UNDER = WATER + 0.02 - TABLE_H, TABLE_DEEP = TABLE_UNDER - 1.2;   /* its height; at most its round top breaks the surface, a gold disc among the glints, the rest under the water */
+  const TABLE_H = 0.87 * 1.25, TABLE_UNDER = WATER - 0.07 - TABLE_H, TABLE_DEEP = TABLE_UNDER - 1.2;   /* its height; at most its round top comes up a hand under the surface, gold seen through moving water, never a disc lying on it (owner, 17 December 2026: "refine the golden table look rising out of the water, or being hidden": it had sat on the water like a coin) */
   table.position.set(POOL[0], WATER - 1.4, POOL[1]);
   table.visible = false;
   Q.group.add(table);
@@ -353,7 +365,9 @@ function river() {
     glints.set(t, 0.2 + glintK);
     deep.set(glintK * (0.5 + 0.25 * Math.sin(t * 2.3)), 1);
     table.visible = glintK > 0.02;
-    table.userData.mat.emissiveIntensity = 0.3 + glintK * 0.6;
+    table.userData.mat.emissiveIntensity = (0.3 + glintK * 0.6) * (0.85 + 0.15 * Math.sin(t * 3.1) * Math.sin(t * 1.7));   /* the light on it comes and goes with the ripples */
+    table.position.x = POOL[0] + Math.sin(t * 0.9) * 0.035; table.position.z = POOL[1] + Math.sin(t * 0.7 + 1) * 0.03;   /* seen through the water it wavers, */
+    table.rotation.x = Math.sin(t * 1.3) * 0.025; table.rotation.z = Math.sin(t * 1.1 + 2) * 0.025;   /* as a thing under moving water does */
   });
   Q.reveal.pool = (k) => { table.position.y = TABLE_UNDER - 0.25; noon(0.35 + span(k, 0, 0.7) * 0.65, span(k, 0.4, 1) * 0.5); };   /* "something deep gives back a glint": deeper than in the film */
   /* the river maid of the tale: glimpsed in the shallows behind the rock with her back to you, then gone ("vanish when seen", Beckwith's informants, 1920s) */
@@ -372,7 +386,7 @@ function river() {
   const film = (peak) => (t) => {
     if (t < 0) { noon(0.35, 0); lightBeat(null); return; }
     noon(span(t, 3, 9), span(t, 10, 14) * peak * (1 - span(t, 19, 23)));
-    table.position.y = TABLE_DEEP + span(t, 10, 18) * (TABLE_UNDER - TABLE_DEEP) * peak;   /* up until its round top just breaks the surface
+    table.position.y = TABLE_DEEP + span(t, 10, 18) * (1 - span(t, 19, 24)) * (TABLE_UNDER - TABLE_DEEP) * peak;   /* and down again as the glint fades, so it sinks out of sight rather than going out (owner, 17 December 2026: "refine the golden table look rising out of the water, or being hidden") */   /* up until its round top just breaks the surface
       (review, 13 December 2026: it rose 0.7 m out of the water, its whole height forgotten, and the looks after it showed a table, not a glint) */
     table.rotation.y = t * 0.05;
     if (t > 10 && t < 10.2) lightBeat("sunbreak", 3);
@@ -658,8 +672,8 @@ function hole() {
   box(0.24, 0.04, 0.04, IRON, 0.08, 1.4, 0, post);
   solid1(Q, post, -3.1, 2.0, 0.3, 0.3);
   /* fireflies over the grass, motes rising off the water when you look down */
-  const flies = fireflies(Q.group, { n: 50, area: [-8, -1, 8, 8], y: [0.3, 1.6], size: 0.16, seed: 4 });
-  void flies;
+  const flies = fireflies(Q.group, { n: 50, area: [-8, -1, 8, 8], y: [0.3, 1.6], size: 0.05, seed: 4 });
+  Q.tickers.push((t) => flies(t));   /* they drift and blink (they had been built but never moved, so all fifty stood in one glowing clump) */
   const bubbles = motes(Q.group, { n: 70, min: [HC[0] - 3, HW, HC[1] - 3], max: [HC[0] + 3, HW + 0.2, HC[1] + 3], rise: 2.2, size: 0.07, color: 0xbfefff, speed: 0.1, seed: 7 });
   let glowK = 0.4, bubK = 0;
   Q.tickers.push((t) => { const g = glowK * (0.75 + 0.25 * Math.sin(t * 1.3)); blueGlow.set(g, 1); holeLight.intensity = 4 + g * 8; bubbles.set(t, bubK); });
@@ -745,7 +759,7 @@ function bank() {
   const stream = createStream(Q.group, { points: [[-90, -11.6], [-30, -11], [10, -10.8], [90, -11.8]], width: 15, y: BW, seed: 9, kind: "thames", pools: [[RISE[0], RISE[1], 3]] });
   Q.tickers.push((t) => stream.tick?.(t));
   Q.walls.push([-60, -40, 60, -3.4]);
-  for (let i = 0; i < 22; i++) { const x = -32 + i * 3 + Math.sin(i * 5.1); if (Math.abs(x) < 1.6) continue; add(Q, rock(0.3 + Math.abs(Math.sin(i * 2.1)) * 0.45, i + 30), x, -3.7 - Math.abs(Math.sin(i * 3.7)) * 0.5, -0.4, i); }
+  shoreStones(Q, { from: -32, to: 34, edge: -3.9, y: -0.4, skip: [[0, 2.0]], seed: 30 });   /* stones along the water, in loose groups (see shoreStones) */
   /* across the water: a far bank of bamboo and guango, a great house far up on its hill, wooded hills, cane on the slopes */
   const fb = plane(260, 60, new THREE.MeshStandardMaterial({ map: groundTex("grass", [60, 14], [100, 112, 60]), roughness: 1 }), 0, 0.5, -48, Q.group);
   fb.rotation.x = -Math.PI / 2 + 0.1;

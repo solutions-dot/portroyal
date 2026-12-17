@@ -1,4 +1,5 @@
 import { dressHistoricalChild } from '../../../engine/child-looks.js';
+import { theEnd } from '../../../engine/the-end.js';   /* the last moment held, then "The End", then the card */
 import { grassOnGround, LAWN } from '../../../engine/grass.js';
 import { sceneWarning } from '../../../engine/scene-warning.js';   /* every film starts through the shared scene card (off: it plays at once) */
 import { autoLook } from "../../../engine/auto-look.js";
@@ -607,7 +608,7 @@ const ENDS = [
 ];
 function chapterEnd(ch) {
   const next = CHAPTERS[ch];
-  setTimeout(() => card(`Chapter ${ch} is finished!`, ENDS[ch - 1], [...(next ? [[`Chapter ${ch + 1}: ${next.name}`, STARTS[ch + 1]]] : []), ['Read the journal', showJournal], ...(ch === 8 && hasActivities() ? [['Activities', () => openActivities()]] : []), ['Chapters', showChapters], ['Keep looking around', () => {}]]), 1200);
+  setTimeout(() => next ? card(`Chapter ${ch} is finished!`, ENDS[ch - 1], [...(next ? [[`Chapter ${ch + 1}: ${next.name}`, STARTS[ch + 1]]] : []), ['Read the journal', showJournal], ...(ch === 8 && hasActivities() ? [['Activities', () => openActivities()]] : []), ['Chapters', showChapters], ['Keep looking around', () => {}]]) : theEnd(() => card(`Chapter ${ch} is finished!`, ENDS[ch - 1], [...(next ? [[`Chapter ${ch + 1}: ${next.name}`, STARTS[ch + 1]]] : []), ['Read the journal', showJournal], ...(ch === 8 && hasActivities() ? [['Activities', () => openActivities()]] : []), ['Chapters', showChapters], ['Keep looking around', () => {}]]), { quick: AUTO }), 1200);
 }
 $('jbtn').onclick = showJournal; $('jchap').onclick = showChapters; $('tchap').onclick = showChapters;
 $('reset').onclick = () => card('Start again?', ['This wipes everything, even your journal.'], [['Yes, start again', erase], ['No, keep playing', () => {}]]);

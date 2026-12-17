@@ -1,4 +1,5 @@
 import { screenBusy } from '../../../engine/story-next.js';
+import { theEnd } from '../../../engine/the-end.js';   /* the last moment held, then "The End", then the card */
 import { grassOnGround } from '../../../engine/grass.js';
 import { handsOn } from '../../../engine/grip.js';
 import { dressChild } from '../../../engine/child-looks.js';
@@ -506,7 +507,7 @@ function chapterEnd5() {
   setTimeout(() => card('Chapter 5 is finished!', ['The paper has its coffin now, and the school says nothing happened.', 'One more chapter to go.'], [['Chapter 6: The Record', startChapter6], ['Read the journal', showJournal], ['Chapters', showChapters], ['Keep looking around', () => {}]]), 1200);
 }
 function chapterEnd6() {
-  setTimeout(() => card('Mr Brown is finished!', ['Nobody ever found Mr Brown, and nobody has shown there was a coffin.', 'But the story travelled all over Kingston, and it became a song.', 'What do you think the crows wanted?'], [['Read the journal', showJournal], ['Chapters', showChapters], ['Start again', erase]]), 1200);
+  setTimeout(() => theEnd(() => card('Mr Brown is finished!', ['Nobody ever found Mr Brown, and nobody has shown there was a coffin.', 'But the story travelled all over Kingston, and it became a song.', 'What do you think the crows wanted?'], [['Read the journal', showJournal], ['Chapters', showChapters], ['Start again', erase]]), { quick: AUTO }), 1200);
 }
 function startChapter4() { whenRest(chapter4Now); }
 function chapter4Now() {

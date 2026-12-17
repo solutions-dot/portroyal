@@ -235,40 +235,60 @@ function road() {
   solid1(Q, mule(0x6a5644, { pack: false }), 9.9, 9.4, 2.0, 0.8);   /* the cart's mule, out of the shafts: no pack saddle */
   /* a pack mule that came down the road alone: tied to the wall, its load still on */
   const stray = mule(0x4f4238, { pack: "pad" });   /* a riding pad, with the traveller's bags and bedroll strapped on top */
-  const pack = grp(stray.userData.back, -0.08, 1.63, 0);   /* rides on its back as it walks (engine/mule.js) */
-  box(0.36, 0.3, 0.62, solid(0x6b4a30, 1), 0.3, 0, 0, pack);
-  box(0.36, 0.3, 0.62, solid(0x6b4a30, 1), -0.3, 0, 0, pack);
-  box(0.7, 0.07, 0.5, solid(0x3d2d20, 1), 0, 0.17, 0, pack);
-  /* a blanket rolled tight and strapped across the back bag, so the front bag's flap can open clear of it */
-  const roll = cyl(0.1, 0.1, 0.62, solid(0x7a6a52, 1), -0.3, 0.27, 0, pack, 16);
+  /* the load, in mule space (engine/mule.js: the pad's top 1.48 m up at the spine, the barrel about 0.32 m to each side at 1.11 m): a pair of
+     leather saddlebags hung down the two flanks over the pad, joined by two straps over the back, and the traveller's bedroll strapped across
+     behind them (owner, 17 December 2026: "the pack on the back of the donkey doesnt sit correctly, nor does it open correctly": it was two
+     boxes in a row on top of the back, 15 cm above the pad, and its flap stood up like a board). The near bag (the +z side, which the look
+     sees) is open inside, and its flap is hinged at its top inner edge, so it folds back and you look down into the bag. */
+  const pack = grp(stray.userData.back, 0, 0, 0);   /* rides on its back as it walks (engine/mule.js) */
+  const LEA = solid(0x6b4a30, 1), LEA2 = solid(0x553a24, 1), DARK = solid(0x24180f, 1);
+  let flapPivot = null, inside = null;
+  for (const sd of [-1, 1]) {
+    const bag = grp(pack, -0.1, 1.21, sd * 0.4);
+    bag.rotation.x = -sd * 0.13;   /* its top leans in to the pad, its bottom hangs against the barrel */
+    const BL = 0.46, BH = 0.38, BT = 0.16;
+    if (sd < 0) box(BL, BH, BT, LEA, 0, 0, 0, bag);   /* the far bag, closed and full */
+    else {
+      box(BL, 0.02, BT, LEA, 0, -BH / 2 + 0.01, 0, bag);   /* bottom */
+      for (const z of [-1, 1]) box(BL, BH, 0.018, LEA, 0, 0, z * (BT / 2 - 0.009), bag);   /* inner and outer sides */
+      for (const x of [-1, 1]) box(0.018, BH, BT - 0.036, LEA, x * (BL / 2 - 0.009), 0, 0, bag);   /* the two ends */
+      box(BL - 0.04, 0.01, BT - 0.04, DARK, 0, 0.035, 0, bag);   /* the bag's contents packed below: a dark floor under the things on top */
+      inside = grp(bag, 0, 0.04, 0);
+      const shirt = box(0.22, 0.05, 0.11, solid(0xd8d0bc, 1), -0.07, 0.03, 0, inside);   /* a linen shirt folded small, its collar on top */
+      box(0.12, 0.012, 0.03, solid(0xc8c0ac, 1), -0.07, 0.06, -0.03, inside);
+      shirt.userData.rests = true;
+      const cup = P.tinCup(); cup.position.set(0.12, 0.0, 0); inside.add(cup);   /* a tin cup, standing in the bag beside it */
+      cup.traverse((o) => (o.userData.rests = true));
+      flapPivot = grp(bag, 0, BH / 2, -BT / 2);   /* the hinge, along the bag's top inner edge */
+      box(BL + 0.02, 0.02, BT + 0.05, LEA2, 0, 0.01, (BT + 0.05) / 2, flapPivot);   /* the flap, a little over the outer side */
+      box(0.05, 0.012, 0.05, DARK, 0, 0.026, BT + 0.02, flapPivot);   /* its buckle strap */
+    }
+    box(0.05, 0.12, 0.012, DARK, 0, BH / 2 - 0.08, sd * (BT / 2 + 0.008), bag);   /* the strap down the bag's front */
+  }
+  /* the two straps over the back, from bag to bag, following the pad (an arc round the spine) */
+  for (const x of [-0.24, 0.04]) {
+    const ge = new THREE.TorusGeometry(0.335, 0.012, 4, 24, 1.9);
+    ge.rotateZ(Math.PI / 2 - 0.95); ge.rotateY(Math.PI / 2); ge.scale(1, 1.15, 1); ge.translate(x, 1.11, 0);
+    mesh(ge, LEA2, 0, 0, 0, pack);
+  }
+  /* the bedroll, a blanket rolled tight, strapped across the back behind the bags */
+  const roll = cyl(0.085, 0.085, 0.5, solid(0x7a6a52, 1), -0.32, 1.555, 0, pack, 16);
   roll.rotation.x = Math.PI / 2;
-  for (const z of [-0.2, 0.2]) mesh(new THREE.TorusGeometry(0.104, 0.008, 4, 16), solid(0x3a2a1c, 0.8), -0.3, 0.27, z, pack);
-  const flap = box(0.37, 0.05, 0.6, solid(0x7a5a3c, 1), 0.3, 0.18, 0, pack);   /* the bag's flap: lifted when you look inside */
-  flap.userData.noBatch = true;
-  /* what is in the bag: a tin cup and a shirt folded small, seen as the flap comes up */
-  const inside = grp(pack, 0.3, 0.12, 0);
-  add({ group: inside }, P.tinCup(), 0, 0.14, 0);
-  const shirt = box(0.2, 0.05, 0.16, solid(0xd8d0bc, 1), 0, 0.025, -0.08, inside);   /* a linen shirt folded small, its collar on top */
-  box(0.12, 0.012, 0.03, solid(0xc8c0ac, 1), 0, 0.055, -0.13, inside);
-  shirt.userData.noBatch = true;
-  inside.visible = false;
+  for (const z of [-0.15, 0.15]) mesh(new THREE.TorusGeometry(0.088, 0.008, 4, 16), solid(0x3a2a1c, 0.8), -0.32, 1.555, z, pack);
   stray.traverse((o) => (o.userData.noBatch = true));
   solid1(Q, stray, -7, 4.25, 2.0, 0.9, Math.PI / 2);   /* its nose just short of the wall (whose stones reach z 2.55), not in it */
   Q.reveal.packmule = (seen) => {
-    const u = span(K(seen), 0.05, 0.6);
-    flap.rotation.z = 1.1 * u;
-    flap.position.y = mix(0.18, 0.36, u);
-    flap.position.x = mix(0.3, 0.52, u);
-    inside.visible = u > 0.3;
-    inside.position.y = mix(0.06, 0.16, span(K(seen), 0.4, 0.9));
+    const u = span(K(seen), 0.05, 0.6), e = u * u * (3 - 2 * u);
+    flapPivot.rotation.x = -2.25 * e;   /* the flap swings up and back over the hinge, toward the mule's spine */
+    inside.position.y = mix(0.04, 0.07, span(K(seen), 0.5, 0.9));   /* the shirt and cup lift a little as a hand goes in */
   };
   /* the opening camera scene: the pack mule comes down the road from the castle alone, and stops by the wall where Sampson will tie it.
-     It sets off at 13.5 s, while the camera looks at the castle, so it is first seen on the road at 20.5 s, as the caption says, and it comes
-     at a mule's steady walk (about 1.6 m/s, 24 m in 15 s); it walks by itself
+     It sets off far up the road while the camera looks at the castle, so at 20.5 s, as the caption says, it is seen coming, and it comes
+     at a brisk walk (about 2.3 m/s, 39 m in 17 s); it walks by itself
      from how far it moves (engine/mule.js), so the film only sets where it is. */
-  const MULEWAY = [[-30, 5.8], [-14, 5.8], [-11.6, 5.7], [-10, 5.4], [-8.7, 4.95], [-7.7, 4.55], [-7, 4.25]];   /* a gentle bend to the wall, not a corner (owner, 17 December 2026: "turns too sharply to the wall") */
+  const MULEWAY = [[-45, 5.8], [-14, 5.8], [-11.6, 5.7], [-10, 5.4], [-8.7, 4.95], [-7.7, 4.55], [-7, 4.25]];   /* a gentle bend to the wall, not a corner (owner, 17 December 2026: "turns too sharply to the wall") */
   Q.films.opening = (t) => {
-    const k = t < 0 ? 1 : (t - 13.5) / 15,
+    const k = t < 0 ? 1 : (t - 16.15) / 16.8,   /* far up the road (35 m off) when the caption says it comes down that road at 20.5 s, at the wall by 33 s: a brisk walk, 2.3 m/s (owner, 17 December 2026: "it speaks of a man coming down the road.. but in the shot he is already beside us") */
       p = along(MULEWAY, k);
     stray.position.set(p[0], 0, p[1]);
     /* along() gives the heading of a body that faces +z; the mule faces +x, so a quarter turn less. Over the last steps it turns
@@ -338,7 +358,7 @@ function castle() {
   /* small life at dusk: crows wheel over the house before they roost, and fireflies come up out of the grass along the road (by day they
      do not show) */
   const birds = roostFlock(Q.group, { n: 9, at: [0, -16], h: 16, r: 15, color: 0x15110e, size: 0.45, seed: 4 });
-  const flies = fireflies(Q.group, { n: 70, area: [-22, 2, 22, 15], y: [0.25, 1.4], size: 0.22, seed: 9, on: () => !!Q.light.stars });
+  const flies = fireflies(Q.group, { n: 70, area: [-22, 2, 22, 15], y: [0.25, 1.4], size: 0.05, seed: 9, on: () => !!Q.light.stars });
   /* the lamp behind the loophole throws a warm haze on the wall round it, flickering */
   const haze = new THREE.Sprite(new THREE.SpriteMaterial({ map: T.flame(), color: 0xffa050, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.5 }));
   haze.scale.set(1.6, 1.6, 1);

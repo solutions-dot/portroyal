@@ -11,6 +11,11 @@
                                    `sag` metres at the middle, and washing pegged along the wires named in `hang` (it follows the sag). x, z is the first post;
                                    the line runs `length` metres along x or z. Returns { group, posts: [[x, z], [x, z]], cloths: [garment groups], wireY(u, w) }.
                                    Use this, not a box rope on two sticks, for every washing line.
+     laidGarment(kind, colour, seed, { on, x, z, ry, scale, lift })
+                                   a garment spread out to dry on a rock, a bush or a wall top (no pegs): the cloth settles onto `on` (an Object3D, in world space)
+                                   wherever it lies over it, and droops down over its edge where it runs off (owner, 17 December 2026, Golden Table: "the clothes
+                                   on the rock needs to be fixed": line garments laid flat floated over the round rock with their pegs on). Returns the mesh.
+     washBasin({ r, h, colour })   an open washing pan with a little soapy water in it
      bundle(colour, seed)          a bundle of clothes tied up in a cloth, with its knot, for a handcart or a doorway (origin on the ground under it)
      LAUNDRY_COLOURS               the cloth colours, as hex numbers
 
@@ -18,6 +23,7 @@
    say what it is: a collar, buttons and a check on a shirt, a belt and a fly on trousers, spots and a waist on a dress, coloured end bands and a fringe on a towel, a stitched
    hem on a sheet. It casts no shadow of its own (a cut-out sheet would cast a rectangle). */
 import * as THREE from 'three';
+import { smoothRocks } from './rocks.js';
 
 export const LAUNDRY_COLOURS = [0xd04a3a, 0x3a6ac0, 0xf0ece0, 0xe0c030, 0x4a9a5a, 0xe08ab0];
 const D = {   /* size in metres (w, h), outline in 0..1 of that box (top left origin), and where the pegs hold it */
@@ -163,5 +169,39 @@ export function tinTrunk() {
   const clasp = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.08, 0.02), brass); clasp.position.set(0, 0.3, 0.23); g.add(clasp);
   const handle = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.01, 6, 12, Math.PI), brass); handle.position.set(0.37, 0.2, 0); handle.rotation.y = Math.PI / 2; g.add(handle);
   g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+  return g;
+}
+
+/* a garment spread out on something to dry: see the list at the top. Every vertex is dropped straight down onto `on`; one that misses it is found
+   from the nearest point that does lie on it, and droops below that, more the further it hangs out, never under the ground (y = 0.01). */
+export function laidGarment(kind = 'shirt', colour = LAUNDRY_COLOURS[0], seed = 1, { on, x = 0, z = 0, ry = 0, scale = 1, lift = 0.008 } = {}) {
+  const d = D[kind] || D.towel, r = rngOf(seed * 7919 + kind.length);
+  const geo = new THREE.PlaneGeometry(d.w, d.h, 18, 22); geo.rotateX(-Math.PI / 2); geo.scale(scale, 1, scale); geo.rotateY(ry + (r() - 0.5) * 0.2); geo.translate(x, 0, z);
+  const p = geo.attributes.position, ray = new THREE.Raycaster(), down = new THREE.Vector3(0, -1, 0), o = new THREE.Vector3(), hit = new Array(p.count).fill(null);
+  if (on) { smoothRocks(on); on.updateMatrixWorld(true); }   /* a rock takes its final, rounded shape first (engine/rocks.js, which engine/batch.js would give it later), so the cloth lies on the stone that is drawn, not inside it */
+  for (let i = 0; i < p.count; i++) { o.set(p.getX(i), 50, p.getZ(i)); ray.set(o, down); const h = on ? ray.intersectObject(on, true)[0] : null; if (h) hit[i] = h.point.y + lift; }
+  for (let i = 0; i < p.count; i++) {
+    if (hit[i] !== null) { p.setY(i, hit[i] + Math.sin(p.getX(i) * 9 + p.getZ(i) * 7 + seed) * 0.004); continue; }   /* a few soft rumples */
+    let best = 1e9, by = 0.01; for (let j = 0; j < p.count; j++) if (hit[j] !== null) { const dd = Math.hypot(p.getX(i) - p.getX(j), p.getZ(i) - p.getZ(j)); if (dd < best) { best = dd; by = hit[j]; } }
+    p.setY(i, Math.max(0.01, by - best * 1.6));   /* hangs down over the edge */
+  }
+  geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, material(kind, colour)); m.userData.noAudit = true; m.userData.laundry = kind; m.userData.rests = true; m.userData.noReceive = true; m.userData.noBatch = true;   /* kept whole, so it is still found by its kind */
+  return m;
+}
+
+/* washBasin({ r, h, colour, water }): an open washing pan of tin or enamel, hollow, with a rolled rim, a flat floor and a little soapy water in it
+   (owner, 17 December 2026, of The Golden Table's washing rock: "the pan also reads as solid": it had been a closed cylinder). One group, the
+   water marked to rest in it. */
+export function washBasin({ r = 0.3, h = 0.16, colour = 0x9aa4a6, water = 0x9fb4ae } = {}) {
+  const g = new THREE.Group(), t = 0.012, b = r * 0.68;
+  const prof = [[0, 0], [b, 0], [r - t * 0.3, h - t], [r + t, h], [r + t, h + t * 1.2], [r - t, h + t * 0.6], [b - t, t], [0, t]].map(([x, y]) => new THREE.Vector2(x, y));
+  const tin = new THREE.Mesh(new THREE.LatheGeometry(prof, 28), new THREE.MeshStandardMaterial({ color: colour, roughness: 0.45, metalness: 0.55, side: THREE.DoubleSide }));
+  tin.castShadow = true; g.add(tin);
+  const wy = h * 0.55, wr = b + (r - b) * (wy / h) - t * 1.2;
+  const w = new THREE.Mesh(new THREE.CircleGeometry(wr, 28), new THREE.MeshStandardMaterial({ color: water, roughness: 0.15, metalness: 0.1, transparent: true, opacity: 0.85 }));
+  w.rotation.x = -Math.PI / 2; w.position.y = wy; w.userData.rests = true; g.add(w);
+  const suds = new THREE.Mesh(new THREE.CircleGeometry(wr * 0.45, 16), new THREE.MeshStandardMaterial({ color: 0xf2f1ea, roughness: 0.9, transparent: true, opacity: 0.7 }));
+  suds.rotation.x = -Math.PI / 2; suds.position.set(wr * 0.25, wy + 0.004, -wr * 0.15); suds.userData.rests = true; g.add(suds);
   return g;
 }

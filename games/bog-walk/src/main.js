@@ -8,6 +8,7 @@ import { loadMule } from "../../../engine/mule.js";
 import { addRecap } from '../../../engine/recap.js';   /* three things you learned, on the last card */
 import '../../../engine/textfit.js';   // first: every sign's words fit their board (engine/textfit.js)
 import { offerNextChapter, afterTitle } from '../../../engine/chapter-end.js';
+import { theEnd } from '../../../engine/the-end.js';   /* the last moment held, then "The End", then the card */
 import { renderFramed, showCinematicSkip, playChapterFade, configureCinematicBed, nextCinematicBed } from '../../../engine/cine.js';   /* camera scenes framed for a phone held upright (engine/cine.js) */
 import { createDialogueCast } from '../../../engine/gesture.js';
 import { createStoryVoice } from '../../../engine/storyvoice.js';
@@ -773,7 +774,7 @@ ON[55] = () => endOffer(55, () => card('Chapter 5 is finished', ['Well done.'], 
 
 /* ---------- chapter 5: the ruins today ---------- */
 /* readBoard: see the close looks near bars() above */
-ON[65] = () => { unlock('journey', true); unlock('why', true); cue('end'); run([[1.4, () => card('The End', ['In 1904, 33 men died in the Tube at Bog Walk. 28 got out.', 'Nobody could say for sure why the water came. We remember the men.', 'Thank you for playing. You can read your journey in the Journal.'], [{ t: 'Read your journey', go: () => { hideCard(); openJournal('journey'); } }, { t: 'Chapters', go: () => { hideCard(); openChapters(); } }, ...(MENU.ok ? [{ t: 'Exit', go: toMenu }] : [])], { col: true })]]); };   /* no credit line on The end (owner, 21 Nov 2026): it is on the Credits page */
+ON[65] = () => { unlock('journey', true); unlock('why', true); cue('end'); run([[1.4, () => theEnd(() => card('The End', ['In 1904, 33 men died in the Tube at Bog Walk. 28 got out.', 'Nobody could say for sure why the water came. We remember the men.', 'Thank you for playing. You can read your journey in the Journal.'], [{ t: 'Read your journey', go: () => { hideCard(); openJournal('journey'); } }, { t: 'Chapters', go: () => { hideCard(); openChapters(); } }, ...(MENU.ok ? [{ t: 'Exit', go: toMenu }] : [])], { col: true }), { quick: QUICK })]]); };   /* no credit line on The end (owner, 21 Nov 2026): it is on the Credits page */
 
 /* ---------- movement: keys, touch (left half is a stick, right half looks) and mouse drag to look ---------- */
 const solids = T.solids;

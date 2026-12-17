@@ -61,7 +61,11 @@
 
    checkFlow(story, opts) is the engine side of ?test=flow. See its comment. */
 import { drawOnTop } from './ontop.js';
-import { Box3 } from 'three';
+import { Box3, Vector3 } from 'three';
+import { activeLookShot, frameOf } from './lookshot.js';
+/* the time of the player's last tap, click or key: a pick-up close-up plays only for a thing just chosen (never on a restore) */
+let lastInput = -1e9;
+if (typeof addEventListener !== 'undefined') for (const ev of ['pointerdown', 'keydown', 'touchstart']) addEventListener(ev, () => { lastInput = performance.now(); }, { capture: true, passive: true });
 import { grip as engineGrip } from './grip.js';
 import { pickUp, putDown } from './audio.js';
 import { fillSound } from './sfx.js';
@@ -249,7 +253,37 @@ export function createCarry({ camera = null, body = null, side = 'Right', slot =
     else { const w = grip(body, side, it, { ...gripOpts, ...(o.grip || {}) }); if (!w) throw new Error('carry: the body has no ' + side + ' hand'); w.userData.carryWrap = true; }
     it.visible = true;
   }
-  C.carry = (it, o = {}) => { if (C.held) release(); if (it.parent) it.parent.remove(it); C.held = it; C.opts = o; attach(it, o); if (sound && o.sound !== false) { pickUp(o.weight ?? it.userData?.weight ?? 0.4); fillSound(it.name, 'lift'); } return it; };
+  /* the pick-up close-up: only for a thing the player has just chosen to lift (a tap or key in the last 1.5 s, never a restored save), that lies out in
+     the place between 0.35 and 9 m from the eye, while no other look or film runs and not for the same kind of thing again within 25 s (a pile: the
+     first one is shown, the rest go straight to the hand). o.look false skips it for one carry. */
+  let glanceToken = 0;
+  const glanced = new Map(), _gp = new Vector3();
+  function glanceOK(it, o) {
+    if (o.look === false || !camera || !it.parent || it.parent === camera || !it.visible) return null;
+    if (typeof performance === 'undefined' || performance.now() - lastInput > 1500) return null;
+    const LS = activeLookShot(); if (!LS || LS.on || (typeof document !== 'undefined' && document.body?.matches?.('.cine,.talking'))) return null;
+    it.updateWorldMatrix(true, false); new Box3().setFromObject(it).getCenter(_gp);
+    const d = _gp.distanceTo(camera.position); if (!(d > 0.35 && d < 9)) return null;
+    const kind = String(it.name || it.userData?.kind || it.uuid).replace(/[\s_-]*\d+$/, ''), now = performance.now();
+    if (now - (glanced.get(kind) ?? -1e9) < 25000) return null; glanced.set(kind, now);
+    const view = frameOf([camera.position.x, camera.position.z], [_gp.x, _gp.y, _gp.z], { dist: 1.15, lift: 0.5, fov: 40 });
+    return { LS, view };
+  }
+  C.carry = (it, o = {}) => {
+    if (C.held) release();
+    const token = ++glanceToken, look = glanceOK(it, o);
+    C.held = it; C.opts = o;
+    if (sound && o.sound !== false) { pickUp(o.weight ?? it.userData?.weight ?? 0.4); fillSound(it.name, 'lift'); }
+    if (!look) { if (it.parent) it.parent.remove(it); attach(it, o); return it; }
+    /* a pick-up is a close-up action, as a look is (owner, 17 December 2026: "When we are told to pickup things, most times we cant actually even
+       see the thing.. and just press the button for it to appear in your hand... we need an automatic look to the thing like in the look scenes"):
+       the camera eases in to the thing where it lies, it lifts a little off its place, then the camera eases back and it is in your hand */
+    const y0 = it.position.y;
+    look.LS.play({ view: look.view, act: 0.9, lines: [], clear: true, reveal: (k) => { if (glanceToken === token && C.held === it) it.position.y = y0 + 0.16 * k * k * (3 - 2 * k); } })
+      .then(() => { if (glanceToken !== token || C.held !== it) return; it.position.y = y0; if (it.parent) it.parent.remove(it); attach(it, o); return look.LS.back(); })
+      .catch(() => { if (glanceToken === token && C.held === it && it.parent !== camera) { it.position.y = y0; if (it.parent) it.parent.remove(it); attach(it, o); } });
+    return it;
+  };
   C.holding = () => C.held;
   C.place = (it, spot) => {
     it = it || C.held; if (!it) return null; if (it === C.held) { release(); C.held = null; } else if (it.parent) it.parent.remove(it);

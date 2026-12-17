@@ -96,6 +96,9 @@ function lensOf(v, aspect) {
   return Math.min(80, Math.max(f, need));
 }
 export { lensOf };
+let ACTIVE = null;
+/* the look shot the game made (one a page), or null: engine/story.js uses it to give a pick-up its close-up */
+export const activeLookShot = () => ACTIVE;
 export function createLookShot({ scene, camera, fov, setFov, read = null, bars = () => {}, say = () => {}, speak = () => {}, voiceBusy = () => false, freeze = () => {}, sound = () => {}, quick = () => false, reduced = false, home, level = null }) {
   /* level(): set the player's view back to the standard one (pitch 0): called as the camera eases back, so it never comes back looking down (owner, 29 November 2026) */
   const lensFor = (v) => lensOf(v, camera.aspect);
@@ -331,6 +334,7 @@ export function createLookShot({ scene, camera, fov, setFov, read = null, bars =
     }
     return true;
   };
+  ACTIVE = L;   /* the page's look shot, for the hand's pick-up close-up (engine/story.js createCarry) */
   return L;
 }
 

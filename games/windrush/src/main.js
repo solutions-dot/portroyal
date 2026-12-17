@@ -16,6 +16,7 @@ import { placeActionButton } from "../../../engine/action-button.js";
 import { returningTalker, callBack, comeOver } from "../../../engine/return-talk.js";
 placeActionButton();   /* the button for a thing to do sits mid-screen (engine/action-button.js) */
 import { offerNextChapter, nextLines, goingStraight, startCard, titleFade } from "../../../engine/chapter-end.js";   /* camera scenes framed for a phone held upright (engine/cine.js) */
+import { theEnd } from "../../../engine/the-end.js";
 import * as THREE from "three";
 import { clone as skClone } from "three/addons/utils/SkeletonUtils.js";
 import { model, modelVariant, onLoadFail } from "../../../engine/loader.js";
@@ -891,11 +892,12 @@ async function waits(st) {
       { col: true },
     );
   else if (kind === "end") {
-    card(CARDS.end.title, CARDS.end.lines, [
+    const endAt = S.stage;   /* the last moment held, then "The End", then the card (engine/the-end.js) */
+    theEnd(() => card(CARDS.end.title, CARDS.end.lines, [
       ["Read the journal", showJournal],
       ["Chapters", showChapters],
       ["Exit", () => askExit()],
-    ]);
+    ]), { still: () => S.stage === endAt, clear: () => !openPanel() && $("cineControls").hidden, quick: QUICK });
     cue("end");
   }
 }

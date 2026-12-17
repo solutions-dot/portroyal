@@ -1,4 +1,5 @@
 import { groundStep } from '../../../engine/grass.js';   /* footsteps sound like grass where grass grows */
+import { theEnd } from '../../../engine/the-end.js';   /* the last moment held, then "The End", then the card */
 import { blobShadows, blobUnder } from '../../../engine/blob.js';
 import { dressHistoricalChild } from '../../../engine/child-looks.js';
 import { autoLook } from "../../../engine/auto-look.js";
@@ -600,7 +601,7 @@ const ACTIONS = {
       if (ep !== EP) return; await LOOK.back(); o.visible = true; o.position.y = y0; if (ep === EP && ctr.flower >= 2) setStage(73); } },
     { label: 'Read the words', look: 'plaque', x: P.spots.plaque[0], z: P.spots.plaque[1], r: 2.4, on: () => stage === 73, go: () => readPlaque(P) }],
 };
-ON[75] = () => { refreshJourney(); if (!QUICK) setTimeout(() => { if (stage === 75) { cue('end'); card('The End', ['For years the Eventide fire was a line at the bottom of the page.', 'You have read past it. The women of Eventide were people, each with a name and a life.', 'You can read your journey in the Journal.'], [{ t: 'Open my journal', go: () => { hideCard(); openJournal('journey'); } }], { col: true }); } }, 1800); };
+ON[75] = () => { refreshJourney(); if (!QUICK) setTimeout(() => { if (stage === 75) { cue('end'); theEnd(() => card('The End', ['For years the Eventide fire was a line at the bottom of the page.', 'You have read past it. The women of Eventide were people, each with a name and a life.', 'You can read your journey in the Journal.'], [{ t: 'Open my journal', go: () => { hideCard(); openJournal('journey'); } }], { col: true }), { quick: QUICK, still: () => stage === 75 }); } }, 1800); };
 
 /* ---------- chapter 4: the night. Seen from behind the rope, with slow camera moves for the big moments. Nothing you do changes what happened. ---------- */
 let SIREN = 0;

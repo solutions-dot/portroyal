@@ -1,4 +1,5 @@
 import { harbourTrim } from '../../../engine/ship-trim.js';
+import { theEnd } from '../../../engine/the-end.js';   /* the last moment held, then "The End", then the card */
 import { grassOnGround, LAWN } from '../../../engine/grass.js';
 import { makeBale } from '../../../engine/bale.js';
 import { autoLook } from '../../../engine/auto-look.js';
@@ -1297,8 +1298,8 @@ function toYard() { hideCard(); if (state.place !== 'out') setPlace('out'); stat
   state.place = 'yard'; state.x = YX + 11; state.z = YZ + 3.5; state.yaw = 0.95; state.pitch = 0.06; ABBA.x = 9999; goalText = 'Find the tomb beside the church.'; showGoal(); toast('St Peter\u2019s Church, Port Royal'); }
 const STONE_WORDS = ['\u201cHere Lyes the Body of LEWIS GALDY Esq. who departed this Life at Port Royal the 22d December 1739, Aged 80.', 'He was Born at Montpelier in France, but left that Country for his Religion, and came to settle in this Island, where he was swallowed up in the Great Earthquake in the Year 1692,', 'and By the Providence of God was by another Shock thrown into the Sea, and Miraculously saved by swimming until a Boat took him up.', 'He lived many Years after in great Reputation, Beloved by all that knew him, and much Lamented at his Death.\u201d'];   /* the real inscription, read under the picture of the stone in the look scene (owner, 6 December 2026: not a page to read at the end) */
 function readStone() { endStory(); }
-function endStory() { cue('end'); unlock('fortune'); unlock('stone'); card('The End', ['Lewis Galdy lived 47 more years.', 'His stone does not say what he sold to get rich. Abba would tell it another way.', 'Thank you for playing. You can read your journey in the Journal.'],
-  [{ t: 'Read the journal', go: () => { hideCard(); openJournal(); } }, { t: 'Credits', go: () => { hideCard(); $('credits').hidden = false; } }]); }
+function endStory() { cue('end'); unlock('fortune'); unlock('stone'); theEnd(() => card('The End', ['Lewis Galdy lived 47 more years.', 'His stone does not say what he sold to get rich. Abba would tell it another way.', 'Thank you for playing. You can read your journey in the Journal.'],
+  [{ t: 'Read the journal', go: () => { hideCard(); openJournal(); } }, { t: 'Credits', go: () => { hideCard(); $('credits').hidden = false; } }]), { quick: QUICK_LOOK }); }
 /* ---------- 1691: the warehouse ---------- */
 let wareG = null, wLamp = null; const WX0 = -262, WX1 = -248, W = { coins: false, talked: false }, wareMark = {}, WGOODS = { sugar: [-259.5, -2.6], cocoa: [-254.4, -3.2], logwood: [-250.4, -2.9] };
 function wareSeen() { return ['sugar', 'cocoa', 'logwood'].every((k) => got(k)); }

@@ -47,7 +47,12 @@ function packSaddle(p, pad = false) {   /* pad: only the blanket, pad, girth and
     const ge = new THREE.CylinderGeometry(r, r, len, 18, 1, true, Math.PI / 2 - arc, arc * 2);
     ge.rotateZ(Math.PI / 2); const o = add(ge, m, x, BY, 0, p); o.scale.set(1, sy, 1); return o;   /* the arc is centred on the spine */
   };
-  shell(0.305, 0.84, 1.5, mat(0x9a3a2a, 1, { side: THREE.DoubleSide }), -0.1, 1.16);   /* the blanket */
+  { /* the blanket: under the pad along the spine (0.302, the pad is 0.318, so the pad always shows on top), flaring out past the pad's edge to 0.345 down the flanks, where the barrel and hips are
+       widest, so the body never shows through it (owner, 17 December 2026: "the red mat blends into the skin": at a round 0.305 the flank came
+       through it in patches) */
+    const b = shell(1, 0.84, 1.5, mat(0x9a3a2a, 1, { side: THREE.DoubleSide }), -0.1, 1.16), pos = b.geometry.attributes.position;
+    for (let i = 0; i < pos.count; i++) { const y = pos.getY(i), z = pos.getZ(i), a = Math.atan2(Math.abs(z), y), u = Math.min(1, Math.max(0, (a - 0.68) / 0.4)), ex = Math.min(1, Math.max(0, (Math.abs(pos.getX(i)) - 0.6) / 0.1)), r = 0.302 + 0.043 * u * u * (3 - 2 * u) + 0.03 * ex; pos.setY(i, y * r);   /* ex: only past the pad's ends, over the withers and the rump, it stands a little higher too */ pos.setZ(i, z * r); }
+    pos.needsUpdate = true; b.geometry.computeVertexNormals(); b.geometry.computeBoundingSphere(); b.geometry.computeBoundingBox(); }
   shell(0.318, 0.62, 1.15, mat(0xb8a070, 1, { side: THREE.DoubleSide }), -0.1, 1.15);   /* the pad */
   if (!pad) for (const x of [-0.35, 0.15]) for (const s of [-1, 1]) box(0.05, 0.44, 0.045, wood, x, BY + 0.47, s * 0.06, p).rotation.x = -s * 0.62;   /* the crossed frames */
   if (!pad) for (const s of [-1, 1]) box(0.6, 0.035, 0.09, wood, -0.1, BY + 0.32, s * 0.2, p).rotation.x = -s * 0.62;   /* side bars */

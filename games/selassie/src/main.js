@@ -1,4 +1,5 @@
 import { dressChild } from '../../../engine/child-looks.js';
+import { theEnd } from '../../../engine/the-end.js';   /* the last moment held, then "The End", then the card */
 import { grassOnGround, LAWN } from '../../../engine/grass.js';
 import { autoLook } from "../../../engine/auto-look.js";
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
@@ -963,11 +964,11 @@ async function waits(st, generation) {
     );
   }
   if (st === 64) {
-    cardData(CARDS.end, [
+    theEnd(() => cardData(CARDS.end, [
       ["Read the journal", showJournal],
       ["Chapters", showChapters],
       ["Exit", () => askExit()],
-    ]);
+    ]), { quick: QUICK, still: () => S.stage === 64 });
     cue("end");
   }
 }
