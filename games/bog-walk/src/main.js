@@ -865,7 +865,7 @@ function worldTick(dt, ft) {
   for (const n of P.npcs) npcTick(n, dt);
   near = null; if (S.started && !locked() && !RIDE.on) { let b = 2.6; for (const n of P.people) { const d = Math.hypot(S.x - n.x, S.z - n.z); if (n.m && n.m.visible && d < b) { b = d; near = n; } } for (const a of P.actions) if (a.on() && !(a.manual && near && wantsTalk(near)) && Math.hypot(S.x - a.x, S.z - a.z) < a.r) near = a; }
   const showAct = !!(near && near.go); if ($('act').hidden === showAct) $('act').hidden = !showAct; if (showAct && $('act').textContent !== near.label) $('act').textContent = near.label;
-  autoLook(S, camera, scene, $('act'), near?.go && near.look && near, near && (near.id || near.label), near && [near.x, near.z]);
+  autoLook(S, camera, scene, $('act'), near?.go && (near.look ? near : { ...near, manual: true }), near && (near.id || near.label), near && [near.x, near.z]);
   for (const n of P.npcs) if (n.m.visible && n.ctl) { n.ctl.mx.update(dt); n.ctl.tick(dt); gripTick(n.m); }
   if ((frames & 1) === 0) for (const m of P.bodies) if (m.visible && !m.userData.noGround) groundFeet(m);
   if (P.tick) P.tick(dt, ft); smoke.tick(dt); holdTick(dt);

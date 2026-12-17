@@ -216,7 +216,8 @@ function faceTake(player, camera, button, item, id, at, now) {
   const key = id || 'take';
   const shown = button && !button.hidden && !button.disabled && !item?.noFace;   /* every action with a button: a pick-up, a put, a look, a task */
   const text = shown ? button.textContent.trim() : '', putting = !!(item?.put && text === item.put);
-  const f = enabled && item && at && shown ? (putting ? at : (focusOf(item) || at)) : null;   /* a put turns to where it goes, anything else to the thing */
+  const own = enabled && item && at && shown ? (putting ? (Array.isArray(item.at) ? item.at : null) : focusOf(item)) : null;
+  const f = own || (enabled && item && at && shown ? at : null);   /* a put turns to where it goes (item.at), anything else to its thing; else to the action's spot */
   const ok = f && Number.isFinite(player?.yaw) && Number.isFinite(player?.pitch) && !(typeof document !== 'undefined' && document.body?.matches?.('.cine,.ls-cine,.talking'));
   const st = faced.get(key);
   if (!ok || Math.hypot(at[0] - player.x, at[1] - player.z) > FACE.reach) { if (st && (!ok || now - st.t0 > FACE.ms + 500)) faced.delete(key); return; }   /* out of reach: the next approach turns again */
@@ -229,7 +230,8 @@ function faceTake(player, camera, button, item, id, at, now) {
     if (k >= 1) st.done = true;
     return;
   }
-  const dx = fx - player.x, dz = fz - player.z, d = Math.hypot(dx, dz); if (d < 0.05) return;
+  const dx = fx - player.x, dz = fz - player.z, d = Math.hypot(dx, dz);
+  if (d < 0.05 || (!own && d < 0.8)) { faced.set(key, { t0: now, done: true }); return; }   /* standing on the action's own spot with no thing named: no turn to a random side */
   const eye = camera?.getWorldPosition ? camera.getWorldPosition(_fv).y : 1.6;
   const yaw = Math.atan2(-dx, -dz), pitch = Math.max(FACE.tiltMax[0], Math.min(FACE.tiltMax[1], Math.atan2((fy ?? eye - 0.6) - eye, d) * FACE.tilt));
   let dy = yaw - player.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));

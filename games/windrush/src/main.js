@@ -1,6 +1,6 @@
 import { dressHistoricalChild } from '../../../engine/child-looks.js';
 import { grassOnGround, groundStep } from '../../../engine/grass.js';
-import { createLookRequest } from "../../../engine/auto-look.js";
+import { createLookRequest, autoLook } from "../../../engine/auto-look.js";
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { touchFirst } from '../../../engine/device.js';
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';
@@ -1267,6 +1267,8 @@ function hint(now) {
   const act = marks && near?.kind === "do";
   $("talk").hidden = !act;
   if (act) $("talk").textContent = near.label;
+  /* the view turns to the thing as its button shows (engine/auto-look.js, faceTake); never presses it */
+  autoLook(S, camera, scene, $("talk"), act && { ...TASKS[near.id], manual: true }, act && S.stage + "/" + near.id, act && [near.x, near.z]);
   MARKS.tick(now / 1000, {
     people: world().people,
     show: marks,

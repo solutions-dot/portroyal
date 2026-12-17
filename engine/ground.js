@@ -80,3 +80,63 @@ export function pavementTex(length = 2.4, width = 2.4) {
 }
 
 export function tuftTex() { return floraTex('tuft'); }
+
+/* Dry cracked mud, the floor of a pond or a field in a drought (owner, 17 December 2026: "there is a dry cracked earth scene ... needs to be
+   revised too to look better"; the Mad Master's dry pond had flat plates outlined in black and hoof prints the size of a thumbnail). Drawn here,
+   no photograph: plates of baked mud split by cracks that wander and vary in width, the plate edges curled up and paler where they dried first,
+   the cracks dark and deep, fine grit, and cattle prints pressed into it in short tracks (cloven, two halves, about 12 cm long at the default
+   size). Returns a material with a bump map from the same drawing, so the cracks have depth in a close-up.
+     crackedMud({ repeat, base, tile, prints, seed })   repeat: tiles over the mesh's UVs; base: [r, g, b] plate colour; tile: metres one picture
+                                                        covers (sets the print size); prints: how many short tracks; seed: the pattern */
+const _mud = new Map();
+export function crackedMud({ repeat = [2, 2], base = [176, 154, 116], tile = 2, prints = 5, seed = 5 } = {}) {
+  const key = [repeat, base, tile, prints, seed].join('|');
+  if (_mud.has(key)) return _mud.get(key);
+  const mat = new THREE.MeshStandardMaterial({ color: HAS_DOC ? 0xffffff : new THREE.Color(base[0] / 255, base[1] / 255, base[2] / 255), roughness: 1, metalness: 0 });
+  mat.name = 'cracked mud';
+  _mud.set(key, mat);
+  if (!HAS_DOC) return mat;
+  const N = 512, G = 7, c = document.createElement('canvas'); c.width = c.height = N;
+  const hC = document.createElement('canvas'); hC.width = hC.height = N;
+  let s = seed * 9301 + 49297; const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+  const cell = N / G, pts = [];   /* one point in each cell of a G x G grid: plates of even size, found fast */
+  for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) pts.push([(i + 0.15 + 0.7 * r()) * cell, (j + 0.15 + 0.7 * r()) * cell, 0.88 + r() * 0.2, r()]);
+  const warp = (x, y) => [x + 5 * Math.sin(y * 0.045 + 1.3) + 3 * Math.sin(y * 0.13 + x * 0.05), y + 5 * Math.sin(x * 0.05 + 0.4) + 3 * Math.sin(x * 0.11 - y * 0.04)];   /* the cracks wander */
+  const img = c.getContext('2d').createImageData(N, N), hImg = hC.getContext('2d').createImageData(N, N), d = img.data, hd = hImg.data;
+  for (let py = 0; py < N; py++) for (let px = 0; px < N; px++) {
+    const [wx, wy] = warp(px, py), ci = Math.floor(wx / cell), cj = Math.floor(wy / cell);
+    let d1 = 1e9, d2 = 1e9, p1 = null;
+    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+      const ii = ci + di, jj = cj + dj, p = pts[(((jj % G) + G) % G) * G + (((ii % G) + G) % G)];
+      const qx = p[0] + Math.floor(ii / G) * N, qy = p[1] + Math.floor(jj / G) * N, dd = Math.hypot(wx - qx, wy - qy);
+      if (dd < d1) { d2 = d1; d1 = dd; p1 = p; } else if (dd < d2) d2 = dd;
+    }
+    const edge = (d2 - d1) * 0.5, wide = 1.1 + 2.2 * p1[3], grit = 0.92 + 0.12 * Math.random();
+    let tone, h;
+    if (edge < wide) { const t = edge / wide; tone = 0.32 + 0.25 * t; h = 0.15 * t; }   /* in the crack: dark, deep */
+    else if (edge < wide + 7) { const t = (edge - wide) / 7; tone = 1.13 - 0.1 * t; h = 1.0 - 0.18 * t; }   /* the curled, paler rim */
+    else { tone = 1.0 - 0.04 * Math.min(1, (edge - wide - 7) / 30); h = 0.82; }
+    tone *= p1[2] * grit;
+    const i = (py * N + px) * 4;
+    d[i] = Math.min(255, base[0] * tone); d[i + 1] = Math.min(255, base[1] * tone); d[i + 2] = Math.min(255, base[2] * tone); d[i + 3] = 255;
+    const hv = Math.max(0, Math.min(255, h * 230 + (grit - 0.98) * 120)); hd[i] = hd[i + 1] = hd[i + 2] = hv; hd[i + 3] = 255;
+  }
+  const x = c.getContext('2d'), hx = hC.getContext('2d');
+  x.putImageData(img, 0, 0); hx.putImageData(hImg, 0, 0);
+  const px = N / tile;   /* pixels a metre */
+  for (let t = 0; t < prints; t++) {   /* cattle tracks: a few prints a stride apart, each two crescents with a gap down the middle */
+    let tx = r() * N, ty = r() * N; const a = r() * Math.PI * 2, stride = 0.62 * px, len = 0.12 * px;
+    for (let k = 0; k < 3 + ((r() * 3) | 0); k++) {
+      for (const side of [-1, 1]) for (const [ctx, col] of [[x, `rgba(${base[0] * 0.55 | 0},${base[1] * 0.52 | 0},${base[2] * 0.5 | 0},0.7)`], [hx, 'rgba(40,40,40,0.85)']]) {
+        ctx.save(); ctx.translate(tx + Math.cos(a + Math.PI / 2) * side * len * 0.2, ty + Math.sin(a + Math.PI / 2) * side * len * 0.2); ctx.rotate(a);
+        ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(0, 0, len * 0.5, len * 0.17, side * 0.12, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      }
+      tx = (tx + Math.cos(a) * stride + N) % N; ty = (ty + Math.sin(a) * stride + N) % N;
+    }
+  }
+  const tex = new THREE.CanvasTexture(c), bump = new THREE.CanvasTexture(hC);
+  for (const t of [tex, bump]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat[0], repeat[1]); t.anisotropy = 8; }
+  tex.colorSpace = THREE.SRGBColorSpace;
+  mat.map = tex; mat.bumpMap = bump; mat.bumpScale = 2.2; mat.needsUpdate = true;
+  return mat;
+}

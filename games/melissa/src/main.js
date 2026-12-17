@@ -1264,7 +1264,7 @@ function update(dt, now) {
   near = null; if (state.started && !busy && !frozen && !DIR.on) { let b = 2.6; for (const n of P.people) { const d = Math.hypot(state.x - n.x, state.z - n.z); if (n.m && n.m.visible && d < b) { b = d; near = n; } } for (const a of P.actions) if (a.on() && Math.hypot(state.x - a.x, state.z - a.z) < a.r) near = a; }
   heldMeal.visible = cur === 'after' && stage === 61 && !!ctr.plate && !ctr.foodDone && !frozen && !busy;
   const tb = $('talk'); tb.hidden = !(near && near.go); if (near && near.go) tb.textContent = near.label;
-  autoLook(state, camera, scene, $('talk'), near?.go && (near.look || near.focus) && near, near && (near.id || near.label), near && [near.x, near.z]);
+  autoLook(state, camera, scene, $('talk'), near?.go && ((near.look || near.focus) ? near : { ...near, manual: true }), near && (near.id || near.label), near && [near.x, near.z]);
   for (const n of P.npcs) if (n.m.visible && n.ctl) { n.ctl.mx.update(dt); n.ctl.tick(dt); if (n.m.userData.grips) gripTick(n.m); }
   if ((frameN++ & 1) === 0) for (const m of P.bodies) if (m.visible && !m.userData.noGround) groundFeet(m);
   WET.v += (WET.want - WET.v) * Math.min(1, dt * (WET.want > WET.v ? 0.25 : 0.05)); if (Math.abs(WET.v - WET.drawn) > 0.02 || (WET.v < 0.01 && WET.drawn > 0)) { WET.drawn = WET.v < 0.01 ? 0 : WET.v; wetGround(scene, WET.drawn); }   /* it soaks in over a few seconds and dries slowly */
