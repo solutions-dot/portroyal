@@ -870,10 +870,10 @@ function bay() {
   const land = plane(600, 316, std(T.grass([50, 26], DRY)), 0, -0.025, -142, Q.group);
   land.rotation.x = -Math.PI / 2;
   land.name = "terrain";
-  const earth = std(T.dirt([0.1, 0.1], [176, 160, 126]));
+  const earth = std(groundTex("dirt", [0.1, 0.1], [176, 160, 126]));   /* no wheel ruts: those belong to a road, not a yard (they showed as stripes) */
   add(Q, S.patch(37, 17, earth, 71, 0.004), 0, -4.5);   /* the beaten earth of the town round the Parade */
   strip(Q, 100, 7, std(T.dirt([10, 1], [176, 160, 126])), 0, 4.6, 0.003);   /* the shore road along the town, under the street of 2026, so no grass grows through its asphalt */
-  for (const [x, z, d] of [[-9, -23, 13], [9, -25, 15], [-24, -16, 10], [24, -16, 10]]) strip(Q, 3.2, d, std(T.dirt([1, d / 8], [176, 160, 126])), x, z, 0.005);   /* lanes up to the houses behind */
+  for (const [x, z, d] of [[-9, -23, 13], [9, -25, 15], [-24, -16, 10], [24, -16, 10]]) strip(Q, 3.2, d, std(groundTex("dirt", [1, d / 8], [176, 160, 126])), x, z, 0.005);   /* lanes up to the houses behind */
   strip(Q, 48, 16, std(sandTex([12, 4], [184, 166, 130])), 0, 1, 0.008);   /* the Parade: beaten earth, no wheel ruts on an open square */
   strip(Q, 300, 6, std(sandTex([90, 2])), 0, 13, 0.009);   /* the beach */
   const shore = plane(300, 9, std(sandTex([90, 3], [190, 176, 140])), 0, -0.3, 20.2, Q.group);   /* wet sand, going down under the water */
@@ -883,7 +883,8 @@ function bay() {
   for (const [x, z, ry] of [[-8, 13.6, 0.3], [14, 13.4, 0.1]]) solid1(Q, canoe(4.2, x | 0), x, z, 4.2, 0.9, ry);
   solid1(Q, beachBoat(3), 5, 14.2, 4.8, 1.6, -0.4);
   Q.ridges = "bay";
-  for (const [x, z, r, h, s] of [[-40, -45, 30, 22, 1], [0, -52, 36, 28, 2], [40, -46, 30, 24, 3], [-70, -40, 26, 18, 4], [70, -42, 28, 20, 5]]) add(Q, S.karstHill(r, h, s, [0.22, 0.36, 0.2], 0.08), x, z, -1);
+  /* the wooded hills behind the town, set back clear of the houses (owner's picture, 17 December 2026: the middle hill came down over the two houses behind the court-house) */
+  for (const [x, z, r, h, s] of [[-40, -73, 30, 22, 1], [0, -82, 36, 28, 2], [40, -74, 30, 24, 3], [-70, -66, 26, 18, 4], [70, -68, 28, 20, 5]]) add(Q, S.karstHill(r, h, s, [0.22, 0.36, 0.2], 0.08), x, z, -1);
   /* the palm row behind the town: a palm that would stand inside one of the two houses on this side is set back behind it (5 December 2026: five grew up through their roofs) */
   const HOUSES = [[-14.6, -34.2, -3.4, -25.0], [3.4, -35.2, 14.8, -24.6]];
   for (let i = 0; i < 18; i++) { const x = -36 + i * 4.2 + (i % 3); let z = -26 - (i % 5) * 3; if (HOUSES.some((b) => x > b[0] && x < b[2] && z > b[1] && z < b[3])) z = -38.5 - (i % 3) * 1.3; add(Q, palm(7 + (i % 4), 40 + i), x, z); }
