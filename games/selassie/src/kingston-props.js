@@ -2,6 +2,7 @@
    General pictures, not surveyed copies: downtown shops with covered sidewalks (piazzas) on columns, plastered houses with louvre windows,
    zinc fences, a single-deck bus in grey and dark green (the colours a Gleaner feature gives for JOS buses), 1960s cars, flags of Jamaica
    (1962) and of Ethiopia. Every builder returns a group standing on y = 0. Shop names are made up; no real business or brand is shown. */
+import { vessel } from "../../../engine/vessel.js";
 import { radioHolder } from "../../../engine/prop-models.js";
 import { windCloth } from "../../../engine/cloth-wind.js";
 import * as THREE from "three";
@@ -99,16 +100,20 @@ export function flatFlag(kind = "ethiopia", s = 1) {
   o.add(g);
   return o;
 }
-/* a bundle of hand flags tied with string, lying flat in a fan, about 40 cm long (carried by the player) */
+/* the little flags Mum sewed, standing upright in an old biscuit tin with a printed band (owner, 17 December 2026: "Flags are not standing upright"):
+   seven hand flags on their sticks, fanned a little, so the green, gold and red and the black, green and gold show over the rim */
 export function flagBundle() {
-  const g = grp();
+  const g = grp(), TIN = solid(0xb8b2a4, 0.35, 0.7);
+  /* an open tin (engine/vessel.js), so the sticks stand down inside it, with a red printed band round it and a rolled rim */
+  const tin = vessel([[0.001, 0], [0.075, 0], [0.075, 0.14]], { wall: 0.003, mat: TIN, inner: solid(0x2a2420, 0.9), segments: 20 }); g.add(tin);
+  const band = mesh(new THREE.CylinderGeometry(0.0765, 0.0765, 0.07, 20, 1, true), solid(0x8a2a24, 0.5, 0.2), 0, 0.075, 0, g); band.userData.rests = true;   /* the printed band */
+  const rim = mesh(new THREE.TorusGeometry(0.075, 0.004, 6, 20), TIN, 0, 0.14, 0, g); rim.rotation.x = Math.PI / 2; rim.userData.rests = true;
   for (let i = 0; i < 7; i++) {
-    const f = flatFlag(i % 3 === 2 ? "jamaica" : "ethiopia", 0.75);
-    f.rotation.y = (i - 3) * 0.1;
-    f.position.set(-0.02 + Math.abs(i - 3) * 0.004, 0.012 + (i % 3) * 0.01, (i - 3) * 0.045);
+    const f = handFlag(i % 3 === 2 ? "jamaica" : "ethiopia", 0.75), a = i * 0.9;
+    f.position.set(Math.cos(a) * 0.035 * (i ? 1 : 0), 0.01, Math.sin(a) * 0.035 * (i ? 1 : 0));   /* each stick stands on the floor of the tin */
+    f.rotation.set(Math.sin(a) * 0.12, a + 0.4, -Math.cos(a) * 0.12);   /* fanned a little out of the tin */
     g.add(f);
   }
-  box(0.03, 0.06, 0.34, solid(0xd8cfb4), 0.1, 0.03, 0, g);
   return g;
 }
 /* a dressmaker's form: a stuffed cloth torso on a post and a cross foot, with a half-pinned cream dress and red pins */
@@ -124,16 +129,30 @@ export function dressForm() {
   for (const [x, y] of [[-0.06, 1.2], [0.07, 1.28], [0.0, 1.05]]) mesh(new THREE.SphereGeometry(0.012, 6, 5), solid(0xc23a2e, 0.5), x, y, 0.145, g);
   return g;
 }
-/* a hand sewing machine on the table: a black arm with gold lines on a small board, a spool on top */
+/* a hand sewing machine of the 1960s: the black head on a wooden base, the bed, the pillar and the arm over it with rounded ends, the needle bar and
+   presser foot, the hand wheel with its spokes and the crank handle, a spool of red thread on its pin, and gold lines along the arm (owner, 17 December
+   2026: "other things in background need details") */
 export function sewingMachine() {
-  const g = grp(), BLACK = solid(0x1c1c1e, 0.45, 0.3), GOLD = solid(0xc9a43a, 0.4, 0.6);
-  box(0.42, 0.03, 0.2, WOOD_DK, 0, 0.015, 0, g);
-  box(0.34, 0.06, 0.12, BLACK, 0, 0.06, 0, g);
-  box(0.09, 0.28, 0.1, BLACK, -0.12, 0.2, 0, g);
-  box(0.3, 0.08, 0.09, BLACK, 0.0, 0.34, 0, g);
-  box(0.28, 0.012, 0.092, GOLD, 0, 0.3, 0, g);
-  cyl(0.012, 0.012, 0.1, solid(0xd8cfb4), 0.05, 0.42, 0, g, 6);
-  cyl(0.06, 0.06, 0.02, BLACK, -0.18, 0.3, 0, g, 12).rotation.x = Math.PI / 2;
+  const g = grp(), BLACK = solid(0x18181a, 0.35, 0.35), GOLD = solid(0xc9a43a, 0.4, 0.6), STEEL = solid(0xb8bcc0, 0.3, 0.8);
+  box(0.46, 0.035, 0.24, WOOD_DK, 0, 0.0175, 0, g);                          /* the wooden base */
+  box(0.4, 0.045, 0.17, BLACK, 0, 0.057, 0, g);                              /* the bed */
+  box(0.12, 0.004, 0.06, STEEL, 0.08, 0.081, 0.02, g);                       /* the needle plate */
+  cyl(0.045, 0.055, 0.24, BLACK, -0.13, 0.2, 0, g, 14);                       /* the pillar */
+  box(0.27, 0.07, 0.085, BLACK, 0.0, 0.335, 0, g);                           /* the arm */
+  cyl(0.043, 0.043, 0.085, BLACK, -0.135, 0.335, 0, g, 14).rotation.x = Math.PI / 2;   /* its rounded back end */
+  box(0.075, 0.13, 0.085, BLACK, 0.12, 0.29, 0, g);                          /* the head */
+  cyl(0.032, 0.032, 0.085, BLACK, 0.155, 0.31, 0, g, 12).rotation.x = Math.PI / 2;
+  for (const y of [0.36, 0.31]) box(0.25, 0.006, 0.09, GOLD, 0, y, 0, g);  /* the gold lines */
+  box(0.05, 0.05, 0.092, GOLD, -0.03, 0.335, 0, g);     /* the maker's plate */
+  cyl(0.004, 0.004, 0.09, STEEL, 0.13, 0.17, 0.02, g, 6);                    /* the needle bar and needle */
+  box(0.03, 0.006, 0.025, STEEL, 0.13, 0.088, 0.02, g);                      /* the presser foot */
+  cyl(0.003, 0.003, 0.05, STEEL, 0.04, 0.395, 0, g, 6);                      /* the spool pin, */
+  cyl(0.012, 0.012, 0.03, solid(0xb02a22, 0.7), 0.04, 0.385, 0, g, 10);       /* and a spool of red thread on it */
+  const wheel = grp(g, -0.2, 0.32, 0); wheel.rotation.z = Math.PI / 2;     /* the hand wheel: a rim, a hub and spokes, on the right end */
+  const tr = mesh(new THREE.TorusGeometry(0.06, 0.009, 6, 20), STEEL, 0, 0, 0, wheel); tr.rotation.x = Math.PI / 2;
+  cyl(0.012, 0.012, 0.03, STEEL, 0, 0, 0, wheel, 8);
+  for (let i = 0; i < 5; i++) { const sp = box(0.004, 0.004, 0.11, STEEL, 0, 0, 0, wheel); sp.rotation.y = (i * Math.PI) / 5; }
+  cyl(0.008, 0.008, 0.05, WOOD_DK, -0.218, 0.37, 0.04, g, 6).rotation.z = Math.PI / 2;   /* the crank handle */
   return g;
 }
 /* string of little pennants in red, gold and green, and in black, green and gold, between two points (local x from 0 to L, sagging) */
@@ -203,9 +222,33 @@ export function piazzaBuilding(len = 9, opts = {}) {
   const inside = solid(0x6a5238, 0.95), shelfM = solid(0x4a3626, 0.9);
   box(0.02, 2.5, open, o.lit ? glow(0xe9b870) : inside, -REC + 0.02, 1.25, 0, g);
   box(0.02, 0.04, open, solid(0x3b2e24, 0.95), -REC / 2, 0.02, 0, g);
+  /* the goods on the shelves, each its own shape (owner, 17 December 2026: "other things in background need details"): bolts of cloth lying with
+     their rolled ends out, tins with printed bands, bottles, and boxes with a label */
+  const COLS = [0xb0362e, 0xd8b04a, 0x56805a, 0x46557a, 0xe8e0c8, 0x8a4a7a];
   for (let k = 0; k < 4; k++) {
     box(0.26, 0.04, open - 0.3, shelfM, -REC + 0.15, 0.7 + k * 0.5, 0, g);
-    for (let j = 0; j < 5; j++) box(0.16, 0.2 + ((j + k) % 3) * 0.05, 0.28, solid([0xb0362e, 0xd8b04a, 0x56805a, 0x46557a, 0xe8e0c8][(j + k) % 5], 0.8), -REC + 0.16, 0.82 + k * 0.5, -open / 2 + 0.35 + j * ((open - 0.7) / 4), g);   /* tins, boxes and bolts of cloth */
+    const y0 = 0.72 + k * 0.5;
+    for (let j = 0; j < 5; j++) {
+      const z = -open / 2 + 0.35 + j * ((open - 0.7) / 4), c = COLS[(j + k) % COLS.length], kind = (j * 3 + k) % 4, x = -REC + 0.15;
+      if (kind === 0) for (let b = 0; b < 3; b++) {   /* bolts of cloth: rolled, ends out, two below and one on top */
+        const zz = z + (b === 2 ? 0 : (b - 0.5) * 0.15), yy = y0 + 0.055 + (b === 2 ? 0.1 : 0), col = COLS[(j + k + b) % COLS.length];
+        cyl(0.055, 0.055, 0.22, solid(col, 0.85), x, yy, zz, g, 12).rotation.z = Math.PI / 2;
+        cyl(0.02, 0.02, 0.222, solid(0xe8dcc0, 0.9), x, yy, zz, g, 8).rotation.z = Math.PI / 2;   /* the card tube showing at the end */
+      } else if (kind === 1) for (let b = 0; b < 3; b++) {   /* tins: a printed band round the middle */
+        const zz = z + (b - 1) * 0.095;
+        cyl(0.04, 0.04, 0.12, solid(0xb8b2a4, 0.35, 0.7), x, y0 + 0.06, zz, g, 12);
+        cyl(0.042, 0.042, 0.06, solid(c, 0.6), x, y0 + 0.06, zz, g, 12);
+      } else if (kind === 2) for (let b = 0; b < 4; b++) {   /* bottles: brown and green glass, a neck and a cap */
+        const zz = z + (b - 1.5) * 0.07, gl = solid(b % 2 ? 0x3f5a2a : 0x5a3418, 0.15, 0.1);
+        cyl(0.027, 0.027, 0.13, gl, x, y0 + 0.065, zz, g, 10);
+        cyl(0.01, 0.024, 0.04, gl, x, y0 + 0.15, zz, g, 8);
+        cyl(0.011, 0.011, 0.012, solid(0xc9a43a, 0.4, 0.6), x, y0 + 0.176, zz, g, 8);
+      } else {   /* a box with a pale label band */
+        const h = 0.2 + ((j + k) % 3) * 0.05;
+        box(0.16, h, 0.24, solid(c, 0.8), x, y0 + h / 2, z, g);
+        box(0.168, h * 0.3, 0.2, solid(0xece4d0, 0.85), x, y0 + h * 0.55, z, g);
+      }
+    }
   }
   box(0.5, 1.0, open * 0.55, shelfM, -0.4, 0.5, open * 0.12, g);   /* the counter */
   box(0.52, 0.05, open * 0.55 + 0.06, solid(0xc8b896, 0.8), -0.4, 1.02, open * 0.12, g);
