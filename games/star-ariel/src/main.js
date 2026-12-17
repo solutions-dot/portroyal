@@ -1,5 +1,5 @@
 import { dressHistoricalChild } from '../../../engine/child-looks.js';
-import { grassOnGround, LAWN } from '../../../engine/grass.js';
+import { grassOnGround, LAWN, groundStep } from '../../../engine/grass.js';
 import { autoLook } from "../../../engine/auto-look.js";
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { touchFirst } from '../../../engine/device.js';
@@ -17,6 +17,7 @@ import { placeActionButton } from "../../../engine/action-button.js";
 import { returningTalker, callBack, comeOver } from "../../../engine/return-talk.js";
 placeActionButton();   /* the button for a thing to do sits mid-screen (engine/action-button.js) */
 import { offerNextChapter, nextLines, goingStraight, startCard, titleFade } from "../../../engine/chapter-end.js";
+import { theEnd } from "../../../engine/the-end.js";
 import { makeRidges } from "../../../engine/ridges.js";   /* far hills that fade into the haze, as in Nanny Town */
 import { registerActivities } from "../../../engine/activities.js";   /* the quizzes are optional Activities, off the story (owner, 5 December 2026) */
 import { sortItems } from "../../../engine/quiz.js";
@@ -567,7 +568,8 @@ async function waits(st) {
   } else if (kind === "quiz") {
     advance(row.next);   /* no questions inside the story: the quiz is an optional Activity (engine/activities.js, owner, 5 December 2026). A save made at this old step passes straight through, and advance() still opens its journal page. */
   } else if (kind === "end") {
-    card(CARDS.end.title, CARDS.end.lines, [["Read the journal", showJournal], ["Chapters", showChapters], ["Exit", () => askExit()]]);
+    const endAt = S.stage;   /* the last moment held, then "The End", then the card (engine/the-end.js) */
+    theEnd(() => card(CARDS.end.title, CARDS.end.lines, [["Read the journal", showJournal], ["Chapters", showChapters], ["Exit", () => askExit()]]), { still: () => S.stage === endAt, clear: () => !openPanel() && $("cineControls").hidden, quick: QUICK });
     cue("end");
   }
 }
@@ -866,7 +868,7 @@ function move(dt) {
     }
     if ((stepT += dt) > 0.48) {
       stepT = 0;
-      stepSound(Q.floor || "sand");
+      stepSound(groundStep(Q.floor || "sand", S.x, S.z));
     }
   }
   for (const need of needList(STEPS[S.stage]).filter((n) => n.kind === "go" && story.needs(n.id))) {
@@ -970,7 +972,7 @@ function hint(now) {
   const act = quiet && near?.kind === "do";
   $("talk").hidden = !act;
   if (act) $("talk").textContent = near.label;
-  autoLook(S, camera, scene, $("talk"), act && !S.hand && story.needs(near.id) && LOOKS[near.id], act && S.stage + '/' + near.id, act && where(near.id, "do"));
+  autoLook(S, camera, scene, $("talk"), act && !S.hand && story.needs(near.id) && (LOOKS[near.id] || TASKS[near.id]), act && S.stage + '/' + near.id, act && where(near.id, "do"));
   MARKS.tick(now / 1000, { people: world().people, show: quiet, marked: (n) => !!story.marked(n.id), near: quiet && near?.kind === "talk" ? near.n : null, px: S.x, pz: S.z });
   /* the joystick: faint at rest, under the left thumb when it moves */
   const el = $("stick");

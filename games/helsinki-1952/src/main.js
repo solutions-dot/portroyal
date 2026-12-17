@@ -1,5 +1,5 @@
 import { screenBusy } from '../../../engine/story-next.js';
-import { grassOnGround, LAWN } from '../../../engine/grass.js';
+import { grassOnGround, LAWN, groundStep } from '../../../engine/grass.js';
 import { dressSurfaces } from '../../../engine/surfaces.js';
 import { sceneWarning } from '../../../engine/scene-warning.js';   /* every film starts through the shared scene card (off: it plays at once) */
 import { dressHistoricalChild } from '../../../engine/child-looks.js';
@@ -30,6 +30,7 @@ import { sfx } from '../../../engine/sfx.js';
 import { lookSound } from '../../../engine/look-sounds.js';
 import { addExit, askExit, freshStart } from '../../../engine/exit.js';
 import { offerNextChapter, nextLines, goingStraight, startCard, titleFade } from '../../../engine/chapter-end.js';   /* the one chapter flow every game has (end card, straight on, title fade) */
+import { theEnd } from '../../../engine/the-end.js';   /* the last moment held, then "The End", then the card */
 import { createFlashes } from '../../../engine/camflash.js';   /* press-camera pops in the stands (rate-limited, none for reduced motion) */
 import { addRecap } from '../../../engine/recap.js';   /* three things you learned, on the last card */
 import { tunePixels } from '../../../engine/perf.js';
@@ -590,7 +591,7 @@ async function resumeFrom(p) {
 /* a finished chapter: after a short pause on a clear screen, one card with one button, like every game (engine/chapter-end.js); the last chapter ends on the recap card */
 let nextPending = 0;
 function chapterEnd(ch) {
-  if (ch >= CHAPTERS.length) { setTimeout(() => { card(CARDS.end.title, CARDS.end.lines, [['Read the journal', showJournal], ['Chapters', showChapters], ['Exit', () => askExit()]]); }, AUTO ? 0 : 1200); return; }
+  if (ch >= CHAPTERS.length) { theEnd(() => card(CARDS.end.title, CARDS.end.lines, [['Read the journal', showJournal], ['Chapters', showChapters], ['Exit', () => askExit()]]), { quick: AUTO }); return; }
   nextPending = ch + 1;
   offerNextChapter({ still: () => nextPending === ch + 1, clear: () => !openPanel() && !busy && !LS.on,
     show: () => { uiSound('goal'); card(`Chapter ${ch} is finished!`, nextLines(CHAPTERS[ch]), [['Next chapter', () => { nextPending = 0; goingStraight(); STARTS[ch + 1](); }]]); }, pause: AUTO ? 0 : undefined });
@@ -768,7 +769,7 @@ function frame(t) {
     if (len > 0.05) {
       const sp = (keys.has('shift') ? 4.2 : 2.6) * Math.min(1, len), fx = -Math.sin(state.yaw), fz = -Math.cos(state.yaw);
       [state.x, state.z] = clampPos(state.x + (fx * f - fz * r) / Math.max(1, len) * sp * dt, state.z + (fz * f + fx * r) / Math.max(1, len) * sp * dt);
-      stepT -= dt * sp; if (stepT <= 0) { stepT = 1.4; stepSound(place === 'wembley' || place === 'harriers' ? 'gravel' : 'sand'); }
+      stepT -= dt * sp; if (stepT <= 0) { stepT = 1.4; stepSound(groundStep(place === 'wembley' || place === 'harriers' ? 'gravel' : 'sand', state.x, state.z)); }
     }
   }
   nearP = null; let nd = 2.6;

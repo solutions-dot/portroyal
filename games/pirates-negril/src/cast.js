@@ -26,5 +26,10 @@ export const CROWD = {
   pn_crew1: { sex: "m", idle: "IdleM" },
   pn_crew2: { sex: "m", idle: "IdleM" },
   pn_read: { sex: "f" },
+  /* the two women at the bar in court, in women's dress (the 1721 record: men's clothes only in a chase or attack, "at other Times ... Women's Cloaths") */
+  pn_bonny_court: { sex: "f" },
+  pn_read_court: { sex: "f" },
+  pn_rackam: { sex: "m", idle: "IdleM" },   /* the copies that stand on their own sloops' decks (places.js aboard) */
+  pn_barnet: { sex: "m", idle: "IdleM" },
 };
 export const BASES = [...new Set([...Object.values(CAST).map((x) => x.base), ...Object.keys(CROWD)])];

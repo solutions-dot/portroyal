@@ -1,6 +1,8 @@
+import { groundStep } from '../../../engine/grass.js';   /* footsteps sound like grass where grass grows */
 import { screenBusy } from '../../../engine/story-next.js';
 import { createLookRequest } from "../../../engine/auto-look.js";
 import { offerNextChapter, nextLines } from '../../../engine/chapter-end.js';
+import { theEnd } from '../../../engine/the-end.js';   /* the last moment held, then "The End", then the card */
 import { matureLook } from '../../../engine/look.js';
 import { addRecap } from '../../../engine/recap.js';   /* three things you learned, on the last card */
 import '../../../engine/textfit.js';   // first: every sign's words fit their board (engine/textfit.js)
@@ -183,7 +185,7 @@ function chapterEndCard(id, end) {   /* the end of a walking chapter: what happe
   /* the same end card as every game (engine/chapter-end.js; owner, 30 November 2026): "Chapter N is finished!", "Well done." and one Next chapter button. What this chapter's end card used to say (the facts, and that the people
      are made up) is on the chapter's journal pages; Chapters is in the Journal. Only the last chapter's card is its own: the closing words and the end screen's buttons (engine/recap.js). */
   offerNextChapter({ clear: () => !panelOpen() && $('chcard').hidden && $('dialogue').hidden, show: () => (nx ? card('Chapter ' + id + ' is finished!', nextLines(nx), [{ t: 'Next chapter', go: () => { hideCard(); startChapter(nx.id); } }])
-    : card(end.title, end.lines, [{ t: 'Chapters', go: () => { hideCard(); openChapters(); } }, { t: 'Exit', href: MENU_URL }])) });
+    : theEnd(() => card(end.title, end.lines, [{ t: 'Chapters', go: () => { hideCard(); openChapters(); } }, { t: 'Exit', href: MENU_URL }]), { hold: 400, quick: /[?&](auto|test|shot)=/.test(location.search) })) });   /* the chapter end's own pause has held the last moment; then "The End" (engine/the-end.js) */
 }
 $('reset').onclick = () => {
   if (FIGHT.on || !CH.on) return; closeJournal(); const C = CHAPTERS.find((c) => c.id === CH.id);
@@ -615,7 +617,7 @@ function update(dt, now) {
     const len = Math.hypot(f, r);
     if (len > 0.05) { const sp = (keys.has('shift') ? 3.6 : 2.3) * Math.min(1, len), fx = -Math.sin(state.yaw), fz = -Math.cos(state.yaw);   /* Kendal's walking speeds */
       [state.x, state.z] = clampPos(state.x + (fx * f - fz * r) / Math.max(1, len) * sp * dt, state.z + (fz * f + fx * r) / Math.max(1, len) * sp * dt);
-      stepT -= dt * sp; if (stepT <= 0) { stepT = 1.35; stepSound(FOOT[CH.id] || 'stone'); } }
+      stepT -= dt * sp; if (stepT <= 0) { stepT = 1.35; stepSound(groundStep(FOOT[CH.id] || 'stone', state.x, state.z)); } }
   }
   if (CH.on) { updateTalk(dt, state, state.started && !busy); ch1Tick(dt); }
   for (const mx of mixers) mx.update(dt); for (const n of Talk.npcs) { if (n.body.userData.anim) n.body.userData.anim.tick(dt); groundFeet(n.body); }   /* the story people: shoes pinned to the ground every frame, so feet never sink */

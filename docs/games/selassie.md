@@ -282,3 +282,8 @@ Seen in rendered screenshots (`docs/reviews/visual-guidance-20261212.md`, "Selas
 - The two cars parked downtown were the same teal; the one on the right is now cream.
 - A street dog walks downtown, the shared `yardDog` from `engine/dogs.js` ("Dog animated", MAXDESIGN-3D, CC BY 4.0, credited).
 - Board houses: the vent board sits on the wall over the door, and the veranda steps are two even steps.
+
+## 17 December 2026: the flag shop
+- **The flags stand up** (owner: "Flags are not standing upright"): the little flags Mum sewed now stand on their sticks in an open biscuit tin with a red printed band (`flagBundle` in `src/kingston-props.js`, the tin from `engine/vessel.js`), fanned a little so both kinds of flag show over the rim. This is the bundle the player picks up.
+- **The shop has detail** (owner: "other things in background need details"): the hand sewing machine has a wooden base, the black bed, pillar and arm with gold lines and a maker's plate, the needle bar and presser foot, a spool of red thread, and a spoked hand wheel with its crank. The shelves hold bolts of cloth with their card tubes, tins with printed bands, brown and green bottles with caps, and boxes with labels. General pictures of a 1960s Kingston dressmaker's shop, not copies of one shop.
+- **Pick-ups turn the view to the thing** when you come close (`FACE` in `engine/auto-look.js`); Selassie's pick-ups say where the thing is through `TAKES` in `src/main.js`.

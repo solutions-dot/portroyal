@@ -1,5 +1,5 @@
 import { dressHistoricalChild } from '../../../engine/child-looks.js';
-import { grassOnGround } from '../../../engine/grass.js';
+import { grassOnGround, groundStep } from '../../../engine/grass.js';
 import { createLookRequest } from "../../../engine/auto-look.js";
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { touchFirst } from '../../../engine/device.js';
@@ -16,6 +16,7 @@ import { placeActionButton } from "../../../engine/action-button.js";
 import { returningTalker, callBack, comeOver } from "../../../engine/return-talk.js";
 placeActionButton();   /* the button for a thing to do sits mid-screen (engine/action-button.js) */
 import { offerNextChapter, nextLines, goingStraight, startCard, titleFade } from "../../../engine/chapter-end.js";   /* camera scenes framed for a phone held upright (engine/cine.js) */
+import { theEnd } from "../../../engine/the-end.js";
 import * as THREE from "three";
 import { clone as skClone } from "three/addons/utils/SkeletonUtils.js";
 import { model, modelVariant, onLoadFail } from "../../../engine/loader.js";
@@ -891,11 +892,12 @@ async function waits(st) {
       { col: true },
     );
   else if (kind === "end") {
-    card(CARDS.end.title, CARDS.end.lines, [
+    const endAt = S.stage;   /* the last moment held, then "The End", then the card (engine/the-end.js) */
+    theEnd(() => card(CARDS.end.title, CARDS.end.lines, [
       ["Read the journal", showJournal],
       ["Chapters", showChapters],
       ["Exit", () => askExit()],
-    ]);
+    ]), { still: () => S.stage === endAt, clear: () => !openPanel() && $("cineControls").hidden, quick: QUICK });
     cue("end");
   }
 }
@@ -1187,13 +1189,13 @@ function move(dt) {
     }
     if ((stepT += dt) > 0.48) {
       stepT = 0;
-      stepSound(
+      stepSound(groundStep(
         Q.weather === "jamaica"
           ? "sand"
           : Q.weather === "sea"
             ? "wood"
             : "stone",
-      );
+        S.x, S.z));
     }
   }
   for (const need of needList(STEPS[S.stage]).filter(

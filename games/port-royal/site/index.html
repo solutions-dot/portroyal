@@ -80,6 +80,8 @@ body.cine #goal,body.cine #hint,body.cine #toast{opacity:0;pointer-events:none}
 .book h2{font-family:var(--display);font-weight:400;font-size:1.7rem;margin:0;letter-spacing:.05em}
 #jclose,#chclose,#crclose{background:var(--paper-ink);color:var(--paper);border:0;border-radius:6px;padding:.5em 1.1em;font:700 1rem var(--text,system-ui);cursor:pointer;min-height:44px;-webkit-appearance:none;appearance:none}
 #jtabs{display:flex;flex-wrap:wrap;gap:.4rem;padding:.8rem 1.2rem 0}
+/* on a short screen only the page scrolls: the header and the Chapters button at the foot stay in view (layout check at 640x360, 17 December 2026) */
+.book{overflow:hidden}.book header,.book footer,#jtabs{flex:none}#jpage{flex:1 1 auto;min-height:0;overflow:auto}
 .tab{background:transparent;border:1.5px solid var(--paper-ink);border-radius:999px;padding:.3em .9em;font-size:.9rem;cursor:pointer;color:var(--paper-ink);min-height:40px}
 .tab.on{background:var(--paper-ink);color:var(--paper)}
 .tab:disabled{border-style:dashed;opacity:.5;cursor:default}

@@ -16,7 +16,7 @@ export const CHAPTERS = [
   { id: "jacmel", name: "Off Jacmel", year: "August 1799", first: 8, last: 18, place: "deck", caption: "The schooner Ferret · off Jacmel, August 1799", intro: "It is dawn on the schooner Ferret. There is no wind, and the sea is full of sharks." },
   { id: "bundle", name: "What the shark held", year: "August 1799", first: 20, last: 27, place: "deck", caption: "The schooner Ferret · off Jacmel", intro: "The shark lies on the deck. Two of the men open it, to get the pork back." },
   { id: "portroyal", name: "Port Royal", year: "September 1799", first: 30, last: 36, place: "quay", caption: "The dockyard, Port Royal, Jamaica · September 1799", intro: "The Ferret is home. The brig Nancy is here too, waiting for the court." },
-  { id: "court", name: "The court in Kingston", year: "Autumn 1799", first: 40, last: 48, place: "court", caption: "The Court of Vice-Admiralty · Kingston, 1799", intro: "Mr Fitton has carried the papers across the harbour to Kingston." },
+  { id: "court", name: "The court in Kingston", year: "Autumn 1799", first: 40, last: 49, place: "court", caption: "The Court of Vice-Admiralty · Kingston, 1799", intro: "Mr Fitton has carried the papers across the harbour to Kingston." },
 ];
 export const chapterOf = (stage) => Math.max(0, CHAPTERS.findIndex((c) => stage >= c.first && stage <= c.last));
 export const PEOPLE = { fitton: "Mr Fitton", wylie: "Mr Wylie", cato: "Mr Cato", ben: "Ben", clerk: "The clerk" };
@@ -32,7 +32,8 @@ export const TALK = {
   34: { ben: [L("You", "Ben, what is a prize?"), L("Ben", "A ship taken in war. Britain is at war with France."), L("Ben", "With Spain and the Dutch too. Americans are not in it."), L("Ben", "So an American ship may pass. Unless she carries enemy goods."), L("You", "And who decides?"), L("Ben", "A court. In Kingston, across the harbour.")] },
   35: { fitton: [L("Mr Fitton", "Her master swears she is American. We know better."), L("Mr Fitton", "The shark's papers must go to the court.")] },
   40: { clerk: [L("The clerk", "Quiet, boy. This is the Court of Vice-Admiralty."), L("You", "Is the captain on trial?"), L("The clerk", "No. The ship is. Is she a lawful prize, or not?")] },
-  46: { fitton: [L("You", "Because of our shark."), L("Mr Fitton", "Because someone lied, and the sea gave it back."), L("You", "What happens to the Nancy now, sir?"), L("Mr Fitton", "She and her cargo will be sold."), L("Mr Fitton", "Mr Wylie and the Sparrow's men share the money.")] },
+  43: { fitton: [L("You", "These say she is neutral, sir."), L("Mr Fitton", "So Mr Wylie found them. All in order."), L("Mr Fitton", "Too much in order. Now read what the shark kept.")] },
+  47: { fitton: [L("You", "Because of our shark."), L("Mr Fitton", "Because someone lied, and the sea gave it back."), L("You", "What happens to the Nancy now, sir?"), L("Mr Fitton", "She and her cargo will be sold."), L("Mr Fitton", "Mr Wylie and the Sparrow's men share the money.")] },
 };
 export const FLAVOUR = {
   cato: ["Keep one hand for the ship, Jem.", "A tidy deck is a safe deck."],
@@ -110,7 +111,7 @@ export const FILMS = {
   /* condemned on 25 November 1799 (Stark; one source says 28 November). No source names the judge: he sits on the bench, unnamed, with no words. The note on the
      jaws is Fitton's own words (1835). */
   verdict: {
-    place: "court", next: 46, journal: "jaws", title: "The court decides",
+    place: "court", next: 47, journal: "jaws", title: "The court decides",
     read: ["The court read both sets of papers. The papers from the shark showed that the cargo belonged to Britain's enemies.", "In November 1799 the Nancy and her cargo were judged a lawful prize. Mr Fitton's shark jaws were kept in the court, with his note."],
     captions: [[6, "The Nancy and her cargo are a lawful prize.", "verdict-21"], [11, "The judge sits over the court. His name is not known.", "verdict-26"], [15.1, "Mr Fitton's shark jaws stand by the wall.", "verdict-30"], [19, "“Lieut. Fitton recommends these jaws for a collar for neutrals to swear through.”", "verdict-34"]],
     shots: [{ t: 0, p: [0, 2.7, 4.0], look: [0, 1.9, -3.3] }, { t: 2, p: [0.3, 2.0, 2.3], look: [0, 0.9, 0] }, { t: 3.5, p: [1.0, 1.35, 1.25], look: [0.3, 0.83, 0.1] }, { t: 5, p: [-1.4, 1.7, 1.2], look: [-3.6, 1.45, -0.5] }, { t: 6, p: [-1.8, 1.65, 0.9], look: [-3.6, 1.45, -0.5] }, { t: 10, p: [0.25, 1.95, -0.7], look: [0, 1.5, -4.2] }, { t: 15.5, p: [-3.4, 1.65, 1.35], look: [-5.85, 1.3, 1.0] }, { t: 24, p: [-4.4, 1.5, 1.15], look: [-5.85, 1.25, 1.0] }],

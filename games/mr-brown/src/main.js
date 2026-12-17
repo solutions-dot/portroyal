@@ -1,5 +1,6 @@
 import { screenBusy } from '../../../engine/story-next.js';
-import { grassOnGround } from '../../../engine/grass.js';
+import { theEnd } from '../../../engine/the-end.js';   /* the last moment held, then "The End", then the card */
+import { grassOnGround, groundStep } from '../../../engine/grass.js';
 import { handsOn } from '../../../engine/grip.js';
 import { dressChild } from '../../../engine/child-looks.js';
 import { sceneWarning } from '../../../engine/scene-warning.js';   /* every film starts through the shared scene card (off: it plays at once) */
@@ -506,7 +507,7 @@ function chapterEnd5() {
   setTimeout(() => card('Chapter 5 is finished!', ['The paper has its coffin now, and the school says nothing happened.', 'One more chapter to go.'], [['Chapter 6: The Record', startChapter6], ['Read the journal', showJournal], ['Chapters', showChapters], ['Keep looking around', () => {}]]), 1200);
 }
 function chapterEnd6() {
-  setTimeout(() => card('Mr Brown is finished!', ['Nobody ever found Mr Brown, and nobody has shown there was a coffin.', 'But the story travelled all over Kingston, and it became a song.', 'What do you think the crows wanted?'], [['Read the journal', showJournal], ['Chapters', showChapters], ['Start again', erase]]), 1200);
+  setTimeout(() => theEnd(() => card('Mr Brown is finished!', ['Nobody ever found Mr Brown, and nobody has shown there was a coffin.', 'But the story travelled all over Kingston, and it became a song.', 'What do you think the crows wanted?'], [['Read the journal', showJournal], ['Chapters', showChapters], ['Start again', erase]]), { quick: AUTO }), 1200);
 }
 function startChapter4() { whenRest(chapter4Now); }
 function chapter4Now() {
@@ -795,7 +796,7 @@ function frame(t) {
         vx = Math.min(vx, Math.max(0, WINNIE_RUN + (gap - 4) * 0.8));
       }
       [state.x, state.z] = clampPos(state.x + vx * dt, state.z + (fz * f + fx * r) / Math.max(1, len) * sp * dt);
-      stepT -= dt * sp; if (stepT <= 0) { stepT = 1.4; stepSound(FLOOR[place] || 'sand'); }
+      stepT -= dt * sp; if (stepT <= 0) { stepT = 1.4; stepSound(groundStep(FLOOR[place] || 'sand', state.x, state.z)); }
     }
   }
   /* the nearest person you can talk to (the talk bubble with their name shows over them: src/ui.js) */

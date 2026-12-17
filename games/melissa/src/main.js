@@ -19,11 +19,12 @@ import { renderFramed, playChapterFade, showCinematicSkip, configureCinematicBed
 import { createDialogueCast } from '../../../engine/gesture.js';
 import { createStoryVoice } from '../../../engine/storyvoice.js';
 import { offerNextChapter } from '../../../engine/chapter-end.js';
+import { theEnd } from '../../../engine/the-end.js';   /* the last moment held, then "The End", then the card */
 import { slideWalls, routeIssues, walkRoute, standSpot, useSpot } from '../../../engine/placement.js';
 import { wireChecks } from '../../../engine/checks.js';
 import { hudTidy, onceWhenClear, afterYou } from '../../../engine/hud.js';
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';
-import { goalWithCount } from '../../../engine/story.js';
+import { goalWithCount, pickUpLook } from '../../../engine/story.js';
 import { runQuiz, quizOpen } from '../../../engine/quiz.js';   /* one quiz for every game: a wrong pick shows the right answer */   /* "Talk to A, B and C: 1 of 3." */   /* the view turns to the person talking */
 const TC = createTalkCam({ cameraOf: () => camera });
 import { follow, stop as stopFollow, tick as followTick, isFollowing, watch as followWatch, drive, goTo } from '../../../engine/follow.js';   /* people who walk with you: one system for every game */
@@ -749,12 +750,16 @@ for (const side of [-1, 1]) {
 }
 camera.add(heldMeal);
 function takeMeal(P) {
-  ctr.plate = 1;
-  P.group.userData.meal.available.visible = false;
-  heldMeal.visible = true;
-  SFX.clink();
-  toast('Take the plate to Miss Hyacinth.');
-  refreshGoal(true);
+  if (ctr.plate) return;
+  ctr.plate = 1;   /* set at once, so a second press during the close-up takes nothing */
+  const plate = P.group.userData.meal.available;
+  pickUpLook(plate, { camera, kind: 'meal', then: () => {   /* the shared pick-up close-up (engine/story.js): the plate where it lies, then in your hands */
+    plate.visible = false;
+    heldMeal.visible = true;
+    SFX.clink();
+    toast('Take the plate to Miss Hyacinth.');
+    refreshGoal(true);
+  } });
 }
 async function deliverMeal(P) {
   if (frozen || ctr.foodDone) return;
@@ -793,7 +798,7 @@ const ACTIONS_FOR = {
     { recovery: 'lane', label: 'Roll the log off the lane', x: -11.6, z: -0.6, r: 2.4, look: 'log', on: () => stage === 61 && !ctr.logDone, go: () => rollLaneLog(P) },
     { label: 'Fill the buckets at the truck', x: P.spots.truck[0], z: P.spots.truck[1], r: 3.0, on: () => stage === 61 && !ctr.truckDone, look: 'buckets', go: () => fillBuckets(P, 'truck', 'Two full buckets. One for home and one for Miss Hyacinth.', 62) },
     { recovery: 'roof', label: 'Hold the tarp rope', x: P.spots.tarp[0], z: P.spots.tarp[1], r: 3.0, on: () => stage === 61 && !ctr.tarpDone, go: () => { SFX.bag(); tapJob('tarp', 3, ['You hold the rope. Mum pulls.', 'The blue tarp goes over the bare roof.', 'Tied down. Rain cannot get in now.']); if (ctr.tarpDone) P.tarpHome.visible = true; jobsDone(4, 62); } },
-    { recovery: 'food', label: 'Take a plate of food', x: P.spots.church[0], z: P.spots.church[1], r: 3.2, on: () => stage === 61 && !ctr.plate && !ctr.foodDone, go: () => takeMeal(P) },
+    { recovery: 'food', label: 'Take a plate of food', x: P.spots.church[0], z: P.spots.church[1], r: 3.2, focus: () => P.group.userData.meal.available, on: () => stage === 61 && !ctr.plate && !ctr.foodDone, go: () => takeMeal(P) },
     { recovery: 'deliver', label: 'Give food to Miss Hyacinth', x: P.spots.hyacinth[0], z: P.spots.hyacinth[1], r: 3.0, on: () => stage === 61 && ctr.plate && !ctr.foodDone, look: 'meal', go: () => deliverMeal(P) },
     { label: 'Switch on the light', x: P.spots.home[0], z: P.spots.home[1], r: 3.2, on: () => stage === 64, go: () => lightsBack() } ],
   today: (P) => [
@@ -808,7 +813,7 @@ function bygoneYard(P, k) {
     { label: 'Fill the water drum', x: sp.standpipe[0], z: sp.standpipe[1], r: 2.6, on: () => stage === j && !ctr.drumDone, look: 'drum', go: () => fillDrum(P, b + 2) },
     { label: 'Nail a board over the window', x: sp.boards[0], z: sp.boards[1], r: 3.0, on: () => stage === j && !ctr.boardDone, look: 'board', go: () => boardWindow(P, 3, b + 2) } ];
   if (c51) acts.unshift({ label: 'Haul the canoe up the beach', x: sp.canoe[0], z: sp.canoe[1], r: 2.8, on: () => stage === j && !ctr.canoeDone, go: () => { SFX.thump(0.2); P.group.userData.canoe.position.z = 13.4 - 0.6 * ((ctr.canoe || 0) + 1); tapJob('canoe', 3, ['The canoe slides up the sand.', 'Higher, away from the waves.', 'Tied to a palm. It is safe.']); finish(); } });
-  else acts.push({ label: 'Take in the washing', x: sp.washing[0], z: sp.washing[1], r: 2.8, on: () => stage === j && !ctr.washDone, go: () => { SFX.bag(); P.group.userData.washing.visible = false; ctr.washDone = true; ctr.jobs = (ctr.jobs || 0) + 1; toast('The washing is in. The wind would take it.'); refreshGoal(true); finish(); } });
+  else acts.push({ label: 'Take in the washing', x: sp.washing[0], z: sp.washing[1], r: 2.8, focus: () => P.group.userData.washing, on: () => stage === j && !ctr.washDone, go: () => { if (ctr.washDone) return; ctr.washDone = true; ctr.jobs = (ctr.jobs || 0) + 1; const wash = P.group.userData.washing; pickUpLook(wash, { camera, kind: 'washing', then: () => { SFX.bag(); wash.visible = false; toast('The washing is in. The wind would take it.'); refreshGoal(true); finish(); } }); } });   /* the shared pick-up close-up first, on the line where it hangs (engine/story.js) */
   acts.push({ label: 'Go inside with your family', x: sp.clifford[0], z: sp.clifford[1], r: 3.0, on: () => stage === b + 3, go: () => { setStage(b + 4); sfx('door_open'); sfx('door_close', { delay: 1.4 }); transition(B.room, { env: ENV.room, after: () => { WIND.k = 0.45; setBedsFor('room'); showPlace(CHAPTERS[B.ch].caption2); } }); } });
   return acts;
 }
@@ -1176,7 +1181,7 @@ function kitQuiz(round) {
     quiz(STORMS, 0, () => { if (ep === EP) { unlock('storms'); setStage(73); } });
   });
 }
-ON[74] = () => { unlock('journey'); setTimeout(() => { cue('end'); card('The End', LINES.end, [{ t: 'Read your journey', go: () => { hideCard(); openJournal('journey'); } }, { t: 'Chapters', go: () => { hideCard(); openChapters(); } }, ...(MENU.ok ? [{ t: 'Exit', go: toMenu }] : [])], { col: true }); }, 1200 * TS); };
+ON[74] = () => { unlock('journey'); cue('end'); theEnd(() => card('The End', LINES.end, [{ t: 'Read your journey', go: () => { hideCard(); openJournal('journey'); } }, { t: 'Chapters', go: () => { hideCard(); openChapters(); } }, ...(MENU.ok ? [{ t: 'Exit', go: toMenu }] : [])], { col: true }), { quick: QUICK }); };
 
 /* ---------- the helper arrow: stand still or stall for a while and the goal pops open and a gold arrow shows the way ---------- */
 const NUDGE = { goal: '', since: 0, still: 0, lx: 0, lz: 0, on: false }, _nv = new THREE.Vector3();
@@ -1259,7 +1264,7 @@ function update(dt, now) {
   near = null; if (state.started && !busy && !frozen && !DIR.on) { let b = 2.6; for (const n of P.people) { const d = Math.hypot(state.x - n.x, state.z - n.z); if (n.m && n.m.visible && d < b) { b = d; near = n; } } for (const a of P.actions) if (a.on() && Math.hypot(state.x - a.x, state.z - a.z) < a.r) near = a; }
   heldMeal.visible = cur === 'after' && stage === 61 && !!ctr.plate && !ctr.foodDone && !frozen && !busy;
   const tb = $('talk'); tb.hidden = !(near && near.go); if (near && near.go) tb.textContent = near.label;
-  autoLook(state, camera, scene, $('talk'), near?.go && near.look && near, near && (near.id || near.label), near && [near.x, near.z]);
+  autoLook(state, camera, scene, $('talk'), near?.go && (near.look || near.focus) && near, near && (near.id || near.label), near && [near.x, near.z]);
   for (const n of P.npcs) if (n.m.visible && n.ctl) { n.ctl.mx.update(dt); n.ctl.tick(dt); if (n.m.userData.grips) gripTick(n.m); }
   if ((frameN++ & 1) === 0) for (const m of P.bodies) if (m.visible && !m.userData.noGround) groundFeet(m);
   WET.v += (WET.want - WET.v) * Math.min(1, dt * (WET.want > WET.v ? 0.25 : 0.05)); if (Math.abs(WET.v - WET.drawn) > 0.02 || (WET.v < 0.01 && WET.drawn > 0)) { WET.drawn = WET.v < 0.01 ? 0 : WET.v; wetGround(scene, WET.drawn); }   /* it soaks in over a few seconds and dries slowly */
@@ -1311,7 +1316,7 @@ function devViews() {
   const V = {
     y88a: ['yard88', 20, -35, 0.4, -PI / 2, 0], y88b: ['yard88', 21, -22, 1.6, -PI / 2 + 0.7, 0], y88c: ['yard88', 22, 8, 1.2, -PI / 2, 0.02], y88d: ['yard88', 23, 14, -0.8, -PI / 2 + 0.2, 0],
     y25a: ['yard25', 30, -35, 0.4, -PI / 2, 0], y25b: ['yard25', 31, -24, 1.6, -0.3, 0.03], y25c: ['yard25', 31, 24, 2.4, -PI / 2 - 0.6, 0.02], y25d: ['yard25', 33, 10, -0.6, -PI / 2 + 0.5, 0.1], y25e: ['yard25', 35, 38, 0.2, -PI / 2 + 0.2, 0],
-    mealCarry: ['after', 61, 9, 0, -PI / 2, -0.18],
+    mealCarry: ['after', 61, 9, 0, -PI / 2, -0.18], mealPlate: ['after', 60, 44.75, -3.05, 0, -1.05],   /* the plate of food on its table, close */
     readyKit: ['today', 73, 30.8, 0.9, PI, -0.24],
     cleanupBefore: ['after', 50, -18.4, -0.15, -PI / 2, -0.085],
     cleanupDuring: ['after', 61, -18.4, -0.15, -PI / 2, -0.085],

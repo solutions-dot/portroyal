@@ -1,4 +1,5 @@
 import { flutter } from "../../../engine/cloth-wind.js";
+import { sagRope } from "../../../engine/rope.js";
 /* The three places of the story: the deck of the schooner Ferret off Jacmel, the dockyard quay at Port Royal and the Court of Vice-Admiralty
    in Kingston. What follows a source, and what is still a general picture, is in docs/games/shark-papers.md ("Places").
    Every place lists its people with something to do (engine/ambient.js behaviours), its walking walls, what the story changes in it
@@ -776,8 +777,9 @@ function quay() {
     cyl(0.24, 0.24, 0.08, S.SM.iron, 0, 0.72, 0, b, 10);
     solid1(Q, b, x, -1.45, 0.5, 0.5);
   }
-  for (const [bx, sx] of [[-13, -11.2], [13, 11]]) S.rope([bx, 0.6, -1.665], [sx, 1.0, -4.3], 0.04, S.SM.hemp, Q.group, 6);
-  for (const [bx, sx] of [[-6.5, -8.6], [6.5, 8.4]]) S.rope([bx, 0.6, -1.665], [sx, 0.95, -3.1], 0.04, S.SM.hemp, Q.group, 6);
+  /* the lines hang in a curve and show the lay of the hemp (engine/rope.js; owner, 17 December 2026: "The rope looks like sticks") */
+  for (const [bx, sx] of [[-13, -11.2], [13, 11]]) Q.group.add(sagRope([bx, 0.62, -1.665], [sx, 1.0, -4.3], { r: 0.035, sag: 0.32 }));
+  for (const [bx, sx] of [[-6.5, -8.6], [6.5, 8.4]]) Q.group.add(sagRope([bx, 0.62, -1.665], [sx, 0.95, -3.1], { r: 0.035, sag: 0.22 }));
   for (const x of [-5, 1, 6]) cyl(0.2, 0.2, 0.7, S.SM.hemp, x, -0.2, -2.78, Q.group, 8);   /* rope fenders on the quay wall */
   const plank = grp();
   box(0.9, 0.07, 2.6, S.SM.wood, 0, 0, 0, plank);
@@ -794,8 +796,8 @@ function quay() {
   /* under the cover: a rope crossed over the battens, its ends made fast to the coaming, and at the crossing the prize master's seal, a
      thick blob of red wax pressed with a stamp, with a written slip beside it */
   const sealG = dyn(grp());
-  S.rope([-1.25, hy + 0.075, hz - 0.95], [1.25, hy + 0.075, hz + 0.95], 0.022, S.SM.hemp, sealG, 6);
-  S.rope([-1.25, hy + 0.075, hz + 0.95], [1.25, hy + 0.075, hz - 0.95], 0.022, S.SM.hemp, sealG, 6);
+  S.rope([-1.05, hy + 0.075, hz - 1.15], [1.05, hy + 0.075, hz + 1.15], 0.022, S.SM.hemp, sealG, 6);
+  S.rope([-1.05, hy + 0.075, hz + 1.15], [1.05, hy + 0.075, hz - 1.15], 0.022, S.SM.hemp, sealG, 6);
   const wax = solid(0xa8201a, 0.35),
     blob = mesh(new THREE.SphereGeometry(0.085, 18, 12), wax, 0, hy + 0.085, hz, sealG);
   blob.scale.set(1, 0.42, 1);
@@ -830,8 +832,11 @@ function quay() {
       x.fill();
     }
   });
-  const TW = 2.9,
-    TD = 2.7,
+  /* the Nancy lies across the harbour (turned a quarter round), so her hatch is 2.2 m along x and 2.4 m along z (S.hatch(2.4, 2.2) in her own
+     frame): the cover is cut to that, so its sides hang outside the coaming and the batten ends (owner, 17 December 2026: "The sealed hatch has an
+     object showing through the cover": the battens' ends had come through it) */
+  const TW = 2.7,
+    TD = 2.9,
     NX = 28,
     NZ = 26,
     tarpGeo = new THREE.PlaneGeometry(TW, TD, NX, NZ);
@@ -842,8 +847,8 @@ function quay() {
   roll.rotation.x = Math.PI / 2;
   /* the shape of the cover with its edge drawn back to x = fold: over the hatch it lies on the battens, past the coaming it hangs down;
      what is drawn back is gathered into a roll at the fold */
-  const HX = 1.2,
-    HZ = 1.1,
+  const HX = 1.1,
+    HZ = 1.2,
     TOP = hy + 0.072,
     shape = (fold) => {
       const pos = tarpGeo.attributes.position;

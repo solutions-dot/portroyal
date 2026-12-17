@@ -121,7 +121,8 @@ export const FILMS = {
     place: "river", next: 10, journal: "pool", title: "Noon at the pool",
     read: ["It is noon on the Rio Cobre. The wind drops and the birds stop.", "Sun shafts stand in the water. Under them something deep glints like gold. It could be a table, or only the sun."],
     captions: [[0.5, "Noon on the Rio Cobre.", "noon-0_5"], [6, "The river slows. The birds stop.", "noon-6"], [12, "Under the sun shafts, something glints.", "noon-12"], [18, "A table of gold? Or only the sun on the water?", "noon-18"], [24, "No one knows. This is the tale.", "noon-24"]],
-    shots: [{ t: 0, p: [-2, 26, 14], look: [3, -1, -3] }, { t: 6, p: [-1, 8, 7], look: [3, -0.6, -3] }, { t: 12, p: [-0.2, 1.3, 1.8], look: [3.4, 0.5, -3.6] }, { t: 18, p: [1.6, 1.0, 0.6], look: [3.3, -0.2, -3.4] }, { t: 24, p: [3.2, 3.5, 3.4], look: [3.2, -0.8, -3] }, { t: 28, p: [3.2, 7.5, 6.0], look: [3.2, -0.8, -3] }],
+    /* the close shots stand on the beach east of Mass Clarence's boat (owner, 17 December 2026: "one of the camera views cuts through the boat to show the table") */
+    shots: [{ t: 0, p: [-2, 26, 14], look: [3, -1, -3] }, { t: 6, p: [-1, 8, 7], look: [3, -0.6, -3] }, { t: 12, p: [5.8, 2.3, 1.4], look: [3.2, -0.4, -3.4] }, { t: 18, p: [5.0, 2.0, 0.0], look: [3.2, -0.5, -3.4] }, { t: 24, p: [3.2, 3.5, 3.4], look: [3.2, -0.8, -3] }, { t: 28, p: [3.2, 7.5, 6.0], look: [3.2, -0.8, -3] }],
     fov: [[0, 60], [6, 50], [12, 44], [18, 36], [24, 50], [28, 56]],
     acts: [],
     sounds: [[0.3, "begin"], [6, "stream"], [18, "bell"]],
@@ -154,7 +155,7 @@ export const FILMS = {
     place: "river", next: 64, journal: "today", title: "Noon again",
     read: ["It is noon at the pool once more. The river holds its breath.", "A glint, a shape, then only sun on the water. The tale keeps its secret."],
     captions: [[0.5, "Noon again at the pool.", "end-0_5"], [6, "The river slows. The light stands in the water.", "end-6"], [12, "A glint. A shape. Gold?", "end-12"], [18, "Or only the sun. The tale keeps its secret.", "end-18"]],
-    shots: [{ t: 0, p: [-3, 1.7, 5.4], look: [3.2, -0.4, -3] }, { t: 7, p: [0.5, 1.2, 2.4], look: [3.2, -0.6, -3] }, { t: 13, p: [2.5, 1.5, 1.2], look: [3.2, -0.9, -3.3] }, { t: 19, p: [3.2, 4.5, 4.0], look: [3.2, -0.8, -3] }, { t: 23, p: [3.2, 9, 8.5], look: [3.2, -0.8, -3] }],
+    shots: [{ t: 0, p: [-3, 1.7, 5.4], look: [3.2, -0.4, -3] }, { t: 7, p: [2.4, 1.9, 2.6], look: [3.2, -0.6, -3] }, { t: 13, p: [5.2, 2.1, 0.2], look: [3.2, -0.5, -3.4] }, { t: 19, p: [3.2, 4.5, 4.0], look: [3.2, -0.8, -3] }, { t: 23, p: [3.2, 9, 8.5], look: [3.2, -0.8, -3] }],
     fov: [[0, 54], [7, 46], [13, 36], [19, 46], [23, 54]],
     acts: [],
     sounds: [[0.3, "begin"], [6, "stream"], [12, "bell"]],

@@ -1,5 +1,6 @@
 import { dressHistoricalChild } from '../../../engine/child-looks.js';
-import { grassOnGround, LAWN } from '../../../engine/grass.js';
+import { theEnd } from '../../../engine/the-end.js';   /* the last moment held, then "The End", then the card */
+import { grassOnGround, LAWN, groundStep } from '../../../engine/grass.js';
 import { sceneWarning } from '../../../engine/scene-warning.js';   /* every film starts through the shared scene card (off: it plays at once) */
 import { autoLook } from "../../../engine/auto-look.js";
 import '../../../engine/textfit.js';   // first: every sign's words fit their board (engine/textfit.js)
@@ -607,7 +608,7 @@ const ENDS = [
 ];
 function chapterEnd(ch) {
   const next = CHAPTERS[ch];
-  setTimeout(() => card(`Chapter ${ch} is finished!`, ENDS[ch - 1], [...(next ? [[`Chapter ${ch + 1}: ${next.name}`, STARTS[ch + 1]]] : []), ['Read the journal', showJournal], ...(ch === 8 && hasActivities() ? [['Activities', () => openActivities()]] : []), ['Chapters', showChapters], ['Keep looking around', () => {}]]), 1200);
+  setTimeout(() => next ? card(`Chapter ${ch} is finished!`, ENDS[ch - 1], [...(next ? [[`Chapter ${ch + 1}: ${next.name}`, STARTS[ch + 1]]] : []), ['Read the journal', showJournal], ...(ch === 8 && hasActivities() ? [['Activities', () => openActivities()]] : []), ['Chapters', showChapters], ['Keep looking around', () => {}]]) : theEnd(() => card(`Chapter ${ch} is finished!`, ENDS[ch - 1], [...(next ? [[`Chapter ${ch + 1}: ${next.name}`, STARTS[ch + 1]]] : []), ['Read the journal', showJournal], ...(ch === 8 && hasActivities() ? [['Activities', () => openActivities()]] : []), ['Chapters', showChapters], ['Keep looking around', () => {}]]), { quick: AUTO }), 1200);
 }
 $('jbtn').onclick = showJournal; $('jchap').onclick = showChapters; $('tchap').onclick = showChapters;
 $('reset').onclick = () => card('Start again?', ['This wipes everything, even your journal.'], [['Yes, start again', erase], ['No, keep playing', () => {}]]);
@@ -777,7 +778,7 @@ function frame(t) {
     if (len > 0.05) {
       const sp = (keys.has('shift') ? 4.2 : 2.6) * Math.min(1, len), fx = -Math.sin(state.yaw), fz = -Math.cos(state.yaw);
       [state.x, state.z] = clampPos(state.x + (fx * f - fz * r) / Math.max(1, len) * sp * dt, state.z + (fz * f + fx * r) / Math.max(1, len) * sp * dt);
-      stepT -= dt * sp; if (stepT <= 0) { stepT = 1.4; stepSound(FLOOR[place] || 'sand'); }
+      stepT -= dt * sp; if (stepT <= 0) { stepT = 1.4; stepSound(groundStep(FLOOR[place] || 'sand', state.x, state.z)); }
     }
   }
   /* the nearest person you can talk to (the talk bubble with their name shows over them: src/ui.js) */

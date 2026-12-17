@@ -14,8 +14,11 @@ const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(
 
 /* grass: the engine's (engine/grass.js grassField): curved blades in clumps that bend in the wind, with seed heads and wild flowers, in a ring round the
    camera. It was three crossed cards with a photograph on them, copied from Kendal (rule 10, 16 December 2026). Bog Walk's grass is short and pale. */
-import { grassField as engineGrass } from '../../../engine/grass.js';
-export const grassField = (parent, area, n, o = {}) => engineGrass(parent, area, n, { h: 0.34, w: 0.5, tint: 0xc4cc9a, vary: 0.22, ...o });
+import { grassField as engineGrass, grassOnGround as engineOnGround } from '../../../engine/grass.js';
+const LOOK = { h: 0.34, w: 0.5, tint: 0xc4cc9a, vary: 0.22 };
+export const grassField = (parent, area, n, o = {}) => engineGrass(parent, area, n, { ...LOOK, ...o });
+/* the standard way (17 December 2026): blades only on the place's grass ground, at its height, kept off what stands on it */
+export const grassOnGround = (root, o = {}) => engineOnGround(root, { ...LOOK, ...o });
 /* wildflowers: the engine's (engine/plants.js flowerField): stems with leaves, petals and a centre, in clumps. They were a cone with a faceted ball on it (rule 10, 6 December 2026) */
 export { flowerField } from '../../../engine/plants.js';
 /* stones and boulders: lumpy rocks of a few greys */

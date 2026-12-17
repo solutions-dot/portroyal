@@ -46,6 +46,7 @@ const base = (id, bounds, start) => ({
   films: {},
   danger: {},
   ground: () => 0,
+  grass: [],
 });
 /* a thing the story shows or hides by step: kept out of the merge (mergePlace), so hiding it works */
 const FALL_CLIP = "StumbleBack";   /* a man hit by a volley stumbles back and goes down, at a distance and without blood (Tacky's line, owner, 9 December 2026) */
@@ -55,6 +56,11 @@ function add(Q, o, x = 0, z = 0, y = 0, ry = 0) {
   o.rotation.y = ry;
   Q.group.add(o);
   return o;
+}
+/* grass on the place's grass ground (scenery.js tufts, engine grassOnGround): kept until the place is built, then grown by buildPlace, so it finds the
+   ground and keeps off what stands on it */
+function growGrass(Q, n, area, opts) {
+  Q.grass.push([n, area, opts]);
 }
 function wall(Q, x, z, w, d) {
   Q.walls.push([x - w / 2, z - d / 2, x + w / 2, z + d / 2]);
@@ -390,7 +396,7 @@ function yard() {
     geo.setIndex(idx); geo.computeVertexNormals();
     const mat = std(T.dirt([1, 1], [182, 124, 90])); mat.vertexColors = true;
     const yg = new THREE.Mesh(geo, mat); yg.position.y = 0.008; yg.name = "terrain"; yg.receiveShadow = true; Q.group.add(yg);
-    add(Q, S.tufts(90, [X0 + 1, Z0 + 1, X1 - 1, Z1 - 1], { seed: 83, h: 0.28, tint: [1.9, 1.7, 0.95], clear: [[-14, -10, 14, 8]] }));
+    add(Q, S.tuftsFlat(90, [X0 + 1, Z0 + 1, X1 - 1, Z1 - 1], { seed: 83, h: 0.28, tint: [1.9, 1.7, 0.95], clear: [[-14, -10, 14, 8]] }));   /* on the yard's dirt, not grass ground: grassField (scenery.js tuftsFlat) */
   }
   ribbon(Q.group, HY, [[ROAD_X, -200], [ROAD_X + 1.5, -90], [ROAD_X, -24], [ROAD_X, 30], [ROAD_X - 1, 100], [ROAD_X - 3, 200]], 3.4, std(T.dirt([1, 1], DUST)), { lift: 0.02, uvLen: 5 });   /* the road to Carlisle Bay (south) and the Alley (north) */
   {
@@ -529,7 +535,7 @@ function yard() {
   for (const [x, z, sd] of [[-9.4, -5.2, 1], [9.6, -5.4, 2], [-23.4, -16.6, 3], [23.6, -14.4, 4], [22.6, 8.4, 5]]) add(Q, C.yucca(1.0 + (sd % 3) * 0.3, sd), x, z);
   for (const [x, z, sd] of [[-24, 12, 6], [22.4, -19, 7], [-21.6, 14.6, 8], [-23.6, -9, 9], [6.2, -19.6, 10]]) add(Q, C.pricklyPear(sd, 6), x, z, 0, sd);
   for (const [x, z, sd] of [[-22.2, 9.6, 1], [21.6, 12.2, 2], [24, -4, 3], [-24, -2.4, 4]]) add(Q, C.turksCap(sd), x, z);
-  add(Q, S.tufts(1000, [-34, -28, 34, 34], { seed: 61, h: 0.36, tint: [1.7, 1.55, 0.9], clear: [[-19, -14, 19, 14], [ROAD_X - 2, -34, ROAD_X + 2, 40], [-20, -20, -8, -12]] }));
+  growGrass(Q, 1000, [-34, -28, 34, 34], { seed: 61, h: 0.36, tint: [1.7, 1.55, 0.9], clear: [[-19, -14, 19, 14], [ROAD_X - 2, -34, ROAD_X + 2, 40], [-20, -20, -8, -12]] });
   /* the east: smoke from the burning estates, far off (chapter 1) */
   const east = [add(Q, dyn(S.smoke(10, { rise: 34, spread: 7, size: 9, tint: 0x3c342e, opacity: 0.5 })), 120, -30, 0), add(Q, dyn(S.smoke(10, { rise: 28, spread: 6, size: 8, tint: 0x4a3c34, opacity: 0.45 })), 150, 14, 0)];
   for (const s of east) Q.tickers.push((t) => s.userData.tick(t));
@@ -783,7 +789,7 @@ function shore() {
   solid1(Q, barrel(), -10.4, -14.2, 0.7, 0.7);
   /* the cane to the north-west, and the tufts of dry grass */
   add(Q, caneField([-14, -34, -4, -14], { seed: 15, h: 3.0, clear: [[-12, -22, 2, -14]] }));
-  add(Q, S.tufts(700, [-24, -34, 24, 8], { seed: 71, h: 0.3, tint: [1.7, 1.55, 0.92], clear: [[BANK_X - 2, BANK_Z - 2, BANK_X + 2, 9]] }));
+  growGrass(Q, 700, [-24, -34, 24, 8], { seed: 71, h: 0.3, tint: [1.7, 1.55, 0.92], clear: [[BANK_X - 2, BANK_Z - 2, BANK_X + 2, 9]] });
   /* the north road, cut through the cane: dirt on the ground */
   strip(Q, 3.2, 40, std(T.dirt([1, 10], DUST)), -4, -30, 0.012);
   /* the camp by the cotton tree: the fire, the bread, the men and horses resting (chapter 4) */
@@ -1062,7 +1068,7 @@ function hill() {
   /* the summit: trees, rocks and tufts round the edge, kept clear of the lookout and the paths */
   for (const [x, z, h, sd] of [[-12, -8, 8, 11], [11, -9, 7, 12], [-15, 6, 7, 13], [12.4, 5, 8, 14], [-2.5, -11.5, 9, 15], [6, -11, 8, 16]]) solid1(Q, tree(h, sd, sd % 2), x, z, 0.9, 0.9);
   for (const [x, z, s, sd] of [[-9, 6.6, 1, 21], [8.6, 7.2, 1.2, 22], [-10.4, -2, 1, 23], [10.6, -4.6, 0.9, 24]]) add(Q, C.boulder(s * 1.3, sd), x, z);
-  add(Q, S.tufts(700, [-18, -16, 18, 10], { seed: 81, h: 0.34, tint: [1.7, 1.55, 0.92], clear: [[-6, -6, 8, 3]] }));
+  growGrass(Q, 700, [-18, -16, 18, 10], { seed: 81, h: 0.34, tint: [1.7, 1.55, 0.92], clear: [[-6, -6, 8, 3]] });
   /* the spring and the gourd's stand at it, west of the lookout */
   solid1(Q, stand(0.8, 0.5, 0.5), -6, 6.4, 0.9, 0.6);
   add(Q, C.boulder(0.9, 31), -7.4, 7.4);
@@ -1200,6 +1206,7 @@ const builders = { yard, shore, hill };
 export const PLACE_IDS = Object.keys(builders);
 export function buildPlace(id, opts = {}) {
   const Q = builders[id](opts);
+  for (const [n, area, o] of Q.grass) S.tufts(Q.group, n, area, o);   /* before the things to carry, which move: no bare patch where one lay */
   for (const [, t] of Object.entries(TASKS).filter(([, t]) => t.place === id)) {
     if (Q.items[t.item]) continue;
     const o = P.item(t.item),

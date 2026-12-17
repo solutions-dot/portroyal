@@ -1,7 +1,7 @@
 /* The larger scenery of the five places: the limestone country, the cattle pen, Edinburgh Castle, the hall, the sinkhole and the square at
    Spanish Town. Each builder returns a THREE.Group standing on y = 0 at its own origin. What each is modelled on, and what is still a general
    picture, is in docs/games/hutchinson.md ("Places"). Everything here is still scenery: it is merged into a few meshes when the place is built. */
-import { grassField } from '../../../engine/grass.js';
+import { grassOnGround } from '../../../engine/grass.js';
 import * as THREE from "three";
 import { firePool } from "../../../engine/flame.js";
 import { daubTex, sashWindow, thatchTex } from "../../../engine/house-detail.js";
@@ -163,13 +163,15 @@ export function stonePound(w = 7, d = 6, h = 1.3, seed = 2) {
   for (const y of [0.4, 0.8, 1.15]) box(0.06, 0.07, gap + 0.3, W.WM.wood, w / 2 + 0.05, y, 0, g);
   return g;
 }
-/* grass: the engine's (engine/grass.js grassField): curved blades in clumps that bend in the wind, with seed heads and wild flowers, in a ring round the
-   camera. It was crossed cards with a photograph on them, the same code as The Mad Master's and Kemp's Hill's (rule 10, 16 December 2026).
-   tint multiplies the green as before (dry Guinea grass is gold): the old cards' own factors (1.1, 0.72, 1.2) are kept. Guinea grass in 1865 (the old tufts' colour).
-   Returns the mesh, not yet in a place, as before (add(Q, ...)). */
-export function tufts(n, area, { seed = 1, clear = [], h = 0.6, tint = [1.25, 0.98, 0.6], round = null } = {}) {
-  const m = grassField(new THREE.Group(), area, n, { seed, clear, round, h, w: h * 1.1, tint: [tint[0] * 1.1, tint[1] * 0.72, tint[2] * 1.2], vary: 0.3, heads: 'panicle' });
-  m.removeFromParent(); return m;
+/* grass: the engine's (engine/grass.js grassOnGround, the standard way): curved blades in clumps that bend in the wind, with seed heads and wild flowers,
+   in a ring round the camera, grown only where the place's grass ground is the top surface, at its height, and off the small things standing on it.
+   It was crossed cards with a photograph on them, the same code as The Mad Master's and Kemp's Hill's (rule 10, 16 December 2026).
+   tint multiplies the green as before (dry Guinea grass is gold): the old cards' own factors (1.1, 0.72, 1.2) are kept, passed as a linear colour so
+   the ground's own colour does not replace it. Guinea grass in 1865 (the old tufts' colour).
+   root: the group that holds the grass ground; call it once the place's ground and things are built. Returns the mesh (already in root) or null.
+   Stony Gut and the railed green at Spanish Town call it (17 December 2026). n: null for the engine's own density. */
+export function tufts(root, n, area, { seed = 1, clear = [], h = 0.6, tint = [1.25, 0.98, 0.6], round = null } = {}) {
+  return grassOnGround(root, { area, n, seed, clear, round, h, w: h * 1.1, tint: new THREE.Color().setRGB(tint[0] * 1.1, tint[1] * 0.72, tint[2] * 1.2), vary: 0.3, heads: 'panicle' });
 }
 /* a patch of ground that is not the rest: a dry pond's cracked mud, a worn yard. A flat disc with a ragged edge, just over the terrain. */
 export function patch(rx, rz, mat, seed = 1, y = 0.014, hole = null) {

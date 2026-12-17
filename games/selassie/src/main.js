@@ -1,5 +1,6 @@
 import { dressChild } from '../../../engine/child-looks.js';
-import { grassOnGround, LAWN } from '../../../engine/grass.js';
+import { theEnd } from '../../../engine/the-end.js';   /* the last moment held, then "The End", then the card */
+import { grassOnGround, LAWN, groundStep } from '../../../engine/grass.js';
 import { autoLook } from "../../../engine/auto-look.js";
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { touchFirst } from '../../../engine/device.js';
@@ -963,11 +964,11 @@ async function waits(st, generation) {
     );
   }
   if (st === 64) {
-    cardData(CARDS.end, [
+    theEnd(() => cardData(CARDS.end, [
       ["Read the journal", showJournal],
       ["Chapters", showChapters],
       ["Exit", () => askExit()],
-    ]);
+    ]), { quick: QUICK, still: () => S.stage === 64 });
     cue("end");
   }
 }
@@ -1093,6 +1094,8 @@ function talk(n) {
     eachLine,
   );
 }
+/* a thing to pick up, for the view to turn to it (engine/auto-look.js FACE): the item where it lies */
+const TAKES = (id) => { const it = world().points?.[id]?.item; return it ? { take: true, focus: () => world().items?.[it] } : null; };
 function action(id) {
   if (busy || openPanel() || !story.needs(id)) return;
   if (LOOKSHOTS[id]) return lookMoment(id);
@@ -1338,7 +1341,7 @@ function move(dt) {
     stepT += dt;
     if (stepT > 0.48) {
       stepT = 0;
-      stepSound(Q.surface || (Q.id === "yard" || Q.id === "memory" ? "sand" : "stone"));
+      stepSound(groundStep(Q.surface || (Q.id === "yard" || Q.id === "memory" ? "sand" : "stone"), S.x, S.z));
     }
   }
   for (const e of needList(STEPS[S.stage]).filter(
@@ -1400,7 +1403,7 @@ function hint(now) {
   const act = quiet && near?.kind === "do";
   $("talk").hidden = !act;
   if (act) $("talk").textContent = near.label;
-  autoLook(S, camera, scene, $("talk"), act && !S.hand && story.needs(near.id) && LOOKSHOTS[near.id], act && S.stage + '/' + near.id, act && where(near.id, "do"));
+  autoLook(S, camera, scene, $("talk"), act && !S.hand && story.needs(near.id) && (LOOKSHOTS[near.id] || TAKES(near.id)), act && S.stage + '/' + near.id, act && where(near.id, "do"));
   MARKS.tick(now / 1000, {
     people: world().people,
     show: quiet,

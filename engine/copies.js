@@ -54,7 +54,8 @@ const eligible = (o) => o.isMesh && !o.isSkinnedMesh && !o.isInstancedMesh && !o
    the throttles were 50 draw calls). A piece whose material the game changes (a light that goes green) is marked userData.noCopies and stays as it is. */
 export function movingPieces(root) {
   const out = [];
-  const walk = (o) => { for (const c of o.children) { if (c.userData.noBatch && !c.userData.noCopies && !c.userData.copies) out.push(c); else walk(c); } };
+  const walk = (o) => { for (const c of o.children) { if (c.userData.grass) continue;   /* grass blades are drawn by their own shader (engine/grass.js), never as copies: taking them hid every blade in Melissa's village (17 December 2026) */
+    if (c.userData.noBatch && !c.userData.noCopies && !c.userData.copies) out.push(c); else walk(c); } };
   if (root) walk(root);
   return out;
 }

@@ -6,6 +6,8 @@
      today     the village rebuilding (chapter 6)
    plus two rooms: room88 (Mass Clifford's block house, where the family shelters from Gilbert) and hall (the church hall used as a shelter in 2025).
    Each builder returns the group, walking bounds, walls, people, background figures and the spots the game's actions use. */
+import { muddy } from '../../../engine/mud.js';
+import { dishPlate } from '../../../engine/dishes.js';
 import * as THREE from 'three';
 import { hangLine, clothesLine } from '../../../engine/laundry.js';   /* washing that looks like washing, one builder for every game */
 import { makeDoor } from '../../../engine/door.js';
@@ -17,7 +19,8 @@ import { house, shop, shopGoods, zincSheet, plank, branch, mattress, bareTree, s
 import { makeTree, barkMat, dryLeafMat } from '../../../engine/flora.js';
 import { bougainvillea, breadfruit } from '../../../engine/plants.js';
 import { cv } from './gfx.js';
-import { mangoTree, flameTree, hibiscus, croton, stump, grassField, flowerField, rockField, blotches, fence, bamboo, dugOut } from './detail.js';
+import { mangoTree, flameTree, hibiscus, croton, stump, flowerField, rockField, blotches, fence, bamboo, dugOut } from './detail.js';
+import { grassOnGround } from '../../../engine/grass.js';   /* grass only where the grass ground shows */
 import { swayable } from './storm.js';
 /* the room's printed things: a framed picture (a landscape, flowers, a family photograph), the calendar for the storm's month, the woven mat */
 const PIC = {};
@@ -51,12 +54,10 @@ function softEdge() { if (_soft) return _soft; const n = 96, d = new Uint8Array(
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const dx = (x - n / 2 + 0.5) / (n / 2), dy = (y - n / 2 + 0.5) / (n / 2), a = Math.atan2(dy, dx), rr = Math.hypot(dx, dy), edge = 0.74 + 0.1 * Math.sin(a * 3 + 1) + 0.07 * Math.sin(a * 7 + 2) + 0.04 * (h(x, y) - 0.5), k = Math.max(0, Math.min(1, (edge - rr) / 0.16)); d.set([255, 255, 255, Math.round(k * k * (3 - 2 * k) * 255)], (y * n + x) * 4); }
   _soft = new THREE.DataTexture(d, n, n, THREE.RGBAFormat); _soft.magFilter = _soft.minFilter = THREE.LinearFilter; _soft.needsUpdate = true; return _soft; }
 const wetPatch = (hex, rough, metal, opacity) => { const m = solid(hex, rough, metal, { transparent: true, opacity }); m.map = softEdge(); m.depthWrite = false; return m; };
+/* a home-cooked plate (engine/dishes.js): rice and peas, stew chicken, boiled dumplings and green banana, from a neighbour's pot
+   (owner, 17 December 2026, of the three plain blobs: "What are these. Need more detailed model") */
 export function makeMeal() {
-  const plate = grp();
-  cyl(0.16, 0.124, 0.024, solid(0xe7dfc5, 0.35), 0, 0.012, 0, plate, 20);
-  const food = [[-0.048, -0.025, 0xd6b98a], [0.055, -0.026, 0x8b502e], [0, 0.063, 0x537b40]];
-  for (const [x, z, colour] of food) mesh(new THREE.SphereGeometry(0.057, 8, 6), solid(colour), x, 0.035, z, plate).scale.y = 0.4;
-  return plate;
+  return dishPlate('home', { r: 0.13, seed: 3 });
 }
 
 function bucketStation(parent, x, y, z, count, base = 0) {
@@ -83,7 +84,7 @@ function village({ id, year, phase }) {
   lane(g, -70, 70, 0, 5.2, old ? 'dirt' : 'tar');
   const stationClear = !after && !today ? [[5.8, 2.65, 10.3, 4.7]] : [];
   if (after) { blotches(g, [-46, -13, 52, 13], 46, { seed: 3, colors: [0x6a5a3a, 0x7a6a44, 0x5a4a30, 0x6a6040] }); for (const [x, z, s] of [[-18, 0.6, 3], [22, -1.2, 2.6], [36, 1.4, 3.2], [-34, -0.4, 2.4], [-6, 1.7, 1.8], [8, -1.6, 2.2], [-26, 1.3, 1.6], [47, -0.9, 2]]) { const m = mesh(new THREE.CircleGeometry(s * 0.6, 20), wetPatch(0x9aa7b0, 0.05, 0.3, 0.8), x, 0.03, z, g);   /* still, muddy water that mirrors the sky (it was dull, and there were four) */ m.rotation.x = -PI / 2; m.scale.y = 0.55; } }
-  else { grassField(g, [-46, -13, 52, 13], 1600, { seed: 2, clear: [[-70, -2.8, 70, 2.8], [-29.8, -11, -22, -4.5], [13, -11, 19, -4.5], [-6.8, 4.8, -1.2, 10.7], ...stationClear], h: today ? 0.35 : 0.6 }); flowerField(g, [-44, -12, 50, 12], today ? 120 : 220, { seed: 5, clear: [[-70, -2.8, 70, 2.8], ...stationClear] }); }
+  else { flowerField(g, [-44, -12, 50, 12], today ? 120 : 220, { seed: 5, clear: [[-70, -2.8, 70, 2.8], ...stationClear] }); }
   rockField(g, [-46, -13, 52, 13], 22, { seed: 6, clear: [[-70, -2.4, 70, 2.4], [34, -12, 54, -6], [24.8, -4.8, 27.2, -2.6]], size: 0.3, skip: [[21.9, 5.4, 23.7, 7.2]] });   /* skip: a neighbour's walk in the last chapter crossed a stone here (the audit) */   /* no stones in the road, in the houses along the far side or at the post (the audit found stones inside them) */
   g.add(hillRing(150, 16, 52, { seed: 4, base: after ? [0.4, 0.34, 0.24] :   /* the hills browned: the leaves are gone (NASA, "A Direct Hit on Jamaican Forests", 3 November 2025) */ [0.2, 0.42, 0.22], shape: y51 ? (x, z) => (-z - 0.13) * 5 : null }));   /* 1951: the hills stand only inland (z under -20), the other side is open */
   if (y51) {   /* the sea to the south: a strip of sand, then water */
@@ -117,8 +118,6 @@ function village({ id, year, phase }) {
   }
   { const sp = standpipeTap(); put(sp, SPOT.standpipe[0], SPOT.standpipe[1], 0); wall(SPOT.standpipe[0] - 0.4, SPOT.standpipe[1] - 0.35, SPOT.standpipe[0] + 0.4, SPOT.standpipe[1] + 0.35); }
   const poleXs = y51 ? [] : [-44, -30, -16, -2, 12, 26, 40];   /* no poles or wires by the sea in 1951 */ poleXs.forEach((x, i) => { if (after && (i === 3 || i === 4)) return; const p = pole(7.2); put(p, x, -3.6, 0.1); p.rotation.y = PI / 2; if (after) p.rotation.x = 0.1 + (i % 3) * 0.05;   /* the poles left standing lean the way the wind blew */ wall(x - 0.2, -3.8, x + 0.2, -3.4); });
-  const wireM = solid(0x1a1a1c, 0.6);
-  for (let i = 0; i < poleXs.length - 1; i++) { if (after && (i >= 2 && i <= 4)) continue; for (const dz of [-0.45, 0, 0.45]) { const L = poleXs[i + 1] - poleXs[i], w = box(L, 0.02, 0.02, wireM, (poleXs[i] + poleXs[i + 1]) / 2, 6.75, -3.6 + dz, g); } }
 
   /* ---- trees and plants ---- */
   const mango = after ? fallenTree({ len: 8.5, seed: 4 }) : mangoTree(6.6, 3);
@@ -160,7 +159,7 @@ function village({ id, year, phase }) {
     if (after) {
       if (k === 'palm') { const o = i % 2 ? snappedPalm(6, i) : bareTree(5, i); put(o, x, z, r() * 6); if (!(i % 2)) { o.rotation.y = WIND_LEAN.ry; o.rotation.z = -(WIND_LEAN.lean + r() * 0.12); } if (i % 2) wall(x - 0.4, z - 0.4, x + 0.4, z + 0.4); else trunk(x, z, 0.45); }
       else if (k === 'tree') { const o = put(bareTree(5.5, i), x, z, WIND_LEAN.ry); o.rotation.z = -(WIND_LEAN.lean + r() * 0.12); trunk(x, z, 0.5); }   /* stripped, and leaning the way the wind blew */
-      else { const b = banana(i, false); b.userData.noBatch = true; b.traverse((o) => { o.userData.noBatch = true; if (o.isMesh && o.material && o.material.map) { const m0 = o.material; o.material = dryLeafMat('banana'); void m0;   /* torn and browned (engine/flora.js) */ } else if (o.isMesh && o.material && o.material.color) { o.material = o.material.clone(); o.material.color.lerp(new THREE.Color(0x7a6a3a), 0.88); }   /* the stalk too, yellowed and bruised */ });   /* (kept out of the merge, which put back the shared green leaf) */   /* torn and browned by the wind, not fresh green (the owner's photographs) */
+      else { const b = banana(i, false); b.userData.noBatch = true; b.traverse((o) => { o.userData.noBatch = true; if (o.isMesh && o.material && o.material.name === 'flora banana leaf') { o.material = dryLeafMat('banana');   /* torn and browned (engine/flora.js) */ } else if (o.isMesh && o.material && o.material.color) { o.material = o.material.clone(); o.material.color.lerp(new THREE.Color(0x7a6a3a), 0.88); }   /* the stalk too, yellowed and bruised */ });   /* (kept out of the merge, which put back the shared green leaf) */   /* torn and browned by the wind, not fresh green (the owner's photographs) */
         b.rotation.z = (i % 2 ? 1 : -1) * (1.2 + r() * 0.3); b.position.set(x, 0.3, z); b.rotation.y = r() * 6; g.add(b); }
     } else {
       const o = k === 'palm' ? palm(6 + r() * 3, i) : k === 'tree' ? tree(5 + r() * 3, i) : banana(i, i % 3 === 0 && !today);
@@ -417,7 +416,14 @@ function village({ id, year, phase }) {
     people.push(person('teacher', 'teacher', 'Miss Campbell', 33.4, 4.4, PI, { h: 1.7 }), person('student', 'student', 'Andre', 38.6, 4.3, PI * 1.2, { h: 1.55 }), person('winstonT', 'winston', 'Grandpa', -23.2, -3.0, -0.3, { h: 1.7 }));
     extras.push(...walkers(folk(6, 61, [-10, 4.2, 40, 6.2], { kids: 0.25 }), 9, [-8, 3.9, 40, 6.4], 0.55, 6));
   }
+  /* grass on the village's grass ground, grown once everything standing on it is built, so it keeps off the yards, the lane, the sand and small things (engine/grass.js) */
+  if (!after) grassOnGround(g, { area: [-46, -13, 52, 13], n: 1600, seed: 2, clear: [[-70, -2.8, 70, 2.8], [-29.8, -11, -22, -4.5], [13, -11, 19, -4.5], [-6.8, 4.8, -1.2, 10.7], ...stationClear], h: today ? 0.35 : 0.6, w: 0.8, tint: 0xb0cc88, vary: 0.3 });
+  else grassOnGround(g, { area: [-46, -13, 52, 13], n: 1100, seed: 2, clear: [[-70, -2.8, 70, 2.8], [-29.8, -11, -22, -4.5], [13, -11, 19, -4.5], [-6.8, 4.8, -1.2, 10.7]], h: 0.42, w: 0.8, tint: new THREE.Color().setRGB(1.08, 0.62, 0.5), vary: 0.35, flowers: 0, lie: 0.85 });   /* after the storm (owner, 17 December 2026: "flattened, I guess, from the hurricane"): the grass beaten flat one way, browned and muddied, no flowers; bare where the mud lies */
+  /* the wires between the poles, built after the grass: a wire overhead would hide the strip of ground under it from the look down */
+  const wireM = solid(0x1a1a1c, 0.6);
+  for (let i = 0; i < poleXs.length - 1; i++) { if (after && (i >= 2 && i <= 4)) continue; for (const dz of [-0.45, 0, 0.45]) { const L = poleXs[i + 1] - poleXs[i], w = box(L, 0.02, 0.02, wireM, (poleXs[i] + poleXs[i + 1]) / 2, 6.75, -3.6 + dz, g); } }
   const env = after ? ENV.after : today ? ENV.day : y88 ? ENV.calm : ENV.calm;
+  if (after) muddy(g, 1, { puddles: 0.45 });   /* the morning after Melissa (owner, 17 December 2026): the lane's ruts dark with washed-down mud and puddles that hold the sky (engine/mud.js) */
   return { id, keepOut: bushKeep, group: g, tarpHome: g.userData.tarpHome, homeLamp: g.userData.homeLamp, walls, bounds: { x0: -46, x1: 51, z0: -12.6, z1: 12.4 }, start: { x: !after ? -35 : 36, z: 0.4, yaw: -PI / 2 }, people, extras, env, eye: 1.58,
     spots: { standpipe: [SPOT.standpipe[0], SPOT.standpipe[1] - 1.1], shop: [SPOT.shop[0], SPOT.shop[1] - 3.2], boards: [-26, -3.7], bag: [-22.7, -3.6], ladder: [SPOT.raymond[0] - 1.3, SPOT.raymond[1] + 3.6], washing: [-20, -7.6], home: [-26, -3.4], hyacinth: [-4.2, 2.4], clifford: [SPOT.raymond[0], -3.6], church: [44, -3.8], radio: [34, -2.35], wire: [-4, -2.0], tree: [-12, 5.0], tarp: [-26, -3.6], truck: [21.5, -0.45], plan: [36, 2.2], canoe: [10, 10.4] },
     titleView: { x: -33, y: 1.5, z: 3, pitch: 0.02, yaw: -PI / 2 + 0.15 }, tick: () => {} };

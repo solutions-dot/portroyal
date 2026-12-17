@@ -85,7 +85,7 @@ export async function dev(A) {
   };
   Object.assign(A.checkAdapter, storyNext(A, STEPS));
   window.__adapter = A.checkAdapter;
-  window.__SEL = { world };   /* dev only: the place, for probes */
+  window.__SEL = A;   /* dev only: the place (A.world) and the rest of the dev object, for probes */
   window.__tables = CHECK_TABLES;
   if (q.get("test") === "all") {
     // this game's own check, run after the shared ones: heads and necks, the cinematic's camera and the walk down the steps

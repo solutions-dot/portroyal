@@ -9,7 +9,7 @@ import { makeDoor } from '../../../engine/door.js';
 import { T, std, solid, flat, glow, mesh, box, cyl, plane, grp, rng, cv } from './gfx.js';
 import { buildWaterTower } from '../../../engine/water-tower.js';
 /* trees, palms and bushes are the engine's (engine/flora.js, 28 November 2026): real leaves and bark, one builder for every game */
-import { tree, palm, bush, bananaLeafMat } from '../../../engine/flora.js';
+import { tree, palm, bush, bananaLeafMat, bananaPlant } from '../../../engine/flora.js';
 export { tree, palm, bush };
 /* the hills round a place are the engine's too (engine/hills.js): one connected wooded range, not a ring of half balls */
 import { hillRing } from '../../../engine/hills.js';
@@ -27,11 +27,8 @@ export { M as PM };
 /* ---------- plants ---------- */
 const leafMat = () => new THREE.MeshBasicMaterial({ map: T.leaf(), transparent: true, alphaTest: 0.35, side: THREE.DoubleSide });
 let _leaf, _bleaf; const LM = () => (_leaf = _leaf || leafMat()), BLM = () => (_bleaf = _bleaf || bananaLeafMat());
-export function banana(seed = 1, fruit = false) {   /* a banana plant; with fruit = true it carries a hanging bunch and the purple flower bud */
-  const r = rng(seed), g = grp(); cyl(0.11, 0.17, 2.6, solid(0x6f8f3a, 1), 0, 1.3, 0, g, 8);
-  if (fruit) { const h = grp(g, 0, 0, 0); h.rotation.y = r() * 6.28; const fr = bananaBunch(1.15); fr.position.set(0.36, 1.66, 0); h.add(fr); const arm = cyl(0.03, 0.03, 0.4, solid(0x7a8440, 1), 0.18, 2.535, 0, h, 5); arm.rotation.z = -1.82; const bud = mesh(new THREE.SphereGeometry(0.1, 8, 6), solid(0x6a2a58, 0.6), 0.36, 1.56, 0, h); bud.scale.set(0.8, 1.5, 0.8); }
-  for (let i = 0; i < 6; i++) { const f = new THREE.Mesh(new THREE.PlaneGeometry(0.85, 2.7, 1, 4), BLM()); const p = f.geometry.attributes.position; for (let k = 0; k < p.count; k++) { const y = p.getY(k) + 1.35; p.setZ(k, -(y * y) * 0.09); } f.geometry.translate(0, 1.3, 0); f.position.y = 2.5; f.rotation.order = 'YXZ'; f.rotation.y = i / 6 * Math.PI * 2 + r() * 0.5; f.rotation.x = -0.55 - r() * 0.5; g.add(f); }
-  return g;
+export function banana(seed = 1, fruit = false) {   /* a banana plant: the engine's one for every game (engine/flora.js bananaPlant), with this game's bunch */
+  return bananaPlant(seed, { fruit, bunch: () => bananaBunch(1.15) });
 }
 /* a real-looking bunch of green bananas: a curved stalk with six "hands", each hand two rows of five-sided fingers that leave the stalk
    pointing out and down, then curve up. Built once as a single vertex-coloured mesh and shared by every bunch in the game (about 1.7k triangles).

@@ -855,17 +855,21 @@ export function sloopShip({ L = 15, B = 4.6, pendant = null, lamps = false, set 
   }
   if (pendant) {
     const pm = new THREE.MeshStandardMaterial({ color: pendant, roughness: 0.9, side: THREE.DoubleSide });
-    const pen = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 3.4, 1, 8), pm);
-    const p = pen.geometry.attributes.position;
-    for (let k = 0; k < p.count; k++) { const y = p.getY(k), t = (1.6 - y) / 3.2; p.setX(k, p.getX(k) * (1 - 0.8 * t) + Math.sin(t * 3) * 0.08); }
-    pen.geometry.computeVertexNormals();
-    pen.position.set(0, 16.0 - 1.6, mz - 0.24 + 14.4 * Math.sin(RAKE));
-    pen.rotation.y = Math.PI / 2;
-    pen.geometry.translate(0, -1.7, 0);
-    pen.position.y += 1.7;
-    windCloth(pm, { free: "down", width: 3.4, amp: 0.05, speed: 1.4 });
+    /* a long narrow pendant: its hoist edge made fast up the topmast just under the truck, the fly streaming aft and tapering to a point, blowing in
+       the shared breeze (engine/cloth-wind.js flutter, rule 22). Before 17 December 2026 it hung beside the mast, clear of it (owner: "a type of flag
+       that floats onto the top"). */
+    const PL = 3.6, HO = 0.36, pg = new THREE.PlaneGeometry(PL, HO, 16, 2), p = pg.attributes.position;
+    for (let k = 0; k < p.count; k++) { const t = (p.getX(k) + PL / 2) / PL; p.setY(k, p.getY(k) * (1 - 0.9 * t)); }
+    pg.translate(PL / 2, 0, 0);   /* the hoist edge at x = 0 */
+    pg.computeVertexNormals();
+    const pen = new THREE.Mesh(pg, pm), hy = 15.55;
+    /* in the mast's own group (so it rakes with it), on the after face of the topmast: the topmast stands 0.24 m abaft the lower mast and is
+       about 0.064 m thick here (gaffMast), so the hoist sits 0.075 m behind its centre and never inside the wood (owner: "The material cuts through the pole") */
+    pen.position.set(0, hy, mz - 0.24 - 0.075);
+    pen.rotation.y = Math.PI / 2;   /* the fly runs aft (-z) */
+    flutter(pen, { kind: "pennant" });
     pen.userData.noBatch = true;
-    g.add(pen);
+    m.add(pen);
   }
   const c = companion(0.9, 1.1, 0.75);
   c.position.set(0, F.sheer(0.25), F.z(0.25));

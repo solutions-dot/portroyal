@@ -12,6 +12,7 @@ import '../../../engine/textfit.js';   // first: every sign's words fit their bo
 import { renderFramed, playChapterFade, showCinematicSkip, configureCinematicBed, nextCinematicBed } from '../../../engine/cine.js';   /* camera scenes framed for a phone held upright (engine/cine.js) */
 import { createStoryVoice } from '../../../engine/storyvoice.js';
 import { offerNextChapter } from '../../../engine/chapter-end.js';
+import { theEnd } from '../../../engine/the-end.js';   /* the last moment held, then "The End", then the card */
 import { spreadBodies, reachOf, placeFaces } from '../../../engine/faces.js';
 import { hudTidy, onceWhenClear, afterYou } from '../../../engine/hud.js';
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';   /* the view turns to the person talking */
@@ -693,9 +694,9 @@ const ACTIONS_FOR = {   /* each thing has an id; `need` is the step need it coun
   station45: (P) => [
     { id: 'engine', need: 'engine', label: 'Look at the engine', x: P.spots.engine[0], z: P.spots.engine[1], r: 3.4, on: () => STORY.needs('engine'), go: () => lookEngine(P) },
     { id: 'board', need: 'board', label: 'Climb aboard', x: P.spots.board[0], z: P.spots.board[1], r: 3.2, on: () => STORY.needs('board'), go: () => STORY.done('board') } ],
-  ride45: (P) => [{ id: 'water', need: 'water', label: "Take the water boy's bucket", x: P.spots.water[0], z: P.spots.water[1], r: 2.6, on: () => STORY.needs('water') && !RIDE45.busy, go: () => passBucket(P) }],
+  ride45: (P) => [{ id: 'water', need: 'water', label: "Take the water boy's bucket", x: P.spots.water[0], z: P.spots.water[1], r: 2.6, focus: () => byId('waterboy')?.m?.userData.held?.[0]?.obj, on: () => STORY.needs('water') && !RIDE45.busy, go: () => passBucket(P) }],
   hill: (P) => [
-    { id: 'pile', need: 'bunch', label: 'Pick up a bunch of bananas', x: P.spots.pile[0], z: P.spots.pile[1], r: 2.8, on: () => STORY.needs('bunch') && !HAND.holding(), go: () => { const b = P.bunches.find((q) => q.parent === P.pile); if (!b) return; HAND.carry(b, { ...BUNCH_CARRY, weight: 0.8 });   /* the engine's pick-up sound, heavy (engine/story.js createCarry) */ toast('You lift a heavy bunch. Now to the wagon.'); } },
+    { id: 'pile', need: 'bunch', label: 'Pick up a bunch of bananas', x: P.spots.pile[0], z: P.spots.pile[1], r: 2.8, focus: () => P.bunches.find((q) => q.parent === P.pile), on: () => STORY.needs('bunch') && !HAND.holding(), go: () => { const b = P.bunches.find((q) => q.parent === P.pile); if (!b) return; HAND.carry(b, { ...BUNCH_CARRY, weight: 0.8 });   /* the engine's pick-up sound, heavy (engine/story.js createCarry) */ toast('You lift a heavy bunch. Now to the wagon.'); } },
     { id: 'wagon', need: 'bunch', label: 'Put the bunch in the wagon', x: P.spots.wagon[0], z: P.spots.wagon[1], r: 2.8, on: () => STORY.needs('bunch') && !!HAND.holding(), go: () => { const n = STORY.got.bunch || 0, w = P.inWagon[n], b = HAND.holding(); HAND.place(b, { parent: P.group, at: [w.position.x, w.position.y, w.position.z], ry: w.rotation.y }); b.rotation.set(0, w.rotation.y, PI / 2); uiSound('goal'); STORY.done('bunch'); } },
     ...P.spots.brakes.map((b, i) => ({ id: 'b' + i, need: 'b' + i, label: 'Check the brake', x: b[0], z: b[1], r: 2.3, on: () => STORY.needs('b' + i), go: () => lookBrake(P, i) })) ],
   kingston57: (P) => [{ id: 'board57', need: 'board57', label: 'Climb aboard the last coach', x: P.spots.board[0], z: P.spots.board[1], r: 3.2, on: () => STORY.needs('board57'), go: () => STORY.done('board57') }],
@@ -710,14 +711,14 @@ const ACTIONS_FOR = {   /* each thing has an id; `need` is the step need it coun
       { id: 'band', need: 'fun', label: 'Listen to the band', x: P.spots.band[0], z: P.spots.band[1], r: 3.4, on: () => STORY.needs('fun') && !done().band, go: () => lookBand(P, () => fun('band')) } ];   /* you sit down on the sand to listen */
   },
   crash: (P) => [
-    { id: 'fill', need: 'water', label: 'Fill a bucket at the pipe', x: P.spots.pipe[0], z: P.spots.pipe[1], r: 2.4, on: () => STORY.needs('water') && !HAND.holding(), go: () => { const b = P.buckets.find((q) => !q.userData.given); if (!b) return; HAND.carry(b, { yaw: 0.3 }); stepSound('water'); SFX.standpipe(); toast('The bucket is full. Take it to the nurse.'); } },
+    { id: 'fill', need: 'water', label: 'Fill a bucket at the pipe', x: P.spots.pipe[0], z: P.spots.pipe[1], r: 2.4, take: true, focus: () => P.buckets.find((q) => !q.userData.given), on: () => STORY.needs('water') && !HAND.holding(), go: () => { const b = P.buckets.find((q) => !q.userData.given); if (!b) return; HAND.carry(b, { yaw: 0.3 }); stepSound('water'); SFX.standpipe(); toast('The bucket is full. Take it to the nurse.'); } },
     { id: 'give', need: 'water', label: 'Give the water to the nurse', x: P.spots.nurse[0], z: P.spots.nurse[1], r: 2.6, on: () => STORY.needs('water') && !!HAND.holding(), go: () => { const b = HAND.holding(), k = STORY.got.water || 0; b.userData.given = true; SFX.pourWater(); HAND.place(b, { parent: P.group, at: [-3.75 + k * 0.42, 0, 9.55 + k * 0.1], ry: k }); uiSound('goal'); if (!k) toast('She gives the man a drink, and thanks you. One more trip.', 3400); STORY.done('water'); } },
     { id: 'calling', need: 'calling', label: 'Take Dawn to the calling place', x: P.spots.calling[0], z: P.spots.calling[1], r: 3.2, on: () => STORY.needs('calling'), go: () => { const d = byId('dawn'); stopFollow(d); d.x = P.spots.calling[0] + 1.2; d.z = P.spots.calling[1] + 0.6; d.m.position.set(d.x, 0, d.z); d.ry0 = Math.atan2(-6.6 - d.x, 13.6 - d.z); STORY.done('calling'); } },
     { id: 'lamp', need: 'lamp', label: 'Hold your lamp up', x: P.spots.lamp[0], z: P.spots.lamp[1], r: 3.4, on: () => STORY.needs('lamp'), go: () => holdLamp() } ],
   memorial: (P) => [
     { id: 'sb', need: 'sb', label: 'Read the storyboard', x: P.spots.board[0], z: P.spots.board[1], r: 2.8, on: () => STORY.needs('sb'), go: () => lookBoard(P) },
     { id: 'mn', need: 'mn', label: 'Read the monument', x: P.spots.wall[0], z: P.spots.wall[1], r: 3.0, on: () => STORY.needs('mn'), go: () => lookMonument(P) },
-    { id: 'take', need: 'take', label: 'Take a flower', x: P.spots.basket[0], z: P.spots.basket[1], r: 2.4, on: () => STORY.needs('take') && !HAND.holding(), go: () => takeFlower(P) },
+    { id: 'take', need: 'take', label: 'Take a flower', x: P.spots.basket[0], z: P.spots.basket[1], r: 2.4, focus: () => { const j = byId('joy'); return j && [j.x, 1.0, j.z]; }, on: () => STORY.needs('take') && !HAND.holding(), go: () => takeFlower(P) },
     { id: 'flower', need: 'flower', label: 'Lay your flower', x: P.spots.flower[0], z: P.spots.flower[1], r: 2.6, on: () => STORY.needs('flower') && !!HAND.holding(), go: () => leaveFlower(P) } ],
 };
 /* what each look moves, from 0 (as found) to 1 (changed): P.reveal[id](k), so ?test=audit can check both states (engine/audit-reveal.js) */
@@ -1031,7 +1032,7 @@ async function leaveFlower(P) {
     reveal: (k) => { const t = ease(Math.min(1, +k * 1.4)); b.position.set(fx + 0.1 * (1 - t), 0.75 + (0.09 - 0.75) * t, fz + 0.55 * (1 - t)); b.rotation.set(-1.45 * t, 0.2 * t, 0); } });   /* it comes down from your hand and lies on the pavers, its flowers toward the stone */
   if (ep !== EP) return; b.position.set(fx, 0.09, fz); b.rotation.set(-1.45, 0.2, 0); await LOOK.back(); STORY.done('flower');
 }
-ON[74] = () => { unlock('remember'); unlock('railend'); unlock('journey'); setTimeout(() => { cue('end'); card('The End', ['The Kendal train crash was a very sad day for Jamaica.', 'It was also a day when many people helped.', 'Thank you for remembering. You can read your journey in the Journal.'], [{ t: 'Read your journey', go: () => { hideCard(); openJournal('journey'); } }, { t: 'Chapters', go: () => { hideCard(); openChapters(); } }, ...(MENU.ok ? [{ t: 'Exit', go: toMenu }] : [])], { col: true }); }, 1200 * TS); };
+ON[74] = () => { unlock('remember'); unlock('railend'); unlock('journey'); cue('end'); theEnd(() => card('The End', ['The Kendal train crash was a very sad day for Jamaica.', 'It was also a day when many people helped.', 'Thank you for remembering. You can read your journey in the Journal.'], [{ t: 'Read your journey', go: () => { hideCard(); openJournal('journey'); } }, { t: 'Chapters', go: () => { hideCard(); openChapters(); } }, ...(MENU.ok ? [{ t: 'Exit', go: toMenu }] : [])], { col: true }), { quick: QUICK }); };
 
 /* ---------- the helper arrow (engine/story.js): 2.5 s after a new goal (5 s when you are looking about), even while you walk, it points at what the step still needs ---------- */
 const _nv = new THREE.Vector3();

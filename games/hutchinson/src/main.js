@@ -18,6 +18,7 @@ import { placeActionButton } from "../../../engine/action-button.js";
 import { returningTalker, callBack, comeOver } from "../../../engine/return-talk.js";
 placeActionButton();   /* the button for a thing to do sits mid-screen (engine/action-button.js) */
 import { offerNextChapter, nextLines, goingStraight, startCard, titleFade } from "../../../engine/chapter-end.js";
+import { theEnd } from "../../../engine/the-end.js";
 import { registerActivities } from "../../../engine/activities.js";   /* the quizzes are optional Activities, off the story (owner, 5 December 2026) */
 import * as THREE from "three";
 import { clone as skClone } from "three/addons/utils/SkeletonUtils.js";
@@ -85,6 +86,7 @@ const SH = sunShadow(renderer, sun, { phone });   /* real sun shadows on desktop
 scene.add(hemi, sun);
 /* at night and indoors a soft light goes with you, as if your eyes had got used to the dark: faces near you can be read (owner rule 9) */
 const nightFill = new THREE.PointLight(0xffe2b8, 0, 16, 1.3);
+nightFill.position.set(1.3, 1.5, 0.8);   /* above and to one side of the eye, not on it: a light on the camera lit every face head on, like a flash, and the hall's faces went flat, orange with dot eyes (owner, 17 December 2026: "The faces in this scene is what doesn't look right") */
 camera.add(nightFill);
 /* the gold talk mark over the step's story person, and the talk button with a name over the nearest person (ui.js) */
 const MARKS = createMarks({ scene, camera, canvas: $("stage"), onTap: (n) => talk(n) });
@@ -559,7 +561,8 @@ async function waits(st) {
   } else if (kind === "quiz") {
     advance(row.next);   /* no questions inside the story: the quiz is an optional Activity (engine/activities.js, owner, 5 December 2026). A save made at this old step passes straight through, and advance() still opens its journal page. */
   } else if (kind === "end") {
-    card(CARDS.end.title, CARDS.end.lines, [["Read the journal", showJournal], ["Chapters", showChapters], ["Exit", () => askExit()]]);
+    const endAt = S.stage;   /* the last moment held, then "The End", then the card (engine/the-end.js) */
+    theEnd(() => card(CARDS.end.title, CARDS.end.lines, [["Read the journal", showJournal], ["Chapters", showChapters], ["Exit", () => askExit()]]), { still: () => S.stage === endAt, clear: () => !openPanel() && $("cineControls").hidden, quick: QUICK });
     cue("end");
   }
 }
@@ -640,70 +643,7 @@ const LS = createLookShot({ scene, read: (what, go) => readWhatHappened(card, { 
   reduced,
   home: () => ({ pos: new THREE.Vector3(S.x, GAME.eye, S.z), quat: _lq.setFromEuler(_le.set(S.pitch, S.yaw, 0, "YXZ")) }),
 });
-/* the 1773 letter, shown when a look cites it (owner, 7 December 2026: "it makes mention of a letter.. but we dont see it"): a folded sheet held up in the
-   lower left of the close shot, with its heading and lines of ink as marks, not words (no wording of the real letter is invented here), a fold and a red seal.
-   It rides on the camera and is drawn over everything, then goes when the look's lines end. */
-const letterIn = (() => {
-  let sheet = null,
-    fade = 0,
-    want = false,
-    timer = 0;
-  const build = (heading) => {
-    const c = document.createElement("canvas");
-    c.width = 256;
-    c.height = 340;
-    const x = c.getContext("2d");
-    x.fillStyle = "#e6d7b6";
-    x.fillRect(0, 0, 256, 340);
-    x.fillStyle = "rgba(120,90,50,0.10)";
-    x.fillRect(0, 168, 256, 4);   /* the fold */
-    x.fillStyle = "#3a2a1a";
-    x.font = "italic 21px Georgia, serif";
-    x.fillText(heading, 22, 44);
-    x.strokeStyle = "rgba(58,42,26,0.8)";
-    x.lineWidth = 2;
-    for (let i = 0; i < 9; i++) {
-      const y = 82 + i * 22,
-        end = i === 8 ? 120 : 228 - (i % 3) * 14;
-      x.beginPath();
-      x.moveTo(22, y);
-      for (let px = 22; px < end; px += 8) x.lineTo(px + 4, y + (((px / 8) | 0) % 2 ? -3 : 2));
-      x.stroke();
-    }
-    x.fillStyle = "#9a1f1a";
-    x.beginPath();
-    x.arc(206, 300, 17, 0, Math.PI * 2);
-    x.fill();
-    x.fillStyle = "rgba(255,255,255,0.18)";
-    x.beginPath();
-    x.arc(200, 294, 6, 0, Math.PI * 2);
-    x.fill();
-    const t = new THREE.CanvasTexture(c);
-    t.colorSpace = THREE.SRGBColorSpace;
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.345), new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0, depthTest: false, depthWrite: false, fog: false }));
-    m.position.set(-0.27, -0.13, -0.72);
-    m.rotation.z = 0.14;
-    m.renderOrder = 999;
-    m.userData.noAudit = true;
-    m.visible = false;
-    camera.add(m);
-    return m;
-  };
-  const step = () => {
-    fade = Math.max(0, Math.min(1, fade + (want ? 0.06 : -0.08)));
-    sheet.material.opacity = fade;
-    sheet.visible = fade > 0;
-    if (fade > 0 && fade < 1 || (want && fade < 1)) timer = requestAnimationFrame(step);
-  };
-  return (heading, on) => {
-    if (!heading) return;
-    sheet ||= build(heading);
-    if (want === on) return;
-    want = on;
-    cancelAnimationFrame(timer);
-    step();
-  };
-})();
+/* the 1773 letter that once rode on the camera in the jackass and cot looks is gone (owner, 17 December 2026: "the letter that shows on screen can be removed") */
 async function lookAt(id) {
   const lk = LOOKS[id],
     Q = world();
@@ -720,8 +660,7 @@ async function lookAt(id) {
     };
   /* the story line, then what it means, one at a time in the lower bar over the close shot, each read aloud and held until it is finished;
      no pop-up card covers the thing (owner, 27 November 2026) */
-  await LS.play({ view: lk.view, act: lk.act, line: 1.6, sound: lk.sound, lines: SV.lookLines(lk), cuts: lk.cuts, reveal: (k) => { Q.reveal[id]?.(k); if (lk.letter) letterIn(lk.letter, k >= 0.999); } });
-  if (lk.letter) letterIn(lk.letter, false);
+  await LS.play({ view: lk.view, act: lk.act, line: 1.6, sound: lk.sound, lines: SV.lookLines(lk), cuts: lk.cuts, reveal: (k) => Q.reveal[id]?.(k) });
   if (S.stage !== st) return;
   if (openPanel()) {
     LS.cancel();
@@ -1040,7 +979,7 @@ function hint(now) {
   const act = quiet && near?.kind === "do";
   $("talk").hidden = !act;
   if (act) $("talk").textContent = near.label;
-  autoLook(S, camera, scene, $("talk"), act && !S.hand && story.needs(near.id) && LOOKS[near.id], act && S.stage + '/' + near.id, act && where(near.id, "do"));
+  autoLook(S, camera, scene, $("talk"), act && !S.hand && story.needs(near.id) && (LOOKS[near.id] || TASKS[near.id]), act && S.stage + '/' + near.id, act && where(near.id, "do"));
   MARKS.tick(now / 1000, { people: world().people, show: quiet, marked: (n) => !!story.marked(n.id), near: quiet && near?.kind === "talk" ? near.n : null, px: S.x, pz: S.z });
   /* the joystick: faint at rest, under the left thumb when it moves */
   const el = $("stick");

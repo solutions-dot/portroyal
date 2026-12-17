@@ -24,7 +24,8 @@ import { pavementTex } from '../../../engine/ground.js';
 import { woolMaterial } from './blanket.js';
 import { saloonCar, bus as townBus, van as panelVan, lorry } from '../../../engine/roadcars.js';
 import { palm, tree, bench, standpipe, waterTower, boardHouse, hillRing, flowers, signBoard, evDoor } from './props.js';
-import { grassField, flowerField, flameTree, mangoTree, hibiscus, croton } from './detail.js';
+import { flowerField, flameTree, mangoTree, hibiscus, croton } from './detail.js';
+import { grassOnGround } from '../../../engine/grass.js';
 
 const DS = { side: THREE.DoubleSide };
 const CREAM = [232, 222, 196], TRIM = 0x3c6a48, ZINC = [150, 152, 146], LIME = [238, 234, 222];
@@ -316,7 +317,7 @@ export function buildSlipe(g) {
     for (const dx of [-0.35, 0.3]) { const st = cyl(0.04, 0.07, 2.3, solid(0x5a4632, 0.95), x + dx, 1.15, -7.32, g, 6); st.rotation.z = dx * 0.25; }
     for (let i = 0; i < 4; i++) { const rad = 0.45 + r() * 0.15; mesh(new THREE.IcosahedronGeometry(rad, 1), flat(i % 3 === 2 ? 0x3f7a32 : (i % 2 ? 0xd23a8a : 0xe0559e)), x + (r() - 0.5) * 1.4, 2.05 + r() * 0.45, -7.15 - rad * 0.8, g); } }
   /* grass, kept off the avenue and the buildings; a few flowers */
-  grassField(g, [-47.6, -65.6, 47.6, -7.4], 2200, { seed: 9, clear: out.clear, h: 0.32, w: 0.55, tint: 0xc4c07c, vary: 0.35 });
+  grassOnGround(g, { area: [-47.6, -65.6, 47.6, -7.4], n: 2200, seed: 9, clear: out.clear, h: 0.32, w: 0.55, tint: 0xc4c07c, vary: 0.35 });   /* only where the grass ground shows (engine/grass.js) */
   flowerField(g, [-47, -65, 47, -8], 220, { seed: 4, clear: out.clear, colors: [0xe2232a, 0xf5c542, 0xffffff, 0xe27ad8] });
   /* beyond: trees past the back wall, and the hills round Kingston */
   for (let i = 0; i < 26; i++) { const x = -70 + r() * 140, z = -72 - r() * 30, t = r() < 0.35 ? palm(7 + r() * 3, i) : tree(6 + r() * 3, 60 + i); t.position.set(x, 0, z); g.add(t); }
@@ -428,7 +429,7 @@ export function buildGolden(g) {
   box(1.5, 0.06, 0.9, solid(0x6a4c33, 0.9), 5, 0.76, 2.6, g); for (const [dx, dz] of [[-0.65, -0.35], [0.65, -0.35], [-0.65, 0.35], [0.65, 0.35]]) box(0.07, 0.74, 0.07, solid(0x5a3f2a, 0.9), 5 + dx, 0.37, 2.6 + dz, g); wall(4.1, 2.0, 5.9, 3.2);
   for (let i = 0; i < 6; i++) box(0.16, 0.012, 0.22, solid(0xf4f0e2, 0.8), 4.45 + (i % 3) * 0.5, 0.8 + 0.001 * i, 2.42 + ((i / 3) | 0) * 0.36, g).rotation.y = (r() - 0.5) * 0.5;
   limeWall(g, wall, -24, 18, -1.6, 18, 1.6); limeWall(g, wall, 1.6, 18, 24, 18, 1.6); limeWall(g, wall, -24, -20, 24, -20, 1.6); limeWall(g, wall, -24, -20, -24, 18, 1.6); limeWall(g, wall, 24, -20, 24, 18, 1.6);
-  grassField(g, [-23, -19, 23, 17], 700, { seed: 3, clear: [...out.clear, [-1.4, -10, 1.4, 17], [-11, -4.4, 11, -1.6]], h: 0.3, w: 0.5, tint: 0xb4d08a });
+  grassOnGround(g, { area: [-23, -19, 23, 17], n: 700, seed: 3, clear: [...out.clear, [-1.4, -10, 1.4, 17], [-11, -4.4, 11, -1.6]], h: 0.3, w: 0.5, tint: 0xb4d08a, vary: 0.3 });
   flowerField(g, [-23, -19, 23, 17], 160, { seed: 6, clear: out.clear });
   for (let i = 0; i < 16; i++) { const a = r() * 6.28, d = 34 + r() * 26, t = i % 3 === 0 ? palm(8, i) : tree(8 + r() * 3, i); t.position.set(Math.cos(a) * d, 0, Math.sin(a) * d); g.add(t); }
   g.add(hillRing(190, 18, 80, { seed: 7, base: [0.24, 0.42, 0.24] }));

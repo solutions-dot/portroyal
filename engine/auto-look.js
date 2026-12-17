@@ -61,7 +61,7 @@ const seen = new Map(), REARM = 2000;
    13 December 2026: "if look is automatic now, do we really need to show the look prompt again? seems like one less onscreen text"; the goal line and
    the button said nearly the same words). It fades in as the manual way only when the look has not started after WAIT_MS within reach (facing away,
    or something in the way), and always when Automatic Look is off. It stays clickable underneath (opacity only), so a key or a tap still works. */
-const WAIT_MS = 2000, near = new Map(), blockedAt = new Map();
+const WAIT_MS = 2000, near = new Map(), blockedAt = new Map(), lastCall = new Map();
 function waitStyle() {
   if (typeof document === 'undefined' || typeof document.getElementById !== 'function' || !document.head || document.getElementById('autoLookCss')) return;
   const st = document.createElement('style'); st.id = 'autoLookCss'; st.textContent = '.auto-wait{opacity:0!important;pointer-events:none!important;transition:opacity .4s}'; document.head.appendChild(st);
@@ -81,6 +81,11 @@ export function autoLook(player, camera, scene, button, item, id, at, view) {
       waitStyle();
       const reach = Math.hypot(at[0] - player.x, at[1] - player.z) <= 2.5;   /* at: where the player stands, [x, z], as below */
       if (!reach) near.delete(id); else if (!near.has(id)) near.set(id, now);
+      /* a look that is playing, or a film or talk, starts the wait again, so the button stays out of sight for WAIT_MS after the close-up ends
+         (owner, 17 December 2026: "at the end, it seems to still flash the look button momentarily that looks like a glitch": the wait had long
+         run out, so the button showed between the close-up's end and the next goal) */
+      if (document.body?.matches?.('.cine,.ls-cine,.talking') || now - (lastCall.get(id) ?? now) > 300) near.set(id, now);   /* (a game that stops calling this while its close-up runs counts too) */
+      lastCall.set(id, now);
       const since = near.get(id), blocked = blockedAt.has(id) && now - blockedAt.get(id) < 1500;
       const hide = !blocked && (since === undefined || now - since < WAIT_MS);
       button.classList?.toggle('auto-wait', hide);
@@ -93,6 +98,7 @@ export function autoLook(player, camera, scene, button, item, id, at, view) {
       }
     }
   }
+  faceTake(player, camera, button, item, id, at, now);
   if (!lookish ||
       document.hidden || Array.from(document.querySelectorAll('[role="dialog"]:not([hidden])')).some(el => el.getClientRects().length) ||
       document.body.matches('.cine,.ls-cine,.talking')) return dwell(null, player, now, false);
@@ -175,4 +181,55 @@ export function createLookRequest({ player, camera, scene, quiet }) {
       autoLook(p, camera, scene, button, o, o.id, o.at);
     }
   };
+}
+
+/* A thing to pick up: when the player comes within reach and its button shows, the view turns to it by itself, so the thing the button names is on
+   screen (owner, 17 December 2026: "many times, the thing to be picked up is not visible when the player is standing or looking, but we see the
+   button.. I would want, when we are close, for it to automatically look at the thing.. but picking it up still the button press"). It never presses
+   the button. It turns once per approach, eases over FACE.ms, gives way the moment the player turns the view themselves, and leaves a thing that is
+   already in front alone. One way for every game ("standardize for all games so its a easy change"): every setting is in FACE below, and a game only
+   says where the thing lies, on the item it already gives autoLook:
+     item.focus   [x, y, z] or [x, z], an Object3D, or a function returning either (a thing that moves, or one of a pile);
+                  else item.start ([x, y, z, ry] as the template games' steps.js gives it), else item.view.look
+     item.take    true for a pick-up whose button does not start with one of FACE.words ("Fill a bucket at the pipe") */
+export const FACE = {
+  reach: 2.6,          /* metres from where the player stands for it */
+  ms: 700,             /* how long the turn takes */
+  tilt: 0.55,          /* how much of the way down it tips: a little short, so the thing sits just under the button in the middle */
+  tiltMax: [-0.55, 0.4],
+  front: 0.3,          /* a thing within this (radians, either way) is already in front: no turn */
+  words: /^(Take|Pick up|Lift|Collect|Get|Fetch|Grab|Carry)\b/i,
+};
+const faced = new Map(), _fv = new Vector3();
+let lastTurn = -1e9;
+if (typeof addEventListener !== 'undefined') for (const ev of ['pointermove', 'touchmove']) addEventListener(ev, (e) => { if (e.buttons || e.touches) lastTurn = performance.now(); }, { capture: true, passive: true });
+if (typeof addEventListener !== 'undefined') addEventListener('keydown', (e) => { if (/Arrow(Left|Right|Up|Down)|^[qe]$/i.test(e.key)) lastTurn = performance.now(); }, { capture: true, passive: true });
+function focusOf(item) {
+  let f = item.focus ?? item.start ?? item.view?.look;
+  if (typeof f === 'function') f = f();
+  if (f && f.isObject3D) { if (!f.visible && f.parent) return null; f.getWorldPosition(_fv); return [_fv.x, _fv.y, _fv.z]; }
+  return Array.isArray(f) && f.length >= 2 ? f : null;
+}
+function faceTake(player, camera, button, item, id, at, now) {
+  const key = id || 'take';
+  const words = button && !button.hidden && !button.disabled && (item?.take || FACE.words.test(button.textContent.trim()));
+  const f = enabled && item && at && words ? focusOf(item) : null;
+  const ok = f && Number.isFinite(player?.yaw) && Number.isFinite(player?.pitch) && !(typeof document !== 'undefined' && document.body?.matches?.('.cine,.ls-cine,.talking'));
+  const st = faced.get(key);
+  if (!ok || Math.hypot(at[0] - player.x, at[1] - player.z) > FACE.reach) { if (st && (!ok || now - st.t0 > FACE.ms + 500)) faced.delete(key); return; }   /* out of reach: the next approach turns again */
+  const fx = f[0], fy = f.length >= 3 ? f[1] : null, fz = f.length >= 3 ? f[2] : f[1];
+  if (st) {
+    if (st.done) return;
+    if (lastTurn > st.t0) { st.done = true; return; }   /* the player turned the view: theirs from here */
+    const k = Math.min(1, (now - st.t0) / FACE.ms), e = k * k * (3 - 2 * k);
+    player.yaw = st.y0 + st.dy * e; player.pitch = st.p0 + (st.p1 - st.p0) * e;
+    if (k >= 1) st.done = true;
+    return;
+  }
+  const dx = fx - player.x, dz = fz - player.z, d = Math.hypot(dx, dz); if (d < 0.05) return;
+  const eye = camera?.getWorldPosition ? camera.getWorldPosition(_fv).y : 1.6;
+  const yaw = Math.atan2(-dx, -dz), pitch = Math.max(FACE.tiltMax[0], Math.min(FACE.tiltMax[1], Math.atan2((fy ?? eye - 0.6) - eye, d) * FACE.tilt));
+  let dy = yaw - player.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+  if (Math.abs(dy) < FACE.front && Math.abs(pitch - player.pitch) < FACE.front) { faced.set(key, { t0: now, done: true }); return; }   /* already in front */
+  faced.set(key, { t0: now, y0: player.yaw, dy, p0: player.pitch, p1: pitch, done: false });
 }

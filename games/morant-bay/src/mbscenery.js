@@ -15,6 +15,7 @@ import { candleFlame } from "../../../engine/flame.js";
 import { hangingNoose } from "../../../engine/rope-wind.js";
 import * as W from "./world.js";
 import { M, roof as hipRoofS } from "./scenery.js";
+import { bananaPlant } from '../../../engine/flora.js';   /* the one banana plant for every game */
 
 const DAUB = () => M.daub(),
   THATCH = () => M.thatch(),
@@ -247,17 +248,8 @@ export function yamHills(n, area, { seed = 9, dry = true } = {}) {
 }
 /* a plantain: a soft trunk and a few big leaves, torn by the wind; dry ones browner */
 export function plantain(h = 3.2, seed = 1, dry = false) {
-  const g = grp(),
-    r = rng(seed);
-  cyl(0.1, 0.13, h * 0.6, solid(0x7c8a4a, 1), 0, h * 0.3, 0, g, 7);
-  const lm = new THREE.MeshStandardMaterial({ color: dry ? 0x8c8a48 : 0x5f8a3a, roughness: 0.9, side: THREE.DoubleSide });
-  for (let i = 0; i < 6; i++) {
-    const L = plane(0.5, 1.8, lm, 0, 0, 0, g);
-    L.geometry.translate(0, 0.9, 0);
-    L.position.y = h * 0.58;
-    L.rotation.set(0.7 + r() * 0.5, i * 1.05 + r() * 0.3, 0, "YXZ");
-  }
-  return g;
+  /* a plantain: the engine's banana plant (engine/flora.js bananaPlant), shorter, with smaller leaves */
+  return bananaPlant(seed, { h: h * 0.6, leaf: 0.75, dry });
 }
 
 /* a guinep tree, broad and dense: the meeting of 12 August 1865 was held in the market place in front of the court-house "under a gynnep tree" (Report p.32) */

@@ -135,6 +135,7 @@ First pass done: trees, palms, bushes, hills, ground, grass and rocks are shared
 - [ ] **Building fronts and yards**: done for Eventide's shops, Morant Bay's court-house, the Port Royal churchyard and Melissa's 1988 Kingston street (breeze-block walls, bougainvillea, poles and wires, verges, neighbours). The rest: eaves, steps, shutters, weathering, yard details.
 - [ ] **Interiors**: list the rooms that are still bare, game by game.
 - [x] **Garden plants in the engine**: `engine/plants.js` (bamboo, hibiscus, croton, breadfruit, ackee); Melissa's aftermath bananas and torn limbs are dead brown (`dryLeafMat`). Still open: sugar cane (Morant Bay and Rose Hall keep their own `caneField`), tree ferns (Nanny Town's own), undergrowth.
+- [ ] **One banana bunch in the engine**: `bananaPlant` (`engine/flora.js`) is shared since 17 December 2026, but each game still has its own copy of `bananaBunch` (and the mule loads built from it). Move it into the engine and have every game use it (rule 10).
 - [x] **Air Jamaica**: a sheet of sea in front of the line of crew, never found in play; the owner closed it (29 November 2026).
 - [x] **Morant Bay**: the empty gallows at dawn stays where it is (owner, 29 November 2026: "its fine where it is").
 - [ ] **Xaymaca look-alikes**: the face check (`FACES` in `?test=audit`) reports pairs of background people with the same face 1 to 2 m apart in `maima` (7) and `night` (9 to 11), ambient numbers 5 to 11 against 17 to 23. Not yet traced: offsetting the canoe crews and the deck crews did not change it, so find which list those numbers are before changing faces.
@@ -256,6 +257,10 @@ The audit and what changed: `docs/reviews/people-20261121.md`. Left to do, in or
 - [x] Keep more detail around brows, eyes and mouths in the shared character packer. Protect the crown and hairline on joined crowd and phone models without adding a draw call.
 - [x] Rebuild the affected models in Bog Walk, Eventide, Kendal, Hurricane Melissa, Tivoli, The Emperor’s Arrival and Windrush. The model regression test checks facial geometry and textured eyes in representative lightweight and phone copies.
 
+## Pick-up close-ups in the games with their own hand (17 December 2026)
+- [ ] The pick-up close-up lives in `engine/story.js` `createCarry`. Bog Walk, Eventide, Garvey, Gold in Helsinki, Hurricane Melissa, Mr Brown, Nanny Town, Port Royal and Tivoli carry things with their own code, so they do not get it yet: move each onto `createCarry` (rule 10), then check every pick-up by eye.
+- [ ] Look at "The End" and the pick-up close-up on a real phone and computer.
+
 ## Not done yet (ask the owner first)
 
 - [ ] **The main site menu** (`menu/index.html`) still uses its own fonts (Inter and Fraunces). The games now share one set of fonts. Ask the owner whether the menu should use them too.
@@ -292,3 +297,7 @@ Playable end to end (autoplayer reaches step 73; audit, held, layout and ambient
 
 
 - Xaymaca, Seville Heritage Park: the two far-off visitors are copies of the near visitor and his daughter (the game has no other present-day bodies). Give the park two or three more present-day visitors.
+
+## Port Royal: 15 hand-into-scenery faults in the place audit (found 17 December 2026, already on main; fixed 17 December 2026)
+`?test=audit` reports 15 issues, all hands or fingers going 2 to 7 cm into scenery during talk gestures: the gunner at Fort Charles (Talk1, Yell, Speech; 5 in the town and the same 5 in the flashback, near world (43.4, 1.3, -27.2)), camp person 1 in the tavern place (4, near (-200.9, 1.0, -2.5)) and camp person 4 in the camp (1, near (-14.8, 1.4, 0.8)). The same 15 show on main, so they came before the pick-up work. Fix: stand each a few centimetres clear of what the hand meets (the gunner is placed by FORTP.gunner in games/port-royal/src/main.js), then run the audit again.
+**Fixed 17 December 2026:** the gunner stands 30 cm further from the fort wall on his left (`FORTP.gunner`), camp person 4 in the camp stands 18 cm off the tent pole, and Hannah behind the tavern counter keeps her place while the counter top stops 6 cm short at the back. `?test=audit` is 0 in every place, `?test=held` 0, `?test=layout` 0 at 844x390 and 1280x720 (at 640x360, smaller than any phone, the Journal's chapter list runs off the screen).

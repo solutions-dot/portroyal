@@ -365,7 +365,9 @@ function frontier() {
     return u < still ? 0 : u < still + 0.8 ? (u - still) * 1.2 : u < still + 0.8 + look ? 1 : Math.max(0, 1 - (u - still - 0.8 - look) / 0.8) * 0.99;
   };
   Q.danger.lantern = {
-    start: [-17.4, 3.0, Math.PI / 2], zone: [-26, -12.6, 26, 18], cover, grace: 2.2, look: cycle(9, 5.2, 2.4),
+    /* kind to a six-year-old (owner, 17 December 2026: "feels unplayable.. and too hard for little kids"): the lamp stays turned away 6.5 s of
+       every 10 and looks for only 2 s, and you have 3.4 s in its light before you are seen (it was 5.2 s away, 2.4 s looking and 2.2 s) */
+    start: [-14.0, 3.0, 0], zone: [-26, -12.6, 26, 18], cover, grace: 3.4, look: cycle(10, 6.5, 2.0),
     show: (k) => {
       const w = Q.extras?.find((n) => n.watcher);
       if (w) w.m.rotation.y = mix(Math.PI, -Math.PI / 2 - 0.3, span(k, 0, 1));
@@ -615,6 +617,10 @@ function frontier() {
     } else if (stage <= 31) {
       at("mother", -16.4, 5.2, -12, 6);
       at("kwabena", -16.6, 6.4, -12, 6);
+    } else if (stage === 32) {
+      /* beside you in cover by the houses: they come with you to the cane (main.js follows them, engine/follow.js) */
+      at("mother", -13.0, 4.4, -8, -10);
+      at("kwabena", -12.6, 2.2, -8, -10);
     } else if (stage <= 35) {
       /* behind the player, who looks east along the track: nobody stands in the shot */
       at("mother", HOLLOW.x - 1.6, HOLLOW.z - 0.9, HOLLOW.x + 4, HOLLOW.z + 0.8);
@@ -665,8 +671,7 @@ function frontier() {
   solid1(Q, yamBasket(), -17.2, 5.6, 0.6, 0.6);
   solid1(Q, bucket(), -9.6, 6.6, 0.4, 0.4);
   add(Q, bananaBunch(0.9), -19.6, 3.0, 0.0);
-  add(Q, S.tufts(1300, [-60, -40, 60, 44], { seed: 61, h: 0.38, tint: [1.0, 0.98, 0.6], clear: [[-17, -13, 17, 13], [GATE.x - 1.6, -34, GATE.x + 1.6, 18], [-28, -19.7, 28, -16.3], [-26, -32, 26, -12.6]] }));
-  add(Q, S.tufts(160, [-17, -13, 17, 13], { seed: 62, h: 0.2, tint: [1.0, 0.95, 0.6], clear: [[-17, -4, -4, 8], [-1, -4, 6, 4], [6, -12, 18, 4]] }));
+  add(Q, S.tufts(160, [-17, -13, 17, 13], { seed: 62, h: 0.2, tint: [1.0, 0.95, 0.6], clear: [[-17, -4, -4, 8], [-1, -4, 6, 4], [6, -12, 18, 4]] }));   /* by area (grassField): this thin grass grows on the swept dirt yard, which has no grass ground under it */
   for (const [x, z, sd] of [[-19, 10.6, 1], [-17, 12.4, 2], [-21, 13.2, 3]]) add(Q, S.fern(0.7, sd + 60), x, z);
   for (const [x, z, sd] of [[-20, 12.2, 1], [-17.6, 11.6, 2]]) add(Q, S.moss(0.7, sd), x, z);
   add(Q, dyn(S.lowHouse(8, { h: 3.6, d: 6, rgb: [206, 194, 160], door: 1, seed: 93 })), 58, -34, 0, 3.14);   /* the great house, far away on the rise: a stand-in */
@@ -683,6 +688,8 @@ function frontier() {
     add(Q, S.postRail(x1 - x0, 1.2), (x0 + x1) / 2, GATE.z);
     wall(Q, (x0 + x1) / 2, GATE.z, x1 - x0, 0.3);
   }
+  /* the grass, last, on the grass ground round the works (grassOnGround: off the yard, the tracks and the things standing on the ground) */
+  S.grassOn(Q.group, 1300, [-60, -40, 60, 44], { seed: 61, h: 0.38, tint: [1.0, 0.98, 0.6], clear: [[-17, -13, 17, 13], [GATE.x - 1.6, -34, GATE.x + 1.6, 18], [-28, -19.7, 28, -16.3], [-26, -32, 26, -12.6]] });
   return Q;
 }
 
@@ -841,7 +848,6 @@ function hillsPlace() {
     else { at("mother", ROCKS.x + 4.0, ROCKS.z + 3.2, ROCKS.x, ROCKS.z - 4); at("kwabena", ROCKS.x + 5.2, ROCKS.z + 2.8, ROCKS.x, ROCKS.z - 4); }   /* beside the ledge, in the open: at (2.6, 1.4) she stood in the boulder at (2.4, 1.4), and her talk showed the rock */
   };
   /* detail: grass and ferns, ferns and moss at the stream, flat stones, a fallen log, more bush under the trees */
-  add(Q, S.tufts(1100, [-60, -56, 60, 20], { seed: 71, h: 0.36, tint: [1.0, 0.98, 0.6], clear: [[-2, -22, 2, 18], [-12, -14, -4, 4]], skip: (x, z) => wade.inWater(x, z, 2.2) }));   /* no grass in the stream bed or on its wet bank */
   for (let i = 0; i < STREAM.length - 1; i++) {
     const [ax, az] = STREAM[i], [bx, bz] = STREAM[i + 1];
     for (const k of [0.25, 0.7]) for (const sd of [1, -1]) {
@@ -854,6 +860,7 @@ function hillsPlace() {
   cyl(0.2, 0.26, 4.2, W.WM.woodDark, 0, 0.26, 0, log, 7).rotation.z = Math.PI / 2;
   add(Q, log, 8.6, 9.4, 0, 0.5);
   for (const [x, z, sd] of [[-11.6, 8.4, 41], [10.6, 12.6, 42], [-16, 2.4, 43], [13.4, -2.6, 44]]) add(Q, S.moss(0.9, sd), x, z);
+  S.grassOn(Q.group, 1100, [-60, -56, 60, 20], { seed: 71, h: 0.36, tint: [1.0, 0.98, 0.6], clear: [[-2, -22, 2, 18], [-12, -14, -4, 4]], skip: (x, z) => wade.inWater(x, z, 2.2) });   /* last, on the grass ground; no grass in the stream bed or on its wet bank */
   return Q;
 }
 
@@ -1029,7 +1036,7 @@ function port() {
   };
   /* detail: dry sea-shore grass and dust, a drawn-up canoe and nets, crates and a cart by the stores, trees and houses behind the yard (general pictures,
      docs/games/tacky/looks.md); and the park of 2026 with benches, shrubs and a flagpole */
-  addTo(then, S.tufts(260, [-60, -16, 60, 12], { seed: 51, h: 0.3, tint: [1.1, 0.95, 0.6], clear: [[-20, -4.4, -4, 9.2], [-4, -8, 12, 14]] }), 0, 0);
+  addTo(then, S.tufts(260, [-60, -16, 60, 12], { seed: 51, h: 0.3, tint: [1.1, 0.95, 0.6], clear: [[-20, -4.4, -4, 9.2], [-4, -8, 12, 14]] }), 0, 0);   /* by area (grassField): the 1760 shore is dirt and sand, with no grass ground under it */
   addTo(then, dugOut({ L: 5.4, beam: 0.9, depth: 0.5 }), -6.2, 15.4, 0.12, 0.5);
   addTo(then, S.cask(false), 9.4, 11.2);
   addTo(then, crate(0.7), 4.6, -4.2);
@@ -1051,7 +1058,7 @@ function port() {
   const flag = mesh(new THREE.PlaneGeometry(1.5, 0.9), solid(0x2a2a2a, 1), MON.x + 7.4, 8.2, MON.z - 1.4, park); flutter(flag, { kind: 'flag' });   /* a plain dark cloth: the Jamaican flag has its own colours and is not guessed at */
   flag.visible = false;
   addTo(now, park, 0, 0);
-  addTo(now, S.tufts(500, [-8, -14, 40, 4], { seed: 52, h: 0.26, tint: [0.85, 1.0, 0.6], clear: [[-3, -4, 16, 8]] }), 0, 0);
+  S.grassOn(now, 500, [-8, -14, 40, 4], { seed: 52, h: 0.26, tint: [0.85, 1.0, 0.6], clear: [[-3, -4, 16, 8]] });   /* on the park's lawn (grassOnGround): off the apron, the benches and the shrubs */
   return Q;
 }
 
@@ -1257,7 +1264,7 @@ function kingston() {
   for (const [x, z, sd] of [[-30, -30, 1], [-64, -20, 2], [30, -36, 3], [48, -10, 4], [40, 26, 5], [-46, 14, 6], [-36, 34, 7], [-70, 6, 8]]) add(Q, tree(8 + (sd % 4), sd + 150, sd % 2), x, z);
   for (const [x, z, sd] of [[-22, -40, 11], [24, -44, 12], [54, 4, 13], [-50, -22, 14], [-50, 30, 15], [66, -6, 16]]) add(Q, palm(9 + (sd % 3), sd), x, z);
   scatter(Q.group, (i) => bush(i + 170, 0.8 + (i % 3) * 0.3), 40, [-80, -64, 80, 50], [[-30, -22, 30, 22], [-52, 24, 8, 58]], 61);
-  add(Q, S.tufts(900, [-80, -62, 80, 64], { seed: 31, h: 0.34, tint: [1.15, 0.92, 0.55], clear: [[-48, 18, 6, 62], [-20, -20, 20, 20]] }));
+  add(Q, S.tufts(900, [-80, -62, 80, 64], { seed: 31, h: 0.34, tint: [1.15, 0.92, 0.55], clear: [[-48, 18, 6, 62], [-20, -20, 20, 20]] }));   /* by area (grassField): Kingston's ground is dirt, with no grass ground under it */
   for (const [x, z, rx, rz, sd] of [[-8, 14, 5, 3, 1], [12, -12, 6, 3.4, 2], [-14, -9, 4.6, 2.6, 3], [20, 12, 5, 3.4, 4]]) add(Q, S.patch(rx, rz, std(T.dirt([2, 2], [166, 148, 114]), 1), sd, 0.022), x, z);   /* 2.2 cm up: at 1 cm it was 6 mm over the Parade ground and flickered */
   add(Q, cart(2.6, 1.4), 32, 8, 0, 0.5);
   add(Q, mule(), 34.6, 6.9, 0, 0.5);
@@ -1267,7 +1274,7 @@ function kingston() {
   /* Spring Path: the sides, so the wall does not stand alone in the dark */
   for (const [x, z, sd] of [[SP.x - 18, SP.z + 6, 1], [SP.x + 18, SP.z + 8, 2], [SP.x - 14, SP.z + 20, 3], [SP.x + 12, SP.z + 22, 4]]) add(Q, tree(9 + (sd % 3), sd + 190, sd % 2), x, z);
   for (const [x, z, sd] of [[SP.x - 22, SP.z - 6, 5], [SP.x + 22, SP.z - 4, 6]]) add(Q, palm(10, sd + 200), x, z);
-  add(Q, S.tufts(360, [SP.x - 30, SP.z - 20, SP.x + 30, SP.z + 14], { seed: 41, h: 0.3, tint: [1.1, 0.9, 0.55], clear: [[SP.x - 3, SP.z - 3, SP.x + 3, SP.z + 3]] }));
+  add(Q, S.tufts(360, [SP.x - 30, SP.z - 20, SP.x + 30, SP.z + 14], { seed: 41, h: 0.3, tint: [1.1, 0.9, 0.55], clear: [[SP.x - 3, SP.z - 3, SP.x + 3, SP.z + 3]] }));   /* by area (grassField): Kingston's ground is dirt, with no grass ground under it */
   for (const [x, z, sd] of [[SP.x - 21, SP.z + 12, 71], [SP.x + 22, SP.z + 13, 72]]) add(Q, S.lowHouse(7, { h: 3.3, d: 5, rgb: [190, 172, 140], door: 1, seed: sd }), x, z, 0, 3.14);
   return Q;
 }

@@ -1,5 +1,6 @@
 import { harbourTrim } from '../../../engine/ship-trim.js';
-import { grassOnGround, LAWN } from '../../../engine/grass.js';
+import { theEnd } from '../../../engine/the-end.js';   /* the last moment held, then "The End", then the card */
+import { grassOnGround, LAWN, groundStep } from '../../../engine/grass.js';
 import { makeBale } from '../../../engine/bale.js';
 import { autoLook } from '../../../engine/auto-look.js';
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
@@ -29,7 +30,7 @@ import { jointTurnLimiter } from '../../../engine/bone-pose.js';
 import { cannonShot, sfx } from '../../../engine/sfx.js';   /* a recorded cannon (CC0, engine/sfx.js); the code-made boom below plays if the kit has not loaded */
 import { walkerSteps } from '../../../engine/crowd-steps.js';   /* a walker's boots are heard (10 December 2026) */
 import { AU, soundPref, setSound, audioInit, out, gullCry, stepSound, crackle, chirp, cue, setG, bedLoop, tone, noiseHit, shipCreak, hammer, clink, uiSound, BED_RANGE, bedTest } from '../../../engine/audio.js';
-import { exitReady, exitsReset } from '../../../engine/story.js';
+import { exitReady, exitsReset, pickUpLook } from '../../../engine/story.js';
 import { createSea } from '../../../engine/sea.js';
 import { loader, onLoadFail, script, model, stage, queued } from '../../../engine/loader.js';   /* queued: one body unpacked at a time (engine/loader.js) */
 import { flutter, billowSail } from '../../../engine/cloth-wind.js';
@@ -219,7 +220,7 @@ const NPCS = [
     { who: 'Symon Benning', text: 'Look under a plate for our mark: a pineapple!', unlock: 'benning' }],
     again: [{ who: 'Symon Benning', text: 'Come back when you need plates!' }] },
 ];
-const HEATH = { x: -9.65, z: 1.75, ry: Math.PI / 2 }, SURV = [[-2.6, -1.3, -0.6, 'sailor'], [-13.4, -1.6, 0.4, 'benning'], [-7.2, 3.9, Math.PI + 0.3, 'kofi']], EXTRA = [[-0.3, -1.2, -1.8, 'benning', 'Sad1', [0.62, 0.6, 0.58]], [-1.2, 3.5, 2.8, 'kofi', 'Sad2', [0.9, 0.85, 0.8]], [-14.4, 3.6, 2.2, 'sailor', 'Sad2', [0.7, 0.7, 0.66]], [-15.2, 1.4, 1.4, 'kofi', 'Cry', [0.75, 0.72, 0.7]]];
+const HEATH = { x: -9.65, z: 1.75, ry: Math.PI / 2 }, SURV = [[-2.6, -1.3, -0.6, 'sailor'], [-13.4, -1.6, 0.4, 'benning'], [-7.2, 3.9, Math.PI + 0.3, 'kofi']], EXTRA = [[-0.3, -1.2, -1.8, 'benning', 'Sad1', [0.62, 0.6, 0.58]], [-1.2, 3.5, 2.8, 'kofi', 'Sad2', [0.9, 0.85, 0.8]], [-14.4, 3.6, 2.2, 'sailor', 'Sad2', [0.7, 0.7, 0.66]], [-15.3, 1.55, 1.4, 'kofi', 'Cry', [0.75, 0.72, 0.7]]];
 const SAM_AFTER = [
   { who: 'Sam', text: 'Mr Galdy! You are alive! I saw the ground swallow you.' },
   { who: 'Sam', text: 'The sea came over the wharf.' }, { who: 'Sam', text: 'A big ship, the Swan, floated right over the houses!' },
@@ -471,7 +472,7 @@ function buildTavern() {
   for (const dx of [-0.63, 0.63]) B(0.1, 2.3, 0.1, beam, -203 + dx, 1.15, IN.z1 - 0.05); B(1.36, 0.12, 0.1, beam, -203, 2.3, IN.z1 - 0.05);
 
   // the bar: a panelled counter, and behind it a dresser of bottles, jugs and plates
-  B(5.4, 0.95, 0.65, oak, -200.9, 0.475, -2.2); B(5.6, 0.07, 0.8, board, -200.9, 0.985, -2.2);
+  B(5.4, 0.95, 0.65, oak, -200.9, 0.475, -2.2); B(5.6, 0.07, 0.74, board, -200.9, 0.985, -2.17) /* the top stops 6 cm short at the back, so Hannah's hands clear it when she talks (place audit, 17 December 2026) */;
   for (let x = -203.4; x < -198.3; x += 0.9) B(0.07, 0.8, 0.02, oakDark, x, 0.5, -1.866); B(5.4, 0.08, 0.02, oakDark, -200.9, 0.86, -1.866); B(5.4, 0.1, 0.03, oakDark, -200.9, 0.05, -1.86);
   for (const y of [1.2, 1.7, 2.2]) B(4.6, 0.045, 0.3, oakDark, -201.2, y, IN.z0 + 0.2); for (const x of [-203.5, -201.2, -198.9]) B(0.05, 1.5, 0.3, oakDark, x, 1.65, IN.z0 + 0.2);
   const prof = [[0, 0], [0.085, 0], [0.105, 0.04], [0.1, 0.09], [0.06, 0.13], [0.022, 0.17], [0.02, 0.24], [0.028, 0.245], [0, 0.245]].map(([a, b]) => new THREE.Vector2(a, b));
@@ -911,7 +912,7 @@ $('chreset').onclick = () => { if (!confirm('Restart and erase all saved progres
 
 /* ---------- sound: made in the browser, no audio files ---------- */
 let stepDist = 0, lastStep = 0, camLift = 0;
-function footstep() { stepSound(floorKind()); } const MV = { vx: 0, vz: 0, turn: 0, tap: null };
+function footstep() { stepSound(groundStep(floorKind(), state.x, state.z)); } const MV = { vx: 0, vz: 0, turn: 0, tap: null };
 function floorKind() { const p = state.place, x = state.x, z = state.z;
   if (p === 'in') return 'wood'; if (p === 'ware') return Math.abs(x - (WX1 - 0.7)) < 0.6 ? 'wood' : 'stone'; if (p === 'sea') return 'water';
   if (Q.on && Q.phase === 'yard') return 'grass'; if (x > SHORE - 2.5 && Math.abs(z) < 1.75) return 'wood';
@@ -1297,8 +1298,8 @@ function toYard() { hideCard(); if (state.place !== 'out') setPlace('out'); stat
   state.place = 'yard'; state.x = YX + 11; state.z = YZ + 3.5; state.yaw = 0.95; state.pitch = 0.06; ABBA.x = 9999; goalText = 'Find the tomb beside the church.'; showGoal(); toast('St Peter\u2019s Church, Port Royal'); }
 const STONE_WORDS = ['\u201cHere Lyes the Body of LEWIS GALDY Esq. who departed this Life at Port Royal the 22d December 1739, Aged 80.', 'He was Born at Montpelier in France, but left that Country for his Religion, and came to settle in this Island, where he was swallowed up in the Great Earthquake in the Year 1692,', 'and By the Providence of God was by another Shock thrown into the Sea, and Miraculously saved by swimming until a Boat took him up.', 'He lived many Years after in great Reputation, Beloved by all that knew him, and much Lamented at his Death.\u201d'];   /* the real inscription, read under the picture of the stone in the look scene (owner, 6 December 2026: not a page to read at the end) */
 function readStone() { endStory(); }
-function endStory() { cue('end'); unlock('fortune'); unlock('stone'); card('The End', ['Lewis Galdy lived 47 more years.', 'His stone does not say what he sold to get rich. Abba would tell it another way.', 'Thank you for playing. You can read your journey in the Journal.'],
-  [{ t: 'Read the journal', go: () => { hideCard(); openJournal(); } }, { t: 'Credits', go: () => { hideCard(); $('credits').hidden = false; } }]); }
+function endStory() { cue('end'); unlock('fortune'); unlock('stone'); theEnd(() => card('The End', ['Lewis Galdy lived 47 more years.', 'His stone does not say what he sold to get rich. Abba would tell it another way.', 'Thank you for playing. You can read your journey in the Journal.'],
+  [{ t: 'Read the journal', go: () => { hideCard(); openJournal(); } }, { t: 'Credits', go: () => { hideCard(); $('credits').hidden = false; } }]), { quick: QUICK_LOOK }); }
 /* ---------- 1691: the warehouse ---------- */
 let wareG = null, wLamp = null; const WX0 = -262, WX1 = -248, W = { coins: false, talked: false }, wareMark = {}, WGOODS = { sugar: [-259.5, -2.6], cocoa: [-254.4, -3.2], logwood: [-250.4, -2.9] };
 function wareSeen() { return ['sugar', 'cocoa', 'logwood'].every((k) => got(k)); }
@@ -1477,7 +1478,7 @@ async function loadAll() {
     m.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); const nm = o.material.name; const sk = Object.keys(solid).find((t) => nm.startsWith(t)); if (sk) { o.material.vertexColors = false; o.material.color.setHex(solid[sk]); o.material.needsUpdate = true; }
       const tk = Object.keys(tint).find((t) => nm.startsWith(t)); if (tk) o.material.color.setRGB(...tint[tk]); o.frustumCulled = false; } });
     m.scale.multiply(new THREE.Vector3(0.94, 1.03, 0.94));   /* taller and slimmer than Abba */
-    m.position.set(-201, 0, -2.95); m.rotation.y = 0; indoor.add(m); hannah = m; animate(m);
+    m.position.set(-201, 0, -2.97); m.rotation.y = 0; indoor.add(m); hannah = m; animate(m);
     TICKS.push((dt) => { if (state.place !== 'in' || !hannah) return; const want = Math.max(-1.1, Math.min(1.1, Math.atan2(state.x - hannah.position.x, state.z - hannah.position.z))); hannah.rotation.y += (want - hannah.rotation.y) * Math.min(1, (dt || 0.016) * 3); }); }   /* she turns to face you, as Abba does */
   for (const n of NPCS) { const m = prep(window.__got[n.id].scene); m.position.set(n.x, n.y || groundYAt(n.x, n.z), n.z); m.rotation.y = n.ry; scene.add(m); people[n.id] = m; animate(m); }
   buildTown(); if (ring) ring.visible = !state.talked; window.__got = null; townReady = true; built = true; wantAnimsLater(1).then(() => { CLIPS_LATER.ok = true; }, () => { CLIPS_LATER.ok = true; });
@@ -2223,7 +2224,7 @@ function loadBuild() { if (LOAD.g) return; const g = new THREE.Group(); FBG.grou
 function loadReset() { if (!LOAD.g) return; LOAD.n = 0; LOAD.carrying = false; LOAD.held.visible = false; LOAD.crates.forEach((c) => { c.visible = true; }); for (const c of LOAD.inBoat) c.parent && c.parent.remove(c); LOAD.inBoat.length = 0; }
 TICKS.push(() => { if (!LOAD.g) return; const on = FB.on && FB.step === 2; LOAD.r1.visible = on && !LOAD.carrying; LOAD.r2.visible = on && LOAD.carrying; if (!FB.on) LOAD.held.visible = false; });
 ACTIONS.push(
-  { fb: true, label: 'Pick up a crate', r: 1.6, where: () => FB.on && FB.step === 2 && !LOAD.carrying && [LOAD.pile[0], LOAD.pile[1] - 0.9], go: () => { const c = LOAD.crates.filter((k) => k.visible).pop(); if (c) c.visible = false; LOAD.carrying = true; LOAD.held.visible = true; goalText = 'Carry it to the boat at the gold ring, loaded: ' + LOAD.n + ' of ' + LOAD.need + '.'; showGoal(); } },
+  { fb: true, label: 'Pick up a crate', r: 1.6, focus: () => LOAD.crates.filter((k) => k.visible).pop(), where: () => FB.on && FB.step === 2 && !LOAD.carrying && [LOAD.pile[0], LOAD.pile[1] - 0.9], go: () => { const c = LOAD.crates.filter((k) => k.visible).pop(), lift = () => { if (!LOAD.carrying || !FB.on) return; if (c) c.visible = false; LOAD.held.visible = true; }; LOAD.carrying = true; if (c) pickUpLook(c, { camera, kind: 'crate', then: lift }); else lift();   /* the close-up of the crate where it lies on the pile, then it is in your arms (engine/story.js pickUpLook); LOAD.carrying is set at once, so a second press cannot lift two */ goalText = 'Carry it to the boat at the gold ring, loaded: ' + LOAD.n + ' of ' + LOAD.need + '.'; showGoal(); } },
   { fb: true, label: 'Put the crate in the boat', r: 1.8, where: () => FB.on && FB.step === 2 && LOAD.carrying && LOAD.drop, go: () => { LOAD.carrying = false; LOAD.held.visible = false; LOAD.n++; const c = LOAD.held.clone(); c.visible = true; c.rotation.set(0, LOAD.n * 0.4, 0); LOAD.dropTime = performance.now() / 1000; sfx('thud', { vol: 0.9 }); sfx('wood_fall', { vol: 0.6, delay: 0.1 }); uiSound('tap');   /* the clone of the held crate was copied while hidden, so nothing showed in the boat; now it shows, and the boat dips and thumps */ c.position.set(-1.05 + LOAD.n * 0.52, LOAD.boat.userData.boards + 0.18, LOAD.n === 2 ? 0.12 : -0.1);   /* on the bottom boards, between the thwarts */ LOAD.boat.add(c); LOAD.inBoat.push(c);
       if (LOAD.n >= LOAD.need) { startConvo([{ who: 'Sailor', text: 'Good lad! That is the last one.' }, { who: 'Sailor', text: 'Quick now, the Admiral is calling everyone to the pier!' }], fbMuster); }
       else { goalText = 'Good! Get another crate, loaded: ' + LOAD.n + ' of ' + LOAD.need + '.'; showGoal(); toast('Crate loaded!'); } } });
@@ -2386,7 +2387,7 @@ function dressSpit(g, stone, wood, dark) {
     for (let i = 0; i < MLINE.length - 1; i++) { const [ax, az] = MLINE[i], [bx, bz] = MLINE[i + 1], L = Math.hypot(bx - ax, bz - az), ry = -Math.atan2(bz - az, bx - ax), nx = (bz - az) / L, nz = -(bx - ax) / L;
     const cap = mk(new THREE.BoxGeometry(L + 0.1, 0.14, 1.04), stone, (ax + bx) / 2, 1.17, (az + bz) / 2, g); cap.rotation.y = ry; }
 }
-FORTP.gunner = [FC.C[0] - 6.2, FC.C[1] + 2.2, -Math.PI / 2];
+FORTP.gunner = [FC.C[0] - 6.2, FC.C[1] + 1.9, -Math.PI / 2];   /* 30 cm off the wall on his left, so his hands clear it when he talks (place audit, 17 December 2026) */
 ACTIONS.forEach((a) => { if (a.label === 'Talk to the gunner') a.where = () => FORT.ready && !Q.on && state.place === 'out' && people.gunner && [FORTP.gunner[0], FORTP.gunner[1]]; });
 GUNNER.splice(0, GUNNER.length,
   { who: 'The gunner', text: 'Welcome to Fort Charles! The sea is all around us.' },

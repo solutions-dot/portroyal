@@ -1,4 +1,5 @@
 import { groundStep } from '../../../engine/grass.js';   /* footsteps sound like grass where grass grows */
+import { theEnd } from '../../../engine/the-end.js';   /* the last moment held, then "The End", then the card */
 import { blobShadows, blobUnder } from '../../../engine/blob.js';
 import { dressHistoricalChild } from '../../../engine/child-looks.js';
 import { autoLook } from "../../../engine/auto-look.js";
@@ -25,7 +26,7 @@ import { returningTalker, callBack } from '../../../engine/return-talk.js';
 placeActionButton();   /* the button for a thing to do sits mid-screen (engine/action-button.js) */
 import { hudTidy, onceWhenClear, afterYou } from '../../../engine/hud.js';
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';
-import { goalWithCount } from '../../../engine/story.js';
+import { goalWithCount, pickUpLook } from '../../../engine/story.js';
 import { makeLooks } from '../../../engine/lookkit.js';   /* a close look at a thing (owner rule 13) */
 import { runQuiz, quizOpen, closeQuiz, sortItems, orderItems } from '../../../engine/quiz.js';   /* one quiz for every game: a wrong pick shows the right answer */   /* "Talk to A, B and C: 1 of 3." */   /* the view turns to the person talking */
 const TC = createTalkCam({ cameraOf: () => camera });
@@ -577,12 +578,12 @@ async function readPlaque(P) {   /* the sun finds each line of the real words in
 const ACTIONS = {
   0: (P) => [{ label: 'Read the letter to Miss Iris', x: P.spots.iris.x - 0.9, z: P.spots.iris.z, r: 2.4, on: () => stage === 13, look: 'letter', go: () => readLetter(P, () => convo([{ who: 'Miss Iris', text: 'Pauline! I made that dress in 1961.' }], () => setStage(14), byId('iris1'))) }],
   1: (P) => [
-    { label: 'Pick up the next thing', x: P.spots.table[0], z: P.spots.table[1], r: 1.9, on: () => stage === 21 && !ctr.holding, go: () => { const k = ctr.tidy || 0; ctr.holding = true; P.things[k].visible = false; pickUp(0.3); toast(TIDY[k].text, 4000); refreshGoal(true); } },
+    { label: 'Pick up the next thing', x: P.spots.table[0], z: P.spots.table[1], r: 1.9, focus: () => P.things[ctr.tidy || 0], on: () => stage === 21 && !ctr.holding, go: () => { const k = ctr.tidy || 0, it = P.things[k]; ctr.holding = true; pickUpLook(it, { camera, kind: TIDY[k].label, still: () => stage === 21 && ctr.holding && (ctr.tidy || 0) === k, then: () => { it.visible = false; pickUp(0.3); toast(TIDY[k].text, 4000); refreshGoal(true); } }); } },   /* the shared pick-up close-up where it lies, then it is in your hands (engine/story.js) */
     ...TIDY.map((t, k) => ({ label: t.label, x: P.spots[t.where][0], z: P.spots[t.where][1], r: 1.9, on: () => stage === 21 && ctr.holding && (ctr.tidy || 0) === k, go: () => { ctr.holding = false; ctr.tidy = k + 1; P.things[k].visible = true; placeThing(P, k); putDown(0.3); uiSound('goal'); unlock(t.page); refreshGoal(true); if (ctr.tidy >= 4) setStage(22); else toast('Put back: ' + ctr.tidy + ' of 4'); } }))],
   2: (P) => [{ label: 'Listen to the radio', look: 'radio', x: P.spots.radio[0], z: P.spots.radio[1], r: 2.0, on: () => stage === 30, go: () => listenRadio(P) }],
   3: (P) => [
     { label: 'Hold the gate open', x: -1.9, z: -7.7, r: 2.3, on: () => stage === 42, go: () => holdGate(P) },
-    { label: 'Take a blanket', x: PILE[0], z: PILE[1], r: 1.5, on: () => stage === 43 && !ctr.carry && (ctr.blanket || 0) < 3, go: () => { ctr.carry = true; HELD_BLANKET.children[0].material = HELD_BLANKET.children[0].material.clone(); HELD_BLANKET.children[0].material.map = P.pile.children[2 - (ctr.blanket || 0)].material.map; HELD_BLANKET.visible = true; pileShow(P); if (!sfx('cloth', { vol: 0.9 })) pickUp(0.1); refreshGoal(true); } },   /* a soft lift of cloth */
+    { label: 'Take a blanket', x: PILE[0], z: PILE[1], r: 1.5, focus: () => P.pile, on: () => stage === 43 && !ctr.carry && (ctr.blanket || 0) < 3, go: () => { const k = ctr.blanket || 0, it = P.pile.children[2 - k]; ctr.carry = true; pickUpLook(it, { camera, kind: 'blanket', still: () => stage === 43 && ctr.carry && (ctr.blanket || 0) === k, then: () => { HELD_BLANKET.children[0].material = HELD_BLANKET.children[0].material.clone(); HELD_BLANKET.children[0].material.map = it.material.map; HELD_BLANKET.visible = true; pileShow(P); if (!sfx('cloth', { vol: 0.9 })) pickUp(0.1); refreshGoal(true); } }); } },   /* the shared pick-up close-up on the pile (only the first of the three), then a soft lift of cloth */
     ...[0, 1, 2].map((i) => ({ label: 'Wrap the child in a blanket', get x() { return byId('kid' + i).x; }, get z() { return byId('kid' + i).z + 0.75; }, r: 1.5, on: () => stage === 43 && ctr.carry && !byId('kid' + i).blanket, go: () => { const k = ctr.blanket || 0; ctr.carry = false; HELD_BLANKET.visible = false; addBlanket(byId('kid' + i), PILE_COLS[2 - k]); ctr.blanket = k + 1; if (!sfx('cloth', { vol: 0.8, rate: 0.9 })) pickUp(0); uiSound('goal'); refreshGoal(true); if (ctr.blanket >= 3) roofFalls(P); } }))],
   4: (P) => [{ label: 'Stand at the rail', x: P.spots.rail[0], z: P.spots.rail[1], r: 2.6, on: () => stage === 53, go: () => card('At the grave', ['The grave is closed now, with concrete and steel.', 'How will you say goodbye?'], [
     { t: 'Lay a flower', go: () => { story.part = 'flower'; P.spray.visible = true; putDown(0); hideCard(); say('You lay a flower by the rail, for Miss Iris and Miss Dora.'); setStage(54); } },
@@ -600,7 +601,7 @@ const ACTIONS = {
       if (ep !== EP) return; await LOOK.back(); o.visible = true; o.position.y = y0; if (ep === EP && ctr.flower >= 2) setStage(73); } },
     { label: 'Read the words', look: 'plaque', x: P.spots.plaque[0], z: P.spots.plaque[1], r: 2.4, on: () => stage === 73, go: () => readPlaque(P) }],
 };
-ON[75] = () => { refreshJourney(); if (!QUICK) setTimeout(() => { if (stage === 75) { cue('end'); card('The End', ['For years the Eventide fire was a line at the bottom of the page.', 'You have read past it. The women of Eventide were people, each with a name and a life.', 'You can read your journey in the Journal.'], [{ t: 'Open my journal', go: () => { hideCard(); openJournal('journey'); } }], { col: true }); } }, 1800); };
+ON[75] = () => { refreshJourney(); if (!QUICK) setTimeout(() => { if (stage === 75) { cue('end'); theEnd(() => card('The End', ['For years the Eventide fire was a line at the bottom of the page.', 'You have read past it. The women of Eventide were people, each with a name and a life.', 'You can read your journey in the Journal.'], [{ t: 'Open my journal', go: () => { hideCard(); openJournal('journey'); } }], { col: true }), { quick: QUICK, still: () => stage === 75 }); } }, 1800); };
 
 /* ---------- chapter 4: the night. Seen from behind the rope, with slow camera moves for the big moments. Nothing you do changes what happened. ---------- */
 let SIREN = 0;
@@ -782,7 +783,7 @@ function update(dt, now) {
   for (const n of SC.people) if (!n.kid && n.m.visible && !n.walking) { const d = Math.hypot(state.x - n.x, state.z - n.z); if ((d < 3.4 && !DIR.on) || talkWith === n) { const want = Math.atan2(state.x - n.x, state.z - n.z); let e = want - n.m.rotation.y; e = Math.atan2(Math.sin(e), Math.cos(e)); n.m.rotation.y += e * Math.min(1, dt * 4); } }
   near = null; if (state.started && !busy && !frozen && !DIR.on) { let b = 2.6; for (const n of SC.people) { if (n.kid || !n.m.visible) continue; const d = Math.hypot(state.x - n.x, state.z - n.z); if (d < b) { b = d; near = n; } } for (const a of SC.actions) if (a.on() && Math.hypot(state.x - a.x, state.z - a.z) < a.r) near = a; }
   const tb = $('talk'); tb.hidden = !(near && near.go); if (near && near.go) tb.textContent = near.label;
-  autoLook(state, camera, scene, $('talk'), near?.go && near.look && near, near && (near.id || near.label), near && [near.x, near.z]);
+  autoLook(state, camera, scene, $('talk'), near?.go && (near.look || near.focus) && near, near && (near.id || near.label), near && [near.x, near.z]);
   if (SC.life) SC.life.tick(dt, { px: state.x, pz: state.z, story: SC.people.filter((n) => n.m.visible), talking: talkWith, view: { x: state.x, z: state.z, yaw: state.yaw } });   /* the crowd: engine/ambient.js moves, animates and grounds the people it owns */
   for (const n of SC.npcs) if (n.m.visible && n.ctl && !n.amb) {
     n.ctl.mx.update(dt);

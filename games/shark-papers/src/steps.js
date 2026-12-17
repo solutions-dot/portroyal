@@ -30,20 +30,22 @@ export const STEPS = {
   27: t("deck", "Hear what Mr Fitton tells him.", ["fitton"], 30, { show: ALL }),
   /* 3. Port Royal */
   30: t("quay", "Talk to Ben on the quay.", ["ben"], 31, { show: ["ben"], journal: "portroyal" }),
-  31: l("quay", "Look at the great ship in the harbour.", ["abergavenny"], 33, { show: ["ben"], journal: "abergavenny" }),
-  33: l("quay", "Look at the sealed hatch of the brig Nancy.", ["hatch"], 34, { show: ["ben"], journal: "nancy" }),
-  34: t("quay", "Ask Ben what a prize is.", ["ben"], 35, { show: ["ben", "fitton"], journal: "prize" }),
+  31: l("quay", "Look at the great ship in the harbour.", ["abergavenny"], 34, { show: ["ben"], journal: "abergavenny" }),
+  34: t("quay", "Ask Ben what a prize is.", ["ben"], 33, { show: ["ben", "fitton"], journal: "prize" }),
+  33: l("quay", "Look at the sealed hatch of the brig Nancy.", ["hatch"], 35, { show: ["ben", "fitton"], journal: "nancy" }),
   35: t("quay", "Talk to Mr Fitton.", ["fitton"], 36, { show: ["ben", "fitton"] }),
   36: d("quay", "Carry Mr Fitton's box to the boat at the steps.", ["box"], 40, { show: ["ben", "fitton"] }),
   /* 4. The court in Kingston */
   40: t("court", "Talk to the clerk of the court.", ["clerk"], 41, { journal: "court" }),
   41: d("court", "Lay the shark's papers on the table.", ["stack"], 42),
-  42: l("court", "Read the two sets of papers.", ["false", "real"], 44),
-  44: w("court", "The court decides.", "film", 45, { film: "verdict" }),
-  45: w("court", "The court decides.", "playing", 46, { film: "verdict" }),
-  46: t("court", "Talk to Mr Fitton.", ["fitton"], 47),
-  47: w("court", "What did the papers prove?", "quiz", 48, { journal: "today" }),
-  48: w("court", "The story is told.", "end", null, { end: true }),
+  42: l("court", "Read the papers Mr Wylie sealed up.", ["false"], 43),
+  43: t("court", "Ask Mr Fitton about those papers.", ["fitton"], 44),
+  44: l("court", "Now read the shark's papers.", ["real"], 45),
+  45: w("court", "The court decides.", "film", 46, { film: "verdict" }),
+  46: w("court", "The court decides.", "playing", 47, { film: "verdict" }),
+  47: t("court", "Talk to Mr Fitton.", ["fitton"], 48),
+  48: w("court", "What did the papers prove?", "quiz", 49, { journal: "today" }),
+  49: w("court", "The story is told.", "end", null, { end: true }),
 };
 const SHEET = { place: "deck", from: [0.4, 6.2], to: [1.25, 1.1], label: "Pick up a sheet", put: "Lay the sheet out to dry" };
 export const TASKS = {

@@ -42,8 +42,11 @@ function points(parent, n, color, size, place) {
   return { p, pos, geo, mat };
 }
 
-export function fireflies(parent, { n = 40, area = [-10, -10, 10, 10], y = [0.3, 1.6], color = 0xd8ff7a, size = 0.12, seed = 3, on = () => true } = {}) {
-  const P = points(parent, n, color, size), R = rng(seed), B = [];
+/* a firefly's light is a pin-point a few centimetres across, so size is capped at FIREFLY_MAX metres (owner, 17 December 2026: "fireflies in some
+   games look too big": they had been 12 to 22 cm balls of light) */
+export const FIREFLY_MAX = 0.06;
+export function fireflies(parent, { n = 40, area = [-10, -10, 10, 10], y = [0.3, 1.6], color = 0xd8ff7a, size = 0.045, seed = 3, on = () => true } = {}) {
+  const P = points(parent, n, color, Math.min(size, FIREFLY_MAX)), R = rng(seed), B = [];
   for (let i = 0; i < n; i++) B.push({ x: area[0] + R() * (area[2] - area[0]), z: area[1] + R() * (area[3] - area[1]), y: y[0] + R() * (y[1] - y[0]), ph: R() * 6.28, sp: 0.3 + R() * 0.5 });
   return (t) => {
     const show = on(); P.p.visible = show; if (!show) return;

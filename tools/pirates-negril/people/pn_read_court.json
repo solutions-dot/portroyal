@@ -1,0 +1,78 @@
+{
+ "era": 1690,
+ "body": {
+  "gender": 0.0,
+  "proportions": 0.55,
+  "cupsize": 0.35,
+  "firmness": 0.6,
+  "african": 0.0,
+  "caucasian": 1.0,
+  "asian": 0.0,
+  "age": 0.4,
+  "muscle": 0.6,
+  "weight": 0.5,
+  "height": 0.5
+ },
+ "garments": {
+  "woman": true,
+  "sleeve": 0.55,
+  "sleevebind": true,
+  "skirt": true,
+  "hem": 0.04,
+  "flare": 1.3,
+  "pleats": 9,
+  "waistcoat": true,
+  "beltfit": true,
+  "shoes": true,
+  "lowshoes": true,
+  "hat": [
+   [
+    "wrap",
+    "Hat"
+   ]
+  ],
+  "hairvol": 0.0,
+  "wrapbrow": 0.6
+ },
+ "colors": {
+  "Skin": [
+   224,
+   184,
+   156
+  ],
+  "Hair": [
+   56,
+   40,
+   30
+  ],
+  "Shirt": [
+   222,
+   216,
+   200
+  ],
+  "Waistcoat": [
+   92,
+   70,
+   52
+  ],
+  "Skirt": [
+   86,
+   92,
+   80
+  ],
+  "Hat": [
+   214,
+   206,
+   188
+  ],
+  "Shoes": [
+   48,
+   34,
+   26
+  ]
+ },
+ "face": "soft",
+ "smile": 0.2,
+ "name": "pn_read_court",
+ "note": "pn_read as she stood at the bar in court, November 1720: the two women wore men's clothes only in a chase or attack and 'at other Times ... Women's Cloaths' (Besneck and Cornelian, the 1721 Tryals). Plain working dress of about 1720: shift, bodice, petticoat, head cloth (owner, 17 December 2026)."
+}
