@@ -1020,7 +1020,7 @@ function tick(dt, now = performance.now()) {
     if (n.fol) followTick(n, frozen ? 0 : dt, { px: S.x, pz: S.z, walls: Q.walls, bounds: Q.bounds, blocked: (x, z, r) => blocked(Q, x, z, r), others: Q.people, talking, view: { x: camera.position.x, z: camera.position.z, yaw: S.yaw } });   /* view: a follower keeps out of the middle of your view (engine/follow.js) */
   shadows(Q);
   if (DIR.on) DIR.tick(dt);
-  for (const f of Q.posers || []) f(t, dt, camera);   /* people who ride on something a scene moves (places.js crewTicker) */
+  for (const f of Q.posers || []) f(t, lifeStill ? 0 : dt, camera);   /* people who ride on something a scene moves (places.js crewTicker) */
   if (DIR.on && !(__DEV__ && S.view && S.viewOverFilm)) {   /* dev: S.viewOverFilm lets a check look at a held scene from any angle (/tmp angles) */
     /* the scene holds the camera */
   } else if (LS.tick(dt)) {

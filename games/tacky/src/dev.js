@@ -183,6 +183,31 @@ export async function dev(A) {
     window.__RESULT = [...out, "SLIDE " + out.length, "AUTO END"];
     return;
   }
+  if (q.get("test") === "canewalk") {
+    /* Exercise the actual film and crowd tick. Sampling positions alone misses frozen legs. */
+    A.begin();
+    const st = +Object.keys(STEPS).find((k) => STEPS[k].card === "playing" && STEPS[k].film === "torches");
+    A.chapterState(st); await go(st); closeAll(); S.view = null;
+    A.DIR.fast = false;
+    A.DIR.start("torches");
+    const walkers = world().extras.filter((n) => n.film === "torches" && n.fi < 7);
+    const seen = new Set(), stalled = new Set(), out = [];
+    for (let i = 0; i < 470; i++) {
+      const times = walkers.map((n) => n.ctl.mx.time);
+      A.tick(1 / 30, performance.now() + i * 1000 / 30);
+      walkers.forEach((n, k) => {
+        if (!n.m.visible) return;
+        seen.add(n);
+        if (n.ctl.mx.time === times[k] || n.ctl.cur?.getClip().name !== "Walk") stalled.add(n.fi);
+      });
+    }
+    A.DIR.stop();
+    if (seen.size !== 7) out.push("Expected seven walkers, saw " + seen.size);
+    for (const i of stalled) out.push("Stalled walker " + i);
+    if (walkers.some((n) => n.amb.pin || n.amb.held)) out.push("Film did not release the walkers");
+    window.__RESULT = [...out, "CANE " + out.length, "AUTO END"];
+    return;
+  }
   if (q.get("test") === "titlewalk") {
     /* ?test=titlewalk: the title picture's walkers (owner, 4 December 2026: "glitchy .. in and out"). For ten seconds of the title: each walker's legs must be updated every frame
        and the walker must not flip between shown and hidden except at the two ends of its path. TITLE n at the end. */
