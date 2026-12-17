@@ -139,6 +139,45 @@ export async function dev(A) {
     closeAll();
     return r;
   };
+  if (q.get("test") === "canoes") {
+    // Measure relative to each moving boat so a camera cut cannot mask a paddle jump.
+    A.begin();
+    const st = +Object.keys(STEPS).find((k) => STEPS[k].card === "playing" && STEPS[k].film === "depart");
+    A.chapterState(st); await go(st); closeAll(); S.view = null;
+    A.DIR.fast = false;
+    A.DIR.start("depart");
+    const crews = world().crews.filter(({ canoe }) => canoe.userData.manned && canoe.userData.blocks);
+    const last = new Map(), errors = new Set();
+    let peak = 0;
+    for (let i = 0; i < 120; i++) {
+      A.tick(1 / 30, performance.now() + i * 1000 / 30);
+      for (const { canoe, list } of crews) {
+        if (i % 6 === 5) for (const error of canoe.userData.paddleCheck()) errors.add(error);
+        for (const r of list) {
+          if (r.sp) continue;
+          if (!r.paddle?.visible) { errors.add("Missing paddle"); continue; }
+          const tip = canoe.worldToLocal(r.paddle.localToWorld(r.paddle.position.clone().set(0, -1.5, 0)));
+          const clock = world().extras[r.idx].ctl.mx.time, prev = last.get(r);
+          if (prev && i > 2) {
+            if (prev.clock === clock) errors.add("Paddler animation stalled at frame " + i);
+            peak = Math.max(peak, tip.distanceTo(prev.tip));
+          }
+          last.set(r, { clock, tip });
+        }
+      }
+    }
+    if (crews.length !== 2 || last.size !== 20) errors.add("Incomplete crew");
+    if (!(peak > 0 && peak < 0.22)) errors.add("Unexpected blade travel per frame: " + peak);
+    const phases = crews.map((r) => r.phase);
+    A.DIR.paused = true;
+    A.tick(1 / 30);
+    if (crews.some((r, i) => r.phase !== phases[i])) errors.add("Stroke advanced while paused");
+    A.DIR.stop();
+    A.tick(1 / 30);
+    if ([...last.keys()].some((r) => world().extras[r.idx].amb.pin)) errors.add("Crew still pinned");
+    window.__RESULT = [...errors, "CANOES " + errors.size, "AUTO END"];
+    return;
+  }
   if (q.get("test") === "all") {
     await checkAll(A.checkAdapter, CHECK_TABLES);
     return;

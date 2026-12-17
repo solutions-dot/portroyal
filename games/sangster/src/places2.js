@@ -1595,35 +1595,21 @@ function today() {
   add(Q, parked, -6, 10.4, 0, Math.PI / 2);
   for (const [x, z, s] of [[-9, 6, 1], [9, 6.5, 2]]) add(Q, F.tree(6, s), x, z);
   add(Q, F.palm(7, 3), 6.5, 7.0);
-  /* the note on the table: a drawn stand-in for the hundred-dollar note (his portrait drawn simply, not the real engraving), folded open */
-  const note = grp(), nt = cv(640, 304, (x, W, H) => {
-    x.scale(2, 2); W /= 2; H /= 2;
-    const g = x.createLinearGradient(0, 0, W, 0);
-    g.addColorStop(0, "#a88ac0"); g.addColorStop(1, "#c8b0d8");
-    x.fillStyle = g; x.fillRect(0, 0, W, H);
-    x.strokeStyle = "#5a3a6a"; x.lineWidth = 4; x.strokeRect(6, 6, W - 12, H - 12);
-    for (let i = 0; i < 9; i++) { x.strokeStyle = "rgba(90,58,106,0.18)"; x.lineWidth = 1; x.beginPath(); x.ellipse(W * 0.3, H * 0.5, 30 + i * 6, 18 + i * 4, 0, 0, Math.PI * 2); x.stroke(); }   /* fine engraved rings */
-    x.fillStyle = "#e8dcef"; x.beginPath(); x.ellipse(W * 0.72, H * 0.5, 44, 54, 0, 0, Math.PI * 2); x.fill();
-    /* a drawn portrait, head and shoulders in glasses, jacket and tie: a stand-in, not the engraving on the real note */
-    const cx = W * 0.72, cy = H * 0.5, ink = "#4a2c5a";
-    x.save(); x.beginPath(); x.ellipse(cx, cy, 44, 54, 0, 0, Math.PI * 2); x.clip();
-    x.fillStyle = "#7a5a8e"; x.beginPath(); x.moveTo(cx - 40, cy + 60); x.quadraticCurveTo(cx - 34, cy + 22, cx, cy + 20); x.quadraticCurveTo(cx + 34, cy + 22, cx + 40, cy + 60); x.fill();   /* the jacket */
-    x.fillStyle = "#efe6f4"; x.beginPath(); x.moveTo(cx - 9, cy + 20); x.lineTo(cx, cy + 40); x.lineTo(cx + 9, cy + 20); x.fill();   /* the shirt */
-    x.fillStyle = ink; x.beginPath(); x.moveTo(cx - 3, cy + 22); x.lineTo(cx + 3, cy + 22); x.lineTo(cx + 2, cy + 40); x.lineTo(cx - 2, cy + 40); x.fill();   /* the tie */
-    x.fillStyle = "#b898c8"; x.beginPath(); x.ellipse(cx, cy - 6, 17, 22, 0, 0, Math.PI * 2); x.fill();   /* the face */
-    x.fillRect(cx - 7, cy + 12, 14, 9);   /* the neck */
-    x.fillStyle = ink; x.beginPath(); x.ellipse(cx, cy - 22, 17, 9, 0, Math.PI, Math.PI * 2); x.fill();   /* the hair, close cut */
-    x.strokeStyle = ink; x.lineWidth = 1.6;
-    for (const sx of [-1, 1]) { x.beginPath(); x.ellipse(cx + sx * 7, cy - 8, 5.5, 4, 0, 0, Math.PI * 2); x.stroke(); }   /* the glasses he always wore */
-    x.beginPath(); x.moveTo(cx - 1.5, cy - 8); x.lineTo(cx + 1.5, cy - 8); x.stroke();
-    x.beginPath(); x.moveTo(cx - 5, cy + 5); x.quadraticCurveTo(cx, cy + 7, cx + 5, cy + 5); x.stroke();   /* the mouth */
-    x.restore();
-    x.strokeStyle = "#5a3a6a"; x.lineWidth = 2; x.beginPath(); x.ellipse(W * 0.72, H * 0.5, 44, 54, 0, 0, Math.PI * 2); x.stroke();
-    x.fillStyle = "#3a2448"; x.font = "bold 44px serif"; x.fillText("100", 18, 54);
-    x.font = "bold 15px serif"; x.fillText("ONE HUNDRED DOLLARS", 18, 92);
-    x.font = "13px serif"; x.fillText("SIR DONALD SANGSTER", 160, 140);
-  });
-  const half = (side) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.075, 0.072), new THREE.MeshStandardMaterial({ map: nt.clone(), roughness: 0.8, side: THREE.DoubleSide })); m.material.map.repeat.set(0.5, 1); m.material.map.offset.set(side > 0 ? 0.5 : 0, 0); m.material.map.needsUpdate = true; m.rotation.x = -Math.PI / 2; m.position.x = side * 0.0375; return m; };
+  /* An educational illustration of the older paper issue. Both leaves use one
+     texture so they load together and meet exactly at the fold. */
+  const note = grp();
+  const paper = new THREE.TextureLoader().load("recap/sangster-specimen.jpg");
+  paper.colorSpace = THREE.SRGBColorSpace;
+  paper.anisotropy = 4;
+  const half = (side) => {
+    const geometry = new THREE.PlaneGeometry(0.075, 0.072);
+    const uv = geometry.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * 0.5 + (side > 0 ? 0.5 : 0));
+    const leaf = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ map: paper, roughness: 0.9, side: THREE.DoubleSide }));
+    leaf.rotation.x = -Math.PI / 2;
+    leaf.position.x = side * 0.0375;
+    return leaf;
+  };
   const left = half(-1), rightHinge = grp(note, 0, 0, 0), right = half(1);
   note.add(left);
   rightHinge.add(right);

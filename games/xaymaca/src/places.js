@@ -240,15 +240,19 @@ const _side = new THREE.Vector3(), _h0 = new THREE.Vector3(), _h1 = new THREE.Ve
 function crewTicker(Q) {
   /* Q.posers run every frame after the camera scene has moved the boats, even while the scene holds everything else still: the crews were placed
      before the ship moved, or not at all during a scene, so the sailors hung in the air while their ship sailed in under them (owner, 27 November 2026) */
-  (Q.posers || (Q.posers = [])).push((t) => {
+  (Q.posers || (Q.posers = [])).push((t, dt = 0) => {
     for (const R of Q.crews || []) {
       const on = R.canoe.visible && R.canoe.userData.manned && R.canoe.parent;
+      // One continuous clock per hull. Reversing changes the direction, never the pose.
+      const C = R.canoe.userData;
+      if (!on) R.phase = 0;
+      else if (!C.ashore && !C.stow) R.phase = (R.phase || 0) + dt * 0.85 * (C.reverse ? -1 : 1);
       for (const r of R.list) {
         const n = Q.extras?.[r.idx];
         if (!n || !n.m) continue;
         if (!on) {
-          if (r.paddle) r.paddle.visible = false;
-          if (r.aboard) { r.aboard = false; const a = Q.ambient[r.idx]; n.x = a.x; n.z = a.z; n.ground = 0; n.m.userData.ground = 0; n.m.userData.noGround = false; Q.life.hold(n, false); n.m.position.set(n.x, 0, n.z); n.m.quaternion.identity(); }
+          if (r.paddle) { r.paddle.visible = false; r.shaft = null; }
+          if (r.aboard) { if (r.paddle) Q.life.pin(n, false); r.aboard = false; const a = Q.ambient[r.idx]; n.x = a.x; n.z = a.z; n.ground = 0; n.m.userData.ground = 0; n.m.userData.noGround = false; Q.life.hold(n, false); n.m.position.set(n.x, 0, n.z); n.m.quaternion.identity(); }
           n.m.visible = false;
           continue;
         }
@@ -266,6 +270,14 @@ function crewTicker(Q) {
         }
         if (!r.aboard) {
           r.aboard = true; Q.life.hold(n, true); (n.ctl.snap || n.ctl.play).call(n.ctl, r.sp ? "Kneel" : SEAT_CLIP);   /* on a loop (a second argument would play it once, then stand); snapped, not blended, so nobody is seen dropping into the canoe (owner, 29 November 2026) */
+          if (!r.sp) {
+            // The crowd normally rechecks distance every quarter second. Start at
+            // full detail immediately, without applying time saved up on shore.
+            Q.life.pin(n, true);
+            n.amb.level = 0;
+            n.amb.acc = 0;
+            if (n.lo) n.lo.visible = false;
+          }
           if (!r.paddle && !r.sp) { r.paddle = paddle(); Q.group.add(r.paddle); r.hands = [n.m.getObjectByName("mixamorigLeftHand"), n.m.getObjectByName("mixamorigRightHand")]; }
         }
         n.m.visible = true;
@@ -321,6 +333,7 @@ function crewTicker(Q) {
           const mid = R.canoe.worldToLocal(_h0.add(_h1).multiplyScalar(0.5)), half = (R.canoe.userData.beam || 1.0) / 2, rail = (R.canoe.userData.depth || 0.55) + 0.08, side = r.z >= 0 ? 1 : -1;
           const act = n.ctl.cur;
           if (R.canoe.userData.stow) {
+            r.shaft = null;
             /* the paddle laid along the bottom of the canoe beside him, while he sits and talks the trade with both hands free (owner, 27 November 2026:
                "check hand placements": held upright, one hand hung in the air beside it), and while the canoe waits drawn up on the sand (owner,
                30 November 2026: a paddle stood upright there could not be held well; "try another way") */
@@ -361,7 +374,7 @@ function crewTicker(Q) {
             { const hp = n.m.getObjectByName("mixamorigHips"); if (hp) { n.m.updateMatrixWorld(true); const v = n.m.worldToLocal(hp.getWorldPosition(new THREE.Vector3())); const h = v.y * n.m.scale.y; if (h > 0.2 && h < 0.7) r.hipOff = h; } }   /* the sitting clip's hips above the body's origin, each frame, so the hips rest on the block next frame */
             if (act) { if (act.timeScale !== 0) act.timeScale = 0; if (Math.abs(act.time - 0.5) > 1e-4) act.time = 0.5; }   /* the sitting clip held still: its own breathing moved the shoulders under the hands between frames */
             const PULL = 0.6, ease = (v) => v * v * (3 - 2 * v);
-            const beat = waiting ? 0.999 : ((t * 0.85 * (C.reverse ? -1 : 1)) % 1 + 1) % 1, k = beat < PULL ? beat / PULL : (beat - PULL) / (1 - PULL);
+            const beat = waiting ? 0.999 : (((R.phase || 0) + 0.008 * Math.sin(r.i * 2.4)) % 1 + 1) % 1, k = beat < PULL ? beat / PULL : (beat - PULL) / (1 - PULL);
             const wind = waiting ? 0.3 : beat < PULL ? 0.4 - 0.3 * ease(k) : 0.1 + 0.3 * ease(k);   /* the trunk wound toward the paddle at the catch (the top shoulder forward), unwinding through the pull */
             pull(n.m, [], { lean: waiting ? 0.04 : beat < PULL ? 0.14 - 0.2 * ease(k) : -0.06 + 0.2 * ease(k), twist: -s * wind, tilt: -s * 0.14 });   /* forward to the catch, up through the pull; a little out over the side */
             { const cv = R.canoe; const toL = (v) => cv.worldToLocal(v); toL.back = (v) => cv.localToWorld(v.clone()); if (C.halfIn) feetInside(n.m, toL, (x, y) => C.halfIn(x, y)); }   /* his feet inside the hull */
@@ -373,8 +386,8 @@ function crewTicker(Q) {
             const rimY = (x) => (C.sheer ? C.sheer(x) : rail), outAt = (x, y) => (C.halfOut ? C.halfOut(x, y) : half);
             /* the blade: in near the feet, out at the hip; under the surface through the pull, just above it coming forward */
             const bx = waiting ? shX + 0.3 : beat < PULL ? shX + 0.45 - 0.58 * ease(k) : shX - 0.13 + 0.58 * ease(k);
-            const dip = beat < PULL ? Math.min(1, Math.sin(Math.PI * k) * 3) : 0;
-            const by = waiting ? W + 0.5 : beat < PULL ? W + 0.08 - 0.4 * dip : W + 0.12 + 0.1 * Math.sin(Math.PI * k);
+            const dip = beat < PULL ? sm(Math.sin(Math.PI * k) * 1.65) : 0;
+            const by = waiting ? W + 0.5 : beat < PULL ? W + 0.08 - 0.4 * dip : W + 0.08 + 0.14 * Math.sin(Math.PI * k) ** 2;
             const outR = Math.max(outAt(bx, rimY(bx)), outAt(shX, rimY(shX)), outAt(bx + 0.3, rimY(bx + 0.3))) + 0.05, rY = Math.max(rimY(bx), rimY(shX)) + 0.03;
             let bz = s * (outAt(bx, Math.min(rimY(bx), Math.max(W, by))) + 0.12);   /* close beside the hull, as the shaft stands upright */
             /* the grip: a little ahead of the blade (the top hand leads), as high as the paddle's length puts it, kept within the top arm's reach */
@@ -383,7 +396,7 @@ function crewTicker(Q) {
             let gx = Math.max(topSh.x + 0.3, Math.min(topSh.x + 0.42, bx + 0.12)), gy = shY + 0.12, gz = s * (outR - 0.1);
             for (let it = 0; it < 4; it++) {
               /* the least far out the grip may be and the shaft still pass over the rim with room */
-              const f = gy > rY && by < rY ? (gy - rY) / (gy - by) : 0.5;
+              const f = THREE.MathUtils.clamp((gy - rY) / Math.max(0.01, gy - by), 0, 1);
               let need = (outR - f * Math.abs(bz)) / Math.max(0.05, 1 - f);
               need = Math.max(need, Math.abs(lowSh.z) + 0.06);   /* the grip out beyond his own shoulder: the shaft beside his head, never across his face */
               gz = s * need;
@@ -395,6 +408,14 @@ function crewTicker(Q) {
             }
             const mid = new THREE.Vector3(gx, gy, gz); _side.set(bx, by, bz);   /* its own vector (the one above shares _h0 with the arm measures) */
             if (__DEV__) r.strokeDbg = { g: [gx, gy, gz].map((v) => +v.toFixed(2)), b: [bx, by, bz].map((v) => +v.toFixed(2)), W: +W.toFixed(2), outR: +outR.toFixed(2), sh: [shX, shY].map((v) => +v.toFixed(2)) };
+            // Smooth the shaft in hull coordinates before solving either hand.
+            // A change of reach at the gunwale must not kick the blade sideways.
+            const target = _side.sub(mid).normalize();
+            if (!r.shaft) r.shaft = target.clone();
+            const angle = r.shaft.angleTo(target);
+            const blend = Math.min(1 - Math.exp(-16 * dt), 3.4 * dt / Math.max(angle, 1e-6));
+            r.shaft.lerp(target, blend).normalize();
+            _side.copy(mid).add(r.shaft);
             R.canoe.localToWorld(mid); R.canoe.localToWorld(_side);
             _dir.subVectors(_side, mid); if (_dir.lengthSq() < 1e-6) _dir.set(0, -1, 0); _dir.normalize();
             const top = mid.clone().addScaledVector(_dir, -0.012), pp = top.clone(); Q.group.worldToLocal(pp);   /* the top bar in the top hand */
@@ -407,8 +428,12 @@ function crewTicker(Q) {
             const toW = (x, y, z) => new THREE.Vector3(x, y, z).transformDirection(R.canoe.matrixWorld);
             const poleTop = toW(-0.15, -0.7, -s * 0.7), poleLow = toW(-0.6, -0.6, s * 0.35);
             const lowS = n.m.getObjectByName("mixamorig" + lowSide + "Arm").getWorldPosition(new THREE.Vector3()), reachL = armLen(lowSide) * 0.95;
-            let at = null; for (const tq of [0.5, 0.45, 0.55, 0.4, 0.6, 0.35, 0.65, 0.3, 0.7, 0.25]) { const q = mid.clone().addScaledVector(_dir, tq); if (q.distanceTo(lowS) <= reachL) { at = q; break; } }
-            if (!at) at = mid.clone().addScaledVector(_dir, Math.max(0.25, Math.min(0.75, lowS.clone().sub(mid).dot(_dir))));
+            // Intersect the shaft with the lower arm's reach continuously. Selecting
+            // discrete grip positions made the wrist jump between adjacent holds.
+            const delta = lowS.clone().sub(mid), along = delta.dot(_dir);
+            const span = Math.sqrt(Math.max(0, reachL * reachL - delta.lengthSq() + along * along));
+            const grip = THREE.MathUtils.clamp(0.5, along - span, along + span);
+            const at = mid.clone().addScaledVector(_dir, THREE.MathUtils.clamp(grip, 0.25, 0.75));
             const barW = new THREE.Vector3(1, 0, 0).applyQuaternion(r.paddle.quaternion);   /* the top bar's direction (Q.group is not turned) */
             for (let it = 0; it < 2; it++) { fistOn(n.m, topSide, mid.clone(), barW.clone(), { pole: poleTop }); fistOn(n.m, lowSide, at.clone(), _dir.clone(), { pole: poleLow }); }   /* the top hand round the bar, the lower round the shaft */
             if (__DEV__) { const hT = n.m.getObjectByName("mixamorig" + topSide + "Hand").getWorldPosition(new THREE.Vector3()), hL = n.m.getObjectByName("mixamorig" + lowSide + "Hand").getWorldPosition(new THREE.Vector3()); r.strokeDbg.hand = [+hT.distanceTo(mid).toFixed(2), +hL.distanceTo(at).toFixed(2)]; r.strokeDbg.hL = [R.canoe.worldToLocal(hT.clone()), R.canoe.worldToLocal(hL.clone())].map((v) => v.toArray().map((x) => +x.toFixed(2))); r.strokeDbg.sides = [topSide, lowSide]; r.strokeDbg.t = +t.toFixed(2); r.strokeDbg.reach = [+mid.distanceTo(n.m.getObjectByName("mixamorig" + topSide + "Arm").getWorldPosition(new THREE.Vector3())).toFixed(2), +reachT.toFixed(2)]; }
@@ -1087,7 +1112,7 @@ function shore() {
   });
   Q.films.trade = (t) => tradeHold(t);   /* the sailors who trade stand at the Santiago's rail (deckCrew, above) */
   /* the canoes set off: crews aboard, along the coast to the east */
-  const departHold = filmHold(Q, ["cousin"]), DEPART_SKIP = 14;
+  const departHold = filmHold(Q, ["cousin"]);
   Q.films.depart = (t) => {
     departHold(t);
     const cousin = Q.people.find((n) => n.id === "cousin");
@@ -1100,21 +1125,14 @@ function shore() {
       return;
     }
     if (cousin) cousin.m.visible = false;   /* he is one of the paddlers (his own body stood up in the canoe among them) */
-    /* the film opens with both canoes already off the sand (owner, 30 November 2026: "remove the beach part of this scene and just start further on"):
-       the timeline below is the whole launch, and the film starts DEPART_SKIP seconds into it */
-    t += DEPART_SKIP;
+    // Already afloat in two lanes. Keep the camera and both crews at
+    // paddling speed throughout the shot, including the cuts at 4 and 9 s.
     for (const [i, c] of [bigA, bigB].entries()) {
-      c.userData.manned = true;   /* all sixteen are aboard from the first frame, paddles up until she is pushed off */
-      c.userData.ashore = t < 8.2;
-      const lag = i ? 0 : 2.6;   /* the eastern canoe (B) is pushed off first and leads; the western one (A) follows 2.6 s later on the inside lane, so A never
-                                    turns east across B while B is still pushing out (they met off the beach: owner, 29 November 2026) */
-      c.userData.afloat = sm((t - 8.2 - lag) / 2.5);   /* drawn up on the sand, half in the water, until pushed off */   /* still on the sand: the paddlers hold their paddles up until she is pushed off */
-      /* pushed straight out from the sand first, then swinging east along the coast; the bow follows the course */
-      const home = [i ? 4.0 : -1.4, i ? -6.5 : -6.1], beached = Math.PI / 2 + (i ? 0.03 : -0.04);
-      const posAt = (tt) => { const k = sm((tt - 11 - lag * 1.3) / 20); return [home[0] + k * 150, home[1] - sm((tt - 8 - lag) / 6) * (i ? 13 : 5) - k * 10]; };   /* the second canoe goes further out before turning east, so the two travel side by side 8 m apart (they turned into one line and ran into each other: owner, 27 November 2026) */
-      const p = posAt(t);
-      c.position.set(p[0], -0.12, p[1]);
-      c.rotation.y = courseAt(posAt, t, canoeHeading, t < 8 ? beached : c.rotation.y);
+      c.userData.manned = true;
+      c.userData.ashore = false;
+      c.userData.afloat = 1;
+      c.position.set((i ? 10 : 3) + 2.6 * t, -0.12, (i ? -19 : -12) - 0.32 * t);
+      c.rotation.y = canoeHeading(2.6, -0.32);
     }
   };
   /* ---- people ---- */

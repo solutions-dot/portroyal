@@ -138,7 +138,7 @@ export const LOOKS = {
   carriage: { place: "church", at: [3.6, 4.9], label: "Watch the carriage pass", title: "The gun carriage", view: V([3.0, 1.55, 4.6], [-1.0, 1.1, 0.2], 44), sound: "drum", act: 8.0,
     say: ["A drum beats slowly. The gun carriage comes.", "The coffin lies under Jamaica's flag."],
     lines: ["Men of the Jamaica Regiment wore scarlet tunics.", "The procession passed Gordon House.", "About a quarter of a million people came, one paper said."], page: "funeral" },
-  note100: { place: "today", at: [0.6, 0.0], label: "Look at the note", title: "The hundred-dollar note", view: V([-0.08, 0.98, -0.8], [-0.2, 0.643, -1.0], 30), sound: "page", act: 2.4,
+  note100: { place: "today", at: [0.6, 0.0], label: "Look at the note", title: "The hundred-dollar note", view: { ...V([-0.08, 0.98, -0.8], [-0.2, 0.643, -1.0], 23), span: 29 }, sound: "page", act: 2.4,
     say: ["Shanice unfolds a hundred-dollar note.", "His face is on it. Sir Donald Sangster."],
     lines: ["His face has been on the $100 note since 1986.", "Montego Bay's airport is named for him too.", "He was Prime Minister for just 48 days."], page: "note100" },
 };
