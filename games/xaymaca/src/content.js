@@ -164,10 +164,17 @@ export const FILMS = {
   depart: {
     place: "shore", next: 36, journal: "paddlers", title: "The canoes set off",
     read: ["In July 1503 two canoes left St Ann's Bay. Each had six Spaniards and ten Taino paddlers.", "They went east along the coast to the end of the island, to wait for a calm sea."],
-    /* opens with the canoes already on the water (owner, 30 November 2026: the beach launch looked wrong; places.js DEPART_SKIP) */
+    /* opens with the canoes already on the water (owner, 30 November 2026: the beach launch looked wrong; places.js depart) */
     captions: [[5,"East along the coast, to the end of the island.","full-depart-17"],[10,"Cousin does not look back.","depart-23"]],
-    shots: [{ t: 0, p: [16, 0.8, -24], look: [2, 0.6, -12] }, { t: 3.9, p: [20, 0.8, -26], look: [8, 0.6, -14] }, { t: 4, cut: true, p: [36, 0.45, -8.4], look: [46, 0.7, -14] }, { t: 8.9, p: [70, 0.5, -9.2], look: [80, 0.7, -16] }, { t: 9, cut: true, p: [70, 2.5, -14], look: [110, 0.5, -30] }, { t: 15, p: [95, 3, -16], look: [140, 0.5, -34] }],   /* every shot over the water: from the land the place's far edge and backdrop showed (owner, 30 November 2026) */
-    fov: [[0, 38], [3.9, 32], [3.95, 40], [8.9, 38], [8.95, 34], [15, 30]],
+    shots: [
+      { t: 0, p: [19, 2.3, -4], look: [7, 0.5, -16] },
+      { t: 3.9, p: [28, 1.3, -5], look: [17, 0.55, -17] },
+      { t: 4, cut: true, p: [17, 0.95, -7], look: [14, 0.62, -13.3] },
+      { t: 8.9, p: [25, 0.82, -8], look: [27, 0.62, -14.85] },
+      { t: 9, cut: true, p: [16, 4.6, -13], look: [30, 0.5, -18] },
+      { t: 15, p: [26, 6, -15], look: [46, 0.5, -20] },
+    ],
+    fov: [[0, 42], [3.9, 40], [3.95, 39], [8.9, 39], [8.95, 46], [15, 38]],
     acts: [],
     sounds: [[0.3, "begin"], [0.6, "oars"], [1.5, "gull"], [3, "oars"], [6, "oars"]],
     duration: 15,
