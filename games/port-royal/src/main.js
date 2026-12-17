@@ -220,7 +220,7 @@ const NPCS = [
     { who: 'Symon Benning', text: 'Look under a plate for our mark: a pineapple!', unlock: 'benning' }],
     again: [{ who: 'Symon Benning', text: 'Come back when you need plates!' }] },
 ];
-const HEATH = { x: -9.65, z: 1.75, ry: Math.PI / 2 }, SURV = [[-2.6, -1.3, -0.6, 'sailor'], [-13.4, -1.6, 0.4, 'benning'], [-7.2, 3.9, Math.PI + 0.3, 'kofi']], EXTRA = [[-0.3, -1.2, -1.8, 'benning', 'Sad1', [0.62, 0.6, 0.58]], [-1.2, 3.5, 2.8, 'kofi', 'Sad2', [0.9, 0.85, 0.8]], [-14.4, 3.6, 2.2, 'sailor', 'Sad2', [0.7, 0.7, 0.66]], [-15.2, 1.4, 1.4, 'kofi', 'Cry', [0.75, 0.72, 0.7]]];
+const HEATH = { x: -9.65, z: 1.75, ry: Math.PI / 2 }, SURV = [[-2.6, -1.3, -0.6, 'sailor'], [-13.4, -1.6, 0.4, 'benning'], [-7.2, 3.9, Math.PI + 0.3, 'kofi']], EXTRA = [[-0.3, -1.2, -1.8, 'benning', 'Sad1', [0.62, 0.6, 0.58]], [-1.2, 3.5, 2.8, 'kofi', 'Sad2', [0.9, 0.85, 0.8]], [-14.4, 3.6, 2.2, 'sailor', 'Sad2', [0.7, 0.7, 0.66]], [-15.3, 1.55, 1.4, 'kofi', 'Cry', [0.75, 0.72, 0.7]]];
 const SAM_AFTER = [
   { who: 'Sam', text: 'Mr Galdy! You are alive! I saw the ground swallow you.' },
   { who: 'Sam', text: 'The sea came over the wharf.' }, { who: 'Sam', text: 'A big ship, the Swan, floated right over the houses!' },
@@ -472,7 +472,7 @@ function buildTavern() {
   for (const dx of [-0.63, 0.63]) B(0.1, 2.3, 0.1, beam, -203 + dx, 1.15, IN.z1 - 0.05); B(1.36, 0.12, 0.1, beam, -203, 2.3, IN.z1 - 0.05);
 
   // the bar: a panelled counter, and behind it a dresser of bottles, jugs and plates
-  B(5.4, 0.95, 0.65, oak, -200.9, 0.475, -2.2); B(5.6, 0.07, 0.8, board, -200.9, 0.985, -2.2);
+  B(5.4, 0.95, 0.65, oak, -200.9, 0.475, -2.2); B(5.6, 0.07, 0.74, board, -200.9, 0.985, -2.17) /* the top stops 6 cm short at the back, so Hannah's hands clear it when she talks (place audit, 17 December 2026) */;
   for (let x = -203.4; x < -198.3; x += 0.9) B(0.07, 0.8, 0.02, oakDark, x, 0.5, -1.866); B(5.4, 0.08, 0.02, oakDark, -200.9, 0.86, -1.866); B(5.4, 0.1, 0.03, oakDark, -200.9, 0.05, -1.86);
   for (const y of [1.2, 1.7, 2.2]) B(4.6, 0.045, 0.3, oakDark, -201.2, y, IN.z0 + 0.2); for (const x of [-203.5, -201.2, -198.9]) B(0.05, 1.5, 0.3, oakDark, x, 1.65, IN.z0 + 0.2);
   const prof = [[0, 0], [0.085, 0], [0.105, 0.04], [0.1, 0.09], [0.06, 0.13], [0.022, 0.17], [0.02, 0.24], [0.028, 0.245], [0, 0.245]].map(([a, b]) => new THREE.Vector2(a, b));
@@ -1478,7 +1478,7 @@ async function loadAll() {
     m.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); const nm = o.material.name; const sk = Object.keys(solid).find((t) => nm.startsWith(t)); if (sk) { o.material.vertexColors = false; o.material.color.setHex(solid[sk]); o.material.needsUpdate = true; }
       const tk = Object.keys(tint).find((t) => nm.startsWith(t)); if (tk) o.material.color.setRGB(...tint[tk]); o.frustumCulled = false; } });
     m.scale.multiply(new THREE.Vector3(0.94, 1.03, 0.94));   /* taller and slimmer than Abba */
-    m.position.set(-201, 0, -2.95); m.rotation.y = 0; indoor.add(m); hannah = m; animate(m);
+    m.position.set(-201, 0, -2.97); m.rotation.y = 0; indoor.add(m); hannah = m; animate(m);
     TICKS.push((dt) => { if (state.place !== 'in' || !hannah) return; const want = Math.max(-1.1, Math.min(1.1, Math.atan2(state.x - hannah.position.x, state.z - hannah.position.z))); hannah.rotation.y += (want - hannah.rotation.y) * Math.min(1, (dt || 0.016) * 3); }); }   /* she turns to face you, as Abba does */
   for (const n of NPCS) { const m = prep(window.__got[n.id].scene); m.position.set(n.x, n.y || groundYAt(n.x, n.z), n.z); m.rotation.y = n.ry; scene.add(m); people[n.id] = m; animate(m); }
   buildTown(); if (ring) ring.visible = !state.talked; window.__got = null; townReady = true; built = true; wantAnimsLater(1).then(() => { CLIPS_LATER.ok = true; }, () => { CLIPS_LATER.ok = true; });
@@ -2387,7 +2387,7 @@ function dressSpit(g, stone, wood, dark) {
     for (let i = 0; i < MLINE.length - 1; i++) { const [ax, az] = MLINE[i], [bx, bz] = MLINE[i + 1], L = Math.hypot(bx - ax, bz - az), ry = -Math.atan2(bz - az, bx - ax), nx = (bz - az) / L, nz = -(bx - ax) / L;
     const cap = mk(new THREE.BoxGeometry(L + 0.1, 0.14, 1.04), stone, (ax + bx) / 2, 1.17, (az + bz) / 2, g); cap.rotation.y = ry; }
 }
-FORTP.gunner = [FC.C[0] - 6.2, FC.C[1] + 2.2, -Math.PI / 2];
+FORTP.gunner = [FC.C[0] - 6.2, FC.C[1] + 1.9, -Math.PI / 2];   /* 30 cm off the wall on his left, so his hands clear it when he talks (place audit, 17 December 2026) */
 ACTIONS.forEach((a) => { if (a.label === 'Talk to the gunner') a.where = () => FORT.ready && !Q.on && state.place === 'out' && people.gunner && [FORTP.gunner[0], FORTP.gunner[1]]; });
 GUNNER.splice(0, GUNNER.length,
   { who: 'The gunner', text: 'Welcome to Fort Charles! The sea is all around us.' },
