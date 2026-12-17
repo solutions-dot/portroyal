@@ -226,3 +226,7 @@ The mule is the shared rigged mule (`engine/mule.js`, Quaternius, CC0); its foot
 ## Loading and drawing less (8 December 2026)
 
 Animations are in two files (`anim-clips.json` is `{ start, later }`): start has the 16 clips the title and chapter 1 play (found with a temporary probe) and the general crowd clips; later the rest, unpacked once the first place is ready and awaited before any place outside chapter 1 (`laterClips`, `engine/laterclips.js`). 740 KB less before Start. Far places unload for good. Memory at the end of the autoplayer's story: 64 MB heap + 104 MB buffers against main's 73 + 126.
+
+
+## Grass (17 December 2026)
+At the owner's word ("Morant Bay needs grass too"), Stony Gut and the railed green at Spanish Town now have the engine's swaying grass (`engine/grass.js` `grassOnGround`, through `tufts()` in `src/scenery.js`). Stony Gut's is dry Guinea grass in the drought year's straw colour, with seed heads, and keeps off the track, the swept yards and the spring. The green's is short and kept. Morant Bay town is a dirt street, so it has none.

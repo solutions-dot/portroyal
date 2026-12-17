@@ -844,6 +844,7 @@ function gut() {
   crowd(Q, "mb_soldier", 4.2, 0.6, -Math.PI / 2, { kind: "watch", at: [-10, 0], idles: ["IdleM"], react: ["HeadTurn"], every: [5, 8], when: [51, 55], watcher: true, uniform: "soldiers" });
   crowd(Q, "mb_soldier", 5.6, -1.8, Math.PI, { kind: "watch", at: [5.6, -6], idles: ["IdleM"], react: ["HeadTurn"], every: [5, 8], when: [51, 55], uniform: "soldiers" });
   Q.keepOff = [{ at: [2.4, -1.4], r: 1 }, { at: [-4.4, 9.4], r: 1 }, { at: [-12.4, -1.4], r: 1 }, { at: [-15.4, 11.2], r: 1 }, { at: [7.4, -1.1], r: 1 }, { at: [CAVE.x + 0.2, CAVE.z + 0.6], r: 1.2 }, { pts: [[0.6, 13.2], [0.4, -4]], w: 1.2 }];
+  S.tufts(Q.group, null, [-30, -24, 30, 24], { seed: 5, h: 0.6 });   /* the dry Guinea grass of the drought year, on the grass ground only, off the yards, the track and what stands on it (engine/grass.js grassOnGround) */
   return Q;
 }
 
@@ -1422,6 +1423,7 @@ function town() {
     Q.keepOff = [{ at: [1.2, 24.4], r: 1.1 }, { pts: [[12, 21], [1.2, 24.4]], w: 1.2 }];
   Q.group = outer;
   turnPlace(Q);
+  S.tufts(Q.group, null, null, { seed: 9, h: 0.28, tint: [0.9, 1.38, 0.82] });   /* the railed green: kept grass, short (engine/grass.js) */
   return Q;
 }
 

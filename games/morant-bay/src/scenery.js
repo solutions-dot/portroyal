@@ -169,7 +169,7 @@ export function stonePound(w = 7, d = 6, h = 1.3, seed = 2) {
    tint multiplies the green as before (dry Guinea grass is gold): the old cards' own factors (1.1, 0.72, 1.2) are kept, passed as a linear colour so
    the ground's own colour does not replace it. Guinea grass in 1865 (the old tufts' colour).
    root: the group that holds the grass ground; call it once the place's ground and things are built. Returns the mesh (already in root) or null.
-   No place calls it yet (17 December 2026): Morant Bay's grass is its ground picture alone. */
+   Stony Gut and the railed green at Spanish Town call it (17 December 2026). n: null for the engine's own density. */
 export function tufts(root, n, area, { seed = 1, clear = [], h = 0.6, tint = [1.25, 0.98, 0.6], round = null } = {}) {
   return grassOnGround(root, { area, n, seed, clear, round, h, w: h * 1.1, tint: new THREE.Color().setRGB(tint[0] * 1.1, tint[1] * 0.72, tint[2] * 1.2), vary: 0.3, heads: 'panicle' });
 }
