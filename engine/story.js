@@ -222,6 +222,38 @@ function fitCarry(camera, item, bounds, left) {
   item.position.set(center(x), center(y), -distance);
 }
 
+/* the pick-up close-up (owner, 17 December 2026: "When we are told to pickup things, most times we cant actually even see the thing.. and just press
+   the button for it to appear in your hand... we need an automatic look to the thing like in the look scenes"): only for a thing the player has just
+   chosen to lift (a tap or key in the last 1.5 s, never a restored save), that lies out in the place between 0.35 and 9 m from the eye, while no other
+   look or film runs and not for the same kind of thing again within 25 s (a pile: the first one is shown, the rest go straight to the hand).
+   createCarry uses it; a game with its own hand calls pickUpLook at the moment of the pick-up:
+     pickUpLook(thing, { camera, then: () => { ...the game puts it in the hand... } })
+   thing is the object where it lies in the place (it is hidden or moved by `then`, never before). With no close-up to play, then() runs at once.
+   The camera eases in (engine/lookshot.js, the game's own look shot), the thing tips a little where it stands, then() runs and the camera eases back. */
+const glanced = new Map(), _gp = new Vector3();
+let glanceToken = 0;
+function glanceOK(it, camera, o = {}) {
+  if (o.look === false || !camera || !it || !it.parent || it.parent === camera || !it.visible) return null;
+  if (typeof performance === 'undefined' || performance.now() - lastInput > 1500) return null;
+  const LS = activeLookShot(); if (!LS || LS.on || (typeof document !== 'undefined' && document.body?.matches?.('.cine,.talking,.ls-cine'))) return null;
+  it.updateWorldMatrix(true, false); const bx = new Box3().setFromObject(it); bx.getCenter(_gp); const size = bx.getSize(new Vector3()).length();
+  const eye = camera.getWorldPosition(new Vector3()), d = _gp.distanceTo(eye); if (!(d > 0.35 && d < 9)) return null;
+  const kind = String(o.kind || it.name || it.userData?.kind || it.uuid).replace(/[\s_-]*\d+$/, ''), now = performance.now();
+  if (now - (glanced.get(kind) ?? -1e9) < 25000) return null; glanced.set(kind, now);
+  const view = frameOf([eye.x, eye.z], [_gp.x, _gp.y, _gp.z], { dist: Math.max(1.15, size * 0.9), lift: Math.max(0.5, size * 0.25), fov: 40 });   /* a big thing (a washing line) is framed whole */
+  return { LS, view };
+}
+export function pickUpLook(it, { camera, then = () => {}, still = () => true, ...o } = {}) {
+  const look = glanceOK(it, camera, o), token = ++glanceToken;
+  if (!look) { then(); return false; }
+  const y0 = it.position.y, rz0 = it.rotation.z, put = () => { it.position.y = y0; it.rotation.z = rz0; };
+  let done = false; const finish = () => { if (done) return; done = true; put(); then(); };
+  look.LS.play({ view: look.view, act: 0.9, lines: [], clear: true, reveal: (k) => { if (glanceToken === token && still()) { it.position.y = y0 + 0.012 * Math.sin(Math.PI * k); it.rotation.z = rz0 + 0.07 * Math.sin(2 * Math.PI * k) * (1 - k); } } })
+    .then(() => { if (glanceToken !== token || !still()) { put(); return; } finish(); return look.LS.back(); })
+    .catch(() => { if (glanceToken === token && still()) finish(); else put(); });
+  return true;
+}
+
 /* ---------- the player's hand ---------- */
 /* onTop (default on): a thing held in front of the eye is drawn over the world (engine/ontop.js), so it never sinks into a wall, a post or a
    counter you walk up to (Morant Bay, 23 November 2026: the basket passed through the market stalls) */
@@ -253,36 +285,12 @@ export function createCarry({ camera = null, body = null, side = 'Right', slot =
     else { const w = grip(body, side, it, { ...gripOpts, ...(o.grip || {}) }); if (!w) throw new Error('carry: the body has no ' + side + ' hand'); w.userData.carryWrap = true; }
     it.visible = true;
   }
-  /* the pick-up close-up: only for a thing the player has just chosen to lift (a tap or key in the last 1.5 s, never a restored save), that lies out in
-     the place between 0.35 and 9 m from the eye, while no other look or film runs and not for the same kind of thing again within 25 s (a pile: the
-     first one is shown, the rest go straight to the hand). o.look false skips it for one carry. */
-  let glanceToken = 0;
-  const glanced = new Map(), _gp = new Vector3();
-  function glanceOK(it, o) {
-    if (o.look === false || !camera || !it.parent || it.parent === camera || !it.visible) return null;
-    if (typeof performance === 'undefined' || performance.now() - lastInput > 1500) return null;
-    const LS = activeLookShot(); if (!LS || LS.on || (typeof document !== 'undefined' && document.body?.matches?.('.cine,.talking'))) return null;
-    it.updateWorldMatrix(true, false); new Box3().setFromObject(it).getCenter(_gp);
-    const d = _gp.distanceTo(camera.position); if (!(d > 0.35 && d < 9)) return null;
-    const kind = String(it.name || it.userData?.kind || it.uuid).replace(/[\s_-]*\d+$/, ''), now = performance.now();
-    if (now - (glanced.get(kind) ?? -1e9) < 25000) return null; glanced.set(kind, now);
-    const view = frameOf([camera.position.x, camera.position.z], [_gp.x, _gp.y, _gp.z], { dist: 1.15, lift: 0.5, fov: 40 });
-    return { LS, view };
-  }
   C.carry = (it, o = {}) => {
     if (C.held) release();
-    const token = ++glanceToken, look = glanceOK(it, o);
     C.held = it; C.opts = o;
     if (sound && o.sound !== false) { pickUp(o.weight ?? it.userData?.weight ?? 0.4); fillSound(it.name, 'lift'); }
-    if (!look) { if (it.parent) it.parent.remove(it); attach(it, o); return it; }
-    /* a pick-up is a close-up action, as a look is (owner, 17 December 2026: "When we are told to pickup things, most times we cant actually even
-       see the thing.. and just press the button for it to appear in your hand... we need an automatic look to the thing like in the look scenes"):
-       the camera eases in to the thing where it lies, it rocks a little where it stands (a lift off its place read as floating, owner, 17 December 2026),
-       then the camera eases back and it is in your hand */
-    const y0 = it.position.y, rz0 = it.rotation.z;
-    look.LS.play({ view: look.view, act: 0.9, lines: [], clear: true, reveal: (k) => { if (glanceToken === token && C.held === it) { it.position.y = y0 + 0.012 * Math.sin(Math.PI * k); it.rotation.z = rz0 + 0.07 * Math.sin(2 * Math.PI * k) * (1 - k); } } })
-      .then(() => { if (glanceToken !== token || C.held !== it) return; it.position.y = y0; it.rotation.z = rz0; if (it.parent) it.parent.remove(it); attach(it, o); return look.LS.back(); })
-      .catch(() => { if (glanceToken === token && C.held === it && it.parent !== camera) { it.position.y = y0; it.rotation.z = rz0; if (it.parent) it.parent.remove(it); attach(it, o); } });
+    const put = () => { if (C.held !== it || it.parent === camera) return; if (it.parent) it.parent.remove(it); attach(it, o); };
+    pickUpLook(it, { camera, look: o.look, still: () => C.held === it, then: put });   /* the close-up first, where it lies, then it is in your hand */
     return it;
   };
   C.holding = () => C.held;

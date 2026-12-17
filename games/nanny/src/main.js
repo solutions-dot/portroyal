@@ -16,7 +16,7 @@ import { theEnd } from '../../../engine/the-end.js';   /* the last moment held, 
 import { spreadBodies, placeFaces } from '../../../engine/faces.js';
 import { hudTidy, goalAnnounced } from '../../../engine/hud.js';
 import { createTalkCam, speakerHead } from '../../../engine/talk-cam.js';
-import { goalWithCount } from '../../../engine/story.js';   /* "Talk to A, B and C: 1 of 3." */
+import { goalWithCount, pickUpLook } from '../../../engine/story.js';   /* "Talk to A, B and C: 1 of 3." */
 import { quizOpen } from '../../../engine/quiz.js';
 import { registerActivities, openActivities } from '../../../engine/activities.js';   /* the quizzes are optional Activities, off the story (owner, 5 December 2026) */   /* one quiz for every game: a wrong pick shows the right answer */   /* the view turns to the person talking */
 const TC = createTalkCam({ cameraOf: () => camera });
@@ -583,7 +583,7 @@ const ACTIONS_FOR = {
     { label: 'Look out over the valley', st: 31, focus: [0, 8], x: P.spots.look[0], z: P.spots.look[1], r: 2.0, on: () => stage === 31, go: () => lookOut() },
     /* forked sticks: pick one up from the pile, carry it (it shows in your hands), set it by a trench; three times (owner, 30 November 2026: "We dont
        actually pickup and carry the forked sticks") */
-    { label: 'Pick up a forked stick', st: 33, x: P.spots.sticks.position.x + 0.9, z: P.spots.sticks.position.z + 0.9, r: 2.2, on: () => stage === 33 && !ctr.carry && (ctr.fork || 0) < 3, go: () => { ctr.carry = 1; const k = P.spots.sticks.children[ctr.fork || 0]; if (k) k.visible = false; heldStick(true); SFX.rustle(); refreshGoal(true); } },
+    { label: 'Pick up a forked stick', st: 33, x: P.spots.sticks.position.x + 0.9, z: P.spots.sticks.position.z + 0.9, r: 2.2, focus: () => P.spots.sticks, on: () => stage === 33 && !ctr.carry && (ctr.fork || 0) < 3, go: () => { ctr.carry = 1; const k = P.spots.sticks.children[ctr.fork || 0], lift = () => { if (stage !== 33 || !ctr.carry) return; if (k) k.visible = false; heldStick(true); }; SFX.rustle(); refreshGoal(true); if (k) pickUpLook(k, { camera, kind: 'forked-stick', then: lift }); else lift(); } },   /* the close-up of the stick where it lies in the pile, then it is in your hands (engine/story.js pickUpLook); ctr.carry is set at once, so a second press cannot lift two */
     ...P.spots.trenches.map((t, i) => ({ label: 'Set the forked stick', st: 33, x: t.ax, z: t.az, r: 2.2, on: () => stage === 33 && ctr.carry && !ctr['f' + i], go: () => { ctr['f' + i] = 1; ctr.carry = 0; heldStick(false); const n = ctr.fork = (ctr.fork || 0) + 1; t.t.userData.stick.visible = true; P.spots.sticks.visible = n < 3; SFX.dig(0.14); say(SAY.fork[n - 1], 3200); refreshGoal(true); if (n >= 3) setStage(34); } })),
     { label: 'Take your place', st: 41, x: P.spots.place[0], z: P.spots.place[1], r: 2.0, on: () => stage === 41 && !FIGHT.on, go: () => fightIntro() },
   ],

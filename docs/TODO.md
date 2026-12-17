@@ -296,3 +296,6 @@ Playable end to end (autoplayer reaches step 73; audit, held, layout and ambient
 
 
 - Xaymaca, Seville Heritage Park: the two far-off visitors are copies of the near visitor and his daughter (the game has no other present-day bodies). Give the park two or three more present-day visitors.
+
+## Port Royal: 15 hand-into-scenery faults in the place audit (found 17 December 2026, already on main)
+`?test=audit` reports 15 issues, all hands or fingers going 2 to 7 cm into scenery during talk gestures: the gunner at Fort Charles (Talk1, Yell, Speech; 5 in the town and the same 5 in the flashback, near world (43.4, 1.3, -27.2)), camp person 1 in the tavern place (4, near (-200.9, 1.0, -2.5)) and camp person 4 in the camp (1, near (-14.8, 1.4, 0.8)). The same 15 show on main, so they came before the pick-up work. Fix: stand each a few centimetres clear of what the hand meets (the gunner is placed by FORTP.gunner in games/port-royal/src/main.js), then run the audit again.

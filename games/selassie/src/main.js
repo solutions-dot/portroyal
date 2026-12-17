@@ -1094,6 +1094,8 @@ function talk(n) {
     eachLine,
   );
 }
+/* a thing to pick up, for the view to turn to it (engine/auto-look.js FACE): the item where it lies */
+const TAKES = (id) => { const it = world().points?.[id]?.item; return it ? { take: true, focus: () => world().items?.[it] } : null; };
 function action(id) {
   if (busy || openPanel() || !story.needs(id)) return;
   if (LOOKSHOTS[id]) return lookMoment(id);
@@ -1401,7 +1403,7 @@ function hint(now) {
   const act = quiet && near?.kind === "do";
   $("talk").hidden = !act;
   if (act) $("talk").textContent = near.label;
-  autoLook(S, camera, scene, $("talk"), act && !S.hand && story.needs(near.id) && LOOKSHOTS[near.id], act && S.stage + '/' + near.id, act && where(near.id, "do"));
+  autoLook(S, camera, scene, $("talk"), act && !S.hand && story.needs(near.id) && (LOOKSHOTS[near.id] || TAKES(near.id)), act && S.stage + '/' + near.id, act && where(near.id, "do"));
   MARKS.tick(now / 1000, {
     people: world().people,
     show: quiet,

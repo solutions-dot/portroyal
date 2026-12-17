@@ -6,6 +6,7 @@
      today     the village rebuilding (chapter 6)
    plus two rooms: room88 (Mass Clifford's block house, where the family shelters from Gilbert) and hall (the church hall used as a shelter in 2025).
    Each builder returns the group, walking bounds, walls, people, background figures and the spots the game's actions use. */
+import { dishPlate } from '../../../engine/dishes.js';
 import * as THREE from 'three';
 import { hangLine, clothesLine } from '../../../engine/laundry.js';   /* washing that looks like washing, one builder for every game */
 import { makeDoor } from '../../../engine/door.js';
@@ -51,12 +52,10 @@ function softEdge() { if (_soft) return _soft; const n = 96, d = new Uint8Array(
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const dx = (x - n / 2 + 0.5) / (n / 2), dy = (y - n / 2 + 0.5) / (n / 2), a = Math.atan2(dy, dx), rr = Math.hypot(dx, dy), edge = 0.74 + 0.1 * Math.sin(a * 3 + 1) + 0.07 * Math.sin(a * 7 + 2) + 0.04 * (h(x, y) - 0.5), k = Math.max(0, Math.min(1, (edge - rr) / 0.16)); d.set([255, 255, 255, Math.round(k * k * (3 - 2 * k) * 255)], (y * n + x) * 4); }
   _soft = new THREE.DataTexture(d, n, n, THREE.RGBAFormat); _soft.magFilter = _soft.minFilter = THREE.LinearFilter; _soft.needsUpdate = true; return _soft; }
 const wetPatch = (hex, rough, metal, opacity) => { const m = solid(hex, rough, metal, { transparent: true, opacity }); m.map = softEdge(); m.depthWrite = false; return m; };
+/* a home-cooked plate (engine/dishes.js): rice and peas, stew chicken, boiled dumplings and green banana, from a neighbour's pot
+   (owner, 17 December 2026, of the three plain blobs: "What are these. Need more detailed model") */
 export function makeMeal() {
-  const plate = grp();
-  cyl(0.16, 0.124, 0.024, solid(0xe7dfc5, 0.35), 0, 0.012, 0, plate, 20);
-  const food = [[-0.048, -0.025, 0xd6b98a], [0.055, -0.026, 0x8b502e], [0, 0.063, 0x537b40]];
-  for (const [x, z, colour] of food) mesh(new THREE.SphereGeometry(0.057, 8, 6), solid(colour), x, 0.035, z, plate).scale.y = 0.4;
-  return plate;
+  return dishPlate('home', { r: 0.13, seed: 3 });
 }
 
 function bucketStation(parent, x, y, z, count, base = 0) {

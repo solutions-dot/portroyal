@@ -232,3 +232,8 @@ The owner, of the morning-after scene: "the environment in those screenshots loo
 ## Memory (7 December 2026)
 
 Places the player has finished with are unloaded completely when a chapter starts (`tidyPlaces` calls `PLACES_KEEP.drop`; engine/preload.js `unload`), and built again if the player goes back, and the background load builds only this chapter's and the next chapter's places. Before, every place visited stayed in memory, which on an iPhone ends in the page reloading. See `docs/ENGINE.md`, "Load and draw less".
+
+## 17 December 2026: the plate of food, pick-ups
+- **The plate of food** (owner: "What are these. Need more detailed model"): a home-cooked plate from the shared engine (`engine/dishes.js` `dishPlate('home')`): rice and peas, stew chicken in brown gravy, two boiled dumplings and boiled green banana. It had been three plain blobs. The game does not say who cooked it; it is everyday Jamaican food of the kind a neighbour shares after a storm.
+- **Pick-ups** ("Take a plate of food", "Take in the washing"): the camera turns to the thing when you come close, and pressing the button plays the shared close-up of it before it is in your hands (`engine/auto-look.js` `FACE`, `engine/story.js` `pickUpLook`). Dev view `?shot=mealPlate` shows the plate on its table.
+
