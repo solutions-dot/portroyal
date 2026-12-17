@@ -14,7 +14,7 @@
   if (!el || !root.classList.contains('intro-on')) return;
   el.style.animation = 'none';   /* the script loaded, so switch off the 8 second failsafe in intro.css */
 
-  const START_YEAR = new Date().getFullYear();
+  const START_YEAR = Math.max(2027, new Date().getFullYear());   /* the dial starts at 2027 (owner, 17 December 2026), or the real year once that is later */
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const SOUND_KEY = 'platform-sound';   /* an earlier version had a Sound on/off button; a saved "off" is still respected */
 

@@ -162,6 +162,9 @@ function frame(t) {
       [state.x, state.z] = clampPos(state.x + (fx * f - fz * r) / Math.max(1, len) * sp * dt, state.z + (fz * f + fx * r) / Math.max(1, len) * sp * dt);
       stepT -= dt * sp; if (stepT <= 0) { stepT = 1.4; stepSound(groundStep('sand', state.x, state.z)); } }   /* grass underfoot sounds like grass (engine/grass.js) */
   }
+  /* when the game gets things to do: call autoLook(state, camera, scene, button, item, id, [x, z]) every frame for EVERY action whose button
+     shows (engine/auto-look.js). A Look starts by itself when faced; any other action turns the view to its thing (item.focus, item.start, or
+     item.at for a put) so the player sees what the button names before pressing. Give a non-Look { ...item, manual: true }. */
   near = state.started && !busy && Math.hypot(state.x - PERSON.x, state.z - PERSON.z) < 2.6; $('talk').hidden = !near;
   if (person) { const want = Math.atan2(state.x - PERSON.x, state.z - PERSON.z); let e = want - person.rotation.y; e = Math.atan2(Math.sin(e), Math.cos(e)); if (near || busy) person.rotation.y += e * Math.min(1, dt * 5); }   // turn to face you
   for (const mx of mixers) mx.update(dt); if (person && person.userData.anim) person.userData.anim.tick(dt);

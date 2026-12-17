@@ -98,7 +98,7 @@ export function autoLook(player, camera, scene, button, item, id, at, view) {
       }
     }
   }
-  faceTake(player, camera, button, item, id, at, now);
+  if (!lookish) faceTake(player, camera, button, item, id, at, now);   /* a Look has its own start when faced (above); every other action turns the view */
   if (!lookish ||
       document.hidden || Array.from(document.querySelectorAll('[role="dialog"]:not([hidden])')).some(el => el.getClientRects().length) ||
       document.body.matches('.cine,.ls-cine,.talking')) return dwell(null, player, now, false);
@@ -191,14 +191,16 @@ export function createLookRequest({ player, camera, scene, quiet }) {
    says where the thing lies, on the item it already gives autoLook:
      item.focus   [x, y, z] or [x, z], an Object3D, or a function returning either (a thing that moves, or one of a pile);
                   else item.start ([x, y, z, ry] as the template games' steps.js gives it), else item.view.look
-     item.take    true for a pick-up whose button does not start with one of FACE.words ("Fill a bucket at the pipe") */
+     item.noFace  true for an action that should never turn the view
+   Since 17 December 2026 it is every action with a button, not only pick-ups (owner: "isnt that we discussed for all the action items like the
+   look? ... many times the user doesnt see it based on where the item is and their viewing angle"): a task, a put (which turns to where the thing
+   goes, at) and a pick-up all turn the view to their thing as the button shows. A Look keeps its own way: it starts by itself when faced. */
 export const FACE = {
   reach: 2.6,          /* metres from where the player stands for it */
   ms: 700,             /* how long the turn takes */
   tilt: 0.55,          /* how much of the way down it tips: a little short, so the thing sits just under the button in the middle */
   tiltMax: [-0.55, 0.4],
   front: 0.3,          /* a thing within this (radians, either way) is already in front: no turn */
-  words: /^(Take|Pick up|Lift|Collect|Get|Fetch|Grab|Carry)\b/i,
 };
 const faced = new Map(), _fv = new Vector3();
 let lastTurn = -1e9;
@@ -212,8 +214,10 @@ function focusOf(item) {
 }
 function faceTake(player, camera, button, item, id, at, now) {
   const key = id || 'take';
-  const words = button && !button.hidden && !button.disabled && (item?.take || FACE.words.test(button.textContent.trim()));
-  const f = enabled && item && at && words ? focusOf(item) : null;
+  const shown = button && !button.hidden && !button.disabled && !item?.noFace;   /* every action with a button: a pick-up, a put, a look, a task */
+  const text = shown ? button.textContent.trim() : '', putting = !!(item?.put && text === item.put);
+  const own = enabled && item && at && shown ? (putting ? (Array.isArray(item.at) ? item.at : null) : focusOf(item)) : null;
+  const f = own || (enabled && item && at && shown ? at : null);   /* a put turns to where it goes (item.at), anything else to its thing; else to the action's spot */
   const ok = f && Number.isFinite(player?.yaw) && Number.isFinite(player?.pitch) && !(typeof document !== 'undefined' && document.body?.matches?.('.cine,.ls-cine,.talking'));
   const st = faced.get(key);
   if (!ok || Math.hypot(at[0] - player.x, at[1] - player.z) > FACE.reach) { if (st && (!ok || now - st.t0 > FACE.ms + 500)) faced.delete(key); return; }   /* out of reach: the next approach turns again */
@@ -226,7 +230,8 @@ function faceTake(player, camera, button, item, id, at, now) {
     if (k >= 1) st.done = true;
     return;
   }
-  const dx = fx - player.x, dz = fz - player.z, d = Math.hypot(dx, dz); if (d < 0.05) return;
+  const dx = fx - player.x, dz = fz - player.z, d = Math.hypot(dx, dz);
+  if (d < 0.05 || (!own && d < 0.8)) { faced.set(key, { t0: now, done: true }); return; }   /* standing on the action's own spot with no thing named: no turn to a random side */
   const eye = camera?.getWorldPosition ? camera.getWorldPosition(_fv).y : 1.6;
   const yaw = Math.atan2(-dx, -dz), pitch = Math.max(FACE.tiltMax[0], Math.min(FACE.tiltMax[1], Math.atan2((fy ?? eye - 0.6) - eye, d) * FACE.tilt));
   let dy = yaw - player.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));

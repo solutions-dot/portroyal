@@ -2001,7 +2001,7 @@ function update(dt, now) {
   near = null; if (state.started && !busy) { let best = 2.6; for (const n of PEOPLE) { const d = Math.hypot(state.x - n.x, state.z - n.z); if (n.m && n.m.visible && d < best) { best = d; near = n; } }
     for (const a of ACTIONS) { const ad = Math.hypot(state.x - a.x, state.z - a.z); if (a.exit && !exitReady(a.id, ad, a.r, performance.now() / 1000)) continue;   /* a way out waits until you have walked off its spot (engine/story.js) */ if (a.on() && ad < a.r) near = a; } }   /* standing at a thing to do beats a person nearby */
   const talkBtn = $('talk'); talkBtn.hidden = !(near && near.go); if (near && near.go) talkBtn.textContent = near.label;   /* people get the bubble; things to do get this button */
-  autoLook(state, camera, scene, $('talk'), near?.go && ['letter','declaration','timeline'].includes(near.id) && near, near && (near.id || near.label), near && [near.x, near.z]);
+  autoLook(state, camera, scene, $('talk'), near?.go && !near.exit && (['letter','declaration','timeline'].includes(near.id) ? near : { ...near, manual: true }), near && (near.id || near.label), near && [near.x, near.z]);
   for (const mx of mixers) { const r = mx.getRoot(); if (r.visible && !r.userData.amb) mx.update(dt); } for (const n of PEOPLE) if (n.m && n.m.userData.anim && !n.m.userData.amb) { n.m.userData.anim.tick(dt); if (n.m.userData.grips) gripTick(n.m); }
   for (const m of grounded) if (m.visible && !m.userData.amb) groundFeet(m);
   if (place === 'deck') deckTick(dt);

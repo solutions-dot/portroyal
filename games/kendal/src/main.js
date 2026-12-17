@@ -1099,7 +1099,7 @@ function update(dt, now) {
     for (const n of P.people) if (n.amb && n.amb.held && n.m.visible && talkWith !== n) storyLifeTick(n, dt, { px: state.x, pz: state.z, talking: talkWith }, { head: false }); }   /* a background person held still for their own step (Lloyd on the platform) changes stance now and then; the ambient system turns the head */
   near = null; if (state.started && !busy && !frozen && !DIR.on) { near = nearPerson(P.people.filter((n) => n.m && n.m.visible).map((n) => ({ x: n.x, z: n.z, data: n })), state.x, state.z, state.yaw, { reach: 2.6, wanted: wantsTalk });   /* the person in front of you, the story's person first (engine/tap.js) */ for (const a of P.actions) if (a.on() && Math.hypot(state.x - a.x, state.z - a.z) < a.r) near = a; }
   const tb = $('talk'); tb.hidden = !(near && near.go); if (near && near.go) tb.textContent = near.label;
-  autoLook(state, camera, scene, $('talk'), near?.go && near.need && STORY.needs(near.need) && near, near && (near.id || near.label), near && [near.x, near.z]);
+  autoLook(state, camera, scene, $('talk'), near?.go && (near.need ? STORY.needs(near.need) && near : { ...near, manual: true }), near && (near.id || near.label), near && [near.x, near.z]);
   const SW = { px: state.x, pz: state.z, talking: talkWith };
   for (const n of P.npcs) if (n.m.visible && n.ctl && !n.amb) { n.ctl.mx.update(dt); n.ctl.tick(dt); if (n.m.userData.grips) gripTick(n.m); if (!POSTER) storyLifeTick(n, dt, SW); }   /* storylife.js: a change of stance now and then, and a head that looks about */
   const groundEveryone = (frameN++ & 1) === 0;

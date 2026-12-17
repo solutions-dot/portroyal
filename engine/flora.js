@@ -429,11 +429,45 @@ export function droughtTint(root, k = 0.45) {
        fruit: a hanging bunch with its stalk and the purple bud; bunch: the game's own bunch maker, () => mesh, hung as before. h: stem height
        (2.6 m, as before, so a game's bunches and walls stay where they were). leaf: leaf size (a plantain's are smaller). dry: a drought year's
        plant, its lowest leaves browned and four dead ones hanging. Leaves are marked floraPart (grass still grows under them). */
-let _bpLeaf = null, _bpStem = null;
-function bananaPlantLeafMat() {
-  if (_bpLeaf) return _bpLeaf;
-  const m = new THREE.MeshStandardMaterial({ map: tex('banana'), alphaTest: 0.4, side: THREE.DoubleSide, vertexColors: true, roughness: 0.82, metalness: 0, color: new THREE.Color(1.22, 1.24, 1.1) });
-  m.name = 'flora banana leaf'; m.userData.noGrain = m.userData.noSurface = true;
+let _bpStem = null;
+/* the banana leaf's own picture, drawn here (owner, 17 December 2026: the photo leaf read as stripes and shreds): green across, a pale midrib down
+   the middle, fine side veins running out and a little forward, a few clean splits from the edge toward the midrib as wind tears a real leaf.
+   u runs across the leaf (0.5 is the midrib), v along it. dry: the same leaf gone brown and torn more. */
+const _bpTex = {};
+function bananaLeafTex(dry) {
+  const k = dry ? 'dry' : 'green';
+  if (_bpTex[k] !== undefined) return _bpTex[k];
+  if (!HAS_DOC) return (_bpTex[k] = null);
+  const c = document.createElement('canvas'); c.width = 128; c.height = 512; const x = c.getContext('2d'), r = rngOf(dry ? 41 : 17);
+  const base = dry ? [150, 118, 70] : [74, 120, 42], edge = dry ? [118, 88, 50] : [58, 98, 34];
+  const gr = x.createLinearGradient(0, 0, 128, 0);
+  gr.addColorStop(0, `rgb(${edge})`); gr.addColorStop(0.42, `rgb(${base})`); gr.addColorStop(0.58, `rgb(${base})`); gr.addColorStop(1, `rgb(${edge})`);
+  x.fillStyle = gr; x.fillRect(0, 0, 128, 512);
+  for (let i = 0; i < 18; i++) { const y = r() * 512, h = 20 + r() * 60, v = r() < 0.5 ? 255 : 0; x.fillStyle = `rgba(${v},${v},${v},0.04)`; x.fillRect(0, y, 128, h); }   /* soft patches of tone */
+  x.lineWidth = 1;
+  for (let y = 0; y < 512; y += 3) {   /* the side veins: from the midrib out to the edge, leaning toward the tip */
+    const a = 0.05 + r() * 0.05; x.strokeStyle = dry ? `rgba(90,64,34,${a + 0.05})` : `rgba(30,60,18,${a})`;
+    x.beginPath(); x.moveTo(64, y); x.lineTo(0, y - 10); x.moveTo(64, y); x.lineTo(128, y - 10); x.stroke();
+  }
+  x.fillStyle = dry ? 'rgb(176,146,96)' : 'rgb(170,186,96)'; x.fillRect(61, 0, 6, 512);   /* the midrib */
+  x.fillStyle = dry ? 'rgba(110,80,44,0.5)' : 'rgba(40,70,24,0.35)'; x.fillRect(60, 0, 1, 512); x.fillRect(67, 0, 1, 512);
+  x.globalCompositeOperation = 'destination-out';   /* the splits: thin cuts from an edge most of the way to the midrib */
+  for (let i = 0; i < (dry ? 22 : 7); i++) {
+    const y = 120 + r() * 380, left = r() < 0.5, d = 30 + r() * 26, w = dry ? 2.5 : 1.6;
+    x.beginPath(); x.moveTo(left ? 0 : 128, y - w); x.lineTo(left ? d : 128 - d, y - 9); x.lineTo(left ? 0 : 128, y + w); x.fill();
+  }
+  if (dry) for (let i = 0; i < 10; i++) { x.beginPath(); x.ellipse(r() < 0.5 ? r() * 14 : 114 + r() * 14, r() * 512, 6 + r() * 8, 10 + r() * 16, 0, 0, 7); x.fill(); }   /* ragged dry edges */
+  x.globalCompositeOperation = 'source-over';
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return (_bpTex[k] = t);
+}
+const _bpLeafM = {};
+function bananaPlantLeafMat(dry = false) {
+  const k = dry ? 'dry' : 'green';
+  if (_bpLeafM[k]) return _bpLeafM[k];
+  const t = bananaLeafTex(dry);
+  const m = new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.5, side: THREE.DoubleSide, vertexColors: true, roughness: dry ? 0.95 : 0.78, metalness: 0, color: t ? 0xffffff : (dry ? 0x96764a : 0x4a782a) });
+  m.name = dry ? 'flora banana leaf dry' : 'flora banana leaf'; m.userData.noGrain = m.userData.noSurface = true;
   m.onBeforeCompile = (sh, r) => {
     lookHaze(sh, r, m);
     sh.uniforms.uFloraWind = WIND;
@@ -449,64 +483,86 @@ function bananaPlantLeafMat() {
         #if NUM_DIR_LIGHTS > 0
           fl += directionalLights[0].color * 0.25;
         #endif
-        reflectedLight.indirectDiffuse += fl * material.diffuseColor * RECIPROCAL_PI; }`);
+        reflectedLight.indirectDiffuse += fl * material.diffuseColor * RECIPROCAL_PI; }`);   /* light through the leaf, as the trees' leaves get */
   };
-  m.customProgramCacheKey = () => 'flora-banana-plant';
+  m.customProgramCacheKey = () => 'flora-banana-plant-' + k;
   startWind();
-  return (_bpLeaf = m);
+  return (_bpLeafM[k] = m);
 }
 function bananaStemMat() {
   if (_bpStem) return _bpStem;
   let t = null;
   if (HAS_DOC) {
     const c = document.createElement('canvas'); c.width = 128; c.height = 256; const x = c.getContext('2d'), r = rngOf(5);
-    x.fillStyle = '#6c8436'; x.fillRect(0, 0, 128, 256);
-    for (let i = 0; i < 70; i++) { const g = 0.75 + r() * 0.5; x.fillStyle = `rgba(${(88 * g) | 0},${(112 * g) | 0},${(48 * g) | 0},0.55)`; x.fillRect(r() * 128, 0, 1 + r() * 3, 256); }   /* the fine lengthwise lines */
-    for (let i = 0; i < 26; i++) { x.fillStyle = `rgba(${96 + (r() * 40) | 0},${66 + (r() * 24) | 0},${34 + (r() * 14) | 0},${0.35 + r() * 0.4})`; x.fillRect(r() * 128, r() * 256, 2 + r() * 5, 20 + r() * 90); }   /* brown streaks */
-    for (let i = 0; i < 5; i++) { const y = 150 + r() * 106, w = 30 + r() * 60, x0 = r() * 128; x.fillStyle = `rgba(150,120,72,${0.55 + r() * 0.3})`; x.beginPath(); x.moveTo(x0, 256); x.lineTo(x0 + w * 0.2, y); x.lineTo(x0 + w * 0.8, y + 10 + r() * 20); x.lineTo(x0 + w, 256); x.fill(); }   /* the dry, papery sheaths low on the stem */
+    x.fillStyle = '#5f7a34'; x.fillRect(0, 0, 128, 256);
+    for (let i = 0; i < 40; i++) { const g = 0.85 + r() * 0.3; x.fillStyle = `rgba(${(96 * g) | 0},${(122 * g) | 0},${(60 * g) | 0},0.3)`; x.fillRect(r() * 128, 0, 1 + r() * 2, 256); }   /* fine lengthwise lines, soft */
+    for (let i = 0; i < 30; i++) {   /* the dark blotches a banana stem carries */
+      x.fillStyle = `rgba(${60 + (r() * 30) | 0},${44 + (r() * 16) | 0},${30 + (r() * 10) | 0},${0.35 + r() * 0.35})`;
+      x.beginPath(); x.ellipse(r() * 128, r() * 256, 2 + r() * 6, 4 + r() * 12, 0, 0, 7); x.fill();
+    }
+    for (let i = 0; i < 6; i++) {   /* the overlapping sheath edges, curving round the stem */
+      const y = 20 + r() * 200; x.strokeStyle = 'rgba(70,86,40,0.45)'; x.lineWidth = 2;
+      x.beginPath(); x.moveTo(0, y + 30); x.quadraticCurveTo(64, y - 10 - r() * 20, 128, y + 30); x.stroke();
+    }
+    const dry = x.createLinearGradient(0, 170, 0, 256); dry.addColorStop(0, 'rgba(150,120,76,0)'); dry.addColorStop(1, 'rgba(150,120,76,0.8)');
+    x.fillStyle = dry; x.fillRect(0, 170, 128, 86);   /* dry, papery old sheath round the foot */
     t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.repeat.set(2, 1);
   }
   const m = new THREE.MeshStandardMaterial({ map: t, color: t ? 0xffffff : 0x6f8f3a, roughness: 0.85, metalness: 0, vertexColors: true });
   m.name = 'flora banana stem'; m.userData.noGrain = m.userData.noSurface = true;
   return (_bpStem = m);
 }
-/* one leaf: a strip down the midrib, three across (edge, midrib, edge), the midrib a little above the edges, arching out and over from the top of the
-   stem. a0: how steeply it starts up (radians above level), droop: how far it bends over by the tip, L and W its length and width, shade its tone. */
-function bananaLeafGeo(L, W, a0, droop, fold, shade) {
-  const n = 9, pos = [], uv = [], col = [], idx = [];
+/* one leaf: a stalk (the petiole) that widens into a long blade with a rounded tip, the midrib a little above the edges and the halves sagging,
+   arching out and over from the top of the stem. a0: how steeply it starts up (radians above level), droop: how far it bends over by the tip,
+   L and W its length and widest width, shade its tone, stalk: the share of its length that is bare stalk. */
+function bananaLeafGeo(L, W, a0, droop, fold, shade, stalk = 0.18) {
+  const n = 16, pos = [], uv = [], col = [], idx = [];
   let y = 0, z = 0;
   for (let i = 0; i <= n; i++) {
     const s = i / n, a = a0 - droop * s * s, ds = L / n;
     if (i > 0) { y += Math.sin(a) * ds; z += Math.cos(a) * ds; }
     const ny = Math.cos(a), nz = -Math.sin(a);   /* the leaf's own up, square to its line */
-    for (let j = 0; j < 3; j++) {
-      const u = j / 2, xo = (u - 0.5) * W, lift = j === 1 ? fold * W : 0;
-      pos.push(xo, y + ny * lift, z + nz * lift); uv.push(u, s);
-      const c = shade * (0.9 + 0.1 * s) * (j === 1 ? 1.04 : 1); col.push(c, c, c * 0.96);
+    const tb = Math.max(0, (s - stalk) / (1 - stalk)), half = s <= stalk ? 0.035 : W * 0.5 * Math.pow(Math.max(0, 1 - Math.pow(2 * tb - 1, 4)), 0.45) + 0.02 * (1 - tb);
+    for (let j = 0; j < 5; j++) {
+      const u = j / 4, xo = (u - 0.5) * 2 * half, lift = j === 2 ? fold * W : -Math.abs(u - 0.5) * 2 * (Math.abs(u - 0.5) * 2) * W * 0.08 * tb;   /* the midrib up, the halves hang a little */
+      pos.push(xo, y + ny * lift, z + nz * lift); uv.push(0.5 + xo / W, s);
+      const c = shade * (0.88 + 0.12 * s); col.push(c, c, c * 0.97);
     }
   }
-  for (let i = 0; i < n; i++) for (let j = 0; j < 2; j++) { const a = i * 3 + j, b = a + 1, c = a + 3, d = a + 4; idx.push(a, c, b, b, c, d); }
+  for (let i = 0; i < n; i++) for (let j = 0; j < 4; j++) { const a = i * 5 + j, b = a + 1, c = a + 5, d = a + 6; idx.push(a, c, b, b, c, d); }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   g.setIndex(idx); g.computeVertexNormals();
   return g;
 }
+/* A banana or plantain plant for every game (owner, 16 and 17 December 2026: "these banana trees dont match the look and texture of the other trees",
+   then "refine further"). A tapering stem with dark blotches and a dry foot; ten leaves on stalks, long blades with rounded tips, the young ones
+   standing up, the old ones bent down to about level (never hanging in a curtain); a rolled new leaf; two dead brown leaves folded down against the
+   stem (four in a dry year, when the lowest leaves go brown too). fruit: hangs the game's own bunch, stalk and purple bud from the top. */
+/* the brown, torn banana leaf of a dry year or the morning after a storm (Melissa) */
+export function bananaDryLeafMat() { return bananaPlantLeafMat(true); }
 export function bananaPlant(seed = 1, { fruit = false, bunch = null, h = 2.6, leaf = 1, dry = false } = {}) {
   const r = rngOf(seed * 7919 + 3), g = new THREE.Group();
-  const stemG = new THREE.CylinderGeometry(0.1, 0.17, h, 12, 4, true);
-  { const p = stemG.attributes.position, c = []; for (let i = 0; i < p.count; i++) { const k = 0.72 + 0.28 * ((p.getY(i) + h / 2) / h); c.push(k, k, k); } stemG.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); }
+  const stemG = new THREE.CylinderGeometry(0.12, 0.18, h, 16, 8, true);
+  { const p = stemG.attributes.position, c = [];
+    for (let i = 0; i < p.count; i++) {
+      const v = (p.getY(i) + h / 2) / h, flare = 1 + 0.35 * Math.pow(1 - v, 6), bulge = 1 + 0.06 * Math.sin(v * Math.PI);   /* a wider foot, a slight swell */
+      p.setX(i, p.getX(i) * flare * bulge); p.setZ(i, p.getZ(i) * flare * bulge);
+      const k = 0.7 + 0.2 * v; c.push(k, k, k);
+    }
+    stemG.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); stemG.computeVertexNormals(); }
   const stem = new THREE.Mesh(stemG, bananaStemMat()); stem.position.y = h / 2; stem.castShadow = true; g.add(stem);
-  const leafM = bananaPlantLeafMat(), top = h - 0.1;
-  const N = 8;
+  const leafM = bananaPlantLeafMat(false), dryM = bananaPlantLeafMat(true), top = h - 0.06;
+  const N = 10;
   for (let i = 0; i < N; i++) {
-    const old = i / (N - 1), L = (2.0 + r() * 0.7) * leaf, W = (0.62 + r() * 0.2) * leaf;
-    const geo = bananaLeafGeo(L, W, 1.15 - old * 0.6 + r() * 0.15, 1.2 + old * 1.1 + r() * 0.4, 0.07, 0.86 + r() * 0.16);
-    const f = new THREE.Mesh(geo, dry && old > 0.6 ? dryLeafMat('banana') : leafM); f.position.y = top - old * 0.25; f.rotation.y = i * 2.4 + r() * 0.5; f.castShadow = true; f.userData.floraPart = true; g.add(f);
+    const old = i / (N - 1), L = (1.9 + r() * 0.5) * leaf * Math.sqrt(h / 2.6), W = (0.62 + r() * 0.14) * leaf * Math.sqrt(h / 2.6);
+    const geo = bananaLeafGeo(L, W, 1.05 - old * 0.75 + r() * 0.12, 0.85 + old * 0.7 + r() * 0.25, 0.05, 0.9 + r() * 0.14);
+    const f = new THREE.Mesh(geo, dry && old > 0.6 ? dryM : leafM); f.position.y = top - old * 0.22; f.rotation.y = i * 2.4 + r() * 0.4; f.castShadow = true; f.userData.floraPart = true; g.add(f);
   }
-  { const young = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.9, 7, 1, true), leafM); young.geometry.translate(0, 0.45, 0); young.position.y = top; young.rotation.z = 0.12; young.userData.floraPart = true; g.add(young); }   /* the new leaf, still rolled */
-  for (let i = 0; i < (dry ? 4 : 2); i++) {   /* dead leaves hanging down the stem */
-    const geo = bananaLeafGeo((1.4 + r() * 0.4) * leaf, 0.34 * leaf, -1.35, 0.15, 0.02, 0.9);
-    const d = new THREE.Mesh(geo, dryLeafMat('banana')); d.position.y = top - 0.3; d.rotation.y = 1.2 + i * 2.4 + r() * 0.6; d.userData.floraPart = true; g.add(d);
+  { const young = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.8, 8, 1, true), leafM); young.geometry.translate(0, 0.4, 0); young.position.y = top; young.rotation.z = 0.1; young.userData.floraPart = true; g.add(young); }   /* the new leaf, still rolled */
+  for (let i = 0; i < (dry ? 4 : 2); i++) {   /* dead leaves: out a little from the top, then folded down close against the stem */
+    const geo = bananaLeafGeo((1.0 + r() * 0.3) * leaf, 0.3 * leaf, -1.2, 0.3, 0.0, 0.8, 0.08); geo.translate(0, 0, 0.13);   /* just outside the stem */
+    const d = new THREE.Mesh(geo, dryM); d.position.y = top - 0.25 - i * 0.1; d.rotation.y = 1.2 + i * 2.4 + r() * 0.6; d.userData.floraPart = true; g.add(d);
   }
   if (fruit && bunch) {
     const hg = new THREE.Group(); hg.rotation.y = r() * 6.28; g.add(hg);

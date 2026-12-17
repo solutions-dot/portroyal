@@ -1403,7 +1403,7 @@ function hint(now) {
   const act = quiet && near?.kind === "do";
   $("talk").hidden = !act;
   if (act) $("talk").textContent = near.label;
-  autoLook(S, camera, scene, $("talk"), act && !S.hand && story.needs(near.id) && (LOOKSHOTS[near.id] || TAKES(near.id)), act && S.stage + '/' + near.id, act && where(near.id, "do"));
+  autoLook(S, camera, scene, $("talk"), act && story.needs(near.id) && (S.hand ? { manual: true } : LOOKSHOTS[near.id] || TAKES(near.id) || { manual: true }), act && S.stage + '/' + near.id, act && where(near.id, "do"));
   MARKS.tick(now / 1000, {
     people: world().people,
     show: quiet,

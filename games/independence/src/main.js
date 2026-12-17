@@ -806,7 +806,7 @@ function frame(t) {
   }
   MARKS.tick(t / 1000, { people: Object.values(P), show: quiet, marked: (n) => STORY.marked(n.id), near: nearP, px: state.x, pz: state.z });
   const actId = quiet ? Object.keys(ACTS).find((id) => STORY.needs(id) && Math.hypot(state.x - ACTS[id].at[0], state.z - ACTS[id].at[1]) < ACTS[id].r && ACTS[id].pl.includes(place)) : null; $('act').hidden = !actId; if (actId) $('act').textContent = LOOKS[actId].label;
-  autoLook(state, camera, scene, $('act'), actId && LOOKS[actId], actId, actId && ACTS[actId].at);
+  autoLook(state, camera, scene, $('act'), actId && (LOOKS[actId] || { ...ACTS[actId], manual: true }), actId, actId && ACTS[actId].at);
   hintTick(quiet); ambientSound(t / 1000, dt);
   /* the gold arrow on the ground, 2.5 s after a new goal, pointing at what the step still needs */
   const a = STORY.tick(t, quiet);

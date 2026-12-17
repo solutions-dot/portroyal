@@ -241,3 +241,7 @@ Part of the game-by-game review in `docs/reviews/visual-guidance-20261212.md`. A
 - **The mule's red blanket** (owner: "the red mat blends into the skin", then "now i only see red and not the other material"): the blanket in `engine/mule.js` now runs under the tan pad on the spine and flares out past the pad's edge, so the pad shows on top with the red round it and the mule's skin no longer shows through (Kendal and Sangster's mules use the same saddle).
 - **Fireflies** are pin-points now (5 cm, `engine/life.js`; they had been 22 cm).
 - **"The End"** fades in over the last moment before the end card (`engine/the-end.js`).
+
+## 17 December 2026: the dry pond look
+- The dry pond bed is the engine's new `crackedMud` (`engine/ground.js`): curled plates of dried mud split by cracks of different widths, with cattle hoof prints pressed in, drawn with a bump map so the cracks catch the light. The game's own `mudTex` is gone.
+- In the look, the stick comes down, jabs the crust twice, a flake of crust tips over with a little dust, and the stick lifts away (owner: the scene "needs to be revised too to look better").

@@ -342,30 +342,53 @@ function gut() {
      Jamaican yam farmers dig with (named in the University of the West Indies study of the yam stick trade in central Jamaica, Beckford; a museum yam stick of the same
      shape is catalogued by the Pitt Rivers Museum, not marked as Jamaican). No account of Stony Gut in 1865 says what its farmers dug with, so this is the traditional
      tool, not a record of that place: a stand-in to check. */
-  const PIV = [-12.52, -2.3], DUSTY = solid(0xa88a62, 1), SOIL = solid(0x5a4630, 1);
-  const hill = mesh(new THREE.SphereGeometry(0.5, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), DUSTY, PIV[0], 0, PIV[1] - 0.12, Q.group);
-  hill.scale.set(1.15, 0.42, 1.0);
+  const PIV = [-12.52, -2.3], HZ = PIV[1] - 0.12, EARTH = std(T.dirt([1, 1], [140, 106, 74]), 1), DUSTY = solid(0x8a6a48, 1), SOIL = solid(0x4a3624, 1);
+  /* the hill: the same hoed, lumpy earth as the other yam hills round it (it was a smooth pale dome, owner 17 December 2026: "refine the yam digging") */
+  const hg = new THREE.SphereGeometry(0.5, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), hpos = hg.attributes.position, hr = rng(31);
+  for (let k = 0; k < hpos.count; k++) { const hy = hpos.getY(k), f = 1 + (hr() - 0.5) * 0.14 * (hy > 0.02 ? 1 : 0); hpos.setXYZ(k, hpos.getX(k) * f, Math.min(hy * (0.92 + hr() * 0.12), 0.44), hpos.getZ(k) * f); }
+  hg.computeVertexNormals();
+  const hill = mesh(hg, EARTH, PIV[0], 0, HZ, Q.group);
+  hill.scale.set(1.04, 0.8, 1.0);   /* clear of the next hill to the west (the place audit) */
   hill.userData.noBatch = true;
   hill.userData.fixed = true;
-  const hole = mesh(new THREE.CircleGeometry(0.2, 16), SOIL, PIV[0], 0.17, PIV[1] - 0.12, Q.group);
-  hole.rotation.x = -Math.PI / 2;
-  hole.userData.noBatch = true;
-  hole.userData.fixed = true;
-  hole.userData.noAudit = true;
-  hole.visible = false;
+  /* the pit the stick opens: a dish of dark, damper earth under the dust, with a rim of loosened soil round it */
+  const pit = grp(Q.group, PIV[0], 0, HZ);
+  const dish = mesh(new THREE.CircleGeometry(0.17, 18), solid(0x3a2a1a, 1), 0, 0.004, 0, pit);
+  dish.rotation.x = -Math.PI / 2;
+  const rim = mesh(new THREE.TorusGeometry(0.19, 0.045, 6, 18), DUSTY, 0, 0, 0, pit);
+  rim.rotation.x = -Math.PI / 2;
+  rim.scale.z = 0.6;
+  pit.traverse((o) => { o.userData.noBatch = true; o.userData.fixed = true; o.userData.noAudit = true; });
+  pit.visible = false;
   const fork = grp(Q.group, PIV[0], 0, PIV[1]);
   cyl(0.022, 0.026, 1.45, W.WM.wood, 0, 0.78, 0, fork, 7);   /* the pole */
   const tip = cyl(0.004, 0.026, 0.2, W.WM.wood, 0, 0.1, 0, fork, 7);   /* the wedge cut at the foot, flattened like a chisel */
   tip.scale.z = 0.5;
   fork.traverse((o) => { o.userData.noBatch = true; o.userData.fixed = true; });
   fork.visible = false;   /* it is in the player's hand during the look only, so it does not stand in the mound the rest of the time */
-  const yam = mesh(new THREE.SphereGeometry(0.07, 8, 6), solid(0x7a5a3a, 1), PIV[0] + 0.12, 0.08, PIV[1] - 0.3, Q.group);
-  yam.scale.set(1.6, 0.8, 0.9);
-  yam.userData.noBatch = true;
-  yam.userData.fixed = true;   /* lifted on the stick */
+  /* the yam: a small, knobbly tuber with a rough brown skin, a few root hairs and earth still on it, about the size of a child's fist */
+  const yam = grp(Q.group, PIV[0], 0.1, HZ);
+  { const yg = new THREE.IcosahedronGeometry(1, 2), yp = yg.attributes.position;
+    for (let k = 0; k < yp.count; k++) {
+      const x = yp.getX(k), y = yp.getY(k), z = yp.getZ(k);
+      const f = 1 + 0.13 * Math.sin(6.3 * x + 1.1) * Math.sin(5.1 * y + 2.3) * Math.sin(5.7 * z + 0.4) + 0.05 * Math.sin(15 * x + 9 * z) + 0.08 * Math.max(0, x);   /* lumps, and a fatter end */
+      yp.setXYZ(k, x * 0.075 * f, y * 0.048 * f, z * 0.05 * f);
+    }
+    yg.computeVertexNormals();
+    const skin = mesh(yg, new THREE.MeshStandardMaterial({ map: groundTex("dirt", [0.3, 0.3], [168, 132, 92]), color: 0xe2c49c, roughness: 1, metalness: 0 }), 0, 0, 0, yam);
+    skin.castShadow = true;
+    const hairM = solid(0x8a6a48, 1), crumb = solid(0x9a7a56, 1), hr2 = rng(7);
+    for (let i = 0; i < 9; i++) {   /* root hairs */
+      const a = hr2() * 6.28, u = (hr2() - 0.5) * 1.6, hair = cyl(0.0025, 0.0015, 0.03 + hr2() * 0.03, hairM, 0.075 * u * 0.9, 0.04 * Math.sin(a), 0.045 * Math.cos(a), yam, 3);
+      hair.rotation.set(Math.cos(a) * 1.3, 0, -Math.sin(a) * 1.3 + u);
+    }
+    for (let i = 0; i < 6; i++) mesh(new THREE.DodecahedronGeometry(0.008 + hr2() * 0.008, 0), crumb, (hr2() - 0.5) * 0.11, 0.035 + hr2() * 0.01, (hr2() - 0.5) * 0.06, yam);   /* earth on it */
+  }
+  yam.traverse((o) => { o.userData.noBatch = true; o.userData.fixed = true; o.userData.noAudit = true; });
   yam.visible = false;
-  const clods = [0, 1, 2, 3, 4].map((i) => {
-    const c = mesh(new THREE.DodecahedronGeometry(0.035 + (i % 3) * 0.012, 0), i % 2 ? DUSTY : SOIL, PIV[0], 0.2, PIV[1] - 0.12, Q.group);
+  const REST = [PIV[0] + 0.26, 0.24, HZ + 0.3];   /* where it is laid: on the broken hill beside the pit, toward you */
+  const clods = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => {
+    const c = mesh(new THREE.DodecahedronGeometry(0.035 + (i % 3) * 0.02, 0), i % 2 ? DUSTY : SOIL, PIV[0], 0.2, HZ, Q.group);
     c.userData.noBatch = true;
     c.userData.fixed = true;
     c.userData.noAudit = true;
@@ -377,26 +400,31 @@ function gut() {
   dust.traverse((o) => (o.userData.noAudit = true));
   Q.tickers.push((t) => dust.visible && dust.userData.tick(t));
   Q.reveal.yams = (seen) => {
-    const k = K(seen), push = span(k, 0.05, 0.38), lever = span(k, 0.45, 0.72), out = span(k, 0.78, 1);
-    /* the stick leans toward you, goes into the hill, is pressed over to break it, then drawn out */
-    fork.visible = k > 0.01;
-    fork.rotation.x = 0.5 + 0.06 * Math.sin(push * Math.PI * 3) * (1 - lever) + 0.5 * lever - 0.35 * out;
-    fork.position.y = -0.2 * push * (1 - out) - 0.0;
+    const k = K(seen), push = span(k, 0.04, 0.32), lever = span(k, 0.36, 0.56), lift = span(k, 0.58, 0.74), lay = span(k, 0.74, 0.9), out = span(k, 0.6, 0.85);
+    /* the stick is pushed into the hill in short jabs, levered over to break the hill open, and drawn out; the yam comes up out of the pit,
+       and is laid on the earth in front of the hill, where the camera can see how small it is */
+    fork.visible = k > 0.01 && k < 0.7;   /* drawn up and out of the shot, never swung toward the camera */
+    fork.rotation.x = 0.5 + 0.07 * Math.sin(push * Math.PI * 4) * (1 - lever) + 0.45 * lever;
+    fork.position.y = -0.22 * push * (1 - out) + 0.9 * out;
     fork.position.z = PIV[1] + 0.18 * (1 - push) - 0.05 * lever;
-    hill.scale.set(1.15 + 0.35 * lever, 0.42 * (1 - 0.45 * lever), 1.0 + 0.3 * lever);   /* the hill breaks open and slumps */
-    hill.position.z = PIV[1] - 0.12;
-    hole.visible = k > 0.4;
-    hole.scale.setScalar(0.4 + 0.9 * span(k, 0.4, 0.75));
+    const sy = 0.8 * (1 - 0.4 * lever);
+    hill.scale.set(1.04 + 0.3 * lever, sy, 1.0 + 0.25 * lever);   /* the hill breaks open and slumps */
+    const topY = 0.44 * sy;
+    pit.visible = k > 0.36;
+    pit.position.y = topY + 0.012;
+    pit.scale.setScalar(0.35 + 0.75 * span(k, 0.36, 0.6));
     clods.forEach((c, i) => {
-      const u = span(k, 0.45 + i * 0.03, 0.75 + i * 0.03);   /* thrown to the side, falling back */
-      c.visible = u > 0 && u < 1;
-      const side = (i % 2 ? 1 : -1) * (0.15 + 0.08 * i);
-      c.position.set(PIV[0] + side * u, 0.17 + 0.5 * Math.sin(u * Math.PI) * (0.5 + 0.1 * i) - 0.1 * u, PIV[1] - 0.12 + 0.1 * (i - 2) * u);
+      const u = span(k, 0.38 + i * 0.025, 0.62 + i * 0.025);   /* thrown to the side, and they stay where they fall */
+      c.visible = u > 0;
+      const ang = i * 0.9 + 0.4, d = 0.3 + 0.05 * (i % 3);
+      const yEnd = topY * Math.sqrt(Math.max(0, 1 - (d / 0.68) ** 2)) + 0.025;   /* they land on the broken hill's side, not inside it */
+      c.position.set(PIV[0] + Math.cos(ang) * d * u, topY + 0.32 * Math.sin(u * Math.PI) + (yEnd - topY) * u, HZ + Math.sin(ang) * d * u * 0.7 - 0.08 * u);
     });
-    yam.visible = k > 0.58;
-    yam.position.y = 0.1 + 0.1 * span(k, 0.58, 0.78) - 0.1 * span(k, 0.85, 1);   /* turned up out of the hole, then rolled out onto the earth */
-    yam.position.x = PIV[0] + 0.06 + 0.1 * span(k, 0.85, 1);
-    dust.visible = k > 0.4 && k < 1;
+    yam.visible = k > 0.56;
+    const up = [PIV[0], topY + 0.02 + 0.16 * lift, HZ];
+    yam.position.set(up[0] + (REST[0] - up[0]) * lay, up[1] + (REST[1] - up[1]) * lay + 0.12 * Math.sin(lay * Math.PI), up[2] + (REST[2] - up[2]) * lay);
+    yam.rotation.set(0.3 * (1 - lay), 0.6 + 1.4 * lift + 0.8 * lay, 0.5 * Math.sin(lift * 3) * (1 - lay));
+    dust.visible = k > 0.36 && k < 0.95;
   };
   /* the night meeting (chapter 3): a lantern on the leader's table in the chapel, a sheet of paper and a pen */
   const lamp = add(Q, tinLantern(), CHAPEL.x + 0.3, CHAPEL.z - 4.1, 0.95);
@@ -713,12 +741,20 @@ function gut() {
       n.m.rotation.y = face(x, z, tx, tz);
       if (n.amb?.spec) n.amb.spec.at = [tx, tz];
     };
+    /* Mama stands for the night of the tenth (chapter 4) and sits on her stool by the fire the rest of the time */
+    const mamaUp = (up) => {
+      const n = Q.people?.find((p) => p.id === "mother");
+      if (!n?.m || !Q.storyLife) return;
+      if (up) { n.m.userData.seatAnchor = null; Q.storyLife.respec(n, { kind: "watch", idles: ["Idle"], react: ["HeadTurn"], every: [5, 9] }); }
+      else { n.m.userData.seatAnchor = { ...Q.mamaSeat }; Q.storyLife.respec(n, { kind: "sit", seat: { ...Q.mamaSeat }, clips: ["SitIdle"] }); }
+    };
     const meeting = stage >= 30 && stage <= 34;
     if (meeting) {
       at("deacon", CHAPEL.x + 0.9, CHAPEL.z - 3.4, CHAPEL.x, CHAPEL.z - 4);
       at("father", CHAPEL.x - 1.2, CHAPEL.z - 0.6, CHAPEL.x, CHAPEL.z - 4.5);   /* on a bench inside, with the other men */
     } else if (stage >= 35 && stage < 40) {
       at("father", 13.4, -6.4, 14, -9);   /* in the yard, in the line of men (clear of the gap in the fence the player looks through) */
+      mamaUp(true);
       at("mother", H.x + 4.4, H.z + 0.6, 4, 2);   /* out from the wall, clear of the cook fire at (-3.8, 6.6), and a step from Sammy */
       at("brother", H.x + 5.6, H.z + 2.2, 4, 2);
       at("gran", H.x + 3.4, H.z - 1.5, 4, 2);   /* clear of the door leaf as it swings out (owner: she stood in the door) */
@@ -756,7 +792,8 @@ function gut() {
     } else {
       at("deacon", 1.4, -4.7, 2.4, -2.6);
       at("father", -10.2, -0.4, -14, -4);   /* behind and beside the dig close-up's camera, not in it (his legs filled it) */
-      at("mother", -2.4, 7.4, -3.8, 6.6);   /* out of the tin-box close-up (bent at her work, she filled half of it) */
+      at("mother", Q.mamaSeat.x, Q.mamaSeat.z, -3.8, 6.6);   /* on her stool by the fire, out of the tin-box close-up */
+      mamaUp(false);
       at("gran", -4.2, 2.6, -3.8, 6.6);
       at("brother", -2.4, 5.0, -3.6, 7);
     }
@@ -767,7 +804,14 @@ function gut() {
   };
   /* people. Story people (person) by the house, the chapel and the yard; the village (crowd) by the step that brings them. */
   person(Q, "gran", "gran", -4.2, 2.6, face(-4.2, 2.6, -3.8, 6.6), { kind: "watch", at: [-3.8, 6.6], idles: ["OldIdle"], react: ["HeadTurn", "Nod"], every: [5, 9] });
-  person(Q, "mother", "mother", -2.4, 7.4, face(-2.4, 7.4, -3.8, 6.6), { kind: "work", clips: ["DigPlant", "PickUp", "WipeSweat"], work: [5, 9], face: [-3.8, 6.6] });
+  /* Mama sits on a low stool by the cook fire, watching the pot (owner, 17 December 2026: kneeling to dig by the fire made no sense, and her
+     hands went into the hard yard). The stool is one group, its legs inside it (rule 8). */
+  const STOOL = { x: -2.85, z: 7.2, top: 0.45 };
+  { const st = grp(Q.group, STOOL.x, 0, STOOL.z); box(0.36, 0.05, 0.3, W.WM.wood, 0, STOOL.top - 0.025, 0, st);
+    for (const [lx, lz] of [[-0.14, -0.11], [0.14, -0.11], [-0.14, 0.11], [0.14, 0.11]]) cyl(0.022, 0.026, STOOL.top - 0.05, W.WM.woodDark, lx, (STOOL.top - 0.05) / 2, lz, st, 5);
+    st.rotation.y = face(STOOL.x, STOOL.z, -3.8, 6.6); }
+  Q.mamaSeat = { top: STOOL.top, x: STOOL.x, z: STOOL.z, ry: face(STOOL.x, STOOL.z, -3.8, 6.6) };
+  person(Q, "mother", "mother", STOOL.x, STOOL.z, Q.mamaSeat.ry, { kind: "sit", seat: { ...Q.mamaSeat }, clips: ["SitIdle"] });
   person(Q, "father", "father", -10.2, -0.4, face(-10.2, -0.4, -14, -4), { kind: "watch", at: [-14, -4], idles: ["IdleM"], react: ["HeadTurn", "WipeSweat"], every: [5, 9] });
   person(Q, "brother", "brother", -2.4, 5.0, 0, { kind: "wander", area: [-5.6, 3.2, -1.6, 8.4], pause: [2, 5] });
   person(Q, "deacon", "deacon", 1.4, -4.7, face(1.4, -4.7, 2.4, -2.6), { kind: "watch", at: [2.4, -2.6], idles: ["OldIdle"], react: ["HeadTurn", "Nod"], every: [5, 9] });

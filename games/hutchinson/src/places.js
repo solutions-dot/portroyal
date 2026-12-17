@@ -3,7 +3,7 @@
    Every place lists its people with something to do (engine/ambient.js behaviours), its walking walls, what the story changes in it
    (Q.reveal, Q.enter), its part in a camera scene (Q.films) and, for the castle, where you can be seen and where you are in cover (Q.danger).
    Story people: person(). Background people: crowd(), each a body made for the year and the place (tools/hutchinson/people). */
-import { groundTex } from "../../../engine/ground.js";
+import { groundTex, crackedMud } from "../../../engine/ground.js";
 import { barkMat } from "../../../engine/flora.js";
 import * as THREE from "three";
 import { hillRange } from "../../../engine/hills.js";
@@ -179,22 +179,35 @@ function road() {
   wall(Q, 12.05, -6.3, 0.7, 3.2);
   /* the pond, dry: cracked mud in a pale rim. You test it with a stick. */
   add(Q, S.patch(4.6, 3.1, new THREE.MeshStandardMaterial({ map: groundTex('dirt', [2, 2], [185, 171, 138]), roughness: 1 }), 3, 0.011), -9.4, -7.2);   /* trodden dust (engine/ground.js) */
-  add(Q, S.patch(3.9, 2.5, std(S.mudTex([2, 1.3]), 1), 5, 0.017), -9.4, -7.2);   /* the stick goes in well inside the cracked mud */
+  add(Q, S.patch(3.9, 2.5, crackedMud({ repeat: [2, 1.3], base: [178, 156, 118], tile: 1.95, prints: 6 }), 5, 0.017), -9.4, -7.2);   /* baked mud plates with deep cracks and cattle prints (engine/ground.js) */
   for (const [x, z, s] of [[-13.6, -9.2, 0.5], [-6.4, -9.4, 0.4], [-12.8, -5.0, 0.35]]) add(Q, W.rocks(s, x + 40, 2), x, z);
-  const stick = cyl(0.014, 0.018, 1.05, W.WM.wood, -8.2, 0.42, -6.6, Q.group, 5);
-  stick.rotation.z = 0.2;
-  stick.userData.noBatch = true;
-  /* a hand comes down with the stick and pushes it into the cracked mud: it goes in a hand deep, then a puff of dry dust */
-  const dust = add(Q, S.smoke(3, { rise: 0.5, spread: 0.3, size: 0.35, tint: 0xb9ab8a }), -8.2, -6.6, 0.02);
+  const stick = cyl(0.014, 0.018, 1.05, W.WM.wood, 0, 0.525, 0, null, 5);
+  const stickG = grp(Q.group, -8.2, 0, -6.6);   /* turns about the point that meets the mud */
+  stickG.add(stick);
+  stickG.rotation.z = 0.25;
+  stickG.traverse((o) => (o.userData.noBatch = true));
+  stickG.visible = false;
+  /* the stick comes down, jabs the mud twice and will not go in: a flake of the baked crust breaks off by the point and tips over, and a little
+     dry dust lifts (owner, 17 December 2026: the stick slid into flat ground; "Hoof marks baked as hard as brick") */
+  const flake = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.08, 0.016, 6), std(groundTex("dirt", [0.2, 0.2], [196, 174, 134]), 1));
+  flake.scale.set(1, 1, 0.7);
+  const flakeG = grp(Q.group, -8.2 + 0.045, 0.018, -6.6 + 0.02);
+  flakeG.add(flake);
+  flakeG.traverse((o) => { o.userData.noBatch = true; o.userData.noAudit = true; });
+  const dust = add(Q, S.smoke(3, { rise: 0.5, spread: 0.3, size: 0.3, tint: 0xb9ab8a }), -8.2, -6.6, 0.02);
   dust.visible = false;
   dust.traverse((o) => (o.userData.noAudit = true));   /* smoke puffs: a see-through glow, nothing to rest */
   Q.tickers.push((t) => dust.visible && dust.userData.tick(t));
   Q.reveal.pond = (seen) => {
-    const k = K(seen);
-    stick.visible = k > 0;
-    stick.position.y = 0.42 + 0.55 * (1 - span(k, 0, 0.55)) - 0.06 * span(k, 0.6, 0.95);
-    stick.rotation.z = 0.2 + 0.08 * (1 - span(k, 0, 0.55));
-    dust.visible = k > 0.5 && k < 1;
+    const k = K(seen), down = span(k, 0, 0.35), jab1 = span(k, 0.38, 0.5), jab2 = span(k, 0.55, 0.68), up = span(k, 0.85, 1);
+    stickG.visible = k > 0 && k < 1;
+    const bounce = 0.05 * Math.sin(jab1 * Math.PI) + 0.06 * Math.sin(jab2 * Math.PI);   /* lifted and driven down again, it stops at the crust */
+    stickG.position.y = 0.6 * (1 - down) + bounce + 0.5 * up;
+    stickG.rotation.z = 0.25 + 0.08 * (1 - down) + 0.03 * Math.sin(k * 60) * (span(k, 0.45, 0.5) - span(k, 0.5, 0.56) + span(k, 0.62, 0.66) - span(k, 0.66, 0.72));   /* it judders as it hits */
+    const tip = span(k, 0.64, 0.8);
+    flakeG.rotation.set(0, 0.4, -1.1 * tip);   /* the flake of crust tips up and over beside the point */
+    flakeG.position.y = 0.018 + 0.03 * Math.sin(tip * Math.PI);
+    dust.visible = k > 0.62 && k < 1;
   };
   /* the pasture: Guinea grass gone gold, a rail fence, the cattle beyond it and a rack to feed them at */
   for (const [x0, x1] of [[-18.5, -2.4], [0.4, 18.5]]) {
