@@ -134,3 +134,7 @@ Neita (Observer, 2018), citing Clinton Black: the Golden Table "resurfaces" in t
 - **The shore stones** (owner: "rocks ... look unrealistic, place them better"): in the river and on the bank they stand in loose groups of mixed sizes, half sunk, a few in the shallows, with bare gravel between (`shoreStones`); they had been one even row.
 - **Fireflies** at the blue hole drift and blink (they had been built but never moved, so all fifty stood in one clump) and are pin-points (5 cm).
 - **"The End"** fades in over the last moment before the end card (`engine/the-end.js`).
+- **The river maid** (owner: "the maiden in the water faces the wrong way and she needs to kind of fade in and out in a magical type of way"): she now faces the bank and the player, and comes and goes through `engine/apparition.js` (rises out of the water, shimmers, a pale glow and motes of light), keeping a soft glow while she is there.
+- **The library book** (owner: "the book animations at the library ... look wrong"): one book that opens on its spine and turns a page, not two loose halves.
+- **The looks, checked one by one**: the pool look's camera moved clear of the boat; the oxen count is seen from behind and above, both columns in view, and the numbers come slowly, 1 to 6 down the left column and 7 to 12 down the right.
+- **The lantern stone**: grass no longer grows through it, and the pick-up close-up no longer lifts the lantern into the air.

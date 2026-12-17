@@ -168,13 +168,14 @@ function vertex(sh, U) {
 }
 
 /* the mask: where grass may grow over the area, one texel about every half metre, with a bare edge so nothing grows past it */
-function maskOf(area, clear, round, keep, probe) {
+function maskOf(area, clear, round, keep, probe, cover = []) {
   const [x0, z0, x1, z1] = area, W = x1 - x0, D = z1 - z0, cell = Math.max(0.4, Math.max(W, D) / 400);
   const nx = Math.min(512, Math.ceil(W / cell) + 2), nz = Math.min(512, Math.ceil(D / cell) + 2), px = W / (nx - 2), pz = D / (nz - 2);
   const data = new Uint8Array(nx * nz), hy = probe ? new Float32Array(nx * nz).fill(NaN) : null; let open = 0;
   for (let j = 1; j < nz - 1; j++) for (let i = 1; i < nx - 1; i++) {
     const x = x0 + (i - 0.5) * px, z = z0 + (j - 0.5) * pz;
     if (clear.some((c) => x > c[0] && x < c[2] && z > c[1] && z < c[3])) continue;
+    if (cover.some((c) => x + px / 2 > c[0] && x - px / 2 < c[2] && z + pz / 2 > c[1] && z - pz / 2 < c[3])) continue;   /* a stone or a log smaller than a cell: any cell it touches is bare */
     if (round && Math.hypot(x - round[0], z - round[1]) > round[2]) continue;
     if (keep && !keep(x, z)) continue;
     if (probe) { const [ok, gy] = probe(x, z); hy[j * nx + i] = gy; if (!ok) continue; }
@@ -227,8 +228,8 @@ function sunOf(scene, U) {
   U.uSunC.value.copy(l.color).multiplyScalar(Math.min(2, l.intensity) * 0.6);
 }
 const _p = new THREE.Vector3(), _c = new THREE.Vector3(), _f = new THREE.Vector3(), _m = new THREE.Matrix4();
-export function grassField(parent, area, n, { seed = 1, clear = [], round = null, keep = null, probe = null, h = 0.5, w = 0.6, tint = 0xb0cc88, vary = 0.25, y = 0, heads = 'panicle', flowers = 0.1, name = 'grass' } = {}) {
-  const M = maskOf(area, clear, round, keep, probe), R = GRASS.R, span = 2 * R;
+export function grassField(parent, area, n, { seed = 1, clear = [], cover = [], round = null, keep = null, probe = null, h = 0.5, w = 0.6, tint = 0xb0cc88, vary = 0.25, y = 0, heads = 'panicle', flowers = 0.1, name = 'grass' } = {}) {
+  const M = maskOf(area, clear, round, keep, probe, cover), R = GRASS.R, span = 2 * R;
   /* how thick: GRASS.dense clumps a square metre for a field the old code filled with 0.4 tufts a square metre (Kendal's plains), thicker where it
      put more (Bog Walk's site) and thinner where it put fewer, within a half and one and a half times */
   const per = n / Math.max(1, (area[2] - area[0]) * (area[3] - area[1])), thick = Math.min(1.5, Math.max(0.5, Math.sqrt(per / 0.4)));
@@ -304,14 +305,14 @@ export const LAWN = Object.freeze({ h: 0.12, w: 0.45, flowers: 0, vary: 0.15 });
    the ground's own height. Trees, bushes and plants (userData.veg) and see-through things do not hide the ground. Nothing in the place is moved.
    opts are grassField's (h, w, tint, vary, heads, flowers, seed, n), plus clear boxes in root's space, and area to limit where it looks.
    Mown grass (a stadium, an airfield, a lawn): h about 0.12 and flowers: 0. */
-const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _d = new THREE.Vector3(), _mw = new THREE.Matrix4(), _mi = new THREE.Matrix4();
+const _bb = new THREE.Box3(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _d = new THREE.Vector3(), _mw = new THREE.Matrix4(), _mi = new THREE.Matrix4();
 function under(o, root, f) { for (let a = o; a && a !== root.parent; a = a.parent) if (f(a)) return true; return false; }
 export function grassOnGround(root, { area = null, clear = [], n = null, ...look } = {}) {
   if (!root || !root.isObject3D) return null;
   root.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
   const isGrassMat = (m) => !!(m && m.map && m.map.userData && m.map.userData.groundKind === 'grass');
   const hidden = (o) => under(o, root, (a) => a !== root && !a.visible);   /* a place is often hidden while it is built: only what is hidden inside it counts */
-  const grounds = [], tris = [], cols = [];   /* tris: [ax, ay, az, bx, by, bz, cx, cy, cz, isGround] in root's space */
+  const grounds = [], tris = [], cols = [], covers = [];   /* tris: [ax, ay, az, bx, by, bz, cx, cy, cz, isGround] in root's space */
   root.traverse((o) => {
     if (!o.isMesh || o.isSkinnedMesh || !o.geometry || !o.geometry.attributes.position || hidden(o)) return;
     if (under(o, root, (a) => a.userData && (a.userData.grass || a.userData.veg || a.userData.floraPart || a.userData.leaves))) return;
@@ -320,6 +321,8 @@ export function grassOnGround(root, { area = null, clear = [], n = null, ...look
     if (!ground && mats.every((m) => !m || m.visible === false || m.colorWrite === false || (m.transparent && m.opacity < 0.6) || m.blending === THREE.AdditiveBlending)) return;   /* see-through: a shadow disc, a glow (a dirt yard laid at 85% still covers the grass) */
     const pos = o.geometry.attributes.position, idx = o.geometry.index, cnt = idx ? idx.count : pos.count;
     const inst = o.isInstancedMesh ? o.count : 1; if (cnt / 3 * inst > 400000) return;
+    if (!ground && !o.isInstancedMesh) { _bb.setFromObject(o); _bb.applyMatrix4(inv); const fw = _bb.max.x - _bb.min.x, fd = _bb.max.z - _bb.min.z;
+      if (_bb.max.y - _bb.min.y > 0.05 && fw * fd < 30 && fw < 8 && fd < 8) covers.push([_bb.min.x, _bb.min.z, _bb.max.x, _bb.max.z, _bb.min.y]); }   /* a thing standing on the ground, small enough that a look straight down at a cell's middle can miss it */
     if (ground) { grounds.push(o); const gm = mats.find(isGrassMat), b = gm.map.userData.base; if (b) cols.push(new THREE.Color().setRGB(b[0] / 255, b[1] / 255, b[2] / 255, THREE.SRGBColorSpace).multiply(gm.color || new THREE.Color(1, 1, 1))); }
     for (let q = 0; q < inst; q++) {
       _mw.copy(o.matrixWorld); if (o.isInstancedMesh) { o.getMatrixAt(q, _mi); _mw.multiply(_mi); } _mw.premultiply(inv);
@@ -368,7 +371,9 @@ export function grassOnGround(root, { area = null, clear = [], n = null, ...look
     tint = cols.length ? [f('r'), f('g'), f('b')] : tint || 0xb0cc88;
   }
   const W = A[2] - A[0], D = A[3] - A[1];
-  const m = grassField(root, A, n == null ? W * D * 0.4 : n, { clear, probe, ...look, tint, y: 0 });
+  /* only what stands on the ground covers it: its foot within 0.4 m of the ground under its middle (not a lamp hung high, not a roof) */
+  const cover = covers.filter((c) => { const g = probe((c[0] + c[2]) / 2, (c[1] + c[3]) / 2)[1]; return Number.isFinite(g) && c[4] < g + 0.4; }).map((c) => c.slice(0, 4));
+  const m = grassField(root, A, n == null ? W * D * 0.4 : n, { clear, cover, probe, ...look, tint, y: 0 });
   if (m.userData.grassOpen < 2) { m.removeFromParent(); for (const f of FIELDS) if (f.m === m) FIELDS.delete(f); return null; }   /* every bit of the grass ground is covered */
   return m;
 }

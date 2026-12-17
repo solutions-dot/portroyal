@@ -27,6 +27,7 @@ import { cow, bull, COATS } from "../../../engine/beasts.js";
 import { hen } from "../../../engine/animals.js";
 import { yardDog } from "../../../engine/dogs.js";
 import { laidGarment, washBasin } from "../../../engine/laundry.js";
+import { apparition } from "../../../engine/apparition.js";
 import { hearthFire, firePool } from "../../../engine/flame.js";
 import { fireflies, flock } from "../../../engine/life.js";
 import { lightBeat } from "../../../engine/look.js";
@@ -370,17 +371,18 @@ function river() {
     table.rotation.x = Math.sin(t * 1.3) * 0.025; table.rotation.z = Math.sin(t * 1.1 + 2) * 0.025;   /* as a thing under moving water does */
   });
   Q.reveal.pool = (k) => { table.position.y = TABLE_UNDER - 0.25; noon(0.35 + span(k, 0, 0.7) * 0.65, span(k, 0.4, 1) * 0.5); };   /* "something deep gives back a glint": deeper than in the film */
-  /* the river maid of the tale: glimpsed in the shallows behind the rock with her back to you, then gone ("vanish when seen", Beckwith's informants, 1920s) */
+  /* the river maid of the tale: glimpsed in the shallows behind the rock, turned toward the bank, then gone ("vanish when seen", Beckwith's informants, 1920s) */
   /* she comes with the words that name her ("Some people say the Fair Maids comb their hair at midday.") and fades on "vanish when seen" (review,
      13 December 2026: she came and went during the first line, out of the shot, so the look showed only the washing) */
   let maidWant = 0, maidK = 0;
+  const maids = new Map(), maidOf = (n) => { let a = maids.get(n.m); if (!a) maids.set(n.m, (a = apparition(n.m, { parent: Q.group, tint: 0xc8f0ff, rise: 0.35, height: 1.6 }))); return a; };
   Q.reveal.maidrock = (k) => { if (+k <= 0) maidWant = 0; };
   Q.lookLine = { maidrock: (i) => { maidWant = i === 1 ? 1 : 0; } };
   Q.tickers.push((t, dt = 0.016) => {
     if (maidK === maidWant && maidK === 0) return;
     maidK += (maidWant - maidK) * Math.min(1, dt * 2.5);
     if (Math.abs(maidK - maidWant) < 0.01) maidK = maidWant;
-    for (const n of taleFolk(Q, ["gt_maid"])) fadeBody(n, maidK);
+    for (const n of taleFolk(Q, ["gt_maid"])) maidOf(n).set(maidK, t);   /* she comes and goes as a spirit does (engine/apparition.js) */
   });
   /* the films: the hook at noon, and noon again at the end */
   const film = (peak) => (t) => {
@@ -394,11 +396,11 @@ function river() {
   };
   Q.films.noon = film(1);
   Q.films.end = film(1);
-  Q.enter = (stage) => { if (stage === 11 || stage === 13) noon(0.35, 0); maidWant = maidK = 0; for (const n of taleFolk(Q, ["gt_maid"])) fadeBody(n, 0); };
+  Q.enter = (stage) => { if (stage === 11 || stage === 13) noon(0.35, 0); maidWant = maidK = 0; for (const n of taleFolk(Q, ["gt_maid"])) maidOf(n).set(0, 0); };
   /* people: Mass Clarence by his boat, Shanice on the beach, a woman washing at the far rock, a boy fishing from the rocks */
   person(Q, "clarence", "clarence", -2.0, 0.9, face(-2.0, 0.9, -8, 5), { kind: "watch", at: [POOL[0], POOL[1]], idles: ["OldIdle"], react: ["HeadTurn", "Nod"], every: [5, 9] }, { held: "paddle" });
   person(Q, "shanice", "shanice", -6.4, 3.4, face(-6.4, 3.4, -11, 6), { kind: "watch", at: [POOL[0], POOL[1]], idles: ["Idle"], react: ["LookAround", "HeadTurn"], every: [4, 8] });
-  crowd(Q, "gt_maid", 11.9, -0.9, Math.PI, { kind: "watch", at: [11.9, -8], idles: ["Idle"], react: [], every: [20, 30] }, { offWall: true });   /* she stands on her rock in the river: in the water by the tale, not lost in a wall */
+  crowd(Q, "gt_maid", 11.9, -0.9, -0.62, { kind: "watch", at: [9.0, 3.2], idles: ["Idle"], react: [], every: [20, 30] }, { offWall: true });   /* she turns toward the bank, half to you (owner, 17 December 2026: "the maiden in the water faces the wrong way": her back had been to the player) */   /* she stands on her rock in the river: in the water by the tale, not lost in a wall */
   crowd(Q, "aj_dee04", 13.1, 1.7, face(13.1, 1.7, 11.7, 0.5), { kind: "work", clips: ["PickUp", "Idle", "WipeSweat"], work: [5, 9], face: [10.4, -0.3] });
   Q.keepOff = [{ at: [POOL[0], 0.4], r: 1.0 }, { at: [9.6, 1.6], r: 0.9 }, { pts: [[-11, 6], [-3, 3]], w: 1.2 }];   /* the spot you look at the maid's rock from */
   return Q;
@@ -417,18 +419,6 @@ function spirit(n, k, tint = 0x9cc8e0) {
     m.opacity = B.opacity * (1 - 0.6 * k);
     m.depthWrite = k < 0.5;
     if (m.emissive) { m.emissive.setHex(k > 0 ? tint : B.emissive); m.emissiveIntensity = k > 0 ? 0.6 * k : B.ei; }
-  });
-}
-/* a person who fades in and out (the river maid: "vanish when seen") */
-function fadeBody(n, k) {
-  n.m.visible = k > 0.02;
-  n.m.traverse((o) => {
-    if (!o.isMesh || !o.material) return;
-    const m = o.material;
-    if (m.userData.op0 === undefined) m.userData.op0 = m.opacity;
-    m.transparent = k < 0.99;
-    m.opacity = m.userData.op0 * k;
-    m.depthWrite = k > 0.5;
   });
 }
 
@@ -859,11 +849,12 @@ function bank() {
   air(Q, { n: 90, min: [-10, 0.3, -3], max: [8, 3, 18], rise: 0.6, size: 0.05, color: 0xffe0a0, speed: 0.04, seed: 35 }, 0.5);   /* gold dust in the tale-light */
   const hoofDust = COLS.map((cx, i) => air(Q, { n: 70, min: [cx - 1.2, 0.0, ROW0 - 1.2], max: [cx + 1.2, 0.4, ROW0 + 5 * ROWD + 1.6], rise: 0.5, size: 0.22, color: 0xb89a6a, speed: 0.08, seed: 36 + i }, 0));   /* dust round the hooves, thicker as the team strains */
   /* the count: a small gold number over each pair, one after the other */
+  const COUNT_ORDER = [1, 3, 5, 7, 9, 11, 0, 2, 4, 6, 8, 10];   /* near to far down the column on the screen's left (x = +2.4 seen from behind), then the other: each number is its place in the count */
   const nums = [];
   for (let r = 0; r < 6; r++) for (const cx of COLS) {
-    const n = nums.length + 1, tex = cv(128, 128, (x, W, H) => { x.fillStyle = "rgba(40,30,10,0.8)"; x.beginPath(); x.arc(64, 64, 60, 0, 6.3); x.fill(); x.strokeStyle = "#f0c04a"; x.lineWidth = 8; x.stroke(); x.fillStyle = "#f6d070"; x.font = "bold 64px Georgia, serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(String(n), 64, 68); });
+    const n = COUNT_ORDER.indexOf(nums.length) + 1, tex = cv(128, 128, (x, W, H) => { x.fillStyle = "rgba(40,30,10,0.8)"; x.beginPath(); x.arc(64, 64, 60, 0, 6.3); x.fill(); x.strokeStyle = "#f0c04a"; x.lineWidth = 8; x.stroke(); x.fillStyle = "#f6d070"; x.font = "bold 64px Georgia, serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(String(n), 64, 68); });
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
-    sp.position.set(cx, 2.6, ROW0 + r * ROWD);
+    sp.position.set(cx, 2.2, ROW0 + r * ROWD);
     sp.scale.setScalar(0.7);
     sp.visible = false;
     sp.renderOrder = 9;
@@ -871,8 +862,7 @@ function bank() {
     Q.group.add(sp);
     nums.push(sp);
   }
-  /* order the count down one column, then the other */
-  const order = [0, 2, 4, 6, 8, 10, 1, 3, 5, 7, 9, 11];
+  const order = COUNT_ORDER;
   Q.reveal.count = (k) => { const n = Math.floor(+k * 12.999); order.forEach((j, i) => { nums[j].visible = +k > 0 && +k < 1 && i < n; }); };
   let noonK = 0, riseK = 0, tableT = 0, filmTime = -1;
   const pose = (t) => {
@@ -1018,15 +1008,33 @@ function library() {
   for (let i = 0; i < 4; i++) { if (i === 2) continue; const a = i * Math.PI / 2 + Math.PI / 4, ch = W.chair(solid(0x5a3e28, 0.85)); add(Q, ch, 2.0 + Math.sin(a) * 1.15, 0.1 + Math.cos(a) * 1.15, 0, a + Math.PI); wall(Q, 2.0 + Math.sin(a) * 1.15, 0.1 + Math.cos(a) * 1.15, 0.5, 0.5); }
   const lt = P.table(2.2, 0.9, 0.78, solid(0x6a4a30, 0.7));
   solid1(Q, lt, 4.6, 2.8, 2.2, 0.9, Math.PI / 2);
-  /* the open book that the carried one becomes when you read it */
-  const open = grp();
-  for (const s of [-1, 1]) { const pg = plane(0.22, 0.3, new THREE.MeshStandardMaterial({ map: P.pageTex(s < 0 ? "BLACK ROADWAYS" : "102"), roughness: 0.9 }), s * 0.115, 0.03, 0, open); pg.rotation.x = -Math.PI / 2; pg.rotation.y = -s * 0.06; }
-  box(0.48, 0.02, 0.32, solid(0x2f4a36, 0.9), 0, 0.01, 0, open);
+  /* the book on the reading table, and how it opens when you read it (owner, 17 December 2026: "the book animations at the library ... look wrong":
+     the closed book was swapped for an open one that stretched out sideways). Now it is one book: the front cover and its half of the pages swing
+     over on the spine, then a page turns over to page 102. */
+  const open = grp(), CW = 0.235, CD = 0.32, TOP = 0.034;
+  const cover = solid(0x2f4a36, 0.9), edge = solid(0xe8dcc0, 0.95), leaf = (txt) => new THREE.MeshStandardMaterial({ map: P.pageTex(txt), roughness: 0.9, side: THREE.DoubleSide });
+  const half = (s, txt) => {   /* one half of the open book, s = -1 (left) or 1 (right), built out from the spine */
+    const h = grp(open, 0, TOP, 0);
+    box(CW, 0.012, CD, cover, s * CW / 2, -TOP + 0.006, 0, h);
+    box(CW - 0.012, 0.02, CD - 0.014, edge, s * (CW / 2 - 0.004), -TOP + 0.022, 0, h);
+    const pg = plane(CW - 0.014, CD - 0.02, leaf(txt), s * (CW / 2 - 0.004), 0.0012, 0, h); pg.rotation.x = -Math.PI / 2;
+    return h;
+  };
+  half(1, "102");
+  const lid = half(-1, "BLACK ROADWAYS");   /* the front cover: closed, it lies over the right half, cover up */
+  const turn = grp(open, 0, TOP + 0.002, 0);   /* the page that turns over */
+  const tp = plane(CW - 0.016, CD - 0.022, leaf(""), (CW / 2 - 0.006), 0, 0, turn); tp.rotation.x = -Math.PI / 2;
   open.position.set(2.0, 0.8, 0.1);
   open.visible = false;
   open.traverse((n) => { n.userData.noBatch = true; n.userData.rests = true; });
   Q.group.add(open);
-  Q.reveal.page = (k) => { open.visible = +k > 0.15; const b = Q.items.book; if (b && b.parent === Q.group && Math.hypot(b.position.x - 2.0, b.position.z - 0.1) < 0.3) b.visible = !open.visible; open.scale.x = 0.3 + 0.7 * span(k, 0.15, 0.6); };
+  Q.reveal.page = (k) => {
+    k = +k; open.visible = k > 0;
+    const b = Q.items.book; if (b && b.parent === Q.group && Math.hypot(b.position.x - 2.0, b.position.z - 0.1) < 0.3) b.visible = !open.visible;   /* the laid book becomes this one */
+    lid.rotation.z = -Math.PI * (1 - span(k, 0.08, 0.5));   /* the cover swings over on the spine */
+    const u = span(k, 0.55, 0.88); turn.visible = u > 0 && u < 1; turn.rotation.z = Math.PI * u;   /* a page lifts on the right and turns over to the left */
+    tp.position.y = 0.012 * Math.sin(Math.PI * u);   /* it bows a little as it turns */
+  };
   /* the map of the four places on the left wall; its pins drop in one at a time when you look */
   const map = jamaicaMap();
   map.position.set(-X + 0.23, 1.7, 0);

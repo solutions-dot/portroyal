@@ -277,11 +277,12 @@ export function createCarry({ camera = null, body = null, side = 'Right', slot =
     if (!look) { if (it.parent) it.parent.remove(it); attach(it, o); return it; }
     /* a pick-up is a close-up action, as a look is (owner, 17 December 2026: "When we are told to pickup things, most times we cant actually even
        see the thing.. and just press the button for it to appear in your hand... we need an automatic look to the thing like in the look scenes"):
-       the camera eases in to the thing where it lies, it lifts a little off its place, then the camera eases back and it is in your hand */
-    const y0 = it.position.y;
-    look.LS.play({ view: look.view, act: 0.9, lines: [], clear: true, reveal: (k) => { if (glanceToken === token && C.held === it) it.position.y = y0 + 0.16 * k * k * (3 - 2 * k); } })
-      .then(() => { if (glanceToken !== token || C.held !== it) return; it.position.y = y0; if (it.parent) it.parent.remove(it); attach(it, o); return look.LS.back(); })
-      .catch(() => { if (glanceToken === token && C.held === it && it.parent !== camera) { it.position.y = y0; if (it.parent) it.parent.remove(it); attach(it, o); } });
+       the camera eases in to the thing where it lies, it rocks a little where it stands (a lift off its place read as floating, owner, 17 December 2026),
+       then the camera eases back and it is in your hand */
+    const y0 = it.position.y, rz0 = it.rotation.z;
+    look.LS.play({ view: look.view, act: 0.9, lines: [], clear: true, reveal: (k) => { if (glanceToken === token && C.held === it) { it.position.y = y0 + 0.012 * Math.sin(Math.PI * k); it.rotation.z = rz0 + 0.07 * Math.sin(2 * Math.PI * k) * (1 - k); } } })
+      .then(() => { if (glanceToken !== token || C.held !== it) return; it.position.y = y0; it.rotation.z = rz0; if (it.parent) it.parent.remove(it); attach(it, o); return look.LS.back(); })
+      .catch(() => { if (glanceToken === token && C.held === it && it.parent !== camera) { it.position.y = y0; it.rotation.z = rz0; if (it.parent) it.parent.remove(it); attach(it, o); } });
     return it;
   };
   C.holding = () => C.held;
