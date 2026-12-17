@@ -1,6 +1,6 @@
 import { harbourTrim } from '../../../engine/ship-trim.js';
 import { theEnd } from '../../../engine/the-end.js';   /* the last moment held, then "The End", then the card */
-import { grassOnGround, LAWN } from '../../../engine/grass.js';
+import { grassOnGround, LAWN, groundStep } from '../../../engine/grass.js';
 import { makeBale } from '../../../engine/bale.js';
 import { autoLook } from '../../../engine/auto-look.js';
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
@@ -912,7 +912,7 @@ $('chreset').onclick = () => { if (!confirm('Restart and erase all saved progres
 
 /* ---------- sound: made in the browser, no audio files ---------- */
 let stepDist = 0, lastStep = 0, camLift = 0;
-function footstep() { stepSound(floorKind()); } const MV = { vx: 0, vz: 0, turn: 0, tap: null };
+function footstep() { stepSound(groundStep(floorKind(), state.x, state.z)); } const MV = { vx: 0, vz: 0, turn: 0, tap: null };
 function floorKind() { const p = state.place, x = state.x, z = state.z;
   if (p === 'in') return 'wood'; if (p === 'ware') return Math.abs(x - (WX1 - 0.7)) < 0.6 ? 'wood' : 'stone'; if (p === 'sea') return 'water';
   if (Q.on && Q.phase === 'yard') return 'grass'; if (x > SHORE - 2.5 && Math.abs(z) < 1.75) return 'wood';

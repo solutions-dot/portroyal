@@ -1,6 +1,6 @@
 import { screenBusy } from '../../../engine/story-next.js';
 import { theEnd } from '../../../engine/the-end.js';   /* the last moment held, then "The End", then the card */
-import { grassOnGround } from '../../../engine/grass.js';
+import { grassOnGround, groundStep } from '../../../engine/grass.js';
 import { handsOn } from '../../../engine/grip.js';
 import { dressChild } from '../../../engine/child-looks.js';
 import { sceneWarning } from '../../../engine/scene-warning.js';   /* every film starts through the shared scene card (off: it plays at once) */
@@ -796,7 +796,7 @@ function frame(t) {
         vx = Math.min(vx, Math.max(0, WINNIE_RUN + (gap - 4) * 0.8));
       }
       [state.x, state.z] = clampPos(state.x + vx * dt, state.z + (fz * f + fx * r) / Math.max(1, len) * sp * dt);
-      stepT -= dt * sp; if (stepT <= 0) { stepT = 1.4; stepSound(FLOOR[place] || 'sand'); }
+      stepT -= dt * sp; if (stepT <= 0) { stepT = 1.4; stepSound(groundStep(FLOOR[place] || 'sand', state.x, state.z)); }
     }
   }
   /* the nearest person you can talk to (the talk bubble with their name shows over them: src/ui.js) */

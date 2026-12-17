@@ -37,8 +37,8 @@ test('no game keeps its own grass tufts (crossed cards with the tuft picture)', 
   assert.deepEqual(bad, [], 'use grassField from engine/grass.js (rule 10)');
 });
 test('every game with grass passes its footsteps through groundStep, and the template has both', () => {
-  const t = readFileSync('games/_template/src/main.js', 'utf8'); assert.ok(t.includes('grassField(') && t.includes('groundStep('));
-  const games = new Set(SRC.filter((f) => /grassField\(|tufts\(/.test(readFileSync(f, 'utf8'))).map((f) => f.split('/')[1]));
+  const t = readFileSync('games/_template/src/main.js', 'utf8'); assert.ok(t.includes('grassOnGround(') && t.includes('groundStep('), 'the template places grass with grassOnGround (the standard way: it finds the grass ground) and steps through groundStep');
+  const games = new Set(SRC.filter((f) => /grassField\(|grassOnGround\(|tufts\(/.test(readFileSync(f, 'utf8'))).map((f) => f.split('/')[1]));
   for (const g of games) { const m = `games/${g}/src/main.js`; if (!existsSync(m)) continue; const s = readFileSync(m, 'utf8'); if (!s.includes('stepSound(')) continue; assert.ok(s.includes('groundStep('), g + ': footsteps do not know about the grass'); }
 });
 test('muddy() puts mud in rutted dirt roads only, on a copy of the material, kept out of batching', () => {
@@ -71,4 +71,13 @@ test('grassOnGround grows grass only where grass ground is the top surface, at i
   const bare = new THREE.Group(); s.add(bare); bare.add(new THREE.Mesh(new THREE.PlaneGeometry(10, 10), new THREE.MeshStandardMaterial()));
   assert.equal(grassOnGround(bare), null, 'a place with no grass ground gets none');
   m.removeFromParent();
+});
+
+test('the grass ground near the camera is shaded while blades are drawn, by one shared patch to its own material', async () => {
+  const { shadeUnder, UNDER } = await import('../engine/grass.js');
+  const m = new THREE.MeshStandardMaterial(); shadeUnder(m); shadeUnder(m);
+  assert.ok(m.userData.underGrass && UNDER.shade > 0.4 && UNDER.shade < 1);
+  const sh = { uniforms: {}, vertexShader: '#include <common>\n#include <project_vertex>', fragmentShader: '#include <common>\n#include <map_fragment>' };
+  m.onBeforeCompile(sh); assert.ok(/uUgOn/.test(sh.fragmentShader) && /vUgW/.test(sh.vertexShader), 'only while grass is drawn, by distance from the camera');
+  assert.ok(/under-grass/.test(m.customProgramCacheKey()));
 });

@@ -31,11 +31,13 @@ import { WIND, startWind } from './flora.js';
 import { lookHaze } from './look.js';
 import { isPhone } from './perf.js';
 
-/* the two sizes. A computer draws the full grass: ten blades of four sections in a clump, six or seven clumps a square metre, a near ring 20 m round and a far
-   ring of wider clumps to 52 m. A phone draws six blades of three sections, about four clumps a square metre, a 12 m ring and a far ring to 28 m. Both have every feature: wind, seed heads, flowers, colour, sunlight. */
+/* the two sizes. A computer draws the full grass: twenty-two thin blades of three sections in a clump, six or seven clumps a square metre, a near ring 20 m
+   round and a far ring of wider clumps to 52 m. A phone draws twelve blades, about four clumps a square metre, a 12 m ring and a far ring to 28 m.
+   Blades are 10 to 20 mm wide, near the owner's reference video's are (17 December 2026: "the blades in our game look much thicker than the version in the
+   video"): fuller grass comes from more thin blades, not wider ones. Both have every feature: wind, seed heads, flowers, colour, sunlight. */
 export const GRASS = (typeof window !== 'undefined' && isPhone())
-  ? { R: 12, far: 2.3, blades: 6, segs: 3, dense: 4.2, cap: 2600, farCap: 450, budget: 3400, phone: true }
-  : { R: 20, far: 2.6, blades: 10, segs: 4, dense: 6.5, cap: 8000, farCap: 1800, budget: 12000, phone: false };
+  ? { R: 12, far: 2.3, blades: 12, segs: 3, dense: 4.2, cap: 2600, farCap: 450, budget: 3400, phone: true }
+  : { R: 20, far: 2.6, blades: 22, segs: 3, dense: 6.5, cap: 8000, farCap: 1800, budget: 12000, phone: false };
 
 /* a small seeded random, so a field looks the same every time */
 function rng(seed) { let s = (seed * 9301 + 49297) % 233280 || 1; return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
@@ -106,7 +108,7 @@ void grassShape(out vec3 P, out vec3 N, out vec3 col, out float glow) {
     float lean0 = (0.3 + 0.6 * rnd) * bh;
     { float mr = texture2D(uMask, (wp + rp - uArea.xy) * uArea.zw).r, mt = texture2D(uMask, (wp + rp + ld * lean0 - uArea.xy) * uArea.zw).r;
       bh *= step(0.75, min(mr, mt)); }   /* each blade's own root and the spot its tip leans over must both be grass: the clump's middle alone let blades spill onto a path's edge (owner, 16 December 2026: "grass is on the walkway") */
-    float lean = (0.3 + 0.6 * rnd) * bh; float bw = (0.009 + 0.009 * rnd) * uBw * wide * (0.6 + 0.4 * sc) * pow(1.0 - t, 0.6);
+    float lean = (0.3 + 0.6 * rnd) * bh; float bw = (0.005 + 0.005 * rnd) * uBw * wide * (0.6 + 0.4 * sc) * pow(1.0 - t, 0.6);
     float bk = (0.08 + 0.3 * gust + flick) * bh;
     vec2 bend = wd * bk * t * t;
     { vec2 dp = wp + rp - uPush; float dl = length(dp); bend += (dp / max(dl, 0.01)) * bh * 0.55 * pow(max(0.0, 1.0 - dl / 0.9), 2.0) * t * t; }   /* blades part round you as you walk through */
@@ -248,7 +250,7 @@ export function grassField(parent, area, n, { seed = 1, clear = [], cover = [], 
   geo.boundingBox = new THREE.Box3(new THREE.Vector3(area[0], M.H ? M.H.lo : 0, area[1]), new THREE.Vector3(area[2], (M.H ? M.H.lo + M.H.range : 0) + h * 1.4, area[3]));
   geo.boundingSphere = geo.boundingBox.getBoundingSphere(new THREE.Sphere());
   const U = {
-    uGw: WIND, uCen: { value: new THREE.Vector4() }, uEye: { value: new THREE.Vector2() }, uPush: { value: new THREE.Vector2(1e5, 1e5) }, uR: { value: R }, uFar: { value: GRASS.far }, uSpan: { value: new THREE.Vector4(sx, sz, fx, fz) }, uBw: { value: GRASS.phone ? 1.6 : 1 }, uSun: { value: new THREE.Vector3(0.3, 0.8, 0.5).normalize() },
+    uGw: WIND, uCen: { value: new THREE.Vector4() }, uEye: { value: new THREE.Vector2() }, uPush: { value: new THREE.Vector2(1e5, 1e5) }, uR: { value: R }, uFar: { value: GRASS.far }, uSpan: { value: new THREE.Vector4(sx, sz, fx, fz) }, uBw: { value: GRASS.phone ? 1.25 : 1 }, uSun: { value: new THREE.Vector3(0.3, 0.8, 0.5).normalize() },
     uMask: { value: M.tex }, uHgt: { value: M.H ? M.H.tex : flatTex() }, uHy: { value: new THREE.Vector2(M.H ? M.H.lo : 0, M.H ? M.H.range : 0) }, uArea: { value: new THREE.Vector4(...M.uv) }, uH: { value: h }, uW: { value: w }, uFlow: { value: flowers },
     uHeads: { value: heads === 'spike' ? 1 : 0 }, uTint: { value: tintOf(tint) }, uVary: { value: vary }, uSunC: { value: new THREE.Color(1, 0.95, 0.8) },
   };
@@ -266,8 +268,10 @@ export function grassField(parent, area, n, { seed = 1, clear = [], cover = [], 
   m.onBeforeRender = (rd, sc, cam) => {
     if (!cam || !cam.isPerspectiveCamera) return;
     cam.getWorldPosition(_c); _p.copy(_c).applyMatrix4(_m.copy(m.matrixWorld).invert());
-    if (Math.hypot(Math.max(area[0] - _p.x, 0, _p.x - area[2]), Math.max(area[1] - _p.z, 0, _p.z - area[3])) > R * GRASS.far + 2) { geo.instanceCount = 0; return; }   /* a field out of reach draws nothing and takes none of the budget */
+    if (Math.hypot(Math.max(area[0] - _p.x, 0, _p.x - area[2]), Math.max(area[1] - _p.z, 0, _p.z - area[3])) > R * GRASS.far + 2) { underFrame(rd); geo.instanceCount = 0; return; }   /* a field out of reach draws nothing and takes none of the budget */
     sunOf(sc, U); share(rd, geo, k);
+    underFrame(rd); UGF.any = 1;
+    if (!m.userData.underDone) { m.userData.underDone = true; let top = m; while (top.parent) top = top.parent; top.traverse((o) => { if (!o.isMesh || o === m) return; for (const gm of (Array.isArray(o.material) ? o.material : [o.material])) if (gm && gm.map && gm.map.userData && gm.map.userData.groundKind === 'grass') shadeUnder(gm); }); }
     cam.getWorldPosition(_c); _p.copy(_c).applyMatrix4(_m.copy(m.matrixWorld).invert()); U.uPush.value.set(_p.x, _p.z); cam.getWorldDirection(_f); _f.y = 0; if (_f.lengthSq() > 1e-6) _f.normalize().multiplyScalar(R * 0.4); _c.add(_f);
     _m.copy(m.matrixWorld).invert(); _c.applyMatrix4(_m); U.uEye.value.set(_c.x, _c.z);
     const cl = (v, a, b, s) => (b - a <= s ? (a + b) / 2 : Math.min(b - s / 2, Math.max(a + s / 2, v)));
@@ -307,6 +311,31 @@ export const LAWN = Object.freeze({ h: 0.12, w: 0.45, flowers: 0, vary: 0.15 });
    Mown grass (a stadium, an airfield, a lawn): h about 0.12 and flowers: 0. */
 const _bb = new THREE.Box3(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _d = new THREE.Vector3(), _mw = new THREE.Matrix4(), _mi = new THREE.Matrix4();
 function under(o, root, f) { for (let a = o; a && a !== root.parent; a = a.parent) if (f(a)) return true; return false; }
+/* the ground under the blades, in the ring where they grow, is shaded darker, as the shade at the foot of grass is: so the gaps between thin blades
+   read as more grass, not as bare earth (owner, 17 December 2026: "the grass looked more fuller" in the reference video). Only the grass ground is
+   shaded (a path or a floor is another ground and stays as it is). It keeps the ground's own
+   hue (a dry farm stays dry), and fades back to the plain ground at the ring's edge, where the blades fade too. One small change to the ground's own
+   material, made once: no extra draw call and no full-screen effect. */
+export const UNDER = { shade: 0.5 };
+/* whether grass was drawn last frame: the shade is only there while blades are */
+const UG = { uUgOn: { value: 0 }, uUgR: { value: GRASS.R }, uUgK: { value: 1 - UNDER.shade } };
+const UGF = { frame: -1, any: 0 };
+function underFrame(rd) { const f = rd.info.render.frame; if (f !== UGF.frame) { UG.uUgOn.value = UGF.any; UGF.any = 0; UGF.frame = f; } }
+export function shadeUnder(mat) {
+  if (!mat || mat.userData.underGrass) return; mat.userData.underGrass = true;
+  const prev = mat.onBeforeCompile, key = mat.customProgramCacheKey ? mat.customProgramCacheKey.bind(mat) : null;
+  mat.onBeforeCompile = (sh, r) => {
+    if (prev) prev.call(mat, sh, r);
+    Object.assign(sh.uniforms, UG);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vUgW;').replace('#include <project_vertex>', '#include <project_vertex>\nvUgW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vUgW; uniform float uUgOn, uUgR, uUgK;')
+      .replace('#include <map_fragment>', `#include <map_fragment>
+if (uUgOn > 0.5) diffuseColor.rgb *= 1.0 - uUgK * (1.0 - smoothstep(uUgR * 0.6, uUgR * 0.95, length(vUgW.xz - cameraPosition.xz)));`);
+  };
+  mat.customProgramCacheKey = () => (key ? key() : '') + '|under-grass';
+  mat.needsUpdate = true;
+}
+
 export function grassOnGround(root, { area = null, clear = [], n = null, ...look } = {}) {
   if (!root || !root.isObject3D) return null;
   root.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
@@ -374,6 +403,7 @@ export function grassOnGround(root, { area = null, clear = [], n = null, ...look
   /* only what stands on the ground covers it: its foot within 0.4 m of the ground under its middle (not a lamp hung high, not a roof) */
   const cover = covers.filter((c) => { const g = probe((c[0] + c[2]) / 2, (c[1] + c[3]) / 2)[1]; return Number.isFinite(g) && c[4] < g + 0.4; }).map((c) => c.slice(0, 4));
   const m = grassField(root, A, n == null ? W * D * 0.4 : n, { clear, cover, probe, ...look, tint, y: 0 });
+  if (m.userData.grassOpen >= 2) for (const g of grounds) for (const gm of (Array.isArray(g.material) ? g.material : [g.material])) if (isGrassMat(gm)) shadeUnder(gm);
   if (m.userData.grassOpen < 2) { m.removeFromParent(); for (const f of FIELDS) if (f.m === m) FIELDS.delete(f); return null; }   /* every bit of the grass ground is covered */
   return m;
 }

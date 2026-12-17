@@ -1,5 +1,5 @@
 import { dressHistoricalChild } from '../../../engine/child-looks.js';
-import { grassOnGround } from '../../../engine/grass.js';
+import { grassOnGround, groundStep } from '../../../engine/grass.js';
 import { createLookRequest } from "../../../engine/auto-look.js";
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { touchFirst } from '../../../engine/device.js';
@@ -1189,13 +1189,13 @@ function move(dt) {
     }
     if ((stepT += dt) > 0.48) {
       stepT = 0;
-      stepSound(
+      stepSound(groundStep(
         Q.weather === "jamaica"
           ? "sand"
           : Q.weather === "sea"
             ? "wood"
             : "stone",
-      );
+        S.x, S.z));
     }
   }
   for (const need of needList(STEPS[S.stage]).filter(

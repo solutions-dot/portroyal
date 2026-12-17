@@ -1,5 +1,5 @@
 import { lightSkin } from "../../../engine/skin.js";   /* skin that reads in every light (owner rule 9) */
-import { grassOnGround, LAWN } from '../../../engine/grass.js';
+import { grassOnGround, LAWN, groundStep } from '../../../engine/grass.js';
 import { dressHistoricalChild } from '../../../engine/child-looks.js';
 import { autoLook } from "../../../engine/auto-look.js";
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
@@ -879,7 +879,7 @@ function move(dt) {
     }
     if ((stepT += dt) > 0.48) {
       stepT = 0;
-      stepSound(Q.floor || "sand");
+      stepSound(groundStep(Q.floor || "sand", S.x, S.z));
     }
   }
   for (const need of needList(STEPS[S.stage]).filter((n) => n.kind === "go" && story.needs(n.id))) {

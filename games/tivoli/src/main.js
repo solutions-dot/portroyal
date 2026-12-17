@@ -1,3 +1,4 @@
+import { groundStep } from '../../../engine/grass.js';   /* footsteps sound like grass where grass grows */
 import { screenBusy } from '../../../engine/story-next.js';
 import { createLookRequest } from "../../../engine/auto-look.js";
 import { offerNextChapter, nextLines } from '../../../engine/chapter-end.js';
@@ -616,7 +617,7 @@ function update(dt, now) {
     const len = Math.hypot(f, r);
     if (len > 0.05) { const sp = (keys.has('shift') ? 3.6 : 2.3) * Math.min(1, len), fx = -Math.sin(state.yaw), fz = -Math.cos(state.yaw);   /* Kendal's walking speeds */
       [state.x, state.z] = clampPos(state.x + (fx * f - fz * r) / Math.max(1, len) * sp * dt, state.z + (fz * f + fx * r) / Math.max(1, len) * sp * dt);
-      stepT -= dt * sp; if (stepT <= 0) { stepT = 1.35; stepSound(FOOT[CH.id] || 'stone'); } }
+      stepT -= dt * sp; if (stepT <= 0) { stepT = 1.35; stepSound(groundStep(FOOT[CH.id] || 'stone', state.x, state.z)); } }
   }
   if (CH.on) { updateTalk(dt, state, state.started && !busy); ch1Tick(dt); }
   for (const mx of mixers) mx.update(dt); for (const n of Talk.npcs) { if (n.body.userData.anim) n.body.userData.anim.tick(dt); groundFeet(n.body); }   /* the story people: shoes pinned to the ground every frame, so feet never sink */

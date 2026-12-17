@@ -1,5 +1,5 @@
 import { blobShadows, blobUnder } from '../../../engine/blob.js';
-import { grassOnGround } from '../../../engine/grass.js';
+import { grassOnGround, groundStep } from '../../../engine/grass.js';
 import { screenBusy } from '../../../engine/story-next.js';
 import { dressHistoricalChild } from '../../../engine/child-looks.js';
 import { autoLook } from "../../../engine/auto-look.js";
@@ -871,7 +871,7 @@ function update(dt, now) {
       if (len > 0.05) { const fx = -Math.sin(state.yaw), fz = -Math.cos(state.yaw);
         const dx = (fx * f - fz * r) / len, dz = (fz * f + fx * r) / len;
         const sp = guidedSpeed(P.people, state, dx, dz, keys.has('shift') ? 3.6 : 2.3) * Math.min(1, len);
-        [state.x, state.z] = clampPos(state.x + dx * sp * dt, state.z + dz * sp * dt); stepT -= dt * sp; if (stepT <= 0) { stepT = 1.35; stepSound(cur === 'estate' && state.z < -11.2 && state.z > -15.9 ? 'water' : 'grass'); } } }
+        [state.x, state.z] = clampPos(state.x + dx * sp * dt, state.z + dz * sp * dt); stepT -= dt * sp; if (stepT <= 0) { stepT = 1.35; stepSound(groundStep(cur === 'estate' && state.z < -11.2 && state.z > -15.9 ? 'water' : 'grass', state.x, state.z)); } } }
   }
   if ((frameN & 7) === 0) for (const n of P.extras) { if (n.scripted) continue; const d = Math.hypot(state.x - n.x, state.z - n.z); n.m.visible = (n.far || d < 70) && !n.hidden && !n.cue; }
   for (const n of P.npcs) npcTick(n, dt);

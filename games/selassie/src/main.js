@@ -1,6 +1,6 @@
 import { dressChild } from '../../../engine/child-looks.js';
 import { theEnd } from '../../../engine/the-end.js';   /* the last moment held, then "The End", then the card */
-import { grassOnGround, LAWN } from '../../../engine/grass.js';
+import { grassOnGround, LAWN, groundStep } from '../../../engine/grass.js';
 import { autoLook } from "../../../engine/auto-look.js";
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { touchFirst } from '../../../engine/device.js';
@@ -1341,7 +1341,7 @@ function move(dt) {
     stepT += dt;
     if (stepT > 0.48) {
       stepT = 0;
-      stepSound(Q.surface || (Q.id === "yard" || Q.id === "memory" ? "sand" : "stone"));
+      stepSound(groundStep(Q.surface || (Q.id === "yard" || Q.id === "memory" ? "sand" : "stone"), S.x, S.z));
     }
   }
   for (const e of needList(STEPS[S.stage]).filter(

@@ -1,5 +1,5 @@
 import { autoLook } from "../../../engine/auto-look.js";
-import { grassOnGround } from '../../../engine/grass.js';
+import { grassOnGround, groundStep } from '../../../engine/grass.js';
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { touchFirst } from '../../../engine/device.js';
 import { LOOK_SOUNDS } from "../../../engine/look-sounds.js";   /* the engine's look sounds fill any name this game's own table lacks (10 December 2026) */
@@ -855,7 +855,7 @@ function move(dt) {
     }
     if ((stepT += dt) > 0.48) {
       stepT = 0;
-      stepSound(Q.floor || "sand");
+      stepSound(groundStep(Q.floor || "sand", S.x, S.z));
     }
   }
   for (const need of needList(STEPS[S.stage]).filter((n) => n.kind === "go" && story.needs(n.id))) {
