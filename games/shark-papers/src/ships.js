@@ -1,5 +1,5 @@
 import { timberRails, runningRig } from '../../../engine/ship-trim.js';
-import { windCloth } from "../../../engine/cloth-wind.js";
+import { flutter } from "../../../engine/cloth-wind.js";
 import { rigSail } from "../../../engine/cloth-wind.js";
 /* Ships, their gear and the shark: the builders the three places share. Everything here is drawn in code.
    A hull is a set of lines (how wide she is and how high her rail stands, from stern to bow); the planking, the deck, the bulwarks and the
@@ -748,25 +748,20 @@ export function cutter(set = "set") {
   if (set === "set") sail([[-4.9, cy + 0.15, tz], [4.9, cy + 0.15, tz], [3.9, ty - 0.1, tz], [-3.9, ty - 0.1, tz]], 0.25, g, 6);
   else cyl(0.12, 0.12, 7.6, sailMat(), 0, ty + 0.16, tz, g, 8).rotation.z = Math.PI / 2;
   /* the long pennant from the masthead and the ensign from the gaff peak, both hanging limp in the calm (colours: a stand-in, see above) */
-  const red = new THREE.MeshStandardMaterial({ color: 0xb8262a, roughness: 0.9, side: THREE.DoubleSide });
-  const head = [0, 22.6, mz - 0.24];
-  const pen = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 5.5, 1, 10), red);
-  { const p = pen.geometry.attributes.position; for (let k = 0; k < p.count; k++) { const y = p.getY(k), t = (2.75 - y) / 5.5; p.setX(k, p.getX(k) * (1 - 0.7 * t) + Math.sin(t * 3) * 0.12); p.setZ(k, -t * 0.5); } pen.geometry.computeVertexNormals(); }
-  pen.position.set(head[0], head[1] - 2.75, head[2]); pen.rotation.y = Math.PI / 2; g.add(pen);
-  pen.geometry.translate(0, -5.5/2, 0);
-  pen.position.y += 5.5/2;
-  pen.material = windCloth(red.clone(), { width: 5.5, free: "down", amp: 0.026, speed: 0.85 });
-  pen.userData.noBatch = true;
-  { const w = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.5), new THREE.MeshStandardMaterial({ color: 0xf2efe6, roughness: 0.9, side: THREE.DoubleSide })); w.position.set(head[0], head[1] - 0.25, head[2] + 0.003); w.rotation.y = Math.PI / 2; g.add(w); }   /* its white hoist */
-  const pk = m.userData.peak, ens = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 2.0, 1, 6), red);
-  { const p = ens.geometry.attributes.position; for (let k = 0; k < p.count; k++) { const t = (1 - p.getY(k)) / 2; p.setZ(k, Math.sin(t * 4 + p.getX(k)) * 0.06); } ens.geometry.computeVertexNormals(); }
-  ens.position.set(pk[0], pk[1] - 1.05, pk[2]); ens.rotation.y = Math.PI / 2; g.add(ens);
-  ens.geometry.translate(0, -2/2, 0);
-  ens.position.y += 2/2;
-  ens.material = windCloth(red.clone(), { width: 2, free: "down", amp: 0.026, speed: 0.85 });
-  ens.userData.noBatch = true;
-  const canton = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.42), new THREE.MeshStandardMaterial({ map: unionTexture(), roughness: 0.9, side: THREE.DoubleSide }));
-  canton.position.set(pk[0] + 0.004, pk[1] - 0.24, pk[2] - 0.29); canton.rotation.y = Math.PI / 2; g.add(canton);   /* the union in the upper corner by the halyard */
+  /* Each is one cloth hung from its top edge on the shared breeze (engine/cloth-wind.js flutter, rule 22), with its white hoist or its union painted
+     into the cloth so they move with it (owner, 17 December 2026: the ensign was a stiff red block sitting on top of the sail and the pennant did not show). */
+  const flagMat = (draw, w, h) => new THREE.MeshStandardMaterial({ map: cv(w, h, draw), roughness: 0.9, side: THREE.DoubleSide });
+  const hang = (W, Hh, mat, at, kind) => {
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(W, Hh, 1, 12).translate(0, -Hh / 2, 0), mat);
+    f.position.set(at[0], at[1], at[2]); f.rotation.y = Math.PI / 2; g.add(f);
+    return flutter(f, { kind, free: "down", amp: kind === "pennant" ? 0.05 : 0.07, speed: 0.9 });
+  };
+  const head = [0.16, 22.45, mz - 0.3];   /* just under the truck of the topmast */
+  hang(0.24, 5.5, flagMat((x, W, H) => { x.fillStyle = "#b8262a"; x.fillRect(0, 0, W, H); x.fillStyle = "#f2efe6"; x.fillRect(0, 0, W, H * 0.09); }, 16, 256), head, "pennant");
+  const pk = m.userData.peak;
+  const union = unionTexture().image;
+  hang(1.3, 2.2, flagMat((x, W, H) => { x.fillStyle = "#b8262a"; x.fillRect(0, 0, W, H); x.drawImage(union, 0, 0, W * 0.5, H * 0.38); }, 128, 216), [pk[0] + 0.14, pk[1] - 0.05, pk[2] - 0.1], "flag");
+  rope([pk[0] + 0.14, pk[1], pk[2] - 0.1], [pk[0] + 0.14, pk[1] - 2.3, pk[2] - 0.1], 0.008, SM.tar, g);   /* the ensign halyard down from the peak */
   /* a low companion and a skylight, so her deck is not bare */
   const c = companion(1, 1.2, 0.8);
   c.position.set(0, F.sheer(0.25), F.z(0.25));

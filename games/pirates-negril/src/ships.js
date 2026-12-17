@@ -855,15 +855,16 @@ export function sloopShip({ L = 15, B = 4.6, pendant = null, lamps = false, set 
   }
   if (pendant) {
     const pm = new THREE.MeshStandardMaterial({ color: pendant, roughness: 0.9, side: THREE.DoubleSide });
-    const pen = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 3.4, 1, 8), pm);
-    const p = pen.geometry.attributes.position;
-    for (let k = 0; k < p.count; k++) { const y = p.getY(k), t = (1.6 - y) / 3.2; p.setX(k, p.getX(k) * (1 - 0.8 * t) + Math.sin(t * 3) * 0.08); }
-    pen.geometry.computeVertexNormals();
-    pen.position.set(0, 16.0 - 1.6, mz - 0.24 + 14.4 * Math.sin(RAKE));
+    /* a long narrow pendant made fast at the top of the topmast (16 m) and hanging from there, tapering to a point; it blows in the shared breeze
+       (engine/cloth-wind.js flutter, rule 22). Before 17 December 2026 its own bend stood it up above the masthead (owner: "a type of flag that floats onto the top"). */
+    const PL = 3.2, pg = new THREE.PlaneGeometry(0.34, PL, 8, 16), p = pg.attributes.position;
+    for (let k = 0; k < p.count; k++) { const t = (PL / 2 - p.getY(k)) / PL; p.setX(k, p.getX(k) * (1 - 0.88 * t)); }
+    pg.translate(0, -PL / 2, 0);
+    pg.computeVertexNormals();
+    const pen = new THREE.Mesh(pg, pm), hoist = 15.75;
+    pen.position.set(0, hoist, mz + hoist * Math.sin(RAKE) - 0.12);
     pen.rotation.y = Math.PI / 2;
-    pen.geometry.translate(0, -1.7, 0);
-    pen.position.y += 1.7;
-    windCloth(pm, { free: "down", width: 3.4, amp: 0.05, speed: 1.4 });
+    flutter(pen, { kind: "pennant", free: "down" });
     pen.userData.noBatch = true;
     g.add(pen);
   }

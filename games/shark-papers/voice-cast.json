@@ -1,27 +1,5 @@
 [
  {
-  "key": "Mr Cato|Morning, Jem. Not a breath of wind today.",
-  "who": "Mr Cato",
-  "text": "Morning, Jem. Not a breath of wind today.",
-  "spoken": "Morning, Jem. Not a breath of wind today.",
-  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
-  "voiceName": "cato",
-  "emotion": "content",
-  "speed": 1,
-  "stem": "c-3547bfb3"
- },
- {
-  "key": "Mr Cato|A dead bullock is floating out there.",
-  "who": "Mr Cato",
-  "text": "A dead bullock is floating out there.",
-  "spoken": "A dead bullock is floating out there.",
-  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
-  "voiceName": "cato",
-  "emotion": "content",
-  "speed": 1,
-  "stem": "c-72952496"
- },
- {
   "key": "Mr Cato|Sharks can smell a meal from far away.",
   "who": "Mr Cato",
   "text": "Sharks can smell a meal from far away.",
@@ -31,28 +9,6 @@
   "emotion": "content",
   "speed": 1,
   "stem": "c-2726bd12"
- },
- {
-  "key": "Mr Cato|Now, to work. Go and ring the ship's bell.",
-  "who": "Mr Cato",
-  "text": "Now, to work. Go and ring the ship's bell.",
-  "spoken": "Now, to work. Go and ring the ship's bell.",
-  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
-  "voiceName": "cato",
-  "emotion": "content",
-  "speed": 1,
-  "stem": "c-08bac66e"
- },
- {
-  "key": "Mr Fitton|Mr Wylie of the Sparrow is coming to breakfast.",
-  "who": "Mr Fitton",
-  "text": "Mr Wylie of the Sparrow is coming to breakfast.",
-  "spoken": "Mister Wylie of the Sparrow is coming to breakfast.",
-  "voice": "f2ddbdca-59d9-4363-abeb-a197d65ea24a",
-  "voiceName": "fitton",
-  "emotion": "content",
-  "speed": 1,
-  "stem": "c-1043e856"
  },
  {
   "key": "Mr Fitton|His boat has a long pull. So we shall fish.",
@@ -77,17 +33,6 @@
   "stem": "c-9f82bdcb"
  },
  {
-  "key": "Mr Fitton|Take my glass first. Look at the Sparrow.",
-  "who": "Mr Fitton",
-  "text": "Take my glass first. Look at the Sparrow.",
-  "spoken": "Take my glass first. Look at the Sparrow.",
-  "voice": "f2ddbdca-59d9-4363-abeb-a197d65ea24a",
-  "voiceName": "fitton",
-  "emotion": "content",
-  "speed": 1,
-  "stem": "c-1cbd2796"
- },
- {
   "key": "Mr Fitton|Then fetch the salt pork, Jem. Sharks like pork.",
   "who": "Mr Fitton",
   "text": "Then fetch the salt pork, Jem. Sharks like pork.",
@@ -97,28 +42,6 @@
   "emotion": "content",
   "speed": 1,
   "stem": "c-c497d0d1"
- },
- {
-  "key": "Mr Cato|There he lies. The biggest shark I ever saw.",
-  "who": "Mr Cato",
-  "text": "There he lies. The biggest shark I ever saw.",
-  "spoken": "There he lies. The biggest shark I ever saw.",
-  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
-  "voiceName": "cato",
-  "emotion": "content",
-  "speed": 1,
-  "stem": "c-d2b9fc4a"
- },
- {
-  "key": "Mr Cato|To get the pork back. Good pork, that.",
-  "who": "Mr Cato",
-  "text": "To get the pork back. Good pork, that.",
-  "spoken": "To get the pork back. Good pork, that.",
-  "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
-  "voiceName": "cato",
-  "emotion": "content",
-  "speed": 1,
-  "stem": "c-10b31405"
  },
  {
   "key": "Mr Cato|But they found something else in there.",
@@ -141,17 +64,6 @@
   "emotion": "content",
   "speed": 1,
   "stem": "c-5a7d80cd"
- },
- {
-  "key": "Mr Fitton|A bundle of papers, tied round with string.",
-  "who": "Mr Fitton",
-  "text": "A bundle of papers, tied round with string.",
-  "spoken": "A bundle of papers, tied round with string.",
-  "voice": "f2ddbdca-59d9-4363-abeb-a197d65ea24a",
-  "voiceName": "fitton",
-  "emotion": "content",
-  "speed": 1,
-  "stem": "c-d8777260"
  },
  {
   "key": "Mr Fitton|Here is a letter from Curacao. It names a brig.",
@@ -185,28 +97,6 @@
   "emotion": "content",
   "speed": 1,
   "stem": "c-eb405eb5"
- },
- {
-  "key": "Mr Fitton|The men are laying them out to dry.",
-  "who": "Mr Fitton",
-  "text": "The men are laying them out to dry.",
-  "spoken": "The men are laying them out to dry.",
-  "voice": "f2ddbdca-59d9-4363-abeb-a197d65ea24a",
-  "voiceName": "fitton",
-  "emotion": "content",
-  "speed": 1,
-  "stem": "c-a426becf"
- },
- {
-  "key": "Mr Fitton|Take the letter to the hatch, Jem.",
-  "who": "Mr Fitton",
-  "text": "Take the letter to the hatch, Jem.",
-  "spoken": "Take the letter to the hatch, Jem.",
-  "voice": "f2ddbdca-59d9-4363-abeb-a197d65ea24a",
-  "voiceName": "fitton",
-  "emotion": "content",
-  "speed": 1,
-  "stem": "c-1eb94842"
  },
  {
   "key": "Mr Wylie|A long pull, Fitton! Is breakfast ready?",
@@ -341,28 +231,6 @@
   "stem": "c-2b13d753"
  },
  {
-  "key": "Mr Fitton|He will, Jem. The court will read them.",
-  "who": "Mr Fitton",
-  "text": "He will, Jem. The court will read them.",
-  "spoken": "He will, Jem. The court will read them.",
-  "voice": "f2ddbdca-59d9-4363-abeb-a197d65ea24a",
-  "voiceName": "fitton",
-  "emotion": "content",
-  "speed": 1,
-  "stem": "c-e87d1426"
- },
- {
-  "key": "Ben|Mind the rope, young one. You off the Ferret?",
-  "who": "Ben",
-  "text": "Mind the rope, young one. You off the Ferret?",
-  "spoken": "Mind the rope, young one. You off the Ferret?",
-  "voice": "9e0fa051-eaef-4108-b0fb-aa134d35044e",
-  "voiceName": "ben",
-  "emotion": "content",
-  "speed": 1,
-  "stem": "c-9a4d9d0b"
- },
- {
   "key": "Ben|I load them. A man says he owns me.",
   "who": "Ben",
   "text": "I load them. A man says he owns me.",
@@ -394,17 +262,6 @@
   "emotion": "content",
   "speed": 1,
   "stem": "c-b9bd75fd"
- },
- {
-  "key": "Ben|The guard ship. Go to the edge and look.",
-  "who": "Ben",
-  "text": "The guard ship. Go to the edge and look.",
-  "spoken": "The guard ship. Go to the edge and look.",
-  "voice": "9e0fa051-eaef-4108-b0fb-aa134d35044e",
-  "voiceName": "ben",
-  "emotion": "content",
-  "speed": 1,
-  "stem": "c-d40b4716"
  },
  {
   "key": "Ben|A ship taken in war. Britain is at war with France.",
@@ -451,17 +308,6 @@
   "stem": "c-475fdf65"
  },
  {
-  "key": "Mr Fitton|There you are, Jem. You have seen the Nancy?",
-  "who": "Mr Fitton",
-  "text": "There you are, Jem. You have seen the Nancy?",
-  "spoken": "There you are, Jem. You have seen the Nancy?",
-  "voice": "f2ddbdca-59d9-4363-abeb-a197d65ea24a",
-  "voiceName": "fitton",
-  "emotion": "content",
-  "speed": 1,
-  "stem": "c-5a344704"
- },
- {
   "key": "Mr Fitton|Her master swears she is American. We know better.",
   "who": "Mr Fitton",
   "text": "Her master swears she is American. We know better.",
@@ -482,17 +328,6 @@
   "emotion": "content",
   "speed": 1,
   "stem": "c-3c879f8b"
- },
- {
-  "key": "Mr Fitton|A boat waits at the steps. Carry my box down.",
-  "who": "Mr Fitton",
-  "text": "A boat waits at the steps. Carry my box down.",
-  "spoken": "A boat waits at the steps. Carry my box down.",
-  "voice": "f2ddbdca-59d9-4363-abeb-a197d65ea24a",
-  "voiceName": "fitton",
-  "emotion": "content",
-  "speed": 1,
-  "stem": "c-dadbc996"
  },
  {
   "key": "The clerk|Quiet, boy. This is the Court of Vice-Admiralty.",
@@ -517,48 +352,26 @@
   "stem": "c-a58745ef"
  },
  {
-  "key": "The clerk|Her master swore she is American and neutral.",
-  "who": "The clerk",
-  "text": "Her master swore she is American and neutral.",
-  "spoken": "Her master swore she is American and neutral.",
-  "voice": "df89f42f-f285-4613-adbf-14eedcec4c9e",
-  "voiceName": "clerk",
-  "emotion": "neutral",
-  "speed": 0.97,
-  "stem": "c-a8ea8d82"
- },
- {
-  "key": "The clerk|Bring the shark's papers to the table.",
-  "who": "The clerk",
-  "text": "Bring the shark's papers to the table.",
-  "spoken": "Bring the shark's papers to the table.",
-  "voice": "df89f42f-f285-4613-adbf-14eedcec4c9e",
-  "voiceName": "clerk",
-  "emotion": "neutral",
-  "speed": 0.97,
-  "stem": "c-43a2615c"
- },
- {
-  "key": "The clerk|Then read both sets.",
-  "who": "The clerk",
-  "text": "Then read both sets.",
-  "spoken": "Then read both sets.",
-  "voice": "df89f42f-f285-4613-adbf-14eedcec4c9e",
-  "voiceName": "clerk",
-  "emotion": "neutral",
-  "speed": 0.97,
-  "stem": "c-a558848e"
- },
- {
-  "key": "Mr Fitton|The court has decided. She is a lawful prize.",
+  "key": "Mr Fitton|So Mr Wylie found them. All in order.",
   "who": "Mr Fitton",
-  "text": "The court has decided. She is a lawful prize.",
-  "spoken": "The court has decided. She is a lawful prize.",
+  "text": "So Mr Wylie found them. All in order.",
+  "spoken": "So Mister Wylie found them. All in order.",
   "voice": "f2ddbdca-59d9-4363-abeb-a197d65ea24a",
   "voiceName": "fitton",
   "emotion": "content",
   "speed": 1,
-  "stem": "c-9b28c652"
+  "stem": "c-4d061c86"
+ },
+ {
+  "key": "Mr Fitton|Too much in order. Now read what the shark kept.",
+  "who": "Mr Fitton",
+  "text": "Too much in order. Now read what the shark kept.",
+  "spoken": "Too much in order. Now read what the shark kept.",
+  "voice": "f2ddbdca-59d9-4363-abeb-a197d65ea24a",
+  "voiceName": "fitton",
+  "emotion": "content",
+  "speed": 1,
+  "stem": "c-731b2d53"
  },
  {
   "key": "Mr Fitton|Because someone lied, and the sea gave it back.",
@@ -592,16 +405,5 @@
   "emotion": "content",
   "speed": 1,
   "stem": "c-b13e1618"
- },
- {
-  "key": "Mr Fitton|Well done, Jem. You dried those papers well.",
-  "who": "Mr Fitton",
-  "text": "Well done, Jem. You dried those papers well.",
-  "spoken": "Well done, Jem. You dried those papers well.",
-  "voice": "f2ddbdca-59d9-4363-abeb-a197d65ea24a",
-  "voiceName": "fitton",
-  "emotion": "content",
-  "speed": 1,
-  "stem": "c-35830053"
  }
 ]

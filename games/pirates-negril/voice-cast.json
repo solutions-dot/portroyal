@@ -187,15 +187,37 @@
   "stem": "c-d15834e3"
  },
  {
-  "key": "Anne Bonny|It is easier to work in.",
+  "key": "Anne Bonny|I am Anne Bonny. I sail with Captain Rackam.",
   "who": "Anne Bonny",
-  "text": "It is easier to work in.",
-  "spoken": "It is easier to work in.",
+  "text": "I am Anne Bonny. I sail with Captain Rackam.",
+  "spoken": "I am Anne Bonny. I sail with Captain Rackam.",
   "voice": "eb7ec554-c757-4377-8078-dd4617c5e99c",
   "voiceName": "bonny",
   "emotion": "determined",
   "speed": 1,
-  "stem": "c-3be4d94a"
+  "stem": "c-787877ab"
+ },
+ {
+  "key": "Anne Bonny|That is Mary Read at the bow. She sails with us too.",
+  "who": "Anne Bonny",
+  "text": "That is Mary Read at the bow. She sails with us too.",
+  "spoken": "That is Mary Read at the bow. She sails with us too.",
+  "voice": "eb7ec554-c757-4377-8078-dd4617c5e99c",
+  "voiceName": "bonny",
+  "emotion": "determined",
+  "speed": 1,
+  "stem": "c-a1c4a782"
+ },
+ {
+  "key": "Anne Bonny|Jackets and trousers are easier in a chase.",
+  "who": "Anne Bonny",
+  "text": "Jackets and trousers are easier in a chase.",
+  "spoken": "Jackets and trousers are easier in a chase.",
+  "voice": "eb7ec554-c757-4377-8078-dd4617c5e99c",
+  "voiceName": "bonny",
+  "emotion": "determined",
+  "speed": 1,
+  "stem": "c-52464ec0"
  },
  {
   "key": "John Eaton|We only came to drink a bowl of punch.",
@@ -328,6 +350,28 @@
   "emotion": "neutral",
   "speed": 0.97,
   "stem": "c-1f572f75"
+ },
+ {
+  "key": "Mr Norris|Today the two women at the bar are tried.",
+  "who": "Mr Norris",
+  "text": "Today the two women at the bar are tried.",
+  "spoken": "Today the two women at the bar are tried.",
+  "voice": "3faa81ae-d3d8-4ab1-9e44-e50e46d33c30",
+  "voiceName": "norris",
+  "emotion": "neutral",
+  "speed": 0.97,
+  "stem": "c-7b83172c"
+ },
+ {
+  "key": "Mr Norris|They are Mary Read and Anne Bonny.",
+  "who": "Mr Norris",
+  "text": "They are Mary Read and Anne Bonny.",
+  "spoken": "They are Mary Read and Anne Bonny.",
+  "voice": "3faa81ae-d3d8-4ab1-9e44-e50e46d33c30",
+  "voiceName": "norris",
+  "emotion": "neutral",
+  "speed": 0.97,
+  "stem": "c-75f4788f"
  },
  {
   "key": "Mr Norris|The Governor sits as judge. Stand quietly.",

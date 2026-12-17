@@ -1,4 +1,5 @@
 import { flutter } from "../../../engine/cloth-wind.js";
+import { sagRope } from "../../../engine/rope.js";
 /* The three places of the story: the deck of the schooner Ferret off Jacmel, the dockyard quay at Port Royal and the Court of Vice-Admiralty
    in Kingston. What follows a source, and what is still a general picture, is in docs/games/shark-papers.md ("Places").
    Every place lists its people with something to do (engine/ambient.js behaviours), its walking walls, what the story changes in it
@@ -776,8 +777,9 @@ function quay() {
     cyl(0.24, 0.24, 0.08, S.SM.iron, 0, 0.72, 0, b, 10);
     solid1(Q, b, x, -1.45, 0.5, 0.5);
   }
-  for (const [bx, sx] of [[-13, -11.2], [13, 11]]) S.rope([bx, 0.6, -1.665], [sx, 1.0, -4.3], 0.04, S.SM.hemp, Q.group, 6);
-  for (const [bx, sx] of [[-6.5, -8.6], [6.5, 8.4]]) S.rope([bx, 0.6, -1.665], [sx, 0.95, -3.1], 0.04, S.SM.hemp, Q.group, 6);
+  /* the lines hang in a curve and show the lay of the hemp (engine/rope.js; owner, 17 December 2026: "The rope looks like sticks") */
+  for (const [bx, sx] of [[-13, -11.2], [13, 11]]) Q.group.add(sagRope([bx, 0.62, -1.665], [sx, 1.0, -4.3], { r: 0.035, sag: 0.32 }));
+  for (const [bx, sx] of [[-6.5, -8.6], [6.5, 8.4]]) Q.group.add(sagRope([bx, 0.62, -1.665], [sx, 0.95, -3.1], { r: 0.035, sag: 0.22 }));
   for (const x of [-5, 1, 6]) cyl(0.2, 0.2, 0.7, S.SM.hemp, x, -0.2, -2.78, Q.group, 8);   /* rope fenders on the quay wall */
   const plank = grp();
   box(0.9, 0.07, 2.6, S.SM.wood, 0, 0, 0, plank);

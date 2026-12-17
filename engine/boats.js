@@ -662,3 +662,15 @@ export function steamYacht(o = {}) {
 
   const g = new THREE.Group(), m = K.mesh('steamYacht'); g.add(m); g.userData.size = [L + 9 * sc, tops[0].y - keel, B]; return g;
 }
+
+/* sailLine: where a ship is, and which way her bow points, at k (0 to 1, eased by the caller) of a straight passage from `from` [x, z] to `to`
+   [x, z]. Her bow points along her course the whole way, and only in the last `turn` of the passage does she round up onto `endHeading`
+   (a rotation.y; the bow is the model's +z), so she never slides sideways or sails stern first (owner, 17 December 2026: "one looks like it
+   sails in reverse"). The path is the straight line the films' cameras were set for. Returns [x, z, heading]. */
+export const courseOf = (from, to) => Math.atan2(to[0] - from[0], to[1] - from[1]);
+export function sailLine(from, to, k, endHeading, turn = 0.3) {
+  const u = Math.min(1, Math.max(0, k)), c = courseOf(from, to);
+  let dh = endHeading - c; dh = Math.atan2(Math.sin(dh), Math.cos(dh));   /* the short way round */
+  const t = Math.min(1, Math.max(0, (u - (1 - turn)) / turn)), e = t * t * (3 - 2 * t);
+  return [from[0] + (to[0] - from[0]) * u, from[1] + (to[1] - from[1]) * u, c + dh * e];
+}
