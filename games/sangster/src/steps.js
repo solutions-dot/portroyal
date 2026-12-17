@@ -119,7 +119,7 @@ export const LOOKS = {
     cast: [{ who: "gayle", clip: "SitType" }],   /* Mixamo "Typing" (owner, 12 December 2026): her fingers on the keys from the first shot */
     say: ["Clack, clack, clack. Ding! The carriage slides back.", "The last lines come up on the page."],
     lines: ["Farming and the countryside come first.", "New factories get help, so more is made at home.", "Carbon paper makes the copies as she types."], page: "typing" },
-  mace: { place: "gordon", at: [0.6, 5.0], label: "Watch the mace", title: "The mace", view: V([-1.1, 1.8, -1.8], [0.5, 1.12, 0.5], 42), sound: "mace", act: 3.0,   /* the shot of the Table after the cut (places.js Q.lookFirst.mace) */
+  mace: { place: "gordon", at: [0.6, 5.0], label: "Watch the mace", title: "The mace", view: V([-1.1, 1.8, -1.8], [0.5, 1.12, 0.5], 42), sound: "mace", act: 3.0, cast: [{ who: "marshal" }],   /* view: the shot of the Table after the cut (places.js Q.lookFirst.mace). cast: the Marshal is what the look is about, so engine/lookshot.js keeps him in the shot (it hid him as someone in the way, 17 December 2026) */
     say: ["The Marshal carries the mace to the Table.", "He lays it down. Now the House is sitting."],
     lines: ["The mace is silver, and about as tall as a man.", "It came to Jamaica in 1787.", "While it lies on the Table, the House can do its work."], page: "mace" },
   cecc: { place: "office", at: [1.9, 0.0], label: "Look at the papers", title: "The Commonwealth meeting", view: V([2.35, 1.2, 0.05], [2.95, 0.46, 0.62], 34), sound: "page", act: 2.6,

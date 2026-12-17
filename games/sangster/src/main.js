@@ -657,7 +657,7 @@ async function lookAt(id) {
     Q.storyLife.hold(n, true); n.x = g.at[0]; n.z = g.at[1]; n.m.position.set(g.at[0], 0, g.at[1]); n.m.rotation.set(0, Math.atan2(g.face[0] - g.at[0], g.face[1] - g.at[1]), 0);
     return () => { n.x = home[0]; n.z = home[1]; n.m.position.set(home[2], 0, home[3]); n.m.rotation.set(0, home[4], 0); Q.storyLife.hold(n, false); n.ctl.rest?.(); };
   }).filter(Boolean);
-  const cast = (lk.cast || []).map((c) => ({ body: Q.people.find((n) => n.id === c.who)?.m, clip: c.clip, line: c.line })).filter((c) => c.body);
+  const cast = (lk.cast || []).map((c) => ({ body: [...Q.people, ...(Q.extras || [])].find((n) => n.id === c.who)?.m, clip: c.clip, line: c.line })).filter((c) => c.body);   /* a background person can be the look's own cast too (the Marshal with the mace): engine/lookshot.js never hides the cast */
   try { await LS.play({ view: lk.view || Q.lookViews?.[id], first: Q.lookFirst?.[id], cuts: lk.cuts, cast, scope: lk.scope, act: lk.act, line: 1.6, sound: lk.sound, lines: SV.lookLines(lk), reveal: (k) => Q.reveal[id]?.(k, (name, arg) => SFX[name]?.(arg)) }); } finally { staged.forEach((f) => f()); }
   if (S.stage !== st) return;
   if (openPanel()) {
