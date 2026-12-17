@@ -241,3 +241,6 @@ Places the player has finished with are unloaded completely when a chapter start
 
 ## Mud on the lane after the storm (17 December 2026)
 At the owner's word, the village lane on the morning after Melissa and in the days that follow has the engine's shared mud (`engine/mud.js` `muddy`, `puddles: 0.45`): its wheel ruts are dark and wet with washed-down mud, with puddles that hold the sky. This matches "roads thick with mud" (Gleaner, 2 November 2025) in the table above. The scenes before the storm and today are dry, as before.
+
+## Flattened grass after the storm (17 December 2026)
+The village had no grass at all after the storm. At the owner's word ("flattened I guess from the hurricane"), it now has the shared grass beaten flat one way (`lie: 0.85`), browned and muddied, with no flowers, bare where the mud lies.

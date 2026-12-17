@@ -12,6 +12,8 @@
                island's native grasses have: for stories before Guinea grass is sure to have come, Port Royal 1690, Kemp's Hill 1694, Xaymaca 1503).
         flowers share of clumps with a seed head or a flower (default 0.1). The flowers are two that grow wild in Jamaica: Spanish needle (Bidens
                pilosa, small white petals round a yellow middle) and shame-old-lady (Mimosa pudica, a pink powder-puff). No European wheat or poppies.
+        lie    0 standing (default) .. 1 beaten down: the blades lean far over, one way, low to the ground, and sway less (a storm's aftermath:
+               Hurricane Melissa's village the morning after, owner, 17 December 2026).
 
    How it is drawn: one draw call a field. A clump is a few curved blades of mixed heights (each a tapered strip of three sections), plus one stem
    with a seed head or flower that only some clumps show. Every clump is placed on the graphics card in a ring round the camera that moves with it
@@ -77,7 +79,7 @@ function clumpGeo() {
 const HEAD = `
 attribute vec4 gA; attribute vec4 gB; attribute vec4 gOff;
 uniform float uGw; uniform vec4 uCen; uniform vec2 uEye; uniform vec2 uPush; uniform float uR; uniform float uFar; uniform vec4 uSpan; uniform sampler2D uMask; uniform vec4 uArea; uniform sampler2D uHgt; uniform vec2 uHy;
-uniform float uH; uniform float uW; uniform float uFlow; uniform float uHeads; uniform vec3 uTint; uniform float uVary; uniform vec3 uSun; uniform float uBw;
+uniform float uH; uniform float uLie; uniform float uW; uniform float uFlow; uniform float uHeads; uniform vec3 uTint; uniform float uVary; uniform vec3 uSun; uniform float uBw;
 varying vec3 vGc; varying float vGlow;
 float gh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 void grassShape(out vec3 P, out vec3 N, out vec3 col, out float glow) {
@@ -104,17 +106,17 @@ void grassShape(out vec3 P, out vec3 N, out vec3 col, out float glow) {
   glow = 0.0;
   if (part < 0.5) {
     float wide = mix(1.0, 2.3, far);
-    vec2 rp = rot * gB.xy * uW * 0.8 * wide; float bh = uH * sc * gB.w; float la = gB.z + ca; vec2 ld = vec2(cos(la), sin(la));
-    float lean0 = (0.3 + 0.6 * rnd) * bh;
+    vec2 rp = rot * gB.xy * uW * 0.8 * wide; float bh = uH * sc * gB.w; float la = gB.z + ca; vec2 ld = normalize(mix(vec2(cos(la), sin(la)), normalize(vec2(0.94, -0.34)), uLie * 0.75));   /* uLie: blades beaten down one way by a storm */
+    float lean0 = (0.3 + 0.6 * rnd) * bh * (1.0 + 1.4 * uLie);
     { float mr = texture2D(uMask, (wp + rp - uArea.xy) * uArea.zw).r, mt = texture2D(uMask, (wp + rp + ld * lean0 - uArea.xy) * uArea.zw).r;
       bh *= step(0.75, min(mr, mt)); }   /* each blade's own root and the spot its tip leans over must both be grass: the clump's middle alone let blades spill onto a path's edge (owner, 16 December 2026: "grass is on the walkway") */
-    float lean = (0.3 + 0.6 * rnd) * bh; float bw = (0.005 + 0.005 * rnd) * uBw * wide * (0.6 + 0.4 * sc) * pow(1.0 - t, 0.6) * step(0.001, bh);   /* a blade not drawn has no width either: a flat sliver left lying on the ground flickered as dark specks */
-    float bk = (0.08 + 0.3 * gust + flick) * bh;
+    float lean = (0.3 + 0.6 * rnd) * bh * (1.0 + 1.4 * uLie); float bw = (0.005 + 0.005 * rnd) * uBw * wide * (0.6 + 0.4 * sc) * pow(1.0 - t, 0.6) * step(0.001, bh);   /* a blade not drawn has no width either: a flat sliver left lying on the ground flickered as dark specks */
+    float bk = (0.08 + 0.3 * gust + flick) * bh * (1.0 - 0.7 * uLie);
     vec2 bend = wd * bk * t * t;
     { vec2 dp = wp + rp - uPush; float dl = length(dp); bend += (dp / max(dl, 0.01)) * bh * 0.55 * pow(max(0.0, 1.0 - dl / 0.9), 2.0) * t * t; }   /* blades part round you as you walk through */
     vec2 wdir = vec2(-ld.y, ld.x);
     p.xz = rp + ld * lean * pow(t, 1.6) + bend + wdir * side * bw;
-    p.y = bh * t * (1.0 - 0.2 * (lean / max(bh, 0.01)) * t) - 0.35 * dot(bend, bend) / max(bh, 0.01);
+    p.y = (bh * t * (1.0 - 0.2 * (lean / max(bh, 0.01)) * t) - 0.35 * dot(bend, bend) / max(bh, 0.01)) * (1.0 - 0.72 * uLie);
     vec2 dxz = ld * lean * 1.6 * pow(max(t, 0.05), 0.6) + wd * bk * 2.0 * t;
     vec3 T = normalize(vec3(dxz.x, bh + 0.001, dxz.y));
     N = normalize(mix(vec3(0.0, 1.0, 0.0), normalize(cross(T, vec3(wdir.x, 0.0, wdir.y))), 0.6));
@@ -230,7 +232,7 @@ function sunOf(scene, U) {
   U.uSunC.value.copy(l.color).multiplyScalar(Math.min(2, l.intensity) * 0.6);
 }
 const _p = new THREE.Vector3(), _c = new THREE.Vector3(), _f = new THREE.Vector3(), _m = new THREE.Matrix4();
-export function grassField(parent, area, n, { seed = 1, clear = [], cover = [], round = null, keep = null, probe = null, h = 0.5, w = 0.6, tint = 0xb0cc88, vary = 0.25, y = 0, heads = 'panicle', flowers = 0.1, name = 'grass' } = {}) {
+export function grassField(parent, area, n, { seed = 1, clear = [], cover = [], round = null, keep = null, probe = null, h = 0.5, w = 0.6, tint = 0xb0cc88, vary = 0.25, y = 0, heads = 'panicle', flowers = 0.1, name = 'grass', lie = 0 } = {}) {
   const M = maskOf(area, clear, round, keep, probe, cover), R = GRASS.R, span = 2 * R;
   /* how thick: GRASS.dense clumps a square metre for a field the old code filled with 0.4 tufts a square metre (Kendal's plains), thicker where it
      put more (Bog Walk's site) and thinner where it put fewer, within a half and one and a half times */
@@ -251,7 +253,7 @@ export function grassField(parent, area, n, { seed = 1, clear = [], cover = [], 
   geo.boundingSphere = geo.boundingBox.getBoundingSphere(new THREE.Sphere());
   const U = {
     uGw: WIND, uCen: { value: new THREE.Vector4() }, uEye: { value: new THREE.Vector2() }, uPush: { value: new THREE.Vector2(1e5, 1e5) }, uR: { value: R }, uFar: { value: GRASS.far }, uSpan: { value: new THREE.Vector4(sx, sz, fx, fz) }, uBw: { value: GRASS.phone ? 1.25 : 1 }, uSun: { value: new THREE.Vector3(0.3, 0.8, 0.5).normalize() },
-    uMask: { value: M.tex }, uHgt: { value: M.H ? M.H.tex : flatTex() }, uHy: { value: new THREE.Vector2(M.H ? M.H.lo : 0, M.H ? M.H.range : 0) }, uArea: { value: new THREE.Vector4(...M.uv) }, uH: { value: h }, uW: { value: w }, uFlow: { value: flowers },
+    uMask: { value: M.tex }, uHgt: { value: M.H ? M.H.tex : flatTex() }, uHy: { value: new THREE.Vector2(M.H ? M.H.lo : 0, M.H ? M.H.range : 0) }, uArea: { value: new THREE.Vector4(...M.uv) }, uH: { value: h }, uLie: { value: Math.min(1, Math.max(0, lie)) }, uW: { value: w }, uFlow: { value: flowers },
     uHeads: { value: heads === 'spike' ? 1 : 0 }, uTint: { value: tintOf(tint) }, uVary: { value: vary }, uSunC: { value: new THREE.Color(1, 0.95, 0.8) },
   };
   const mat = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide });
