@@ -97,7 +97,7 @@ export function createDirector({ camera, world, finish, read, fast = false, redu
       camera.fov = fov;
       camera.updateProjectionMatrix();
     }
-    if (Q) Q.films?.[D.key]?.(t, Q);
+    if (Q) Q.films?.[D.key]?.(t, Q, PACE);
     if (Q && F.acts)
       for (const [at, id, clip] of F.acts) {
         const key = at + id + clip;

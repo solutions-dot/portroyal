@@ -434,17 +434,26 @@ function frontier() {
     }
   };
   /* "torches": the line passes along the cane track, from east to west, at the hollow's door. Each person is a dark shape. */
-  Q.films.torches = (t) => {
+  Q.films.torches = (t, _world, playbackRate = 1) => {
     const all = toFilm("torches");
     for (const n of all) {
-      if (t < 0) { n.amb.held = false; continue; }
+      /* The film camera is by the track, far from the player used for crowd detail.
+         Advance the seven walkers every frame, and stagger their strides on entry. */
+      if (t < 0) {
+        n.amb.held = false;
+        Q.life.pin(n, false);
+        n.m.visible = false;
+        continue;
+      }
+      const entering = !n.amb.pin && n.fi < 7;
+      if (entering) Q.life.pin(n, true);
       n.amb.held = true;
-      /* a walking pace (1.9 m/s; the walk clip cannot carry more than about 2 m/s without the feet sliding), seven people half a second apart, on the far half of the
-         track (2.4 to 3 m from the lens, which hides in the cane edge: at 1.6 m a shoulder filled the frame), on past the camera and away west into the dark, so the
-         last has gone by "Then the dark is empty" (at 15 s the line was still passing the lens) */
-      const s = (t - 0.5 - n.fi * 0.5) * 1.9;
+      /* Keep the pass by the camera at the same time. The director runs faster
+         than real time, so scale the leg cadence by its playback rate. */
+      const speed = 1.55, s = (t - 0.5 - n.fi * 0.5) * speed;
       n.m.visible = n.fi < 7 && s > 0 && s < 27;
-      place(n, 9 - Math.max(0, Math.min(27, s)), -16.8 - (n.fi % 3) * 0.3, -Math.PI / 2, "Walk", 1.9);
+      place(n, 6 - Math.max(0, Math.min(27, s)), -16.8 - (n.fi % 3) * 0.3, -Math.PI / 2, "Walk", speed * playbackRate);
+      if (entering && n.ctl.cur) n.ctl.cur.time = ((n.fi * 0.382) % 1) * n.ctl.cur.getClip().duration;
     }
   };
   /* "night": a line leaves the yard by the gate, in the dark, one by one, then out on the road to the south */
