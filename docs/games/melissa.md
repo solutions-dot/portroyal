@@ -237,3 +237,7 @@ Places the player has finished with are unloaded completely when a chapter start
 - **The plate of food** (owner: "What are these. Need more detailed model"): a home-cooked plate from the shared engine (`engine/dishes.js` `dishPlate('home')`): rice and peas, stew chicken in brown gravy, two boiled dumplings and boiled green banana. It had been three plain blobs. The game does not say who cooked it; it is everyday Jamaican food of the kind a neighbour shares after a storm.
 - **Pick-ups** ("Take a plate of food", "Take in the washing"): the camera turns to the thing when you come close, and pressing the button plays the shared close-up of it before it is in your hands (`engine/auto-look.js` `FACE`, `engine/story.js` `pickUpLook`). Dev view `?shot=mealPlate` shows the plate on its table.
 
+
+
+## Mud on the lane after the storm (17 December 2026)
+At the owner's word, the village lane on the morning after Melissa and in the days that follow has the engine's shared mud (`engine/mud.js` `muddy`, `puddles: 0.45`): its wheel ruts are dark and wet with washed-down mud, with puddles that hold the sky. This matches "roads thick with mud" (Gleaner, 2 November 2025) in the table above. The scenes before the storm and today are dry, as before.
