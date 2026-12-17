@@ -865,9 +865,15 @@ function bay() {
   Q.light = DAY;
   Q.view = { pos: [-14, 2.6, 10], look: [0, 2.6, -8] };
   /* the land stops at the shore: the ground runs north from the beach (it covered the sea until 23 November 2026), and the beach slopes down into the water */
-  const land = plane(600, 316, std(T.dirt([50, 26], [176, 160, 126])), 0, -0.025, -142, Q.group);
+  /* the land round the town is grass (owner, 17 December 2026: "Morant Bay needs grass too"): the dry year's Guinea grass; the town's
+     core, the Parade and the yards round the buildings, stays beaten earth, with lanes up to the back houses (a general picture) */
+  const land = plane(600, 316, std(T.grass([50, 26], DRY)), 0, -0.025, -142, Q.group);
   land.rotation.x = -Math.PI / 2;
   land.name = "terrain";
+  const earth = std(T.dirt([0.1, 0.1], [176, 160, 126]));
+  add(Q, S.patch(37, 17, earth, 71, 0.004), 0, -4.5);   /* the beaten earth of the town round the Parade */
+  strip(Q, 100, 7, std(T.dirt([10, 1], [176, 160, 126])), 0, 4.6, 0.003);   /* the shore road along the town, under the street of 2026, so no grass grows through its asphalt */
+  for (const [x, z, d] of [[-9, -23, 13], [9, -25, 15], [-24, -16, 10], [24, -16, 10]]) strip(Q, 3.2, d, std(T.dirt([1, d / 8], [176, 160, 126])), x, z, 0.005);   /* lanes up to the houses behind */
   strip(Q, 48, 16, std(sandTex([12, 4], [184, 166, 130])), 0, 1, 0.008);   /* the Parade: beaten earth, no wheel ruts on an open square */
   strip(Q, 300, 6, std(sandTex([90, 2])), 0, 13, 0.009);   /* the beach */
   const shore = plane(300, 9, std(sandTex([90, 3], [190, 176, 140])), 0, -0.3, 20.2, Q.group);   /* wet sand, going down under the water */
@@ -1258,6 +1264,7 @@ function bay() {
   crowd(Q, "mb_soldier", POST[0] - 1.3, POST[1] + 1.2, face(POST[0] - 1.3, POST[1] + 1.2, POST[0], POST[1] + 0.4), { kind: "watch", at: [POST[0], POST[1] + 0.4], idles: ["IdleM"], react: [], every: [8, 12], when: [61, 61], uniform: "soldiers" });
   Q.films.courts = (t) => { flogPost.visible = t >= 0; };
   Q.keepOff = [{ at: [-11.6, 6.0], r: 1.1 }, { at: [16.6, 0.4], r: 1 }, { at: [19, 4.6], r: 1.2 }, { pts: [[-15.2, 9.2], [-11.6, 6.4]], w: 1.2 }];
+  S.tufts(Q.group, null, [-90, -70, 90, 12], { seed: 7, h: 0.55 });   /* the grass round the town, once it is built */
   return Q;
 }
 
