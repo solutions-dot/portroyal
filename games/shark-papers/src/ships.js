@@ -752,7 +752,7 @@ export function cutter(set = "set") {
      into the cloth so they move with it (owner, 17 December 2026: the ensign was a stiff red block sitting on top of the sail and the pennant did not show). */
   const flagMat = (draw, w, h) => new THREE.MeshStandardMaterial({ map: cv(w, h, draw), roughness: 0.9, side: THREE.DoubleSide });
   const hang = (W, Hh, mat, at, kind) => {
-    const f = new THREE.Mesh(new THREE.PlaneGeometry(W, Hh, 1, 12).translate(0, -Hh / 2, 0), mat);
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(W, Hh, 8, 12).translate(0, -Hh / 2, 0)   /* 8 or more across, so flutter keeps this shape and its top edge stays at `at` */, mat);
     f.position.set(at[0], at[1], at[2]); f.rotation.y = Math.PI / 2; g.add(f);
     return flutter(f, { kind, free: "down", amp: kind === "pennant" ? 0.05 : 0.07, speed: 0.9 });
   };

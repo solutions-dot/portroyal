@@ -665,11 +665,12 @@ export function steamYacht(o = {}) {
 
 /* sailLine: where a ship is, and which way her bow points, at k (0 to 1, eased by the caller) of a straight passage from `from` [x, z] to `to`
    [x, z]. Her bow points along her course the whole way, and only in the last `turn` of the passage does she round up onto `endHeading`
-   (a rotation.y; the bow is the model's +z), so she never slides sideways or sails stern first (owner, 17 December 2026: "one looks like it
-   sails in reverse"). The path is the straight line the films' cameras were set for. Returns [x, z, heading]. */
-export const courseOf = (from, to) => Math.atan2(to[0] - from[0], to[1] - from[1]);
-export function sailLine(from, to, k, endHeading, turn = 0.3) {
-  const u = Math.min(1, Math.max(0, k)), c = courseOf(from, to);
+   (a rotation.y), so she never slides sideways or sails stern first (owner, 17 December 2026: "one looks like it sails in reverse").
+   bowZ says which way the model's bow points along its own z: -1 for a ship built bow toward -z (Pirates of Negril's sloopShip), +1 for +z.
+   The path is the straight line the films' cameras were set for. Returns [x, z, heading]. */
+export const courseOf = (from, to, bowZ = -1) => Math.atan2(bowZ * (to[0] - from[0]), bowZ * (to[1] - from[1]));
+export function sailLine(from, to, k, endHeading, turn = 0.3, bowZ = -1) {
+  const u = Math.min(1, Math.max(0, k)), c = courseOf(from, to, bowZ);
   let dh = endHeading - c; dh = Math.atan2(Math.sin(dh), Math.cos(dh));   /* the short way round */
   const t = Math.min(1, Math.max(0, (u - (1 - turn)) / turn)), e = t * t * (3 - 2 * t);
   return [from[0] + (to[0] - from[0]) * u, from[1] + (to[1] - from[1]) * u, c + dh * e];

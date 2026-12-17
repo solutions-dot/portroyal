@@ -142,3 +142,10 @@ The dates below are all from `docs/games/tacky/sources.md` (Brown, *Tacky's Revo
 ## Loading and drawing less (8 December 2026)
 
 Animations are in two files (`anim-clips.json` is `{ start, later }`, 26 start and 29 later; the title and chapter 1 play 11 of them): 796 KB less before Start, the later file unpacked once the first place is ready and awaited before any place outside chapter 1 (`laterClips`). Far places unload for good and the talk marks let go of their people. Memory at the end of the autoplayer's story: 75 MB heap + 107 MB buffers against main's 80 + 129.
+
+## 17 December 2026: the lantern step, kinder to little ones
+The owner: "The scene in tackys war where they have to move to avoid the lamp feels unplayable.. and too hard for little kids", and "the scene starts by the man with the lamp". Step 32 now:
+- **starts you in cover** by the houses (-14, 3), far from the overseer at the gate, with Kwabena and Mama beside you. They walk with you to the cane (engine/follow.js `follow`; the step's `with`). Before this you began in the open next to the lamp, and Kwabena and Mama were already waiting at the cane track.
+- **gives more time**: the lamp is turned away 6.5 s of every 10 and looks for 2 s (it was 5.2 s and 2.4 s of 9), and you have 3.4 s in its light before you are seen (it was 2.2 s).
+- **gets easier each time you are seen**: the time you have in the light grows by half again for each catch, up to three times as long, so every player gets through (`DANGER.caught` in `src/main.js`).
+The autoplayer runs chapter 3 through step 32 with no stalls or errors.

@@ -230,3 +230,7 @@ The Sparrow's boat comes alongside with three seamen sitting on her thwarts (she
 - **The seamen wear long trousers.** `sp_seaman` to `sp_seaman4` had wide petticoat breeches (`breechkind: "slops"`) that read as skirts from the quay; they now have `trousers: true, legwidth: 1.3, legsmooth: true`. Full-check sheets looked at: men in trousers in every pose. Small cloth points left: sp_seaman3 Point (0.5 mm), sp_seaman4 PickUp (12.1 mm, shirt through breeches, 3 points) and Point (1.2 mm).
 - **The Sparrow's flags** are one canvas each, hung from the top edge and blown by `flutter` (rule 22): the long pennant at the masthead and the red ensign at the gaff peak, set off the sail's plane.
 - **Mooring lines** at the quay are `sagRope` (`engine/rope.js`): one laid hemp line in a hanging curve, not straight sticks.
+
+## 17 December 2026 (later): the hatch cover, the flags
+- **The sealed hatch** (owner: "The sealed hatch has an object showing thorugh the cover"): the cover's two sides were swapped for the Nancy, who lies turned a quarter, so the batten ends poked through it. It now fits her hatch (2.2 m by 2.4 m) and the seal ropes run to its corners.
+- **The cutter's flags** hung 2.75 m (pennant) and 1.1 m (ensign) above where they are fastened: `flutter` rebuilds a cloth with fewer than 8 segments across and lost their shape. They are now built with 8.

@@ -458,9 +458,30 @@ function deck({ night = false } = {}) {
   dyn(barnet);
   /* Barnet's sloop comes down from ahead of the Mary and rounds up along her port side, bow aft, the way she was sailing (before 17 December 2026 she slid in stern first) */
   const BARNET_END = Math.PI + 0.15, BARNET_START = courseOf([-60, 70], [-5.2, 4.0]);
-  barnet.position.set(-60, SEA + 1.2, 70);
-  barnet.rotation.y = BARNET_START;
+  barnet.position.set(-5.2, SEA + 1.0, 4.0);   /* built lying alongside, the pose you see her close in (Q.enter puts her out at her start before step 45), so the checks see her as she stands by the Mary */
+  barnet.rotation.y = BARNET_END;
   Q.group.add(barnet);
+  /* the crews aboard the two sloops, standing on their own decks and riding with them (owner, 17 December 2026: "when they say the boat pulls
+     alongside the other one.. there is no men on board, or the captain"). Rackam's sloop had about a dozen aboard at Dry Harbour (the 1721 record names
+     the crew tried); Rackam stands at her tiller until he comes across to the Mary (step 30). Barnet's sloop comes up with her men at the rail and Barnet
+     aft, until he boards (step 45). A ship's deck amidships is y = 0 in her own frame and her bow points to -z (ships.js). */
+  rackam.userData.hollow = barnet.userData.hollow = true;   /* decks that people stand on (engine/audit.js outline test) */
+  const aboard = (ship, look, x, z, ry, till = null, clip = "IdleM") => crowd(Q, look, 0, 0, 0, null, { ride: ship, seat: { x, top: 0.05, z, ry, stand: true }, clip, aboardTill: till });
+  if (!night) {
+    aboard(rackam, "pn_rackam", 0.95, 4.3, Math.PI - 0.2, 30);   /* the captain beside the tiller, clear of the boom, looking forward */
+    aboard(rackam, "pn_crew1", -1.15, 1.4, -Math.PI / 2);   /* at the rail toward the Mary */
+    aboard(rackam, "pn_seaman3", -1.1, -0.6, -Math.PI / 2 + 0.3);
+    aboard(rackam, "pn_crew2", 0.9, -3.4, Math.PI - 0.4, null, "LookAround");   /* forward, by the gun */
+    aboard(rackam, "pn_seaman4", 0.7, 2.6, -Math.PI / 2 - 0.4);
+  } else {
+    aboard(rackam, "pn_crew1", 1.3, 0.6, 0.4);   /* the few still on deck at anchor off Negril, by the rail clear of the boom */
+    aboard(rackam, "pn_seaman3", -1.3, -2.4, Math.PI);
+    aboard(barnet, "pn_barnet", -1.0, 5.0, -Math.PI / 2, 45);   /* Barnet aft by the helm, hailing, until he boards */
+    aboard(barnet, "pn_seaman1", -1.3, 2.0, -Math.PI / 2);   /* his men along the side toward the Mary (her local -x when she lies alongside), clear of the boom swung out to the other side */
+    aboard(barnet, "pn_seaman2", -1.25, 0.7, -Math.PI / 2 + 0.2);   /* aft of the shrouds */
+    aboard(barnet, "pn_seaman4", -1.15, -4.7, -Math.PI / 2 - 0.2);   /* forward of the shrouds */
+    aboard(barnet, "pn_crew2", -1.25, 3.4, -Math.PI / 2, null, "LookAround");
+  }
   Q.lookViews = { glass: { p: [1.35, 1.5, 5.7], look: [SLOOP_FAR[0], SEA + 3, SLOOP_FAR[2]], fov: 9 }, pendant: { p: [2.2, 1.7, 1.4], look: [ALONG_X, SEA + 14.8, -2.0], fov: 26 } };
   /* where Rackam's sloop lies at each time: far in the bay, then alongside the Mary's starboard side, then (at night) a cable off the port bow */
   const ALONG = [6.9, SEA + 1.0, -0.6, 0];
@@ -500,6 +521,7 @@ function deck({ night = false } = {}) {
     Q.lookFirst = {};
   }
   Q.enter = (stage) => {
+    for (const n of Q.extras || []) if (n.aboardTill != null) n.m.visible = stage < n.aboardTill;   /* a captain leaves his own deck when he comes across */
     if (night) {
       Q.approachingLight.visible = stage === 42;
       if (stage === 42) Q.reveal.lights(0);
@@ -657,14 +679,25 @@ function quay() {
   const sealG = dyn(grp());   /* (nothing is sealed here) */
   sealG.visible = false;
   Q.group.add(sealG);
-  /* the Mary's cargo for the north coast, stowed on deck under the tarpaulin: casks, bales of cloth and sacks (what Dillon "had taken": a sloop and her lading) */
-  for (const [x, z, r] of [[-0.3, -0.5, 0.27], [0.3, -0.55, 0.27], [0.9, -0.5, 0.27], [-0.3, 0.5, 0.26]]) { const c = cask(0.52, r); c.position.set(x, hy, hz + z); Q.group.add(c); }
-  /* bales of cloth in sacking, roped (engine/bale.js): two side by side and one stowed on top, clear of the casks */
-  for (const [x, y, z, ry, k] of [[0.32, 0, 0.5, 0.06, 1], [1.0, 0, 0.52, -0.05, 2], [0.66, 0.43, 0.5, 0.12, 3]]) {
-    const b = makeBale({ w: 0.62, h: 0.42, d: 0.44, seed: k, colour: k === 2 ? 0xe6dcc4 : 0xf4ecd8 }); b.position.set(x, hy + y, hz + z); b.rotation.y = ry; Q.group.add(b);
+  /* her main hatch (owner, 17 December 2026: "The hatch in pirates of negril. need work as well": the cover lay on a heap of cargo on the open deck, a
+     bale stood up through it and there was no hatch to see). Now a raised coaming with two hatch beams across it, the tarred cover laid over them,
+     and under it the hold, dark, with her lading for the north coast stowed below the coaming's top: small casks, bales of cloth and sacks
+     (what Dillon "had taken": a sloop and her lading). A general picture of a sloop's hatch; no plan of the Mary is known. */
+  const HX = 1.2, HZ = 1.1, CH = 0.42;
+  { const g = grp();
+    for (const sd of [-1, 1]) {
+      box(0.1, CH, 2 * HZ, S.SM.woodDark, sd * (HX - 0.05), CH / 2, 0, g);
+      box(2 * HX, CH, 0.1, S.SM.woodDark, 0, CH / 2, sd * (HZ - 0.05), g);
+      box(2 * HX - 0.2, 0.06, 0.09, S.SM.woodDark, 0, CH - 0.03, sd * 0.37, g);   /* the hatch beams the cover lies on */
+    }
+    const well = plane(2 * HX - 0.2, 2 * HZ - 0.2, new THREE.MeshBasicMaterial({ color: 0x0d0a07 }), 0, 0.012, 0, g);   /* the dark of the hold below */
+    well.rotation.x = -Math.PI / 2;
+    g.position.set(0, hy, hz); Q.group.add(g); }
+  for (const [x, z] of [[-0.78, -0.62], [-0.36, -0.64], [-0.78, -0.2], [-0.36, -0.2]]) { const c = cask(0.36, 0.19); c.position.set(x, hy, hz + z); Q.group.add(c); }   /* firkins, stowed upright */
+  for (const [x, z, ry, k] of [[0.5, -0.5, 0.04, 1], [0.52, 0.12, -0.05, 2]]) {   /* bales of cloth in sacking, roped (engine/bale.js) */
+    const b = makeBale({ w: 0.7, h: 0.34, d: 0.5, seed: k, colour: k === 2 ? 0xe6dcc4 : 0xf4ecd8 }); b.position.set(x, hy, hz + z); b.rotation.y = ry; Q.group.add(b);
   }
-  { const b = makeBale({ w: 2.0, h: 0.62, d: 0.5, seed: 4, bands: 3, colour: 0xe2d6ba }); b.position.set(-1.05, hy, hz); b.rotation.y = Math.PI / 2; Q.group.add(b); }   /* a long bale under the tarpaulin's edge, where the rolled cover comes to rest */
-  for (const [x, z] of [[-1.75, -0.3], [-1.75, 0.95]]) { const k = sack(); k.position.set(x, hy, hz + z); Q.group.add(k); }
+  for (const [x, z, ry] of [[-0.7, 0.55, 0.3], [-0.2, 0.6, 1.2], [0.5, 0.7, 2.1]]) { const k = sack(); k.scale.setScalar(0.62); k.position.set(x, hy, hz + z); k.rotation.y = ry; Q.group.add(k); }
   /* the rest of her deck: water casks lashed by the mast, coils of rope, a bucket, a few more sacks aft and a crate forward, so she reads as a working trader */
   for (const [x, z, h, r] of [[-5.4, -5.1, 0.7, 0.26], [-4.8, -5.15, 0.6, 0.23], [-5.4, -7.5, 0.7, 0.26], [3.0, -7.3, 0.62, 0.24]]) { const c = cask(h, r); c.position.set(x, hy, z); Q.group.add(c); }
   for (const [x, z, r] of [[-7.6, -6.3, 0.24], [2.2, -5.3, 0.22], [-3.6, -7.6, 0.2]]) { const c = S.coil(r, 4); c.position.set(x, hy, z); Q.group.add(c); }
@@ -701,9 +734,7 @@ function quay() {
   roll.rotation.x = Math.PI / 2;
   /* the shape of the cover with its edge drawn back to x = fold: over the hatch it lies on the battens, past the coaming it hangs down;
      what is drawn back is gathered into a roll at the fold */
-  const HX = 1.2,
-    HZ = 1.1,
-    TOP = hy + 0.62,
+  const TOP = hy + CH + 0.04,
     shape = (fold) => {
       const pos = tarpGeo.attributes.position;
       for (let i = 0; i < pos.count; i++) {

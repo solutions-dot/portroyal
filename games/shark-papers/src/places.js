@@ -796,8 +796,8 @@ function quay() {
   /* under the cover: a rope crossed over the battens, its ends made fast to the coaming, and at the crossing the prize master's seal, a
      thick blob of red wax pressed with a stamp, with a written slip beside it */
   const sealG = dyn(grp());
-  S.rope([-1.25, hy + 0.075, hz - 0.95], [1.25, hy + 0.075, hz + 0.95], 0.022, S.SM.hemp, sealG, 6);
-  S.rope([-1.25, hy + 0.075, hz + 0.95], [1.25, hy + 0.075, hz - 0.95], 0.022, S.SM.hemp, sealG, 6);
+  S.rope([-1.05, hy + 0.075, hz - 1.15], [1.05, hy + 0.075, hz + 1.15], 0.022, S.SM.hemp, sealG, 6);
+  S.rope([-1.05, hy + 0.075, hz + 1.15], [1.05, hy + 0.075, hz - 1.15], 0.022, S.SM.hemp, sealG, 6);
   const wax = solid(0xa8201a, 0.35),
     blob = mesh(new THREE.SphereGeometry(0.085, 18, 12), wax, 0, hy + 0.085, hz, sealG);
   blob.scale.set(1, 0.42, 1);
@@ -832,8 +832,11 @@ function quay() {
       x.fill();
     }
   });
-  const TW = 2.9,
-    TD = 2.7,
+  /* the Nancy lies across the harbour (turned a quarter round), so her hatch is 2.2 m along x and 2.4 m along z (S.hatch(2.4, 2.2) in her own
+     frame): the cover is cut to that, so its sides hang outside the coaming and the batten ends (owner, 17 December 2026: "The sealed hatch has an
+     object showing through the cover": the battens' ends had come through it) */
+  const TW = 2.7,
+    TD = 2.9,
     NX = 28,
     NZ = 26,
     tarpGeo = new THREE.PlaneGeometry(TW, TD, NX, NZ);
@@ -844,8 +847,8 @@ function quay() {
   roll.rotation.x = Math.PI / 2;
   /* the shape of the cover with its edge drawn back to x = fold: over the hatch it lies on the battens, past the coaming it hangs down;
      what is drawn back is gathered into a roll at the fold */
-  const HX = 1.2,
-    HZ = 1.1,
+  const HX = 1.1,
+    HZ = 1.2,
     TOP = hy + 0.072,
     shape = (fold) => {
       const pos = tarpGeo.attributes.position;

@@ -365,7 +365,9 @@ function frontier() {
     return u < still ? 0 : u < still + 0.8 ? (u - still) * 1.2 : u < still + 0.8 + look ? 1 : Math.max(0, 1 - (u - still - 0.8 - look) / 0.8) * 0.99;
   };
   Q.danger.lantern = {
-    start: [-17.4, 3.0, Math.PI / 2], zone: [-26, -12.6, 26, 18], cover, grace: 2.2, look: cycle(9, 5.2, 2.4),
+    /* kind to a six-year-old (owner, 17 December 2026: "feels unplayable.. and too hard for little kids"): the lamp stays turned away 6.5 s of
+       every 10 and looks for only 2 s, and you have 3.4 s in its light before you are seen (it was 5.2 s away, 2.4 s looking and 2.2 s) */
+    start: [-14.0, 3.0, 0], zone: [-26, -12.6, 26, 18], cover, grace: 3.4, look: cycle(10, 6.5, 2.0),
     show: (k) => {
       const w = Q.extras?.find((n) => n.watcher);
       if (w) w.m.rotation.y = mix(Math.PI, -Math.PI / 2 - 0.3, span(k, 0, 1));
@@ -606,6 +608,10 @@ function frontier() {
     } else if (stage <= 31) {
       at("mother", -16.4, 5.2, -12, 6);
       at("kwabena", -16.6, 6.4, -12, 6);
+    } else if (stage === 32) {
+      /* beside you in cover by the houses: they come with you to the cane (main.js follows them, engine/follow.js) */
+      at("mother", -13.0, 4.4, -8, -10);
+      at("kwabena", -12.6, 2.2, -8, -10);
     } else if (stage <= 35) {
       /* behind the player, who looks east along the track: nobody stands in the shot */
       at("mother", HOLLOW.x - 1.6, HOLLOW.z - 0.9, HOLLOW.x + 4, HOLLOW.z + 0.8);

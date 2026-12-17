@@ -39,7 +39,7 @@ export const STEPS = {
   /* 3. The night (after midnight, Tuesday 8 April) */
   30: w("frontier", "Past midnight.", "film", 32, { film: "night", show: NIGHT }),
   31: w("frontier", "Watch the road to Port Maria.", "playing", 32, { film: "night", show: NIGHT }),
-  32: g("frontier", "Take Kwabena to the cane. Keep out of the lantern's light.", "cane", 33, { show: NIGHT, danger: "lantern", journal: "port" }),
+  32: g("frontier", "Take Kwabena to the cane. Keep out of the lantern's light.", "cane", 33, { show: NIGHT, danger: "lantern", journal: "port", start: { x: -14.0, z: 3.0, yaw: 0 }, with: ["kwabena", "mother"] }),   /* with: they walk with you (engine/follow.js) */   /* you begin in cover by the houses, far from the man with the lamp (owner, 17 December 2026: "the scene starts by the man with the lamp") */
   33: g("frontier", "Crouch low in the cane track.", "hollow", 34, { show: NIGHT }),
   34: l("frontier", "Watch the track from the cane.", ["rider"], 35, { show: NIGHT, journal: "bayly" }),
   35: t("frontier", "Talk to Mama.", ["mother"], 40, { show: NIGHT }),

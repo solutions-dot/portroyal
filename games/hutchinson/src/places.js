@@ -4,6 +4,7 @@
    (Q.reveal, Q.enter), its part in a camera scene (Q.films) and, for the castle, where you can be seen and where you are in cover (Q.danger).
    Story people: person(). Background people: crowd(), each a body made for the year and the place (tools/hutchinson/people). */
 import { groundTex } from "../../../engine/ground.js";
+import { barkMat } from "../../../engine/flora.js";
 import * as THREE from "three";
 import { hillRange } from "../../../engine/hills.js";
 import { hangingNoose } from "../../../engine/rope-wind.js";
@@ -265,14 +266,15 @@ function road() {
      It sets off at 13.5 s, while the camera looks at the castle, so it is first seen on the road at 20.5 s, as the caption says, and it comes
      at a mule's steady walk (about 1.6 m/s, 24 m in 15 s); it walks by itself
      from how far it moves (engine/mule.js), so the film only sets where it is. */
-  const MULEWAY = [[-30, 5.8], [-11, 5.8], [-8.6, 4.35], [-7, 4.25]];
+  const MULEWAY = [[-30, 5.8], [-14, 5.8], [-11.6, 5.7], [-10, 5.4], [-8.7, 4.95], [-7.7, 4.55], [-7, 4.25]];   /* a gentle bend to the wall, not a corner (owner, 17 December 2026: "turns too sharply to the wall") */
   Q.films.opening = (t) => {
     const k = t < 0 ? 1 : (t - 13.5) / 15,
       p = along(MULEWAY, k);
     stray.position.set(p[0], 0, p[1]);
     /* along() gives the heading of a body that faces +z; the mule faces +x, so a quarter turn less. Over the last steps it turns
        to face the wall where Sampson ties it. */
-    const ry = p[2] - Math.PI / 2, u = Math.min(1, Math.max(0, (k - 0.86) / 0.14)),
+    const q = along(MULEWAY, Math.min(1, k) + 0.04), h = k >= 0.96 ? p[2] : Math.atan2(q[0] - p[0], q[1] - p[1]);   /* heading toward a point a little ahead, so it eases round the bend */
+    const ry = h - Math.PI / 2, u = Math.min(1, Math.max(0, (k - 0.7) / 0.3)),   /* the last quarter turn is spread over the last 30% of the walk */
       d = Math.atan2(Math.sin(Math.PI / 2 - ry), Math.cos(Math.PI / 2 - ry));
     stray.rotation.y = ry + d * u * u * (3 - 2 * u);
     stray.visible = k >= 0;
@@ -412,17 +414,34 @@ function castle() {
   hat.traverse((o) => {
     o.userData.noBatch = true;
   });
-  /* a broken branch stub on the trunk, at head height, on the side that faces the road: where you hang the hat. The trunk is about 0.9 m
-     across here (scenery.js cottonTree); the stub runs out of the bark into the hat's crown, as a hat hangs on a peg. */
+  /* a broken branch stub on the trunk, at head height, on the side that faces the road: where you hang the hat. Measured in the game, the bark is
+     0.65 m from the trunk's centre on that side at this height. The stub grows out of the bark (it starts inside it), tilted a little upward as a
+     limb grows, thick at the trunk and tapering, in the tree's own bark, and ends in pale broken wood 0.36 m out, inside the hat's crown.
+     (Owner, 17 December 2026: "the stick on the tree doesn't look right where the hat hangs": it was a smooth even pole that began 0.2 m off the
+     bark, so it and the hat hung in the air.) */
   const TX = -0.8,
     TZ = 4.2,
-    hd = new THREE.Vector3(0.447, 0, 0.894),
-    stub = cyl(0.035, 0.055, 0.9, solid(0x6a5c4c, 1), TX + hd.x * 1.3, 1.5, TZ + hd.z * 1.3, Q.group, 6);   /* runs from inside the bark to a broken end 0.35 m out: you see it between the trunk and the hat */
+    hd = new THREE.Vector3(0.447, 0.2, 0.894).normalize(),
+    BARK = 0.65, R0 = BARK - 0.12, R1 = BARK + 0.36, SY = 1.42,
+    S0 = new THREE.Vector3(TX + hd.x * R0 / Math.hypot(hd.x, hd.z), SY, TZ + hd.z * R0 / Math.hypot(hd.x, hd.z)),
+    SL = (R1 - R0) / Math.hypot(hd.x, hd.z),
+    stubGeo = new THREE.CylinderGeometry(0.032, 0.07, SL, 9, 4);
+  stubGeo.translate(0, SL / 2, 0);
+  { const P = stubGeo.attributes.position; for (let i = 0; i < P.count; i++) { const y = P.getY(i), a = Math.atan2(P.getZ(i), P.getX(i)), k = 1 + 0.08 * Math.sin(a * 3 + y * 9) * (1 - y / SL); P.setX(i, P.getX(i) * k); P.setZ(i, P.getZ(i) * k); } stubGeo.computeVertexNormals(); }
+  const stub = new THREE.Mesh(stubGeo, barkMat());
+  stub.position.copy(S0);
   stub.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), hd);
+  Q.group.add(stub);
+  /* the broken end: a short jagged cone of pale inner wood */
+  const snap = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.06, 6, 1), solid(0xb89a72, 1));
+  snap.geometry.translate(0, 0.03, 0);
+  snap.position.copy(S0).addScaledVector(hd, SL - 0.005);
+  snap.quaternion.copy(stub.quaternion);
+  Q.group.add(snap);
   const hatUp = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), hd),
     hatDown = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, 0.08)),
     hatFrom = new THREE.Vector3(0.1, 0.045, 5.5),
-    hatTo = new THREE.Vector3(TX + hd.x * 1.68, 1.45, TZ + hd.z * 1.68);   /* the crown's inside rests on the stub */
+    hatTo = S0.clone().addScaledVector(hd, SL - 0.1);   /* the crown's inside rests on the stub's end */
   /* lifted out of the roots, turned over in the hand, and hung on the stub, its crown over the end */
   Q.reveal.hat = (seen) => {
     const u = span(K(seen), 0.05, 0.85);
@@ -699,7 +718,7 @@ function hall() {
   Q.indoor = true;
   Q.mood = "sad";
   Q.beds = { room: 0.06, wind: 0.02, fire: 0.25 };
-  Q.light = { top: 0x30343a, hor: 0x5a5448, fog: [0x1c1a18, 30, 90], sun: [0xffe6c0, 0.5, 10, 20, 10], hemi: [0xffe9cc, 0x4a3e34, 1.5], fill: 3.2 };
+  Q.light = { top: 0x30343a, hor: 0x5a5448, fog: [0x1c1a18, 30, 90], sun: [0xffe6c0, 0.9, 10, 20, 10], hemi: [0xffe9cc, 0x4a3e34, 1.5], fill: 2.6 };   /* more window light and a softer fill, so faces keep their shape */
   Q.view = { pos: [-3.6, 1.9, 2.6], look: [2.6, 1.0, -0.6] };
   const stone = W.rubbleMat([196, 188, 166], 5, 2),
     floor = std(T.plank([104, 80, 56], 8, [3, 2]), 0.95),

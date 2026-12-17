@@ -230,3 +230,9 @@ Part of the game-by-game review in `docs/reviews/visual-guidance-20261212.md`. A
 - **Skin:** the old `setScalar(1.55)` lift is replaced by the engine's `lightSkin` (rule 9); the faces check had flagged Juba, the carter, Cudjoe and Hector as washed out. Faces checked in screenshots indoors and outdoors.
 - **Journal:** Dr Jonathan Hutton is real, so the journal check now lists him as real (`checktables.js`).
 
+
+## 17 December 2026: faces in the hall, the letter, the mule, the hat
+- **Faces in the hall** (owner: "The faces in this scene is what doesn't look right"): the soft fill light that goes with you indoors and at night sat on the camera itself, so it lit every face straight on, like a flash, and in the hall the faces came out flat orange with dot eyes. It now sits above and to one side of the eye (`nightFill` in `src/main.js`), and the hall has a little more window light (sun 0.9, was 0.5) and a softer fill (2.6, was 3.2). Looked at close on Captain Reid, Juba and Cudjoe; the builder sheets were already right.
+- **The letter on screen is gone** (owner: "the letter that shows on screen can be removed"): the folded 1773 letter that rode on the camera in the jackass and cot looks (`letterIn`) is removed; the looks' words still cite the letter, and it stays in the sources list.
+- **The pack mule's turn** (owner: "the donkey that came down the road turns too sharply to the wall"): its way to the wall is a gentle bend, it faces a point a little ahead on that bend, and the last quarter turn to the wall is spread over the last 30% of the walk. Its fastest turn is now 34 degrees a second (it was 311).
+- **The hat's branch**: the stub the hat hangs on now grows out of the trunk's bark (it floated from 0.85 m out while the bark is at 0.65 m), tapered and knobbly, with a pale broken end.

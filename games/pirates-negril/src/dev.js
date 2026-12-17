@@ -15,7 +15,7 @@ import {
   auditHeld,
 } from "../../../engine/audit.js";
 import { ambientCheck } from "../../../engine/ambient.js";
-import { faceCheck } from "../../../engine/faces.js";
+import { faceCheck, spotOf } from "../../../engine/faces.js";
 import { gripTick } from "../../../engine/grip.js";
 import { skinProbe } from "../../../engine/skinprobe.js";
 import { walkRoute, routeIssues, standSpot } from "../../../engine/placement.js";
@@ -299,7 +299,7 @@ export async function dev(A) {
   }
   if (["audit", "collision", "seating"].includes(test))
     for (const Q of Object.values(worlds)) {
-      const pp = (n) => ({ id: n.id, x: n.x, z: n.z, m: n.m, anim: n.m.userData.seatAnchor ? "SitIdle" : "Idle", ground: n.m.userData.seatAnchor ? Math.max(0, (n.m.userData.seatAnchor.top || 0.475) - 0.475) : 0,   /* someone seated on a raised floor (the judge on the bench) stands on that floor */ h: 1.75 * (n.scale || 1), r: (n.scale || 1) < 0.9 ? 0.2 : 0.25, path: n.amb?.spec?.pts || (n.amb?.spec?.from ? [n.amb.spec.from, n.amb.spec.to] : null) });
+      const pp = (n) => { const [sx, sz] = spotOf(n); return { id: n.id, x: sx, z: sz, m: n.m, offWall: !!n.m.userData.aboard,   /* a hand on another ship's deck is not on this place's walking floor */ anim: n.m.userData.seatAnchor ? "SitIdle" : "Idle", ground: n.m.userData.aboard ? (n.m.updateMatrixWorld(true), n.m.matrixWorld.elements[13]) : n.m.userData.seatAnchor ? Math.max(0, (n.m.userData.seatAnchor.top || 0.475) - 0.475) : 0,   /* someone seated on a raised floor (the judge on the bench) stands on that floor */ h: 1.75 * (n.scale || 1), r: (n.scale || 1) < 0.9 ? 0.2 : 0.25, path: n.amb?.spec?.pts || (n.amb?.spec?.from ? [n.amb.spec.from, n.amb.spec.to] : null) }; };   /* spotOf: a hand on a moving deck is checked where he really stands (engine/faces.js) */
       const r = auditPlace({
         passage: false, props: false,   /* run below with this game's own look and task spots */
         id: Q.id,
