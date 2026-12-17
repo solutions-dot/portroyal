@@ -4992,7 +4992,7 @@ void grassShape(out vec3 P, out vec3 N, out vec3 col, out float glow) {
     float lean0 = (0.3 + 0.6 * rnd) * bh;
     { float mr = texture2D(uMask, (wp + rp - uArea.xy) * uArea.zw).r, mt = texture2D(uMask, (wp + rp + ld * lean0 - uArea.xy) * uArea.zw).r;
       bh *= step(0.75, min(mr, mt)); }   /* each blade's own root and the spot its tip leans over must both be grass: the clump's middle alone let blades spill onto a path's edge (owner, 16 December 2026: "grass is on the walkway") */
-    float lean = (0.3 + 0.6 * rnd) * bh; float bw = (0.005 + 0.005 * rnd) * uBw * wide * (0.6 + 0.4 * sc) * pow(1.0 - t, 0.6);
+    float lean = (0.3 + 0.6 * rnd) * bh; float bw = (0.005 + 0.005 * rnd) * uBw * wide * (0.6 + 0.4 * sc) * pow(1.0 - t, 0.6) * step(0.001, bh);   /* a blade not drawn has no width either: a flat sliver left lying on the ground flickered as dark specks */
     float bk = (0.08 + 0.3 * gust + flick) * bh;
     vec2 bend = wd * bk * t * t;
     { vec2 dp = wp + rp - uPush; float dl = length(dp); bend += (dp / max(dl, 0.01)) * bh * 0.55 * pow(max(0.0, 1.0 - dl / 0.9), 2.0) * t * t; }   /* blades part round you as you walk through */

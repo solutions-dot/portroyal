@@ -34,12 +34,18 @@ const base = (id, bounds, start) => ({
   films: {},
   danger: {},
   ground: () => 0,
+  grass: [],
 });
 function add(Q, o, x = 0, z = 0, y = 0, ry = 0) {
   o.position.set(x, y, z);
   o.rotation.y = ry;
   Q.group.add(o);
   return o;
+}
+/* grass on the place's grass ground (scenery.js tufts, engine grassOnGround): kept until the place is built, then grown by buildPlace, so it finds the
+   ground and keeps off what stands on it */
+function growGrass(Q, n, area, opts) {
+  Q.grass.push([n, area, opts]);
 }
 function wall(Q, x, z, w, d) {
   Q.walls.push([x - w / 2, z - d / 2, x + w / 2, z + d / 2]);
@@ -203,10 +209,10 @@ function road() {
   herd.forEach(([x, z, ry, c, pose], i) => add(Q, S.cow(S.COATS[c], pose, i + 1), x, z, 0, ry));
   /* the pound: a square of dry-laid limestone where the cattle are penned at night and for counting */
   add(Q, S.stonePound(7, 6, 1.3, 6), -13, -20.5);
-  add(Q, S.tufts(1500, [-70, -75, 70, -12.9], { seed: 4, h: 0.75, tint: GOLD, clear: [[-2.4, -34, 0.4, -12], [-14, -42, 20, -29]] }));
-  add(Q, S.tufts(260, [-18, -12, 18, 1.6], { seed: 6, h: 0.42, tint: PALE, clear: [[-5.5, -7, 9.6, 1.8], [-14.6, -10.6, -5.4, -4.2], [8, -10.6, 17, -2], [-2.4, -12.4, 0.4, -6]] }));
-  add(Q, S.tufts(520, [-70, 8.6, 70, 60], { seed: 8, h: 0.5, tint: PALE }));
-  add(Q, S.tufts(90, [-70, 2.7, 70, 3.8], { seed: 9, h: 0.38, tint: PALE, clear: [[-3, 2, 1.2, 4]] }));
+  growGrass(Q, 1500, [-70, -75, 70, -12.9], { seed: 4, h: 0.75, tint: GOLD, clear: [[-2.4, -34, 0.4, -12], [-14, -42, 20, -29]] });
+  growGrass(Q, 260, [-18, -12, 18, 1.6], { seed: 6, h: 0.42, tint: PALE, clear: [[-5.5, -7, 9.6, 1.8], [-14.6, -10.6, -5.4, -4.2], [8, -10.6, 17, -2], [-2.4, -12.4, 0.4, -6]] });
+  growGrass(Q, 520, [-70, 8.6, 70, 60], { seed: 8, h: 0.5, tint: PALE });
+  growGrass(Q, 90, [-70, 2.7, 70, 3.8], { seed: 9, h: 0.38, tint: PALE, clear: [[-3, 2, 1.2, 4]] });
   /* Dr Hutton's house across the pasture, with its kitchen, a line of trees and smoke from the kitchen chimney */
   const house = add(Q, S.penHouse(), -3, -38, 0, 0.06);
   const hs = add(Q, S.smoke(5, { rise: 5, spread: 1.2, size: 2.4 }), -3 + 13.5, -40.4, 4.6);
@@ -479,9 +485,9 @@ function castle() {
   /* an old cart by the west wall, rocks and scrub outside the watched ground */
   solid1(Q, cart(2.4, 1.3), -19.5, 12.0, 2.9, 1.8, 0.2);
   for (const [x, z] of [[21, 9.0], [-10.5, 8.6]]) add(Q, W.rocks(0.5, x + 20, 3), x, z);
-  add(Q, S.tufts(520, [-24, -1, 24, 9.8], { seed: 12, h: 0.36, tint: PALE, clear: [[1.6, -1.2, 4.4, 10.6], [13, 0.6, 22, 6.2]] }));
-  add(Q, S.tufts(700, [-70, 14.6, 70, 60], { seed: 13, h: 0.5, tint: PALE }));
-  add(Q, S.tufts(500, [-80, -50, 80, -1], { seed: 14, h: 0.5, tint: PALE, clear: [[-24, -26, 24, -1], [-48, -14, -32, 2]] }));
+  growGrass(Q, 520, [-24, -1, 24, 9.8], { seed: 12, h: 0.36, tint: PALE, clear: [[1.6, -1.2, 4.4, 10.6], [13, 0.6, 22, 6.2]] });
+  growGrass(Q, 700, [-70, 14.6, 70, 60], { seed: 13, h: 0.5, tint: PALE });
+  growGrass(Q, 500, [-80, -50, 80, -1], { seed: 14, h: 0.5, tint: PALE, clear: [[-24, -26, 24, -1], [-48, -14, -32, 2]] });
   scatter(Q.group, (i) => W.scrub(i + 60, 0.8 + (i % 3) * 0.3), 30, [-70, 16, 70, 60], [], 17);
   scatter(Q.group, (i) => S.outcrop(1.8 + (i % 3) * 0.5, 1.2 + (i % 2) * 0.8, i + 7), 8, [-70, 18, 70, 60], [], 18);
   scatter(Q.group, (i) => tree(5 + (i % 4), i + 40, i % 2), 16, [-70, -60, 70, -26], [[-16, -30, 16, -24]], 19);
@@ -970,8 +976,8 @@ function hole() {
   for (const [x, z, s] of [[-7, 3.2, 1.2], [6.8, 5.6, 1.0], [-3.6, 9.5, 0.9], [9.6, 1.5, 1.1], [-9.4, -2.2, 1.3], [7.4, -2.6, 1.0]]) solid1(Q, W.rocks(s, x * 5 + 9, 3), x, z, s * 1.5, s * 1.3);
   solid1(Q, S.outcrop(2.4, 2.4, 3), -8.6, 8.4, 2.6, 1.5);
   for (const [x, z, s] of [[-10, 4.6, 1.1], [2, 7.4, 0.8], [-6.4, 12, 1], [10, 9.4, 1.2], [5, 12.4, 0.9]]) solid1(Q, bush(x * 3 + 11, s), x, z, 0.6, 0.6);
-  add(Q, S.tufts(520, [-16, -12, 16, 16], { seed: 21, h: 0.5, tint: [0.9, 1.0, 0.7], round: [0, 2, 15], clear: [[-6, -10.5, 6, -1.6]] }));
-  add(Q, S.tufts(300, [10, 12, 40, 50], { seed: 22, h: 0.5, tint: [0.9, 1.0, 0.7] }));
+  growGrass(Q, 520, [-16, -12, 16, 16], { seed: 21, h: 0.5, tint: [0.9, 1.0, 0.7], round: [0, 2, 15], clear: [[-6, -10.5, 6, -1.6]] });
+  growGrass(Q, 300, [10, 12, 40, 50], { seed: 22, h: 0.5, tint: [0.9, 1.0, 0.7] });
   scatter(Q.group, (i) => tree(6 + (i % 4), i + 70, 1), 12, [14, 18, 60, 70], [], 23);
   /* the searchers' rope: a stake, a coil, the line over the lip, and a lantern on its end that goes down when you watch */
   solid1(Q, S.ropeStake(), 3.6, -2.4, 1.4, 0.8);
@@ -1221,6 +1227,7 @@ const builders = { road, castle, hall, hole, town };
 export const PLACE_IDS = Object.keys(builders);
 export function buildPlace(id, opts = {}) {
   const Q = builders[id](opts);
+  for (const [n, area, o] of Q.grass) S.tufts(Q.group, n, area, o);   /* before the things to carry, which move: no bare patch where one lay */
   for (const [, t] of Object.entries(TASKS).filter(([, t]) => t.place === id)) {
     if (Q.items[t.item]) continue;
     const o = P.item(t.item),

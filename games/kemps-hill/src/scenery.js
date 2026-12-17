@@ -1,7 +1,7 @@
 /* The larger scenery of the five places: the limestone country, the cattle pen, Edinburgh Castle, the hall, the sinkhole and the square at
    Spanish Town. Each builder returns a THREE.Group standing on y = 0 at its own origin. What each is modelled on, and what is still a general
    picture, is in docs/games/hutchinson.md ("Places"). Everything here is still scenery: it is merged into a few meshes when the place is built. */
-import { grassField } from '../../../engine/grass.js';
+import { grassField, grassOnGround } from '../../../engine/grass.js';
 import * as THREE from "three";
 import { firePool } from "../../../engine/flame.js";
 import { daubTex, sashWindow, thatchTex } from "../../../engine/house-detail.js";
@@ -163,11 +163,19 @@ export function stonePound(w = 7, d = 6, h = 1.3, seed = 2) {
   for (const y of [0.4, 0.8, 1.15]) box(0.06, 0.07, gap + 0.3, W.WM.wood, w / 2 + 0.05, y, 0, g);
   return g;
 }
-/* grass: the engine's (engine/grass.js grassField): curved blades in clumps that bend in the wind, with seed heads and wild flowers, in a ring round the
+/* grass: the engine's (engine/grass.js grassOnGround, the standard way): curved blades in clumps that bend in the wind, with seed heads and wild flowers, in a ring round the
    camera. It was crossed cards with a photograph on them, the same code as The Mad Master's and Kemp's Hill's (rule 10, 16 December 2026).
    tint multiplies the green as before (dry Guinea grass is gold): the old cards' own factors (1.1, 0.72, 1.2) are kept. 1694 is before Guinea grass is sure to have come, so the seed heads are a native grass's slim spikes.
-   Returns the mesh, not yet in a place, as before (add(Q, ...)). */
-export function tufts(n, area, { seed = 1, clear = [], h = 0.6, tint = [1.25, 0.98, 0.6], round = null } = {}) {
+   It grows only where the topmost surface of root (the place's group) is grass ground, at that ground's height, and keeps off small things standing
+   on it, so it is called once the place is built (places.js growGrass(), run by buildPlace). Returns the field, already in root, or null. */
+export function tufts(root, n, area, { seed = 1, clear = [], h = 0.6, tint = [1.25, 0.98, 0.6], round = null } = {}) {
+  /* the tint as a colour, not an array: an array would be taken as a shift on the ground's own colour, and the grass would change colour */
+  return grassOnGround(root, { area, clear, n, seed, round, h, w: h * 1.1, tint: new THREE.Color().setRGB(tint[0] * 1.1, tint[1] * 0.72, tint[2] * 1.2), vary: 0.3, heads: 'spike' });
+}
+/* the same grass where the ground under it is not grass ground (the yard's dirt mesh, with grass creeping in at its edges): grassOnGround finds no grass
+   ground there and would grow none, so this one stays the engine's grassField, laid flat at y 0 (the yard is level) in the area given.
+   Returns the mesh, not yet in a place (add(Q, ...)). */
+export function tuftsFlat(n, area, { seed = 1, clear = [], h = 0.6, tint = [1.25, 0.98, 0.6], round = null } = {}) {
   const m = grassField(new THREE.Group(), area, n, { seed, clear, round, h, w: h * 1.1, tint: [tint[0] * 1.1, tint[1] * 0.72, tint[2] * 1.2], vary: 0.3, heads: 'spike' });
   m.removeFromParent(); return m;
 }

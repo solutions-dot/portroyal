@@ -18,7 +18,8 @@ import { house, shop, shopGoods, zincSheet, plank, branch, mattress, bareTree, s
 import { makeTree, barkMat, dryLeafMat } from '../../../engine/flora.js';
 import { bougainvillea, breadfruit } from '../../../engine/plants.js';
 import { cv } from './gfx.js';
-import { mangoTree, flameTree, hibiscus, croton, stump, grassField, flowerField, rockField, blotches, fence, bamboo, dugOut } from './detail.js';
+import { mangoTree, flameTree, hibiscus, croton, stump, flowerField, rockField, blotches, fence, bamboo, dugOut } from './detail.js';
+import { grassOnGround } from '../../../engine/grass.js';   /* grass only where the grass ground shows */
 import { swayable } from './storm.js';
 /* the room's printed things: a framed picture (a landscape, flowers, a family photograph), the calendar for the storm's month, the woven mat */
 const PIC = {};
@@ -82,7 +83,7 @@ function village({ id, year, phase }) {
   lane(g, -70, 70, 0, 5.2, old ? 'dirt' : 'tar');
   const stationClear = !after && !today ? [[5.8, 2.65, 10.3, 4.7]] : [];
   if (after) { blotches(g, [-46, -13, 52, 13], 46, { seed: 3, colors: [0x6a5a3a, 0x7a6a44, 0x5a4a30, 0x6a6040] }); for (const [x, z, s] of [[-18, 0.6, 3], [22, -1.2, 2.6], [36, 1.4, 3.2], [-34, -0.4, 2.4], [-6, 1.7, 1.8], [8, -1.6, 2.2], [-26, 1.3, 1.6], [47, -0.9, 2]]) { const m = mesh(new THREE.CircleGeometry(s * 0.6, 20), wetPatch(0x9aa7b0, 0.05, 0.3, 0.8), x, 0.03, z, g);   /* still, muddy water that mirrors the sky (it was dull, and there were four) */ m.rotation.x = -PI / 2; m.scale.y = 0.55; } }
-  else { grassField(g, [-46, -13, 52, 13], 1600, { seed: 2, clear: [[-70, -2.8, 70, 2.8], [-29.8, -11, -22, -4.5], [13, -11, 19, -4.5], [-6.8, 4.8, -1.2, 10.7], ...stationClear], h: today ? 0.35 : 0.6 }); flowerField(g, [-44, -12, 50, 12], today ? 120 : 220, { seed: 5, clear: [[-70, -2.8, 70, 2.8], ...stationClear] }); }
+  else { flowerField(g, [-44, -12, 50, 12], today ? 120 : 220, { seed: 5, clear: [[-70, -2.8, 70, 2.8], ...stationClear] }); }
   rockField(g, [-46, -13, 52, 13], 22, { seed: 6, clear: [[-70, -2.4, 70, 2.4], [34, -12, 54, -6], [24.8, -4.8, 27.2, -2.6]], size: 0.3, skip: [[21.9, 5.4, 23.7, 7.2]] });   /* skip: a neighbour's walk in the last chapter crossed a stone here (the audit) */   /* no stones in the road, in the houses along the far side or at the post (the audit found stones inside them) */
   g.add(hillRing(150, 16, 52, { seed: 4, base: after ? [0.4, 0.34, 0.24] :   /* the hills browned: the leaves are gone (NASA, "A Direct Hit on Jamaican Forests", 3 November 2025) */ [0.2, 0.42, 0.22], shape: y51 ? (x, z) => (-z - 0.13) * 5 : null }));   /* 1951: the hills stand only inland (z under -20), the other side is open */
   if (y51) {   /* the sea to the south: a strip of sand, then water */
@@ -116,8 +117,6 @@ function village({ id, year, phase }) {
   }
   { const sp = standpipeTap(); put(sp, SPOT.standpipe[0], SPOT.standpipe[1], 0); wall(SPOT.standpipe[0] - 0.4, SPOT.standpipe[1] - 0.35, SPOT.standpipe[0] + 0.4, SPOT.standpipe[1] + 0.35); }
   const poleXs = y51 ? [] : [-44, -30, -16, -2, 12, 26, 40];   /* no poles or wires by the sea in 1951 */ poleXs.forEach((x, i) => { if (after && (i === 3 || i === 4)) return; const p = pole(7.2); put(p, x, -3.6, 0.1); p.rotation.y = PI / 2; if (after) p.rotation.x = 0.1 + (i % 3) * 0.05;   /* the poles left standing lean the way the wind blew */ wall(x - 0.2, -3.8, x + 0.2, -3.4); });
-  const wireM = solid(0x1a1a1c, 0.6);
-  for (let i = 0; i < poleXs.length - 1; i++) { if (after && (i >= 2 && i <= 4)) continue; for (const dz of [-0.45, 0, 0.45]) { const L = poleXs[i + 1] - poleXs[i], w = box(L, 0.02, 0.02, wireM, (poleXs[i] + poleXs[i + 1]) / 2, 6.75, -3.6 + dz, g); } }
 
   /* ---- trees and plants ---- */
   const mango = after ? fallenTree({ len: 8.5, seed: 4 }) : mangoTree(6.6, 3);
@@ -416,6 +415,11 @@ function village({ id, year, phase }) {
     people.push(person('teacher', 'teacher', 'Miss Campbell', 33.4, 4.4, PI, { h: 1.7 }), person('student', 'student', 'Andre', 38.6, 4.3, PI * 1.2, { h: 1.55 }), person('winstonT', 'winston', 'Grandpa', -23.2, -3.0, -0.3, { h: 1.7 }));
     extras.push(...walkers(folk(6, 61, [-10, 4.2, 40, 6.2], { kids: 0.25 }), 9, [-8, 3.9, 40, 6.4], 0.55, 6));
   }
+  /* grass on the village's grass ground, grown once everything standing on it is built, so it keeps off the yards, the lane, the sand and small things (engine/grass.js) */
+  if (!after) grassOnGround(g, { area: [-46, -13, 52, 13], n: 1600, seed: 2, clear: [[-70, -2.8, 70, 2.8], [-29.8, -11, -22, -4.5], [13, -11, 19, -4.5], [-6.8, 4.8, -1.2, 10.7], ...stationClear], h: today ? 0.35 : 0.6, w: 0.8, tint: 0xb0cc88, vary: 0.3 });
+  /* the wires between the poles, built after the grass: a wire overhead would hide the strip of ground under it from the look down */
+  const wireM = solid(0x1a1a1c, 0.6);
+  for (let i = 0; i < poleXs.length - 1; i++) { if (after && (i >= 2 && i <= 4)) continue; for (const dz of [-0.45, 0, 0.45]) { const L = poleXs[i + 1] - poleXs[i], w = box(L, 0.02, 0.02, wireM, (poleXs[i] + poleXs[i + 1]) / 2, 6.75, -3.6 + dz, g); } }
   const env = after ? ENV.after : today ? ENV.day : y88 ? ENV.calm : ENV.calm;
   return { id, keepOut: bushKeep, group: g, tarpHome: g.userData.tarpHome, homeLamp: g.userData.homeLamp, walls, bounds: { x0: -46, x1: 51, z0: -12.6, z1: 12.4 }, start: { x: !after ? -35 : 36, z: 0.4, yaw: -PI / 2 }, people, extras, env, eye: 1.58,
     spots: { standpipe: [SPOT.standpipe[0], SPOT.standpipe[1] - 1.1], shop: [SPOT.shop[0], SPOT.shop[1] - 3.2], boards: [-26, -3.7], bag: [-22.7, -3.6], ladder: [SPOT.raymond[0] - 1.3, SPOT.raymond[1] + 3.6], washing: [-20, -7.6], home: [-26, -3.4], hyacinth: [-4.2, 2.4], clifford: [SPOT.raymond[0], -3.6], church: [44, -3.8], radio: [34, -2.35], wire: [-4, -2.0], tree: [-12, 5.0], tarp: [-26, -3.6], truck: [21.5, -0.45], plan: [36, 2.2], canoe: [10, 10.4] },

@@ -10,10 +10,7 @@ export { flameTree, mangoTree };
 const inClear = (x, z, clear) => clear.some((c) => x > c[0] && x < c[2] && z > c[1] && z < c[3]);
 const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), S = new THREE.Vector3(), C = new THREE.Color();
 
-/* grass: the engine's (engine/grass.js grassField): curved blades in clumps that bend in the wind, with seed heads and wild flowers, in a ring round the
-   camera. It was two crossed cards with a photograph on them (rule 10, 16 December 2026). The defaults are the old tufts' size and colour. */
-import { grassField as engineGrass } from '../../../engine/grass.js';
-export const grassField = (parent, area, n, o = {}) => engineGrass(parent, area, n, { h: 0.55, w: 0.8, tint: 0xb0cc88, vary: 0.3, ...o });
+/* grass: the engine's grassOnGround (engine/grass.js), called in places.js once a place is built: blades only where the grass ground shows. */
 /* wildflowers: the engine's (engine/plants.js flowerField): stems with leaves, petals and a centre, in clumps. They were a cone with a faceted ball on it (rule 10, 6 December 2026) */
 export { flowerField } from '../../../engine/plants.js';
 /* stones and boulders: lumpy rocks of a few greys */

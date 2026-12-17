@@ -81,3 +81,8 @@ test('the grass ground near the camera is shaded while blades are drawn, by one 
   m.onBeforeCompile(sh); assert.ok(/uUgOn/.test(sh.fragmentShader) && /vUgW/.test(sh.vertexShader), 'only while grass is drawn, by distance from the camera');
   assert.ok(/under-grass/.test(m.customProgramCacheKey()));
 });
+test('grass is never taken for a moving piece to draw as copies (engine/copies.js), so it is never hidden', async () => {
+  const { movingPieces } = await import('../engine/copies.js');
+  const s = new THREE.Scene(), m = grassField(s, [-5, -5, 5, 5], 200, {}), cart = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1)); cart.userData.noBatch = true; s.add(cart);
+  const got = movingPieces(s); assert.ok(got.includes(cart) && !got.includes(m));
+});

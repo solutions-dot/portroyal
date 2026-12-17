@@ -11,7 +11,7 @@ import { clothesLine } from '../../../engine/laundry.js';   /* washing that look
 import { muddy } from '../../../engine/mud.js';
 import { T, cv, grain, std, solid, flat, glow, mesh, box, cyl, plane, grp, rng } from './wgfx.js';
 import { palm, tree, banana, bush, boardHouse, hillRing, scatter, mule, bench, lampPost, crate, barrel, bucket, sack, lantern, cart } from './props.js';
-import { grassField, flowerField, rockField, blotches, fence, mangoTree, bamboo, flameTree, hibiscus, croton, stump } from './detail.js';
+import { grassField, grassOnGround, flowerField, rockField, blotches, fence, mangoTree, bamboo, flameTree, hibiscus, croton, stump } from './detail.js';
 import { rails, steamLoco, wagon, wheel } from './trains.js';
 import { makeDoor } from '../../../engine/door.js';
 import { person, extra, crowd04, crowd99, crowdNow } from './cast.js';
@@ -251,12 +251,13 @@ function pipeAndSaddles(g, kind) {   /* the Tube coming down from the dam, on co
   const rust = kind === 'ruin', mat = new THREE.MeshStandardMaterial({ map: TX.rivets([20, 3], [96, 82, 72], 0.5), roughness: 0.7, metalness: 0.25 });   /* tarred iron, worn brown, with a little rust at the seams */
   const xs = []; for (let x = -118; x <= -16; x += 6) xs.push(x);
   if (!rust) {
-    tubePipe(g, [[-130, PY, PZ], [-40, PY, PZ], [-20, PY, PZ], [-14.6, PY + 0.25, PZ], [-11.6, PY - 0.05, PZ], [-9.2, PY - 0.55, PZ], [-6.9, PY - 0.7, PZ]], mat);
+    const up = grp(g); g.userData.raised = up;   /* the pipe up on its supports: grass grows on under it (siteNature) */
+    tubePipe(up, [[-130, PY, PZ], [-40, PY, PZ], [-20, PY, PZ], [-14.6, PY + 0.25, PZ], [-11.6, PY - 0.05, PZ], [-9.2, PY - 0.55, PZ], [-6.9, PY - 0.7, PZ]], mat);
     for (const x of xs) { const sg = saddle(g, x, PZ), st = cyl(PR + 0.03, PR + 0.03, 0.1, M.iron, 0, PY, 0, sg, 40); st.rotation.z = PI / 2; for (const s of [-1, 1]) box(0.1, 0.32, 0.08, M.iron, 0, PY - PR + 0.42, s * (PR * 0.86), sg); }   /* an iron strap round the pipe at each support, bolted down to it (one object with its support, so the audit does not count the strap sitting in its own block) */
     saddle(g, -12.3, PZ, 0, PY - PR + 0.25, 0.7);
     /* a collar where the pipe goes into the wall */
     const col = cyl(PR + 0.12, PR + 0.12, 0.25, M.iron, -7.05, PY - 0.7, PZ, g, 36); col.rotation.z = PI / 2;
-    for (let x = -112; x <= -16; x += 12) { const f = cyl(PR + 0.05, PR + 0.05, 0.14, M.iron, x + 3, PY, PZ, g, 36); f.rotation.z = PI / 2; }   /* joint rings */
+    for (let x = -112; x <= -16; x += 12) { const f = cyl(PR + 0.05, PR + 0.05, 0.14, M.iron, x + 3, PY, PZ, up, 36); f.rotation.z = PI / 2; }   /* joint rings */
   } else {
     for (const x of xs) if (x > -70) ruinSupport(g, x, PZ, x);   /* the supports are still there in a row; the pipe is gone */
     /* a rusted half-shell of the pipe, lying on the ground */
@@ -505,8 +506,10 @@ function siteNature(g, kind, keep) {
   const r = rng(kind === 'ruin' ? 21 : 13), yard = [-23, -7, kind === 'morn' ? 37 : 23, 18], ruin = kind === 'ruin';
   const roofed = ruin ? [[-3.6 - 1.1, -12, -3.6 + 1.1, -9.2], [1.5, -12, 3.7, -9.2]] : [[-7.6, -16.1, 7.6, -4.9], [11.4, 0, 20.2, 9.4], [21.6, -40, 40, 60]];   /* never under a roof, a machine bed or on the siding */
   const clear = ruin ? [...keep, ...roofed] : [yard, ...keep, ...roofed];
-  grassField(g, [-32, -22.4, 32, 22], ruin ? 9000 : 6000, { seed: 2, clear, h: ruin ? 0.32 : 0.28 });   /* close round the site: thick, ankle to shin high */
-  grassField(g, [-70, -22.4, 70, 45], ruin ? 5000 : 3600, { seed: 3, clear: [...clear, [-32, -22.4, 32, 22]], h: ruin ? 0.34 : 0.3, w: 0.46 });
+  const up = g.userData.raised; if (up) up.visible = false;   /* the pipe is 0.5 m up: the grass grew on under it before, and still does */
+  grassOnGround(g, { area: [-32, -22.4, 32, 22], n: ruin ? 9000 : 6000, seed: 2, clear, h: ruin ? 0.32 : 0.28, tint: 0xc4cc9a });   /* close round the site: thick, ankle to shin high */
+  grassOnGround(g, { area: [-70, -22.4, 70, 45], n: ruin ? 5000 : 3600, seed: 3, clear: [...clear, [-32, -22.4, 32, 22]], h: ruin ? 0.34 : 0.3, w: 0.46, tint: 0xc4cc9a });
+  if (up) up.visible = true;
   flowerField(g, [-40, -22, 40, 30], ruin ? 360 : 180, { seed: 5, clear });
   blotches(g, [-50, -20, 50, 30], 20, { seed: 4 });
   const spots = kind === 'ruin' ? [[-14, -2], [-18, 8], [14, -4], [16, 10], [-10, 14], [12, 18], [-26, -16], [24, -16], [-30, 4], [28, 2], [10, 26], [-16, 28]] : [[-30, 6], [-28, 18], [35, -2], [35, 12], [-12, 26], [14, 28], [-30, -16], [35, -18]];
@@ -519,7 +522,7 @@ const HOUSES = [[-6.6, -15.1, 6.6, -5.9], [13.4, 0.7, 19.0, 8.3]];   /* under a 
 export function buildStation() {   /* chapter 0: Sunday evening. Sunset into night, the lamps lit, the wheel turning. */
   const g = grp(), P = { id: 'station', group: g, walls: [], spots: {}, flames: [], people: [], extras: [], env: ENV.dusk, eye: 1.6 };
   P.glass = new THREE.MeshBasicMaterial({ color: 0xffd890 }); P.glassIn = new THREE.MeshBasicMaterial({ color: 0x8a7a5a }); P.bulb = new THREE.MeshBasicMaterial({ color: 0xfff0c0 }); P.lampGlass = new THREE.MeshBasicMaterial({ color: 0xffd78a });
-  siteGround(g, 'eve'); pipeAndSaddles(g, 'eve'); turbineHouse(g, 'eve', P); valveStand(g, P, 'eve'); noticeBoard(g, P); superHouse(g, P, 'eve'); yardBits(g, P, 'eve'); siteNature(g, 'eve', []);
+  siteGround(g, 'eve'); pipeAndSaddles(g, 'eve'); turbineHouse(g, 'eve', P); valveStand(g, P, 'eve'); noticeBoard(g, P); superHouse(g, P, 'eve'); yardBits(g, P, 'eve');
   const bs = benchWithBack(g, -7.5, 9.5, 0.4); P.walls.push([-8.6, 8.9, -6.4, 10.2]);
   /* lights: the lamps of the yard and the turbine house (dimmed when the valve shuts) */
   P.lights = [new THREE.PointLight(0xffc878, 0, 18, 1.6), new THREE.PointLight(0xffd8a0, 0, 16, 1.4), new THREE.PointLight(0xffd8a0, 0, 16, 1.4)];
@@ -536,6 +539,7 @@ export function buildStation() {   /* chapter 0: Sunday evening. Sunset into nig
   P.tick = (dt, t) => { if (P.spin) P.spin.rotation.x += dt * (P.wheelSpeed ?? 2.6); g.userData.river.offset.x = (t * 0.02) % 1; for (const f of P.flames) f.scale.setScalar(0.5 * (0.9 + 0.1 * Math.sin(t * 9 + f.id))); };
   P.setPower = (k) => { P.wheelSpeed = 2.6 * k; P.glass.color.setHex(0x2a2a30).lerp(new THREE.Color(0xffd890), k); P.glassIn.color.setHex(0x1a1a20).lerp(new THREE.Color(0x8a7a5a), k); P.bulb.color.setHex(0x3a3430).lerp(new THREE.Color(0xfff0c0), k); P.lights[1].intensity = 9 * k; P.lights[2].intensity = 9 * k; };
   P.titleView = { x: -2, y: 1.7, z: 14, yaw: 0.35, pitch: 0.08 };
+  siteNature(g, 'eve', []);   /* last, once the place stands: the grass keeps off what stands on its ground */
   return P;
 }
 /* the life of the yard: cart ruts, patches of trampled earth, a washing line, water butts, trees, a handcart, planks and a tarpaulin, so no corner is bare */
@@ -559,7 +563,7 @@ function yardLife(g, P) {
   /* the middle of the yard: short trampled grass, pebbles, mud puddles, and the things people dropped. Kept off houses and anything solid. */
   const inClear = (x, z, rs) => rs.some(([a, b, c, d]) => x > a && x < c && z > b && z < d);
   const pad = P.walls.map(([a, b, c, d]) => [a - 0.5, b - 0.5, c + 0.5, d + 0.5]), keep = [...HOUSES, [-8, -16, 8, -4.5], ...pad];
-  grassField(g, [-21, -4, 22, 17], 1200, { seed: 31, h: 0.15, w: 0.34, tint: 0xe0e0a8, clear: keep });
+  grassField(g, [-21, -4, 22, 17], 1200, { seed: 31, h: 0.15, w: 0.34, tint: 0xe0e0a8, clear: keep });   /* stays grassField: this short trampled grass grows on the dirt yard itself (siteGround), which has no grass ground under it for grassOnGround */
   rockField(g, [-21, -4, 22, 17], 70, { seed: 32, size: 0.1, tone: 0x8a7e68, clear: keep });
   const sky = new THREE.MeshStandardMaterial({ color: 0x4a5a62, roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.7, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   for (const [x, z, sx, sz, ry] of [[-2.0, 7.4, 1.6, 0.9, 0.4], [5.2, 12.8, 1.2, 0.8, 1.1], [-9.5, 6.5, 1.0, 0.7, 0.2], [2.2, 1.0, 0.9, 0.6, 2.0]]) { if (inClear(x, z, pad)) continue; const p = mesh(new THREE.CircleGeometry(0.5, 20), sky, x, 0.03, z, g); p.rotation.x = -PI / 2; p.scale.set(sx, sz, 1); p.rotation.z = ry; }
@@ -569,7 +573,7 @@ function yardLife(g, P) {
 export function buildYard() {   /* chapter 4: the morning after. Dawn going to day; the lamps out, the wheel still. */
   const g = grp(), P = { id: 'yard', group: g, walls: [], spots: {}, flames: [], people: [], extras: [], env: ENV.dawn, eye: 1.6 };
   P.glass = new THREE.MeshStandardMaterial({ color: 0x2a3440, roughness: 0.2 }); P.glassIn = P.glass; P.bulb = new THREE.MeshStandardMaterial({ color: 0x6a6458 }); P.lampGlass = M.iron;
-  siteGround(g, 'morn'); pipeAndSaddles(g, 'morn'); turbineHouse(g, 'morn', P); valveStand(g, P, 'morn'); noticeBoard(g, P); P.notice.material.map = noticeTex(true); superHouse(g, P, 'morn'); yardBits(g, P, 'morn'); siteNature(g, 'morn', []);
+  siteGround(g, 'morn'); pipeAndSaddles(g, 'morn'); turbineHouse(g, 'morn', P); valveStand(g, P, 'morn'); noticeBoard(g, P); P.notice.material.map = noticeTex(true); superHouse(g, P, 'morn'); yardBits(g, P, 'morn');
   P.notice.material.needsUpdate = true;
   /* the men who came out, sitting on low plank forms and crates (nobody sits on the bare ground: the sitting clips are chair poses), blankets folded on the seats and spread on the ground */
   const form = (x, z, ry, L = 2.2) => { const f = grp(g, x, 0, z); f.rotation.y = ry; box(L, 0.07, 0.4, M.wood, 0, 0.45, 0, f); for (const dx of [-L / 2 + 0.2, L / 2 - 0.2]) box(0.08, 0.42, 0.34, M.woodDark, dx, 0.21, 0, f); box(L - 0.5, 0.05, 0.05, M.woodDark, 0, 0.3, 0, f);
@@ -603,12 +607,13 @@ export function buildYard() {   /* chapter 4: the morning after. Dawn going to d
   /* the special train, standing inside the east fence on the siding (empty vans), until the whistle brings it up to the platform */
   const train = grp(g, 28, 1.69, -16); train.rotation.y = PI / 2; train.userData.noBatch = true; const loco = steamLoco('late'); train.add(loco); const van = wagon(); van.position.x = 9.4; train.add(van); const van2 = wagon(); van2.position.x = 16.1; train.add(van2); P.train = train; P.spots.trainStart = -16; P.spots.trainStop = 6;
   P.tick = (dt, t) => { g.userData.river.offset.x = (t * 0.02) % 1; };
+  siteNature(g, 'morn', []);   /* last, once the place stands: the grass keeps off what stands on its ground */
   muddy(g, 1, { puddles: 0.35 });   /* the morning after the water: the yard's cart ruts are churned mud with puddles that hold the sky (engine/mud.js) */
   return P;
 }
 export function buildRuins() {   /* chapter 5: today, bright day among trees */
   const g = grp(), P = { id: 'ruins', group: g, walls: [], spots: {}, flames: [], people: [], extras: [], env: ENV.day, eye: 1.6 };
-  siteGround(g, 'ruin'); pipeAndSaddles(g, 'ruin'); turbineHouse(g, 'ruin', P); siteNature(g, 'ruin', [[-8, -16, 8, -5], [-1, -6, 5, 20], [-60, PZ - 1.5, -14, PZ + 1.5], [-34, -10, -25, -5.5]]);
+  siteGround(g, 'ruin'); pipeAndSaddles(g, 'ruin'); turbineHouse(g, 'ruin', P);
   P.walls.push([-121, PZ - 1.0, -14, PZ + 1.0], [-35.3, PZ + 2.2, -26.7, PZ + 5.0], [-44.0, PZ - 1.4, -40.0, PZ + 1.8], [-13.6, -2.7, -2.8, 0.7]);
   /* the information board: two posts, a sloping panel under a little roof */
   { const x = 4.2, z = -2.2, b = grp(g, x, 0, z); for (const s of [-1, 1]) cyl(0.06, 0.06, 2.1, solid(0x2a3a34, 0.5, 0.4), s * 0.86, 1.05, 0, b, 10); box(1.9, 1.3, 0.06, solid(0x1f4a3a, 0.6), 0, 1.35, -0.02, b);
@@ -622,6 +627,7 @@ export function buildRuins() {   /* chapter 5: today, bright day among trees */
   P.people.push(person('kemar', 'kemar', 'Kemar', 2.6, -0.9, 0.3, { h: 1.55 }));   /* beside the information board, where his questions come from (owner, 21 Nov 2026) */
   P.extras.push(...crowdNow(4, 7, [-5, 4, 5, 9], { face: PI }));
   P.bounds = { x0: -36, x1: 21, z0: -20.5, z1: 18 }; P.start = { x: 2, z: 15.5, yaw: 0 };
+  siteNature(g, 'ruin', [[-8, -16, 8, -5], [-1, -6, 5, 20], [-60, PZ - 1.5, -14, PZ + 1.5], [-34, -10, -25, -5.5]]);   /* last, once the place stands: the grass keeps off the piers, the bench and the bin */
   P.tick = (dt, t) => { g.userData.river.offset.x = (t * 0.02) % 1; };
   return P;
 }
