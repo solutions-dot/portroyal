@@ -157,6 +157,10 @@ The owner asked for his face to match photographs as closely as the builder allo
 
 What still differs, honestly: the builder's face is smoother and younger than a photograph, the nose bridge still shows more than his, his eyes read smaller and less hooded, and the skin is drawn lighter than the black-and-white photographs suggest (owner rule 9 keeps it inside the range and lightened). It reads as the same broad, round-faced man with a neat moustache, not as a portrait. The bust at the shrine is cast from `garvey1914`, so it changed with him. Neither body is shipped by any other game.
 
+### The delegate and the critic: shoulders, hems and collar (owner, 18 December 2026)
+
+The delegate (delegate1920, also two men in Bog Walk) and the critic (hl_critic) wear the same old fitted suit as Garvey. They now have the same fixes: the shoulders kept up and square (`shoulderfix`), the jacket following the trousers fully below the hips and the hidden trousers cut away (`hemfollow: "full"`, `trimtrousers`), and the shirt collar kept whole (`"tuckshirt": false`, `docs/PIPELINE.md`). Their bodies keep their old build. Seen before and after by the owner as trial copies. Faults still visible: the coat front opens in a V below the last button in a stride, as Garvey's does, and the back of the coat bulges when seated.
+
 ### Marcus Garvey's build against photographs (owner, 18 December 2026)
 
 The owner: "his body is not as slender ... pull up reference photos and get this right", and his shoulders looked droopy. References (public domain, Library of Congress): the desk photograph of 5 August 1924 (LC-USZ61-1854; a three-piece suit, the waistcoat round over a full stomach), the Keystone portrait of about 1920 (ds.17264; a deep chest and a thick neck), the full-length portrait in uniform of 1926 (cph.3c07995; broad and short-legged) and the Liberty Hall convention photograph of 1920 (cph.3c09628). They show a stocky, broad man. The old recipes had slimmed his arms and shoulders and flattened his stomach.

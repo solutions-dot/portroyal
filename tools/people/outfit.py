@@ -365,7 +365,7 @@ elif OUTFIT_PHASE == 'finish':
             if abs(v.co.x) < 0.06 * s and v.co.y > _hy + 0.02 * s: v.co.x *= 0.55      # the cloth beside the edge follows half way, so no fold shows
         _vb.to_mesh(_new['Jacket'].data); _vb.free(); _new['Jacket'].data.update(); print('OUTFIT back vent closed', _n)
     # and under the lapels the shirt front lies a little in: where the shirt stood within 6 mm of the jacket there, it came through the lapels as the chest moved
-    if 'Jacket' in _new and 'Shirt' in _new and _OF['garment'] not in _ISLANDS:
+    if 'Jacket' in _new and 'Shirt' in _new and _OF['garment'] not in _ISLANDS and _OF.get('tuckshirt', True):
         from mathutils.bvhtree import BVHTree as _BVH2
         _jb = bmesh.new(); _jb.from_mesh(_new['Jacket'].data); _jb.normal_update(); _jt = _BVH2.FromBMesh(_jb); _n = 0
         for v in _new['Shirt'].data.vertices:
