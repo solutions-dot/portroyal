@@ -15,6 +15,7 @@ import { measureFrameAsync, gpuMemory, frameTimes } from './frame-stats.js';
 import { VIEW } from './perf.js';
 import { flickerProbe, flickerLines } from './flicker.js';
 import { hatIssue } from './audit.js';
+import { poseWatch, poseFaults } from './pose-watch.js';
 
 /* ---------- shared tables ---------- */
 
@@ -425,7 +426,9 @@ export const CHECKS = [
       if (g.audio && g.talking) { const AU = g.audio(); if (AU && AU.ch) ctx.run.levels.push({ where: 'step ' + (g.step ? await g.step() : '?'), talking: !!(await g.talking()), levels: Object.fromEntries(Object.entries(AU.ch).map(([k, n]) => [k, n.gain.value])) }); }
       if (g.step) { const s = await g.step(); if (s !== ctx.run.lastStep) { ctx.run.lastStep = s; ctx.run.entered.push({ stage: s, card: g.cardSeen ? await g.cardSeen((T.intense || {})[s]) : undefined }); } }
     };
-    let busy = false; const iv = setInterval(async () => { if (busy) return; busy = true; try { await sample(); } catch (e) { /* the page moved on */ } busy = false; }, 250);
+    /* poses (owner, 17 December 2026): once a second, nobody sits on nothing and nobody's feet sink into the ground (engine/pose-watch.js) */
+    ctx.run.poses = poseWatch(); let pt = 0; const poses = async () => { const now = performance.now(); if (now - pt < 1000) return; pt = now; const where = g.step ? 'step ' + (await g.step()) : ''; ctx.run.poses.sample((g.scene && g.scene()) || VIEW.scene, { camera: (g.cam && g.cam()) || VIEW.camera, where }); };   /* each fault names the story step it was seen at */
+    let busy = false; const iv = setInterval(async () => { if (busy) return; busy = true; try { await sample(); await poses(); } catch (e) { /* the page moved on */ } busy = false; }, 250);
     let r; try { r = await g.autoplay({ sample }); } finally { clearInterval(iv); }
     const out = []; if (r && r.ok === false) out.push(`the autoplayer did not finish: ${r.why || 'stalled'}`); if (r && r.stalls) for (const s of r.stalls) out.push(`stall: ${s}`);
     return { lines: out, note: ctx.run.camera.length + ' camera spots, ' + ctx.run.clips.length + ' clip samples' }; } },
@@ -434,12 +437,13 @@ export const CHECKS = [
     const now = g.place ? await g.place() : null, groups = new Map();   /* each spot against the walls of the place it was taken in (not the place the run ends in) */
     for (const c of ctx.run.camera) { const P = c.at === undefined ? now : c.at; if (!groups.has(P)) groups.set(P, []); groups.get(P).push(c); }
     const out = []; for (const [P, cs] of groups) out.push(...cameraIssues(cs, { walls: (P && P.walls) || [], groundAt: (P && P.groundAt) || (() => 0), solid: P && P.solid, wallTop: T.wallTop || 3 })); return out; } },
+  { id: 'poses', needs: ['autoplay'], after: ['autoplay'], async run(g, T, ctx) { return ctx.run.poses ? ctx.run.poses.lines().filter((l) => !(T.poseOK || []).some((r) => r.test(l))) : []; } },
   { id: 'rule4', needs: ['clips'], after: ['autoplay'], async run(g, T, ctx) { return [...clipIssues(ctx.run.clips, { near: T.fightNear || 12, allow: T.allowClips || {} }), ...intenseIssues(ctx.run.entered, T.intense || {})]; } },
   { id: 'errors', needs: [], last: true, async run(g, T, ctx) { return ctx.errors.lines.slice(); } },
 ];
 
 /* the order they run in: checks that read what others collected (continuity, camera, rule4, sound) come after them; errors last */
-export const ORDER = ['journal', 'links', 'a11y', 'keys', 'chapters', 'steps', 'map', 'faces', 'hats', 'flicker', 'budget', 'autoplay', 'camera', 'rule4', 'sound', 'continuity', 'errors'];
+export const ORDER = ['journal', 'links', 'a11y', 'keys', 'chapters', 'steps', 'map', 'faces', 'hats', 'flicker', 'budget', 'autoplay', 'camera', 'poses', 'rule4', 'sound', 'continuity', 'errors'];
 
 /* run every check whose hooks the adapter has (each may take up to opts.timeout or tables.timeout, 15 minutes by default); opts.only = ['journal', 'map'] limits the list (also ?checks=journal,map in the URL) */
 /* wireChecks(adapter, tables, ready): the one way a game hands its checks adapter out (dev builds only). It sets window.__adapter and window.__tables,
@@ -449,7 +453,7 @@ export const ORDER = ['journal', 'links', 'a11y', 'keys', 'chapters', 'steps', '
 export function wireChecks(adapter, tables = {}, ready = null) {
   if (typeof window === 'undefined') return adapter;
   if (!adapter.flicker) adapter.flicker = (o) => flickerProbe(undefined, o);   /* every game: surfaces that flicker in the view now (engine/flicker.js) */
-  window.__adapter = adapter; window.__tables = tables;
+  window.__adapter = adapter; window.__tables = tables; window.__poseFaults = (o) => poseFaults((adapter.scene && adapter.scene()) || VIEW.scene, { camera: VIEW.camera, ...o });   /* review tools: who sits on nothing or sinks now (engine/pose-watch.js) */
   const q = new URLSearchParams(location.search);
   if (q.get('test') === 'all') Promise.resolve(ready && ready()).then(() => { window.__playableAt = performance.now(); return checkAll(adapter, tables); });   /* time until playable, for the budget note */
   return adapter;

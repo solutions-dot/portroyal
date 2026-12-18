@@ -1373,5 +1373,27 @@
   "emotion": "content",
   "speed": 1,
   "stem": "c-75055b1f"
+ },
+ {
+  "key": "The radio|There was more trouble in the city today.",
+  "who": "The radio",
+  "text": "There was more trouble in the city today.",
+  "spoken": "There was more trouble in the city today.",
+  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
+  "voiceName": "radio",
+  "emotion": "neutral",
+  "speed": 0.95,
+  "stem": "c-8d2cdf68"
+ },
+ {
+  "key": "The radio|Leaders have asked everyone to keep calm.",
+  "who": "The radio",
+  "text": "Leaders have asked everyone to keep calm.",
+  "spoken": "Leaders have asked everyone to keep calm.",
+  "voice": "0a97a9a1-2320-40a8-a867-7925ca0d48d2",
+  "voiceName": "radio",
+  "emotion": "neutral",
+  "speed": 0.95,
+  "stem": "c-c9731ea7"
  }
 ]

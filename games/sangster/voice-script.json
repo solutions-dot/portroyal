@@ -312,8 +312,8 @@
   "t": 0.5
  },
  "funeral-6": {
-  "text": "The procession will pass Gordon House, where he read his Budgets.",
-  "caption": "The procession will pass Gordon House, where he read his Budgets.",
+  "text": "The procession moves on through Kingston.",
+  "caption": "The procession moves on through Kingston.",
   "film": "funeral",
   "t": 6
  },
@@ -330,8 +330,8 @@
   "t": 18
  },
  "funeral-24": {
-  "text": "He is buried beneath the green willows.",
-  "caption": "He is buried beneath the green willows.",
+  "text": "He is buried in the park, among the trees.",
+  "caption": "He is buried in the park, among the trees.",
   "film": "funeral",
   "t": 24
  }

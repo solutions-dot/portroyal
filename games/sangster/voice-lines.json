@@ -1,40 +1,5 @@
 [
  {
-  "key": "The Budget. Jamaica has been independent for eight months. It is Budget week. You are Everton Reid, a young clerk. You are fictional. Donald Sangster, the Ministry of Finance and Gordon House were real.",
-  "stem": "n-84a4e772",
-  "text": "The Budget. Jamaica has been independent for eight months. It is Budget week. You are Everton Reid, a young clerk. You are fictional. Donald Sangster, the Ministry of Finance and Gordon House were real.",
-  "emotion": "neutral",
-  "speed": 0.95
- },
- {
-  "key": "Two Captains. Two years on. The Prime Minister is very ill.",
-  "stem": "n-0e53dcb0",
-  "text": "Two Captains. Two years on. The Prime Minister is very ill.",
-  "emotion": "neutral",
-  "speed": 0.95
- },
- {
-  "key": "The Quiet Builder. New schools are opening. The party must choose a deputy.",
-  "stem": "n-f0d9a6b8",
-  "text": "The Quiet Builder. New schools are opening. The party must choose a deputy.",
-  "emotion": "neutral",
-  "speed": 0.95
- },
- {
-  "key": "Day 0. Election night. By tomorrow, he will be Prime Minister.",
-  "stem": "n-5751cc4e",
-  "text": "Day zero. Election night. By tomorrow, he will be Prime Minister.",
-  "emotion": "neutral",
-  "speed": 0.95
- },
- {
-  "key": "Taken Ill. Twenty-four days in, he falls ill.",
-  "stem": "n-a24956c1",
-  "text": "Taken Ill. Twenty-four days in, he falls ill.",
-  "emotion": "neutral",
-  "speed": 0.95
- },
- {
   "key": "The Vote. He lies very ill in Canada. The party must choose.",
   "stem": "n-60137139",
   "text": "The Vote. He lies very ill in Canada. The party must choose.",
@@ -367,6 +332,83 @@
   "key": "He was Prime Minister for just 48 days.",
   "stem": "n-69b98a27",
   "text": "He was Prime Minister for just forty-eight days.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "The Budget. A young country. A big speech to get ready. You are Everton Reid, a young clerk. You are fictional. Donald Sangster, the Ministry of Finance and Gordon House were real.",
+  "stem": "n-b449ff1e",
+  "text": "The Budget. A young country. A big speech to get ready. You are Everton Reid, a young clerk. You are fictional. Donald Sangster, the Ministry of Finance and Gordon House were real.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "The Budget. A young country. A big speech to get ready.",
+  "stem": "n-2c4ddd2b",
+  "text": "The Budget. A young country. A big speech to get ready.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Two Captains. Two years on. Jamaica needs a steady hand.",
+  "stem": "n-836b446c",
+  "text": "Two Captains. Two years on. Jamaica needs a steady hand.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "The Quiet Builder. The party must choose a deputy.",
+  "stem": "n-07a4f5b6",
+  "text": "The Quiet Builder. The party must choose a deputy.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Day 0. His 48 days as Prime Minister begin here.",
+  "stem": "n-70323897",
+  "text": "Day zero. His forty-eight days as Prime Minister begin here.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Taken Ill. Day 24. Worry comes to Vale Royal.",
+  "stem": "n-216e629a",
+  "text": "Taken Ill. Day twenty-four. Worry comes to Vale Royal.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Day 0: Prime Minister. Wednesday 22 February 1967, at King's House. Donald Sangster takes the oath as Prime Minister. The Governor-General, Sir Clifford Campbell, gives him his papers.",
+  "stem": "n-30876c46",
+  "text": "Day zero: Prime Minister. Wednesday the twenty-second of February nineteen sixty-seven, at King's House. Donald Sangster takes the oath as Prime Minister. The Governor-General, Sir Clifford Campbell, gives him his papers.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Day 24: Newcastle. Saturday 18 March 1967, in the hills at Newcastle. Mr Sangster is taken ill while working on the Budget. A doctor sees him. He is brought home to Vale Royal.",
+  "stem": "n-62dc9cc6",
+  "text": "Day twenty-four: Newcastle. Saturday the eighteenth of March nineteen sixty-seven, in the hills at Newcastle. Mister Sangster is taken ill while working on the Budget. A doctor sees him. He is brought home to Vale Royal.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Day 44: Sir Donald. Friday 7 April 1967. In his hospital bed, the Queen makes him a knight. From now on, he is Sir Donald Sangster.",
+  "stem": "n-9885f5df",
+  "text": "Day forty-four: Sir Donald. Friday the seventh of April nineteen sixty-seven. In his hospital bed, the Queen makes him a knight. From now on, he is Sir Donald Sangster.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Coming home. His coffin is flown home to Montego Bay. People line the roads all the way to Kingston. Thousands file past it in the churches.",
+  "stem": "n-ea118d96",
+  "text": "Coming home. His coffin is flown home to Montego Bay. People line the roads all the way to Kingston. Thousands file past it in the churches.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "Today. Many years later, in Kingston. Everton is a grandfather now.",
+  "stem": "n-91b1525f",
+  "text": "Today. Many years later, in Kingston. Everton is a grandfather now.",
   "emotion": "neutral",
   "speed": 0.95
  }

@@ -222,5 +222,40 @@
   "text": "The arrival. Wait with the crowd, then watch the Emperor come.",
   "emotion": "neutral",
   "speed": 0.95
+ },
+ {
+  "key": "Ready for tomorrow. Bread and oranges are packed for the day.",
+  "stem": "n-12d1c926",
+  "text": "Ready for tomorrow. Bread and oranges are packed for the day.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "A sound across the sky. Your family turns toward the runway.",
+  "stem": "n-f26e3dd2",
+  "text": "A sound across the sky. Your family turns toward the runway.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "What will you remember?. Choose a memory for Ruth’s journal.",
+  "stem": "n-8fba693c",
+  "text": "What will you remember?. Choose a memory for Ruth's journal.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "A memory to carry. The day is becoming part of your family’s story.",
+  "stem": "n-34350be0",
+  "text": "A memory to carry. The day is becoming part of your family's story.",
+  "emotion": "neutral",
+  "speed": 0.95
+ },
+ {
+  "key": "One line in the journal. Grandma keeping the picture safe in her purse for years.",
+  "stem": "n-46faa82c",
+  "text": "One line in the journal. Grandma keeping the picture safe in her purse for years.",
+  "emotion": "neutral",
+  "speed": 0.95
  }
 ]

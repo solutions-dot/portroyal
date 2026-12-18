@@ -87,15 +87,15 @@
    34
   ],
   "Tie": [
-   28,
-   30,
-   34
+   64,
+   66,
+   76
   ]
  },
  "face": "strong",
  "outfit": {
-  "garment": "toigo_male_suit_tie_and_jacket",
-  "hemfollow": true
+  "garment": "male_elegantsuit01",
+  "hemfollow": "full", "trimtrousers": true, "trimmargin": 0.02
  },
  "crowd": true
 }

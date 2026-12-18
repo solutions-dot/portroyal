@@ -78,17 +78,34 @@ function posture(c, name) { const q = new THREE.Quaternion(), r = new THREE.Quat
    where they were.
    tools/review/posture-probe.mjs prints the tip and turn of any body in any clip. */
 const TRUNK = ['Hips', 'Spine', 'Spine1', 'Spine2', 'Neck'], LEGS = ['LeftUpLeg', 'RightUpLeg'], LEVEL = { tip: 0.35, turn: 0.5 };
-function levelStance(c) { if (globalThis.__noFit) return; const T = {}; for (const t of c.tracks) { const m = t.name.match(/^mixamorig:?(\w+)\.quaternion$/); if (m) T[m[1]] = t; } if (TRUNK.some((n) => !T[n])) return;
+function levelStance(c, O = LEVEL) { if (globalThis.__noFit) return; const T = {}; for (const t of c.tracks) { const m = t.name.match(/^mixamorig:?(\w+)\.quaternion$/); if (m) T[m[1]] = t; } if (TRUNK.some((n) => !T[n])) return;
   const rest = TRUNK.map((n) => new THREE.Quaternion().fromArray(RIG_REST[n])), inv = rest.map((r) => r.clone().invert()), q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'YXZ'), N = 48, mean = TRUNK.map(() => [0, 0, 0]);
   const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
   const lean = (t) => { const w = new THREE.Quaternion(), out = []; for (let k = 0; k < TRUNK.length; k++) { w.multiply(sampleQ(T[TRUNK[k]], t, q)); e.setFromQuaternion(q.copy(w).multiply(inv[k])); out.push([e.x, e.y, e.z]); } return out; };   /* each trunk bone against its rest: pitch, turn, tip */
   for (let i = 0; i < N; i++) { const L = lean(c.duration * (i + 0.5) / N); for (let k = 0; k < TRUNK.length; k++) { mean[k][0] += wrap(L[k][1] - L[0][1]) / N; mean[k][1] += L[k][2] / N; mean[k][2] += L[k][0] / N; } }
-  const NK = TRUNK.length - 1, turnOf = (L, k) => k ? L[0][1] + (wrap(L[k][1] - L[0][1]) - mean[k][0]) * LEVEL.turn : L[0][1];
-  const level = (t) => lean(t).map(([x, y, z], k, L) => new THREE.Quaternion().setFromEuler(k < NK ? e.set(x - mean[k][2], turnOf(L, k), (z - mean[k][1]) * LEVEL.tip) : e.set(x, turnOf(L, NK - 1) + wrap(y - L[NK - 1][1]), z - mean[k][1])).multiply(rest[k]));   /* the same bones, level, in the skeleton's space; the neck keeps its own turn and sway on the chest and loses only its average tip */
+  const NK = TRUNK.length - 1, turnOf = (L, k) => k ? L[0][1] + (wrap(L[k][1] - L[0][1]) - mean[k][0]) * O.turn : L[0][1];
+  const keep = O.keep || 0; for (const m of mean) m[2] -= Math.max(-keep, Math.min(keep, m[2]));   /* O.keep: an average lean up to this size stays (a walk leans a little into its stride) */
+  const level = (t) => lean(t).map(([x, y, z], k, L) => new THREE.Quaternion().setFromEuler(k < NK ? e.set(x - mean[k][2], turnOf(L, k), (z - mean[k][1]) * O.tip) : e.set(x, turnOf(L, NK - 1) + wrap(y - L[NK - 1][1]), z - mean[k][1])).multiply(rest[k]));   /* the same bones, level, in the skeleton's space; the neck keeps its own turn and sway on the chest and loses only its average tip */
   const a = new THREE.Quaternion(), vals = {};
   for (let k = 0; k < TRUNK.length; k++) { const tr = T[TRUNK[k]], v = new Float32Array(tr.values.length); for (let i = 0; i < tr.times.length; i++) { const W = level(tr.times[i]); (k ? a.copy(W[k - 1]).invert().multiply(W[k]) : a.copy(W[0])).normalize().toArray(v, i * 4); } vals[TRUNK[k]] = v; }
   for (const n of LEGS) { const tr = T[n]; if (!tr) continue; const v = new Float32Array(tr.values.length); for (let i = 0; i < tr.times.length; i++) { const t = tr.times[i]; a.copy(level(t)[0]).invert().multiply(sampleQ(T.Hips, t, q)).multiply(q.fromArray(tr.values, i * 4)).normalize().toArray(v, i * 4); } vals[n] = v; }
   for (const n in vals) T[n].values.set(vals[n]); }
+/* Walking upright (owner, 17 December 2026, of Donald Sangster: "his character is badly built ... his body is not"). The plain walks are made on a body that leans
+   into its stride, and one of them (WalkFormal) far too much: the hips 16 degrees forward, the chest 17, the shoulders hunched 25 degrees and the head 12 cm ahead
+   of the hips, a stooped man (rule 12). For the plain walks the trunk loses any average lean forward or back beyond UPRIGHT_KEEP (4 degrees: Walk and WalkM lean 2
+   to 4, so they hardly change), and each shoulder loses its average hunch; the stride's own sway, turn and bob are kept whole (tip and turn at full size), and the
+   legs keep the directions the clip gave them. Sad, hurt, carrying, rifle and running walks lean on purpose and are left alone. */
+export const UPRIGHT = /^(Walk|WalkM|WalkFormal)$/;
+const UPRIGHT_KEEP = 3 * Math.PI / 180;
+function uprightWalk(c) { if (globalThis.__noFit) return; levelStance(c, { tip: 1, turn: 1, keep: UPRIGHT_KEEP });
+  const q = new THREE.Quaternion(), d = new THREE.Quaternion(), N = 48;
+  for (const side of ['Left', 'Right']) { const tr = c.tracks.find((t) => new RegExp('^mixamorig:?' + side + 'Shoulder\\.quaternion$').test(t.name)), rest = RIG_REST[side + 'Shoulder']; if (!tr || !rest) continue;
+    const r = new THREE.Quaternion().fromArray(rest), ri = r.clone().invert(), acc = [0, 0, 0, 0];
+    for (let i = 0; i < N; i++) { d.copy(ri).multiply(sampleQ(tr, c.duration * (i + 0.5) / N, q)); if (d.w < 0) d.set(-d.x, -d.y, -d.z, -d.w); acc[0] += d.x; acc[1] += d.y; acc[2] += d.z; acc[3] += d.w; }   /* the shoulder's average turn away from its rest */
+    const avg = new THREE.Quaternion(...acc).normalize(), mean = avg.clone().invert(), v = tr.values;
+    for (let i = 0; i < v.length; i += 4) q.fromArray(v, i).multiply(mean).normalize().toArray(v, i);
+    const arm = c.tracks.find((t) => new RegExp('^mixamorig:?' + side + 'Arm\\.quaternion$').test(t.name));   /* the arm hangs where the clip had it: it turns back by what its shoulder lost */
+    if (arm) { const a = arm.values; for (let i = 0; i < a.length; i += 4) q.fromArray(a, i).premultiply(avg).normalize().toArray(a, i); } } }
 /* Standing legs (21 November 2026). Each standing clip holds the legs its own way: the plain Idle with the knees bent about 25 degrees, a wave with them nearly straight.
    One fixed correction (STANCE) could only be right for one of them. For every standing clip, each leg's thigh, shin and foot are turned, forward or back, by one fixed
    amount for the whole clip, so that on average over the clip they point as the body's own legs do at rest: a person stands on straight legs with flat feet, as the body
@@ -121,7 +138,7 @@ function idlePosture(c, source) {
     const match = t.name.match(/^mixamorig:?(\w+)\.quaternion$/);
     return match ? [[match[1], t]] : [];
   }));
-  if (!idle._level) { idle._level = idle.clone(); levelStance(idle._level); }   /* the plain Idle, standing level: what the other quiet idles are eased toward */
+  if (!idle._level) { idle._level = idle.clone(); levelStance(idle._level); restLegs(idle._level); }   /* with straight legs too: IdleM is eased 87% toward it, and took the plain Idle's bent knees (owner, 17 December 2026: the men of Sangster stood with their knees bent) */   /* the plain Idle, standing level: what the other quiet idles are eased toward */
   const bones = bonesOf(c), rest = bonesOf(idle._level);
   const x = new THREE.Vector3(1, 0, 0), q = new THREE.Quaternion(), turn = new THREE.Quaternion(), parent = new THREE.Quaternion(), sample = new THREE.Quaternion();
   const change = (track, fn) => {
@@ -164,13 +181,15 @@ export function clipFor(name, keepHips) { if (RETIRED[name]) name = RETIRED[name
   c.tracks = c.tracks.filter((t) => { if (t.name.endsWith('.scale')) return false; if (!t.name.endsWith('.position')) return true; if (!keepHips || !/Hips/.test(t.name)) return false;
     const v = t.values; let x0 = v[0], z0 = v[2]; if (SEATED.test(name) && CL.Idle) { const it = CL.Idle.tracks.find((k) => k.name === t.name); if (it) { x0 = it.values[0]; z0 = it.values[2]; } }   /* seated clips: keep the hips over the spot we put him, not where the clip wandered to */
  for (let i = 0; i < v.length; i += 3) { v[i] = x0; v[i + 2] = z0; } return true; });   /* running stays in place; the game moves her */
-  if (STANDING.test(name) && !SEATED.test(name)) { levelStance(c); restLegs(c); }   /* (TalkM3 is a seated clip whose name also fits the standing list: its legs must stay bent on the seat) */
+  if (STANDING.test(name) && !SEATED.test(name)) { levelStance(c); restLegs(c); }
   if (!SEATED.test(name)) posture(c, name);
   if (QUIET_IDLE.test(name)) idlePosture(c, src);
   if (STANDING.test(name) && name !== 'Idle' && !GRIPS.test(name)) relaxHands(c);
   if (!GRIPS.test(name) && !SEATED.test(name)) restFingers(c);   /* the knuckles gently bent and the fingers together (below) */   /* seated clips keep the pose they were tuned in: their hands rest on the lap, and moving the chest pushed the fingers into the thighs (the cloth check, Garvey, 16 November 2026) */
   if (SEAM.test(name)) seamLoop(c);
-  if (IDLE_SEAM.test(name) && !SEATED.test(name)) { seamLoop(c, /^(?!.*(Hips|Spine\d?)\.).*quaternion$/); }   /* the leg rest, posture and hands above are set frame by frame and can part the ends again: join every bone once more but the levelled hips and spine */
+  if (IDLE_SEAM.test(name) && !SEATED.test(name)) { seamLoop(c, /^(?!.*(Hips|Spine\d?)\.).*quaternion$/); }
+  if (QUIET_IDLE.test(name) && STANDING.test(name)) restLegs(c);   /* the idle easing and the seam move the legs again (IdleM stood 3 to 15 degrees bent at the knee, owner, 17 December 2026): stand them straight once more. One fixed turn a bone, so the joined ends stay joined */   /* the leg rest, posture and hands above are set frame by frame and can part the ends again: join every bone once more but the levelled hips and spine */
+  if (UPRIGHT.test(name)) uprightWalk(c);   /* plain walks stand upright (rule 12), after the seam, which moved WalkM's average turn 5 degrees */   /* (TalkM3 is a seated clip whose name also fits the standing list: its legs must stay bent on the seat) */
   const damp = BOW[Object.keys(BOW).find((k) => new RegExp(k).test(name)) || ''];   /* clips whose neck bows so far that a collar stands off the nape: the neck and head turn only part of the way from standing */
   if (damp && CL.Idle) for (const t of c.tracks) { const m = t.name.match(/mixamorig:?(\w+)\.quaternion$/); const k = m ? damp[m[1]] : undefined; if (k === undefined) continue; const it = CL.Idle.tracks.find((x) => x.name === t.name); if (!it) continue;
     const q0 = new THREE.Quaternion().fromArray(it.values, 0), q = new THREE.Quaternion(), v = t.values; for (let i = 0; i < v.length; i += 4) { q.fromArray(v, i); q0.clone().slerp(q, k).toArray(v, i); } }
@@ -458,7 +477,7 @@ export function calmHands(m) { const c = m.userData.anim; if (!c || !c.base || !
 const FIDGET_BASE = /^(Idle|IdleM|OldIdle|Sad1|Sad2|Cry|HappyIdle|SitIdle\d?|SitDisbelief)$/;
 /* a sad person stays sad and a seated person stays seated (Port Royal's ?test=life, 17 November 2026: the camp after the earthquake and Abba in the boat stood
    with nothing changing): their variety is another sad clip, or another way of sitting, never a look round on a standing clip */
-const SAD = ['Sad1', 'Sad2', 'Cry'], SITS = ['SitIdle', 'SitIdle2', 'SitIdle3', 'SitIdle5'];
+const SAD = ['Sad1', 'Sad2', 'Cry'], SITS = ['SitIdle', 'SitIdle2', 'SitIdle3', 'SitIdle5'], KNEELS = /^(Pray\d?|Kneel\d?)$/;
 function fidget(c, m, dt) {
   if (m.userData.ambOwned || m.userData.still || m.userData.grips) return;
   const own = Array.isArray(m.userData.idles) ? m.userData.idles : null;   /* a game may give a body its own list (a gesture that fits who they are: Port Royal's sailor points and laughs) */
@@ -466,10 +485,11 @@ function fidget(c, m, dt) {
   if (c.idleT === undefined) c.idleT = 3 + Math.random() * 8; c.idleT -= dt; if (c.idleT > 0) return; c.idleT = 4 + Math.random() * 5;   /* never more than about 9 s on one clip: the life checks call 12 s with nothing changing frozen */
   const bn = (on || c.base).getClip().name; if (!own && !FIDGET_BASE.test(bn)) return;
   const sit = /^Sit(Idle|Disbelief)/.test(bn); if (m.userData.seatAnchor && !sit) return;   /* a seated person only ever gets another sitting clip, even from a game's own list (Abba in the boat was given a standing wave as the place changed) */   /* LookOverShoulder is left out: it turns the head about 85 degrees, past what the head check allows */   /* a seated person on another clip (a talk) is left alone */
+  if (KNEELS.test(bn) && !(own || []).some((k) => KNEELS.test(k) && k !== bn)) return;   /* a kneeling person stays kneeling: a standing clip of variety stood the praying minister in Port Royal's camp up with his feet in the sand (owner, 17 December 2026) */
   const ownSit = own && (sit || m.userData.seatAnchor) ? own.filter((k) => /^Sit/.test(k)) : null;
-  const list = (own ? (ownSit ? (ownSit.length ? ownSit : SITS) : own) : sit ? SITS : SAD.includes(bn) ? SAD : m.userData.elder ? ['OldIdle', 'HeadTurn'] : ['HeadTurn', 'Idle']).filter((k) => k !== bn && CL[k] && idleOK(k));
+  const list = (own ? (ownSit ? (ownSit.length ? ownSit : SITS) : KNEELS.test(bn) ? own.filter((k) => KNEELS.test(k)) : own) : sit ? SITS : SAD.includes(bn) ? SAD : m.userData.elder ? ['OldIdle', 'HeadTurn'] : ['HeadTurn', 'Idle']).filter((k) => k !== bn && CL[k] && idleOK(k));
   if (!list.length) return; const k = list[(Math.random() * list.length) | 0];
-  c.fid = true; const loop = !own && (sit || SAD.includes(bn)); const restarting = loop ? c.play(k, false, 5 + Math.random() * 5) : c.play(k, true); if (on) c.home = bn;
+  c.fid = true; const loop = !own && (sit || SAD.includes(bn)); const restarting = loop ? c.play(k, false, 5 + Math.random() * 5) : c.play(k, true); c.home = on ? bn : null;   /* from the base clip, nothing to go back to but the base: a home left over from an earlier clip (Abba's seat in the boat) sat her down on nothing in the camp (owner, 17 December 2026) */
   if (loop || (c.cur && c.cur.getClip().duration > 12)) c.timer = Math.min(c.timer || 99, 4 + Math.random() * 4);   /* a moment, not the whole clip: Mixamo's SitTalk runs 42 s. A short look round plays to its end: cut short, the head swung back faster than a person's can (Selassie's head check) */
   const a = c.cur; if (a && a.getClip().name === k) { a.timeScale = loop ? 0.8 + Math.random() * 0.4 : 0.9 + Math.random() * 0.15; if (loop && restarting) a.time = Math.random() * a.getClip().duration; offStep(a, c.mx); } }   /* a look round plays from its start and no faster than 1.05: sped up, a head turned faster than a person can (Selassie's head check) */   /* each at its own speed, and a looping one from its own moment: two people side by side never move in step (Port Royal's camp) */   /* a sad or seated variant is held a few seconds (it loops), then back to the base clip */
 /* offStep(a, mx): a clip just started for idle variety never runs at the same moment and speed as someone else already on that clip (Port Royal's camp, 6 December

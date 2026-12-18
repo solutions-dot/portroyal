@@ -285,5 +285,12 @@
   "text": "Stay, or go?. What will you do?",
   "emotion": "neutral",
   "speed": 0.95
+ },
+ {
+  "key": "You said yes. In later years, the real Lewis Galdy made this choice. It made him rich. The people who were sold had no choice at all.",
+  "stem": "n-6895c3bf",
+  "text": "You said yes. In later years, the real Lewis Galdy made this choice. It made him rich. The people who were sold had no choice at all.",
+  "emotion": "neutral",
+  "speed": 0.95
  }
 ]

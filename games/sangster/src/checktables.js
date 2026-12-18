@@ -138,7 +138,8 @@ export function makeAdapter(A) {
       for (const n of [...Q.people, ...Q.extras].filter((n) => n.m.visible)) {
         const raw = (n.look || CAST_BASE(n)).replace(/^(sel_crowd(?:wo)?man66)_[bcd]$/, "$1");   /* Selassie's crowd copies _b, _c, _d have only a joined copy, and share their base body's colours, skin included (tools/selassie/build-people.mjs buildVariants): measure the base */
         await A.loadBase(raw);
-        const { m } = A.body({ base: raw, sex: n.sex, scale: n.scale, x: Q.start.x + out.length * 3, z: Q.start.z, ground: 80 });
+        const sp = { ...(CAST[n.cast] || {}), ...n };   /* dressed as the game dresses them: a borrowed body carries every hat it can wear, and without the person's own hat and hide the hat check saw three at once on Mr Neita (17 December 2026) */
+        const { m } = A.body({ base: raw, sex: n.sex, scale: n.scale, hat: sp.hat, hide: sp.hide, x: Q.start.x + out.length * 3, z: Q.start.z, ground: 80 });
         Q.group.add(m);
         probes.push(m);
         out.push({ id: n.id, body: m });

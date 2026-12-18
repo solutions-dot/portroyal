@@ -357,12 +357,13 @@ function addCloth(shader, kind, mat) {
   if (kind === 3) { addHair(shader, mat && mat.userData && mat.userData.hairKind); return; }
   if (kind === 4) { addSkin(shader); return; }
   if (kind === 5) { addEye(shader); return; }
-  shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vClothPos;' + (FOLDS ? '\nvarying float vFold;' : '')).replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvClothPos = position;');
+  shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vClothPos;' + (FOLDS ? '\nvarying float vFold;\nattribute float foldOff;' : '')).replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvClothPos = position;');
   if (FOLDS) shader.vertexShader = shader.vertexShader.replace('#include <skinning_vertex>', `#include <skinning_vertex>
 	vFold = 0.0;
 	#ifdef USE_SKINNING
 	{ vec3 fA = normalize(boneMatX[1].xyz), fB = normalize(boneMatY[1].xyz);      /* how far this joint is bent from the rest pose, where two bones share the point */
-	  vFold = clamp((1.0 - dot(fA, fB)) * 1.8, 0.0, 1.0) * clamp(4.0 * skinWeight.x * skinWeight.y, 0.0, 1.0); }
+	  vFold = clamp((1.0 - dot(fA, fB)) * 1.8, 0.0, 1.0) * clamp(4.0 * skinWeight.x * skinWeight.y, 0.0, 1.0);
+	  vFold *= (1.0 - smoothstep(0.0, 0.35, normal.y)) * (1.0 - foldOff); }      /* never on cloth that faces up at rest (owner, 18 December 2026: "These are still not right"): over the top of a shoulder the cloth is stretched as the arm hangs, and it bunches underneath, at the armpit. There the folds came out as a patch of scales on every jacket's shoulder. foldOff (engine/coat-fit.js markShoulderFolds) leaves off the rest of the shoulder joint, the crumpled patch on the side of the sleeve's top */
 	#endif`);
   shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\n' + CLOTH_GLSL + (FOLDS ? '\nvarying float vFold;' : ''))
     .replace('#include <color_fragment>', `#include <color_fragment>

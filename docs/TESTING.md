@@ -248,6 +248,8 @@ Each game's current state and gaps are in `docs/STANDARD.md`, "Where each game s
 
 One runner, `checkAll(adapter, TABLES)` in `engine/checks.js`, runs every gameplay, continuity and quality check below and prints `ALL <n>` and a table (each check, its issues, its time, and "skip: needs game.x" for a hook the game has not given yet) into `#autolog`, with `ALL <n>` in the page title. Expect `ALL 0`. `&checks=journal,map` runs only those. Every game wires it before a pull request with one block in its dev code:
 
+**Seats and feet: the `poses` check (17 December 2026).** While the autoplayer runs, every second each body is tested by `poseFaults` (`engine/pose-watch.js`, `docs/ENGINE.md`, "Standing upright"): a seated clip with nothing under the hips, or toes more than 4 cm into the ground. It needs only the autoplay hooks, so every game that runs `?test=all` has it, and it must be 0. A game can pass a body over with `T.poseOK(name, kind)` in its tables, saying why.
+
 ```js
 import { checkAll } from '../../../engine/checks.js';
 if (__DEV__ && q.get('test') === 'all') whenReady(() => checkAll(CHECK_ADAPTER, CHECK_TABLES));   // CHECK_* live in the game's src/checktables.js

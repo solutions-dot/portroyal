@@ -2689,27 +2689,90 @@ if 'breeches' in PART and PART.get('shirt') and bpy.data.objects.get('Belt') and
     bmesh.ops.delete(_jb,geom=[f for f in _jb.faces if cz(f).z>_jt and side_arm(cz(f)) is None],context='FACES'); bmesh.ops.delete(_jb,geom=[v for v in _jb.verts if not v.link_faces],context='VERTS')
     _jb.to_mesh(PART['breeches'].data); _jb.free(); PART['breeches'].data.update()
 _HEMF=bool((P.get('outfit') or {}).get('hemfollow'))      # (8 December 2026, Sangster) a fitted suit can opt in with "hemfollow": true, so its jacket's lower part also moves with the trousers (seated, the thighs came through the front of the fitted jacket). Opt-in, so the people already wearing the suit in live games do not change (owner: "just focus on this game")
+# ("outfit": {"ease": 0.02, "drape": 0.12}; owner, 18 December 2026, Marcus Garvey: "the jacket looks too tight on his stomach ... it should be a bit looser")
+# a fitted jacket follows the body closely, so over a full stomach it clung like a jersey and tucked in under it. "drape": below the stomach's fullest line
+# the jacket's front (with its lapels and buttons) hangs nearly straight down, coming back by only that much for each unit it falls, as cloth does, and no
+# longer follows the body in under the stomach. "ease": the jacket also stands out from the body by that share of its distance from the spine, none at the
+# chest and all of it from the middle of the torso down. Sleeves stay as they are. A first try with ease alone (0.06) only made him look bigger.
+_EASE=(P.get('outfit') or {}).get('ease',0); _DRAPE=(P.get('outfit') or {}).get('drape',0)
+if (_EASE or _DRAPE) and bpy.data.objects.get('Jacket'):
+    _ec=J('Spine'); _en=0; _eo=[bpy.data.objects[k] for k in ('Jacket','Lapels','JButtons') if bpy.data.objects.get(k)]
+    _body=lambda v: not (side_arm(v.co) is not None and abs(v.co.x)>SX*0.8)
+    if _EASE:
+        for _o in _eo:
+            for v in _o.data.vertices:
+                if not _body(v): continue
+                f=_EASE*sstep(J('Spine2').z,J('Spine1').z,v.co.z)
+                if f>0: v.co.x=v.co.x*(1+f); v.co.y=_ec.y+(v.co.y-_ec.y)*(1+f); _en+=1
+    if _DRAPE:
+        _bw=0.025; _pk={}      # the fullest (furthest forward) point of the jacket's front in each 2.5 cm strip across the body
+        for v in bpy.data.objects['Jacket'].data.vertices:
+            if not _body(v) or v.co.y>_ec.y-0.03 or v.co.z>J('Spine2').z: continue
+            b=round(v.co.x/_bw)
+            if b not in _pk or v.co.y<_pk[b][0]: _pk[b]=(v.co.y,v.co.z)
+        def _peak(x):
+            t=x/_bw; b0=math.floor(t); a=t-b0; p0=_pk.get(b0) or _pk.get(b0+1); p1=_pk.get(b0+1) or _pk.get(b0)
+            return None if p0 is None else (p0[0]*(1-a)+p1[0]*a, p0[1]*(1-a)+p1[1]*a)
+        for _o in _eo:
+            for v in _o.data.vertices:
+                if not _body(v) or v.co.y>_ec.y-0.03: continue
+                pk=_peak(v.co.x)
+                if pk is None or v.co.z>=pk[1]: continue
+                lim=pk[0]+_DRAPE*(pk[1]-v.co.z)
+                if v.co.y>lim: v.co.y=lim; _en+=1
+    for _o in _eo: _o.data.update()
+    print('EASE',_EASE,'DRAPE',_DRAPE,_en)
 if 'breeches' in PART and (not P.get('outfit') or _HEMF):      # (a fitted garment keeps MakeHuman's own weights unless it opts in) the bottom of a jacket and the tucked part of a shirt move with the trousers under them: on the hips' weights alone, a seated thigh rose through the jacket's hem, and a tucked shirt slid out over the waistband
     from mathutils.kdtree import KDTree
     _br=PART['breeches']; _kd=KDTree(len(_br.data.vertices))
     for _v in _br.data.vertices: _kd.insert(_v.co,_v.index)
     _kd.balance(); _bn={g.index:g.name for g in _br.vertex_groups}; _btop=max(v.co.z for v in _br.data.vertices if abs(v.co.x)<0.12)
     _jz0=(min(v.co.z for v in PART['jacket'].data.vertices)-0.01) if (_HEMF and PART.get('jacket')) else HIP+0.03      # the fitted jacket hangs lower: its whole skirt, from the hem up, follows the trousers
-    for _k,_z0,_z1 in (('jacket',_jz0,HIP+0.12),('coat',HIP-0.02,HIP+0.10))+((('shirt',CROTCH-0.06,_btop),) if not G.get('untucked') else ()):
+    _HEMFULL=(P.get('outfit') or {}).get('hemfollow')=='full'; _HJZ=J('LeftUpLeg').z
+    if _HEMFULL and bpy.data.objects.get('JButtons'): PART['jbuttons_']=bpy.data.objects['JButtons']
+    for _k,_z0,_z1 in (('jacket',_jz0,HIP+0.12),('coat',HIP-0.02,HIP+0.10))+((('jbuttons_',_jz0,HIP+0.12),) if PART.get('jbuttons_') else ())+((('shirt',CROTCH-0.06,_btop),) if not G.get('untucked') else ()):
         _o=PART.get(_k)
         if _o is None: continue
         for v in _o.data.vertices:
             if side_arm(v.co) is not None and abs(v.co.x)>SX*0.8: continue
             f=sstep(_z1,_z1-0.04,v.co.z) if _k=='shirt' else sstep(_z1,_z0,v.co.z)
+            if _HEMFULL and _k in ('jacket','jbuttons_'): f=sstep(_HJZ+0.03*s,_HJZ-0.04*s,v.co.z)      # ("hemfollow": "full") all of the trousers' movement from just below the hip joint down, not a slow ramp to the hem: half on the hips, the skirt stayed behind and a seated thigh came through it
+            # (owner, 18 December 2026: "this looks torn", then "keep working on it") across the front of the skirt each point shares its own leg's movement with
+            # the other leg's: half and half at the middle, all its own from 10 cm out. In a stride the two legs swing opposite ways, so the middle hangs
+            # still and the hem slopes evenly from one side to the other with no step or V; seated, both legs rise together and the skirt lies on the lap.
+            # Tried and dropped: the middle strip on the hips alone (a V below the last button), and the front following its leg less toward the hem
+            # (the thigh came through the coat, and the lap sank into the legs when seated).
+            _mx=(0.5+0.5*min(1.0,abs(v.co.x)/(0.10*s))) if (_HEMFULL and _k in ('jacket','jbuttons_') and v.co.y<J('Hips').y) else 1.0
             if f<=0 or v.co.z<_z0-0.01: continue
             _c,_i,_d=_kd.find(v.co)
             if _d>0.06: continue
             bw={_bn[g.group]:g.weight for g in _br.data.vertices[_i].groups if _bn[g.group].startswith('mixamorig:') and g.weight>0}; tb=sum(bw.values()) or 1
+            if _mx<1.0:
+                _sw=lambda n: n.replace('Left','\0').replace('Right','Left').replace('\0','Right'); _b2={}
+                for n,w in bw.items(): _b2[n]=_b2.get(n,0)+w*_mx; _b2[_sw(n)]=_b2.get(_sw(n),0)+w*(1-_mx)
+                bw=_b2
             old={_o.vertex_groups[g.group].name:g.weight for g in v.groups if _o.vertex_groups[g.group].name.startswith('mixamorig:')}; to=sum(old.values()) or 1
             for _gn in [_o.vertex_groups[g.group].name for g in v.groups if _o.vertex_groups[g.group].name.startswith('mixamorig:')]: _o.vertex_groups[_gn].remove([v.index])      # names first: removing while walking v.groups read freed entries
             for n in set(old)|set(bw):
                 w=old.get(n,0)/to*(1-f)+bw.get(n,0)/tb*f
                 if w>0.002: (_o.vertex_groups.get(n) or _o.vertex_groups.new(name=n)).add([v.index],w,'REPLACE')
+    PART.pop('jbuttons_',None)
+    if (P.get('outfit') or {}).get('trimtrousers') and PART.get('jacket'):      # (trial, 18 December 2026) what the jacket hides of the trousers is cut away, as the shirt's hidden part is: a face whose outward line meets the jacket within 6 cm, at least 3.5 cm in from any edge of the jacket, is never seen, so it need not be there to come through
+        from mathutils.kdtree import KDTree as _KDT
+        _jb=bmesh.new(); _jb.from_mesh(PART['jacket'].data); _jb.normal_update(); _jt=BVHTree.FromBMesh(_jb)
+        _bd=[v.co.copy() for v in _jb.verts if v.is_boundary]; _kt=_KDT(len(_bd))
+        for _i,_c in enumerate(_bd): _kt.insert(_c,_i)
+        _kt.balance(); _tb=bmesh.new(); _tb.from_mesh(_br.data); _tb.normal_update(); _del=[]; _hy=J('Hips').y; _mg=float((P.get('outfit') or {}).get('trimmargin',0.035))
+        for f in _tb.faces:
+            ok=True
+            for q in [f.calc_center_median()]+[v.co for v in f.verts]:
+                out=Vector((q.x,q.y-_hy,0))
+                if out.length<1e-5: ok=False; break
+                out.normalize(); hit=_jt.ray_cast(q+out*0.0005,out,0.06)
+                if hit[0] is None or _kt.find(hit[0])[2]<_mg: ok=False; break
+            if ok: _del.append(f)
+        bmesh.ops.delete(_tb,geom=_del,context='FACES'); bmesh.ops.delete(_tb,geom=[v for v in _tb.verts if not v.link_faces],context='VERTS')
+        _tb.to_mesh(_br.data); _tb.free(); _jb.free(); _br.data.update(); print('TRIMTROUSERS',len(_del))
     if PART.get('shirt') and not OLD and G.get('trousers') and not G.get('skirt') and not G.get('untucked'):      # later trousers: the shirt tail more than 3 cm inside the waistband is never seen; seated, it pushed out at the fork
         _sb=bmesh.new(); _sb.from_mesh(PART['shirt'].data); bmesh.ops.delete(_sb,geom=[f for f in _sb.faces if cz(f).z<_btop-0.03 and side_arm(cz(f)) is None],context='FACES'); bmesh.ops.delete(_sb,geom=[v for v in _sb.verts if not v.link_faces],context='VERTS'); _sb.to_mesh(PART['shirt'].data); _sb.free()
     if PART.get('shirt') and not G.get('untucked'):      # and a tucked shirt lies inside the breeches' waist, never over it
@@ -2761,6 +2824,29 @@ if OLD and PART.get('breeches') and G.get('breechkind','plain')!='trousers':    
         wu=next((g.weight for g in v.groups if up and g.group==up.index),0.0)
         if wu<=0: continue
         up.add([v.index],wu*(1-f),'REPLACE'); wl=next((g.weight for g in v.groups if g.group==lg.index),0.0); lg.add([v.index],wl+wu*f,'REPLACE')
+# (suit 2, owner 18 December 2026: "the shoulders are deformed") the cloth above the shoulder joint followed the upper arm, so as the arm came down it
+# swung outward round the joint and swelled into a hump. A shoulder seam stays with the body: above the joint, on the jacket and its lapels, the upper
+# arm's weight passes to the shoulder bone, all of it a hand's breadth above, none of it level with the joint, so the sleeve still turns with the arm.
+_SFO = P.get('outfit') or {}
+if _SFO.get('shoulderfix', _SFO.get('garment') in ('male_elegantsuit01',)) and bpy.data.objects.get('Jacket'): bpy.data.objects['Jacket']['squareshoulder']=1      # read by tools/people/coat-kinds.mjs: the engine's shoulder fit (engine/coat-fit.js) must leave this jacket as built
+if _SFO.get('shoulderfix', _SFO.get('garment') in ('male_elegantsuit01',)):
+    for _k in ('Jacket', 'Lapels'):
+        _o = bpy.data.objects.get(_k)
+        if not _o: continue
+        for _sd in ('Left', 'Right'):
+            _ga = _o.vertex_groups.get('mixamorig:%sArm' % _sd); _gs = _o.vertex_groups.get('mixamorig:%sShoulder' % _sd) or _o.vertex_groups.new(name='mixamorig:%sShoulder' % _sd)
+            if not _ga: continue
+            _hx = abs(J('%sArm' % _sd).x); _hz = J('%sArm' % _sd).z; _n = 0
+            for v in _o.data.vertices:
+                wc = (_o.matrix_world @ v.co)
+                if (wc.x > 0) != (_sd == 'Left') and abs(wc.x) > 0.01: continue
+                f = sstep(_hz - 0.005 * s, _hz + float(_SFO.get('sf_band', 0.05)) * s, wc.z) * sstep(_hx - 0.12 * s, _hx - 0.06 * s, abs(wc.x))
+                if f <= 0: continue
+                wa = next((g.weight for g in v.groups if g.group == _ga.index), 0.0)
+                if wa <= 0: continue
+                ws = next((g.weight for g in v.groups if g.group == _gs.index), 0.0)
+                _ga.add([v.index], wa * (1 - f), 'REPLACE'); _gs.add([v.index], ws + wa * f, 'REPLACE'); _n += 1
+            print('SHOULDERSEAM', _k, _sd, _n)
 def aim(n,t):
     pb=rig.pose.bones[n]; bpy.context.view_layer.update(); M=pb.matrix.copy()
     q=(M.to_3x3()@Vector((0,1,0))).normalized().rotation_difference(Vector(t).normalized()); hd=M.to_translation()
@@ -2773,6 +2859,56 @@ for side,sx in (('Left',1),('Right',-1)):
         for pb,ang in zip(pbs,(16,22,16)):
             bpy.context.view_layer.update(); M=pb.matrix.copy(); hd=M.to_translation(); pb.matrix=Matrix.Translation(hd)@Matrix.Rotation(math.radians(ang),4,ax)@Matrix.Translation(-hd)@M
 bpy.context.view_layer.update()
+# the arms come down above by plain skinning, and over the shoulder that bends the modelled cloth: the top of the sleeve swings out and up in a rounded hump
+# (owner, 18 December 2026, suit 2: "the shoulders are deformed ... Look back at the original imported suit"). For a fitted suit modelled with square
+# shoulders (outfit "shoulderfix", on for male_elegantsuit01), Blender's Corrective Smooth is run over the shoulder and the top of the sleeve, with the
+# suit as it was modelled for its rest shape, so the lowered cloth keeps that shape; each point is then moved back through its own bones, so that the
+# export, which lowers the arms again the same way, gives the corrected shoulder. The jacket and its lapels are smoothed as one piece, so their seam holds.
+_SFO = P.get('outfit') or {}
+if _SFO.get('shoulderfix', _SFO.get('garment') in ('male_elegantsuit01',)):
+    from mathutils.kdtree import KDTree as _SFK
+    _sfo = [bpy.data.objects[k] for k in ('Jacket', 'Lapels') if bpy.data.objects.get(k)]
+    if _sfo:
+        _cp = []
+        for o in _sfo:
+            c = o.copy(); c.data = o.data.copy(); bpy.context.scene.collection.objects.link(c); _cp.append(c)
+        for o in bpy.context.view_layer.objects: o.select_set(False)
+        for c in _cp: c.select_set(True)
+        bpy.context.view_layer.objects.active = _cp[0]; bpy.ops.object.join(); tmp = _cp[0]
+        tb = bmesh.new(); tb.from_mesh(tmp.data); bmesh.ops.remove_doubles(tb, verts=tb.verts, dist=0.0002); tb.to_mesh(tmp.data); tb.free(); tmp.data.update()
+        _vg = tmp.vertex_groups; _gi = {g.index: g.name for g in _vg}; zw = _vg.new(name='SFZ')
+        for v in tmp.data.vertices:
+            up = sum(g.weight for g in v.groups if _gi.get(g.group, '').split(':')[-1] in ('LeftShoulder', 'RightShoulder', 'LeftArm', 'RightArm'))
+            lo = sum(g.weight for g in v.groups if _gi.get(g.group, '').split(':')[-1] in ('LeftForeArm', 'RightForeArm'))
+            w = min(1.0, up) * (1.0 - min(1.0, lo)) * sstep(SH.z - 0.20 * s, SH.z - 0.07 * s, v.co.z)
+            if w > 0.001: zw.add([v.index], w, 'REPLACE')
+        cs = tmp.modifiers.new('SF', 'CORRECTIVE_SMOOTH'); cs.factor = float(_SFO.get('sf_factor', 1.0)); cs.iterations = int(_SFO.get('sf_iter', 20))
+        cs.smooth_type = 'LENGTH_WEIGHTED'; cs.rest_source = 'ORCO'; cs.vertex_group = 'SFZ'; cs.use_pin_boundary = True
+        bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); ev = tmp.evaluated_get(dg); em = ev.to_mesh()
+        B = [tmp.matrix_world @ v.co for v in em.vertices]; ev.to_mesh_clear()
+        kd = _SFK(len(tmp.data.vertices))
+        for i, v in enumerate(tmp.data.vertices): kd.insert(tmp.matrix_world @ v.co, i)
+        kd.balance()
+        _bm = {}
+        for pb in rig.pose.bones: _bm[pb.name] = rig.matrix_world @ pb.matrix @ rig.data.bones[pb.name].matrix_local.inverted() @ rig.matrix_world.inverted()
+        moved = 0
+        for o in _sfo:
+            gi = {g.index: g.name for g in o.vertex_groups}; mw = o.matrix_world; mwi = mw.inverted()
+            for v in o.data.vertices:
+                rw = mw @ v.co; _c, j, d = kd.find(rw)
+                if d > 0.001 or (B[j] - rw).length < 1e-9: continue
+                tot = 0.0; M = Matrix(((0, 0, 0, 0), (0, 0, 0, 0), (0, 0, 0, 0), (0, 0, 0, 0)))
+                for g in v.groups:
+                    n = gi.get(g.group)
+                    if n in _bm and g.weight > 0: M = M + _bm[n] * g.weight; tot += g.weight
+                if tot <= 0: continue
+                M = M * (1.0 / tot)
+                try: v.co = mwi @ (M.inverted() @ B[j]); moved += 1
+                except ValueError: pass
+            o.data.update()
+        bpy.data.objects.remove(tmp)
+        print('SHOULDERFIX', moved)
+    bpy.context.view_layer.update()
 if os.environ.get('FOLDS'):      # how many faces of each piece face the wrong way (folded over), which a game draws as a hole
     for o in clothes:
         b=bmesh.new(); b.from_mesh(o.data); b.normal_update(); nf=0

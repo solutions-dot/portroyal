@@ -910,7 +910,7 @@ function valeroyal() {
     if (!n) return;
     n.m.visible = t < 35.5;   /* gone through the door upstairs */
     const a = along(PATH, t);
-    put(n, a.x, a.z, 0);
+    put(n, a.x, a.z, n.m.position.y);   /* keep the height the feet were stood at: the people tick (engine/anim.js groundFeet) runs before the film each frame, and a 0 here drew him at the hall floor, inside the stairs (owner, 17 December 2026) */
     /* up the stairs on the owner's Mixamo stair clip (StairsUp, 10 December 2026): the clip lifts the knees a step at a time and the body rises
        with the slope of the stair, so his feet meet the treads. Before and after it, the landing and the hall floor carry him (groundAt). */
     const climbing = t > 27.2 && t < 34.4;
@@ -1218,9 +1218,10 @@ function church() {
   Q.light = { top: 0x6a8eb0, hor: 0xe0e2dc, fog: [0xd8dcd8, 100, 600], sun: [0xfff0d8, 2.2, -30, 50, 20], hemi: [0xffffff, 0x8a8a80, 2.4] };
   Q.view = { pos: [7, 2.0, 6.8], look: [-4, 4, -14] };
   ground(Q, std(TX.grass([30, 30], [96, 116, 64]), 0.95));
-  strip(Q, 80, 8, std(TX.concrete([30, 3], [90, 90, 86]), 0.95), 0, 0);   /* the street, along x */
-  strip(Q, 80, 2.6, std(TX.setts([176, 170, 156], [30, 1]), 0.9), 0, 5.3, 0.016);   /* the pavements */
-  strip(Q, 80, 2.6, std(TX.setts([176, 170, 156], [30, 1]), 0.9), 0, -5.3, 0.016);
+  /* the street and its pavements run 200 m each way, into the haze: at 80 m long they stopped in plain grass in the film's view east (owner, 17 December 2026: "The end of the road ends abruptly") */
+  strip(Q, 400, 8, std(TX.concrete([150, 3], [90, 90, 86]), 0.95), 0, 0);   /* the street, along x */
+  strip(Q, 400, 2.6, std(TX.setts([176, 170, 156], [150, 1]), 0.9), 0, 5.3, 0.016);   /* the pavements */
+  strip(Q, 400, 2.6, std(TX.setts([176, 170, 156], [150, 1]), 0.9), 0, -5.3, 0.016);
   /* the church: a gabled front to the street with tall arched windows and a big arched door, buttresses, a pitched roof, and a square clock tower
      with louvred belfry openings at its west corner, behind railings. A general picture (docs/games/sangster.md), not a copy of the real church */
   const ch = grp(), brick = buildingMat("brick", { tint: 0xc89a80, repeat: [8, 5] }), trim = solid(0xe8e2d0, 0.8), glassM = solid(0x26323c, 0.35);
@@ -1284,6 +1285,12 @@ function church() {
   };
   for (const [x, z, w, d, h] of [[-22, -18, 9, 10, 7], [-32, -14, 10, 9, 10], [16, -16, 11, 10, 9], [27, -14, 9, 9, 6.5], [12, -38, 14, 10, 11], [-17, -41, 12, 10, 8], [26, -30, 10, 10, 12], [-30, -32, 10, 10, 7]]) block(x, z, w, d, h);
   for (const [x, z, w, h] of [[-28, 20, 10, 8], [-16, 20, 9, 6.5], [22, 20, 10, 9], [32, 18, 8, 7]]) block(x, z, w, 6, h, Math.PI);
+  /* and the town goes on along the street both ways, a block every 11 to 13 m on each side, out past where the fog closes in */
+  for (const sx of [-1, 1]) for (let i = 0, x = 42; x < 190; i++, x += 11 + (i % 3)) {
+    const hS = [8, 11, 6.5, 9.5, 7, 12][i % 6], hN = [7, 9, 10.5, 6.5, 8.5][i % 5], wd = 9 + (i % 3);
+    block(sx * x, -12.5, wd, 9, hS);
+    block(sx * (x + 5), 11.5, wd, 6, hN, Math.PI);
+  }
   const railing = grp(), ir = solid(0x1c1c1e, 0.5, 0.5);
   for (let x = -14; x <= 14; x += 0.25) if (Math.abs(x) > 1.6) box(0.025, 1.3, 0.025, ir, x, 0.65, 0, railing);
   for (const y of [0.15, 1.2]) for (const s of [-1, 1]) box(12.4, 0.04, 0.04, ir, s * 7.8, y, 0, railing);
@@ -1311,11 +1318,12 @@ function church() {
   /* the gun carriage: two big wheels, the coffin on it under Jamaica's flag, drawn by two men on ropes */
   const gc = grp(), dark = solid(0x2a2e28, 0.5, 0.4), wood = solid(0x4a3a28, 0.6);
   box(2.6, 0.12, 1.1, dark, 0, 0.95, 0, gc);
+  const WHEELS = [], WR = 0.67;   /* each wheel is its own group, turned as the carriage rolls (owner, 17 December 2026: "wheels dont spin"): the rim's outer edge is 0.67 m from the hub */
   for (const s of [-1, 1]) {
-    const wh = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.05, 8, 24), dark);
-    wh.position.set(-0.4, 0.68, s * 0.68);
-    gc.add(wh);
-    for (let i = 0; i < 8; i++) { const sp = box(0.04, 1.22, 0.04, wood, -0.4, 0.68, s * 0.68, gc); sp.rotation.z = (i / 8) * Math.PI; }
+    const wg = grp(gc, -0.4, 0.68, s * 0.68);
+    wg.add(new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.05, 8, 24), dark));
+    for (let i = 0; i < 8; i++) { const sp = box(0.04, 1.22, 0.04, wood, 0, 0, 0, wg); sp.rotation.z = (i / 8) * Math.PI; }
+    WHEELS.push(wg);
   }
   /* the two drag ropes, thick enough to read (they were 2.5 cm boxes, unseen at the look's distance: 12 December 2026), each from the front of the carriage
      to the right hand of its man (the bearers walk 5.2 m ahead at z +-0.78, facing +x, so a right hand is 0.22 m to their -z side, holding a rope end: props.js "rope") */
@@ -1453,19 +1461,24 @@ function church() {
     }
   };
   /* the procession moves along the street, west to east; x0 to x1 over the scene */
-  const move = (x, on) => {
+  const move = (x, on, walking = on) => {
     gc.visible = on;
     gc.position.x = x;
+    for (const w of WHEELS) w.rotation.z = -x / WR;   /* rolling, not sliding: one turn for every 4.2 m */
     const b = extrasOf(Q, "bearer");
     b.forEach((n, i) => {
       Q.life?.hold(n, true);
       n.m.visible = on;
       put(n, x + 5.2, (i ? -1 : 1) * 0.78);
       n.m.rotation.set(0, Math.PI / 2, 0);
-      playOnce(n, on ? "WalkFormal" : "IdleM");
+      playOnce(n, walking ? "WalkFormal" : "IdleM");
     });
   };
-  Q.reveal.carriage = (k) => { k = +k; move(lerp(-16, 6, k), k > 0 && k < 1); };
+  /* the procession passes once (owner, 17 December 2026: "their seems to be repition in the scene"): in the close-up the carriage comes slowly up the street and
+     halts in front of you, the bearers standing, while its lines are read (they name the scarlet tunics and the crowd, both in view); the film that follows
+     starts from that spot and the procession moves on east, away down King Street. STOP is where it halts. A found look (true or false) hides it. */
+  const STOP = -5.5;
+  Q.reveal.carriage = (k) => { if (k === true || k === false) return move(-40, false); k = +k; const e = 1 - (1 - k) * (1 - k); move(lerp(-16, STOP, e), true, k < 0.97); };
   /* the bugler raises his bugle to his lips for the Last Post at 18 s and lowers it when the shot leaves him (engine/grip.js toLips) */
   let lipsW = 0;
   const bugle = (t) => {
@@ -1476,7 +1489,7 @@ function church() {
       if (it && !gs.some((g) => g.lips)) gs.push({ lips: true, bones: armBones(n.m), reach: (m) => toLips(m, "Right", it, lipsW) });
     }
   };
-  Q.films.funeral = filmHold(Q, [], (t) => { move(-18 + Math.max(0, t) * 1.4, t >= 0); bugle(t); salute(t); });
+  Q.films.funeral = filmHold(Q, [], (t) => { move(STOP + Math.max(0, t) * 1.2, t >= 0 && t < 12); bugle(t); salute(t); });   /* on from where the close-up left it, 1.2 m/s, a slow march */
   Q.enter = () => move(-40, false);
   Q.keepOff = [{ pts: [[6, 8], [3, 4.8]], w: 0.8 }];
   return Q;

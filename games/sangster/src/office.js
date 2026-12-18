@@ -92,14 +92,17 @@ export function filingCabinet(c = 0x6e7a6a) {
    g.userData.paper is the sheet (it can rise as a line is typed); g.userData.carriage slides along x */
 export function typewriter() {
   const g = grp(), body = solid(0x3a3d40, 0.45, 0.3), key = solid(0x1c1c1e, 0.5), cap = solid(0xe8e2d2, 0.6);
-  box(0.42, 0.09, 0.3, body, 0, 0.045, 0.02, g);
-  const front = box(0.42, 0.06, 0.12, body, 0, 0.06, 0.17, g); front.rotation.x = 0.35;
+  /* the banks of keys stand low, as a real machine's do (about 5 to 8 cm off the desk): at 0.1 m up they stood so high that a typist's fingertips sank up to
+     4 cm into the caps (owner, 17 December 2026: "analyse the fingers of the typist"). The body under them is lower to match */
+  const KY = 0.072;
+  box(0.42, 0.065, 0.3, body, 0, 0.0325, 0.02, g);
+  const front = box(0.42, 0.026, 0.12, body, 0, 0.052, 0.17, g); front.rotation.x = 0.35;   /* the key deck is a thin plate, as a real machine's is (open underneath): 5 cm thick, a typist's resting fingers lay 3 cm inside it while she talked (the reach audit) */
   for (let r = 0; r < 4; r++) for (let c = 0; c < 11 - (r === 3 ? 1 : 0); c++) {
-    const k = cyl(0.011, 0.011, 0.012, cap, -0.15 + c * 0.03 + r * 0.008, 0.1 + r * 0.012, 0.21 - r * 0.028, g, 10);
+    const k = cyl(0.011, 0.011, 0.012, cap, -0.15 + c * 0.03 + r * 0.008, KY + r * 0.012, 0.21 - r * 0.028, g, 10);
     k.rotation.x = 0.35;
     cyl(0.003, 0.003, 0.03, key, k.position.x, k.position.y - 0.018, k.position.z, g, 4);
   }
-  box(0.22, 0.016, 0.03, cap, 0, 0.09, 0.245, g);   /* the space bar */
+  box(0.22, 0.016, 0.03, cap, 0, KY - 0.01, 0.245, g);   /* the space bar */
   const car = grp(g, 0, 0.12, -0.06);
   box(0.52, 0.035, 0.1, body, 0, 0, 0, car);
   const roll = cyl(0.026, 0.026, 0.48, solid(0x111113, 0.6), 0, 0.035, 0.0, car, 16); roll.rotation.z = Math.PI / 2;

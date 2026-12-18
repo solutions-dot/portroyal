@@ -191,7 +191,9 @@ The audit and what changed: `docs/reviews/people-20261121.md`. Left to do, in or
 
 - [ ] **Model the everyday period garments once and fit them**, as suits are now (`docs/PIPELINE.md`, "Fitted garments"): a man's shirt, a blouse, a frock, a long skirt, a 1690 coat. Until then they are made by `tools/garvey/era.py` from the body's own surface. The free MakeHuman packs were checked on 21 November 2026 and have none of these.
 - [ ] **A period cut for Marcus Garvey's suit**: a three-button jacket that closes higher, and a stiff stand collar for 1914. The fitted suit is a modern two-button cut.
-- [ ] **A squarer shoulder on the fitted suit.** Its shoulder line follows the body's slope.
+- [ ] **Suit 2 (`male_elegantsuit01`) for the other games' suited men**, if the owner wants it there too: Sangster's nine men wear it since 18 December 2026. Each game's men would need the same side-by-side and full check first. The borrowed `man_suit` (Mr Neita in Sangster) still wears the Toigo suit.
+- [ ] **The Emperor's phone copy** (`sel_emperor66_lo`): the tie, shirt and gorget poke through the jacket front (476 points, up to 18.6 mm). Fix the decimation of the jacket front.
+- [ ] **The seated jacket hem** on every fitted-suit man (`SitIdle`): the trousers show through the front hem where the thighs rise, 16 to 22 mm over 76 to 126 points. Found 17 December 2026; a builder fix tried that day was taken out with the rest (owner, 18 December 2026), so any fix must be shown to the owner side by side first.
 - [ ] **A speck of trouser at the jacket's front hem in a stride** (the fitted suit; see `?test=cloth`).
 - [ ] **Eventide's own three bodies** (`tools/eventide/people.py`) still wear the old collars. Rebuild them with `era.py` recipes.
 - [ ] **A speck of skin at the shoulder seam of a round opening** on one small girl (`wr_kgirl48`, seen from the side). Look with `node tools/review/people-sheet.mjs windrush wr_kgirl48 views=neckside,neck34`.

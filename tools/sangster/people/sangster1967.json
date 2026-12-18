@@ -72,9 +72,9 @@
    54
   ],
   "Tie": [
-   36,
-   34,
-   42
+   72,
+   68,
+   86
   ],
   "Shoes": [
    30,
@@ -136,7 +136,7 @@
  "smile": 0.2,
  "eyes": 0.0,
  "outfit": {
-  "garment": "toigo_male_suit_tie_and_jacket",
-  "hemfollow": true
+  "garment": "male_elegantsuit01",
+  "hemfollow": "full", "trimtrousers": true, "trimmargin": 0.02
  }
 }
