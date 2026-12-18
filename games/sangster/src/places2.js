@@ -1286,7 +1286,7 @@ function church() {
   for (const [x, z, w, d, h] of [[-22, -18, 9, 10, 7], [-32, -14, 10, 9, 10], [16, -16, 11, 10, 9], [27, -14, 9, 9, 6.5], [12, -38, 14, 10, 11], [-17, -41, 12, 10, 8], [26, -30, 10, 10, 12], [-30, -32, 10, 10, 7]]) block(x, z, w, d, h);
   for (const [x, z, w, h] of [[-28, 20, 10, 8], [-16, 20, 9, 6.5], [22, 20, 10, 9], [32, 18, 8, 7]]) block(x, z, w, 6, h, Math.PI);
   /* and the town goes on along the street both ways, a block every 11 to 13 m on each side, out past where the fog closes in */
-  for (const sx of [-1, 1]) for (let i = 0, x = 40; x < 190; i++, x += 11 + (i % 3)) {
+  for (const sx of [-1, 1]) for (let i = 0, x = 42; x < 190; i++, x += 11 + (i % 3)) {
     const hS = [8, 11, 6.5, 9.5, 7, 12][i % 6], hN = [7, 9, 10.5, 6.5, 8.5][i % 5], wd = 9 + (i % 3);
     block(sx * x, -12.5, wd, 9, hS);
     block(sx * (x + 5), 11.5, wd, 6, hN, Math.PI);
