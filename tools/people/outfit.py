@@ -127,7 +127,7 @@ elif OUTFIT_PHASE == 'finish':
                 k = max(0.0, min(1.0, (v.co.z - (NZ - 0.06)) / 0.03))
                 if k <= 0: continue
                 if _OF['garment'] in _ISLANDS:      # straight out from the neck: this suit's turned-down collar is one folded sheet, so the fall faces in, and pushed along its own normal it went into the band in ragged teeth
-                    d = Vector((v.co.x - NJ.x, v.co.y - NJ.y, 0)); v.co += (d.normalized() if d.length > 1e-6 else v.normal) * 0.0045 * k
+                    d = Vector((v.co.x - NJ.x, v.co.y - NJ.y, 0)); v.co += (d.normalized() if d.length > 1e-6 else v.normal) * 0.0075 * k      # 7.5 mm: at 4.5 the necks of four of Sangster's men came 2 to 8 mm through its band
                 else: v.co += v.normal * 0.0045 * k
         b.to_mesh(o.data); b.free()
         o.data.materials.clear(); o.data.materials.append(colmat('Buttons' if name == 'JButtons' else name))
