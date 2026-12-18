@@ -24,6 +24,46 @@ _REGIONS = {
     'toigo_male_suit_tie_and_jacket': [('Shirt', 0.745, 1.0, 0.78, 1.0), ('Tie', 0.745, 1.0, 0.44, 0.78), ('JButtons', 0.80, 1.0, 0.30, 0.44)],
     'toigo_male_suit_3': [('Tie', 0.83, 0.95, 0.73, 0.98), ('JButtons', 0.58, 0.76, 0.88, 0.98), ('Shirt', 0.555, 0.79, 0.59, 0.83), ('Drop', 0.82, 0.91, 0.52, 0.58), ('Shirt', 0.66, 0.91, 0.48, 0.62)],      # a three-button jacket with a higher, shorter lapel: closer to the cut of 1908 to 1925
 }
+# A garment whose parts share a texture box with other parts is split by whole texture islands instead: each island goes to the first
+# rectangle that holds the centre of its texture box, and a rule with a polygon then moves the island's faces inside it to another part
+# (a tie printed on the same island as the shirt front and collar).
+_ISLANDS = {
+    'male_elegantsuit01': [('JButtons', 0.12, 0.33, 0.90, 0.99), ('Shirt', 0.40, 0.43, 0.88, 0.92), ('Shirt', 0.33, 0.39, 0.58, 0.87),
+                           ('Tie', 'Shirt', [(.3631, .8244), (.3662, .8224), (.3704, .8256), (.3744, .8302), (.3787, .8357), (.3904, .8533), (.3934, .8583), (.3963, .8647), (.3996, .8727), (.4077, .8973), (.409, .9046), (.4081, .9127), (.3966, .9171), (.3911, .9125), (.386, .9066), (.3718, .8841), (.3696, .8753), (.3683, .8673), (.3654, .8486), (.3638, .8359)])],      # MakeHuman's own two-button suit (CC0, 2020): a squarer, firmer shoulder
+}
+def _island_tags(bm, uvl, rules):
+    bm.faces.ensure_lookup_table(); par = list(range(len(bm.faces)))
+    def fd(a):
+        while par[a] != a: par[a] = par[par[a]]; a = par[a]
+        return a
+    def key(l): return (round(l[uvl].uv[0], 5), round(l[uvl].uv[1], 5))
+    for e in bm.edges:
+        lf = list(e.link_loops)
+        for i in range(1, len(lf)):
+            a, b = lf[0], lf[i]
+            ua = {key(a), key(a.link_loop_next)}; ub = {key(b), key(b.link_loop_next)}
+            if ua == ub: par[fd(a.face.index)] = fd(b.face.index)
+    isl = {}
+    for f in bm.faces: isl.setdefault(fd(f.index), []).append(f)
+    def cen(f): n = len(f.loops); return (sum(l[uvl].uv[0] for l in f.loops) / n, sum(l[uvl].uv[1] for l in f.loops) / n)
+    def inpoly(u, v, P):
+        c = False
+        for i in range(len(P)):
+            (x1, y1), (x2, y2) = P[i], P[i - 1]
+            if (y1 > v) != (y2 > v) and u < (x2 - x1) * (v - y1) / (y2 - y1) + x1: c = not c
+        return c
+    tag = {}
+    for fs in isl.values():
+        us = [l[uvl].uv[0] for f in fs for l in f.loops]; vs = [l[uvl].uv[1] for f in fs for l in f.loops]
+        cu, cv = (min(us) + max(us)) / 2, (min(vs) + max(vs)) / 2; name = 'Cloth'
+        for r in rules:
+            if len(r) == 5 and r[1] < cu <= r[2] and r[3] < cv <= r[4]: name = r[0]; break
+        for f in fs:
+            t = name
+            for r in rules:
+                if len(r) == 3 and name == r[1] and inpoly(*cen(f), r[2]): t = r[0]
+            tag[f.index] = t
+    return tag
 # the generated pieces a full suit replaces
 _REPLACES = ('Shirt', 'Collar', 'Tie', 'Placket', 'Buttons', 'Pocket', 'Jacket', 'JacketSkirt', 'Lapels', 'JButtons', 'Breeches', 'Belt', 'Buckle',
              'Waistband', 'Waistcoat', 'WaistcoatButtons')
@@ -51,6 +91,7 @@ elif OUTFIT_PHASE == 'finish':
             if u0 < u <= u1 and v0 < v <= v1: return name
         return 'Cloth'
     tag = {f.index: _region(f.loops[0][uvl].uv) for f in bm.faces}
+    if _OF['garment'] in _ISLANDS: tag = _island_tags(bm, uvl, _ISLANDS[_OF['garment']])
     # the main cloth: pieces that reach below the knee are trousers, the rest the jacket
     seen = set(); legs = set()
     bm.faces.ensure_lookup_table()
@@ -84,7 +125,10 @@ elif OUTFIT_PHASE == 'finish':
             b.normal_update()
             for v in b.verts:
                 k = max(0.0, min(1.0, (v.co.z - (NZ - 0.06)) / 0.03))
-                if k > 0: v.co += v.normal * 0.0045 * k
+                if k <= 0: continue
+                if _OF['garment'] in _ISLANDS:      # straight out from the neck: this suit's turned-down collar is one folded sheet, so the fall faces in, and pushed along its own normal it went into the band in ragged teeth
+                    d = Vector((v.co.x - NJ.x, v.co.y - NJ.y, 0)); v.co += (d.normalized() if d.length > 1e-6 else v.normal) * 0.0045 * k
+                else: v.co += v.normal * 0.0045 * k
         b.to_mesh(o.data); b.free()
         o.data.materials.clear(); o.data.materials.append(colmat('Buttons' if name == 'JButtons' else name))
         if 'Col' in o.data.color_attributes: o.data.color_attributes.remove(o.data.color_attributes['Col'])
@@ -237,7 +281,7 @@ elif OUTFIT_PHASE == 'finish':
     # round the neck and down the upper chest the jacket lies outside the shirt: where the two crossed, the shirt's collar showed through the jacket's in teeth.
     # 8 mm clear, down to 18 cm below the neck (23 November 2026: at 4 mm and 10 cm, the cloth check still found the shirt through the lapels in every pose, 2 to 14 mm,
     # in every game that wears this suit: the lapels and the shirt front are weighted to the chest a little differently, so they part by a few millimetres as the body moves)
-    if 'Jacket' in _new and 'Shirt' in _new:
+    if 'Jacket' in _new and 'Shirt' in _new and _OF['garment'] not in _ISLANDS:      # (not for a suit split by islands: its collar already lies clear, and the push frayed its edges)
         from mathutils.bvhtree import BVHTree as _BVH0
         # The whole thickness of the cloth moves, and the push fades out to the side (15 December 2026): a lapel is two faces 5 to 8 mm apart, and when only the
         # point nearest the shirt was pushed out, the lapel's underside was pressed up against its front face, or out past it, at the top of each lapel by the
@@ -318,7 +362,7 @@ elif OUTFIT_PHASE == 'finish':
             if abs(v.co.x) < 0.06 * s and v.co.y > _hy + 0.02 * s: v.co.x *= 0.55      # the cloth beside the edge follows half way, so no fold shows
         _vb.to_mesh(_new['Jacket'].data); _vb.free(); _new['Jacket'].data.update(); print('OUTFIT back vent closed', _n)
     # and under the lapels the shirt front lies a little in: where the shirt stood within 6 mm of the jacket there, it came through the lapels as the chest moved
-    if 'Jacket' in _new and 'Shirt' in _new:
+    if 'Jacket' in _new and 'Shirt' in _new and _OF['garment'] not in _ISLANDS:
         from mathutils.bvhtree import BVHTree as _BVH2
         _jb = bmesh.new(); _jb.from_mesh(_new['Jacket'].data); _jb.normal_update(); _jt = _BVH2.FromBMesh(_jb); _n = 0
         for v in _new['Shirt'].data.vertices:
