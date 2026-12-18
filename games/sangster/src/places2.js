@@ -560,8 +560,13 @@ function hall() {
   add(Q, top, 0, -8.05, 0.6);
   for (const x of [-1.0, 0, 1.0]) add(Q, O.houseChair(0x2f5a3a), x, -8.68, 0.6, 0);
   const lect = grp();
-  box(0.6, 1.1, 0.45, solid(0x5a3a22, 0.6), 0, 0.55, 0, lect);
-  const lt = box(0.66, 0.04, 0.5, solid(0x5a3a22, 0.6), 0, 1.12, 0, lect); lt.rotation.x = 0.2;
+  /* the speaker stands behind it on the stage side (-z) and the hall is in front (+z): the reading top rises toward the hall and slopes down to the
+     speaker, as a lectern does (owner, 18 December 2026: "the podium is slanted the wrong way"; it tipped down toward the hall). The body's own top
+     is cut on the same slope, so the board lies on it all along. */
+  { const sh = new THREE.Shape([[0.225, 0], [-0.225, 0], [-0.225, 1.16], [0.225, 1.07]].map(([a, b]) => new THREE.Vector2(a, b)));   /* x here is -z of the lectern */
+    const bg = new THREE.ExtrudeGeometry(sh, { depth: 0.6, bevelEnabled: false }); bg.rotateY(Math.PI / 2); bg.translate(-0.3, 0, 0);
+    const body = new THREE.Mesh(bg, solid(0x5a3a22, 0.6)); body.castShadow = body.receiveShadow = true; lect.add(body); }
+  const lt = box(0.66, 0.04, 0.5, solid(0x5a3a22, 0.6), 0, 1.135, 0, lect); lt.rotation.x = -0.2; lt.userData.rests = true;
   add(Q, lect, 2.4, -7.0, 0.6, 0);
   /* a banner across the back of the stage, stretched on its frame (still: owner rule 22) */
   const banner = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 0.9), new THREE.MeshStandardMaterial({ roughness: 0.9, side: THREE.DoubleSide, map: cv(512, 72, (x, W, H) => {
@@ -624,10 +629,10 @@ function hall() {
   add(Q, staff, -5.0, -8.5, 0.6);
   const mic = grp(), chrome = solid(0xc8ccd0, 0.25, 0.85);
   cyl(0.006, 0.006, 0.3, chrome, 0, 0.15, 0, mic, 6);
-  const head = cyl(0.025, 0.02, 0.07, solid(0x2a2a2a, 0.4, 0.5), 0, 0.32, 0.02, mic, 10); head.rotation.x = 0.6;
+  const head = cyl(0.025, 0.02, 0.07, solid(0x2a2a2a, 0.4, 0.5), 0, 0.32, -0.02, mic, 10); head.rotation.x = -0.6;   /* the head turned to the speaker */
   cyl(0.035, 0.04, 0.012, chrome, 0, 0.006, 0, mic, 10);
   mic.traverse((o) => (o.userData.rests = true));
-  mic.position.set(0, 1.18, -0.12); mic.rotation.x = 0.2; lect.add(mic);
+  mic.position.set(0, 1.135 + 0.02 - 0.12 * 0.2, -0.12); mic.rotation.x = -0.25; lect.add(mic);   /* on the sloped top at its back edge, leaning toward the speaker */
   for (const [x, kind] of [[-0.7, "jug"], [-0.5, "g"], [0.5, "g"], [0.7, "g"]]) {
     const gl = new THREE.MeshStandardMaterial({ color: 0xdfe8ec, roughness: 0.1, transparent: true, opacity: 0.5 });
     const v = kind === "jug" ? vessel([[0.04, 0], [0.06, 0.06], [0.055, 0.18], [0.045, 0.22]], { mat: gl, wall: 0.004, fill: { y: 0.15, mat: new THREE.MeshStandardMaterial({ color: 0xc8dce4, roughness: 0.1, transparent: true, opacity: 0.6 }) } })

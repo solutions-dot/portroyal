@@ -66,6 +66,7 @@ export function relaxRims(root, passes = 2, force = null) {   /* force: { meshNa
 export function hideCovered(root, list) {
   if (!root || !list || (typeof location !== 'undefined' && /[?&]nohide\b/.test(location.search))) return 0;
   let gone = 0;
+  if (list._drop) root.traverse((o) => { if (o.isMesh && list._drop.includes(o.name)) o.visible = false; });   /* "_drop": a whole part the body should not have, left off until it is rebuilt without it (Nanny Town's elder woman, 18 December 2026: her shirt was built with a band collar that dipped inside the neckline at the throat, and the dark V read as a tear in Nanny's chest; owner rule 12, plain necklines) */
   if (list._double) root.traverse((o) => { if (o.isSkinnedMesh && list._double.includes(o.name) && o.material) o.material.side = 2; });   /* "_double": a hanging garment drawn from both sides, where it folds over itself in a stride (the fold showed a hole onto the legs: Amy Jacques Garvey's skirt, 6 December 2026). 2 is THREE.DoubleSide */
   root.traverse((o) => { if (!o.isSkinnedMesh || !list[o.name] || !Array.isArray(list[o.name]) || o.geometry.userData.hidCovered) return; const g = o.geometry, idx = g.index; if (!idx) return; g.userData.hidCovered = true;
     const hide = new Set(list[o.name]), I = idx.array, keep = [];

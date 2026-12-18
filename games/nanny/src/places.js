@@ -17,6 +17,7 @@ import { forest, spotsOn, plant, plantTrees, rockMat, treeGeo, plantPlantains, p
 import { hut, hutGeo, cookFire, jerkFrame, yamHill, trench, forkStick, basket, basketOf, gourd, mortar, woodPile, stool, wattleFence, boulder, paperStone, swivelGun, steppingStones, PM } from './props.js';
 import { person, extra, villagers, fighter, LOOKS } from './cast.js';
 import { blaze } from '../../../engine/blaze.js';
+import { firePool } from '../../../engine/flame.js';
 
 const PI = Math.PI;
 const treeM = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1 });
@@ -51,7 +52,7 @@ export function buildEstate() {
   /* low cane land, a stream, then a hill that rises to a crest at the top of the trail and falls away beyond it, so the mountains stand clear ahead */
   const G = makeGround({ base: (x, z) => 20 * smooth(-17, -62, z) * (1 - 1.6 * smooth(-72, -120, z)) + (fbm(x * 0.03, z * 0.03, 4, 21) - 0.35) * 8 * smooth(-22, -50, z) - 1.6 * Math.exp(-Math.pow((z - streamZ(x)) / 3.4, 2)) + (fbm(x * 0.06, z * 0.06, 3, 5) - 0.5) * 0.6 * smooth(-28, -8, z),
     trails: [trail], flats: [{ x: 2, z: 41, r: 5.5, y: 0, earth: 0.55 }, { x: 6, z: -65.5, r: 4.6, y: 19.8, earth: 0.5 }] });
-  g.add(landMesh(G, { size: 340, seg: 150, palette: PALETTE.cane, seed: 6 })); trails(g, G);
+  const land = landMesh(G, { size: 340, seg: 150, palette: PALETTE.cane, seed: 6, grass: true }); land.material.color.setScalar(0.66); g.add(land); trails(g, G);   /* grass ground, so the engine's blades grow on it (land.js landMesh); a little darker, as this land is only seen by moonlight and at first light */
   /* the cart road: two ruts through the cane, east to west */
   const road = []; for (let x = -95; x <= 95; x += 5) road.push([x, 8 + Math.sin(x * 0.04) * 0.8, 0]); const rt = T.dirt([1, 1], [128, 86, 56]); g.add(ribbon(road, 2.7, G.h, new THREE.MeshStandardMaterial({ map: rt, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), { dy: 0.045, vrep: 6 }));
   /* the stream, and stones to step on */
@@ -62,9 +63,9 @@ export function buildEstate() {
   stones.updateMatrixWorld(true); const tops = stones.children.map((m) => { const b = new THREE.Box3().setFromObject(m); return [(b.min.x + b.max.x) / 2, (b.min.z + b.max.z) / 2, b.max.y - 0.03]; }), h0 = G.h;
   G.h = (x, z) => { const y = h0(x, z); if (z > -10 || z < -18) return y; let sw = 0, sy = 0; for (const t of tops) { const d = Math.hypot(t[0] - x, t[1] - z); if (d < 0.9) { const w = 0.9 - d; sw += w; sy += w * t[2]; } } return sw > 0 ? Math.max(y, y + (sy / sw - y) * Math.min(1, sw / 0.6)) : y; };   /* a smooth mean of the stone tops near you, so feet do not float over a lower stone, eased in at the first and last stone */
   /* sugar cane on both sides of the first stretch, and the huts where you start */
-  const nearTrail = (x, z) => G.trailness(x, z) > 0.01, cane = spotsOn(G, 1500, [-64, 10.8, 64, 66], 3, (x, z) => !nearTrail(x, z) && Math.hypot(x - 2, z - 41) > 10.5 && Math.abs(x - 54) > 13, { smin: 0.8, smax: 1.3 }); plantCane(g, cane);
+  const nearTrail = (x, z) => G.trailness(x, z) > 0.01, cane = spotsOn(G, 1500, [-64, 10.8, 64, 66], 3, (x, z) => !nearTrail(x, z) && !G.walkable(x, z, -1.5) && Math.hypot(x - 2, z - 41) > 10.5 && Math.abs(x - 54) > 13, { smin: 0.8, smax: 1.3 }); plantCane(g, cane);   /* a clump's leaves arch out about 1.5 m: it stands that far from ground you can walk on (?test=audit) */
   const HUTS = [[9.8, 44.5, -2.2], [-5.6, 46, 2.4], [10.2, 36, -1.4]]; HUTS.forEach(([x, z, ry], i) => putHut(g, G, 3.6, 3, 2, i + 2, x, z, ry, { solids }));
-  put(g, G, woodPile(6), 5.6, 45.2, 0.4, { solids }); put(g, G, basketOf('yam'), -0.6, 44.6, 0, { solids, r: 0.4 }); put(g, G, cookFire(false), 3.2, 43.6, 0, { solids });
+  put(g, G, woodPile(6), 5.6, 45.2, 0.4, { solids }); put(g, G, basketOf('yam'), -0.6, 44.6, 0, { solids, r: 0.4 }); const fire = put(g, G, cookFire(false), 3.2, 43.6, 0, { solids }); mesh(new THREE.SphereGeometry(0.16, 8, 6), PM.ember, 0, 0.07, 0, fire).scale.y = 0.35; firePool(fire, { intensity: 1.6, distance: 7, colour: 0xff7a34, y: 0.3 });   /* last night's fire, burnt down to embers: a small warm glow by the huts (engine/flame.js) */
   /* the great house, far off on its rise, with lamps in the windows */
   const gh = grp(g, 56, G.h(56, 30), 30); box(15, 6, 9, solid(0x2a2a30, 1), 0, 3, 0, gh); const rf = mesh(new THREE.ConeGeometry(1, 3.2, 4), solid(0x1c1c22, 1), 0, 7.6, 0, gh); rf.rotation.y = PI / 4; rf.scale.set(8.4 * Math.SQRT2, 1, 5.3 * Math.SQRT2);
   for (let i = 0; i < 5; i++) mesh(new THREE.PlaneGeometry(0.9, 1.5), new THREE.MeshBasicMaterial({ color: i % 2 ? 0xffc870 : 0xe8a850 }), -7.51, 3.6, -3 + i * 1.5, gh).rotation.y = -PI / 2; gh.rotation.y = 0.25;
@@ -75,9 +76,11 @@ export function buildEstate() {
   plantGrass(g, spotsOn(G, 700, [-40, -8, 40, 10], 8, (x, z) => G.trailness(x, z) < 0.4 && Math.abs(z - 8) > 3 && Math.abs(z - streamZ(x)) > 3.2), { tint: 0x6c8a52 });
   plant(g, rockGeo(5), rockMat(), spotsOn(G, 34, [-50, -19, 50, -9], 14, (x, z) => Math.abs(z - streamZ(x)) < 4.2 && !nearTrail(x, z), { smin: 0.3, smax: 1.0, room: 1.15 }), { sink: 0.2 });
   const top = pathLength(trail.dense), sRoadS = sAt(trail.dense, (p) => p[1] < 12.6), sRoadN = sAt(trail.dense, (p) => p[1] < 3.4);
-  const people = [person('mama', 'mama', 'Mama', 4.2, 42.6, face(4.2, 42.6, 2, 40)), person('quamin', 'quamin', 'Quamin', 0.2, 38.4, face(0.2, 38.4, 2, 41))];
-  const extras = [extra('watchman', -24, 8, PI / 2, 'Idle', { id: 'watchman', path: [[-27, 8.2], [25, 8.2]], props: [['RightHand', 'lantern']], lampLight: true, speed: 1.15 })];
-  return { id: 'estate', group: g, G, solids, start: { x: 2, z: 40.6, yaw: 0.25 }, env: ENV.night, backdrop: { lift: 30, mist: -200 }, people, extras, waters: [water], night: true,
+  /* you start with Mama and Quamin both in front of you, a few steps up the path (owner, 18 December 2026: "mama is also behind me.. start with both of them in view of me"); a narrow phone screen holds both */
+  const people = [person('mama', 'mama', 'Mama', 2.1, 38.1, face(2.1, 38.1, 2, 42)), person('quamin', 'quamin', 'Quamin', 0.3, 37.65, face(0.3, 37.65, 2, 42))];
+  const extras = [extra('watchman', -24, 8, PI / 2, 'Idle', { id: 'watchman', path: [[-27, 8.2], [25, 8.2]], props: [['RightHand', 'lantern'], ['LeftHand', 'staff']], lampLight: true, speed: 1.15 })];
+  return { id: 'estate', group: g, G, solids, start: { x: 2, z: 42, yaw: 0.2 }, env: ENV.night, backdrop: { lift: 30, mist: -200 }, people, extras, waters: [water], night: true,
+    grass: { h: 0.5, heads: 'spike', keep: (x, z) => G.trailness(x, z) < 0.25 && Math.abs(z - streamZ(x)) > 2.4 },   /* off the trail's worn earth, the yard by the huts and the stream bed */
     spots: { trail, top, sRoadS, sRoadN, roadZ: [3.4, 12.6], crossX: -2 } };
 }
 
@@ -90,7 +93,7 @@ export function buildTown() {
   const link = { w: 1.5, pts: [[-12.5, 2.6, 0], [-17.5, 4.4, 0.4]] };
   const main = { x: 0, z: 0, r: 14.5, y: 0, bench: 9, earth: 0.62 }, garden = { x: -23, z: 5, r: 7.5, y: 0.4, bench: 6, earth: 0.35 }, ridge = { x: -64, z: -61, r: 4.6, y: 36.5, earth: 0.4 }, foot = { x: 36, z: 61.5, r: 2.3, y: -24.5 };
   const G = makeGround({ base: (x, z) => { const d = Math.hypot(x, z); return (-0.24 * x - 0.42 * z) * (0.25 + 0.75 * smooth(28, 100, d)) + (fbm(x * 0.035, z * 0.035, 4, 31) - 0.5) * 13 * smooth(22, 70, d); }, trails: [pathIn, back, link], flats: [main, garden, ridge, foot] });
-  g.add(landMesh(G, { size: 360, seg: 160, seed: 12 })); trails(g, G);
+  g.add(landMesh(G, { size: 360, seg: 160, seed: 12, grass: true })); trails(g, G);   /* grass ground: the engine's blades grow on it, as in the other games (owner, 18 December 2026: "where is the grass that we have in the other games?") */
   /* the houses near you, round the clearing, with their doors toward the middle. The first three are "your row". */
   const ANG = [100, 122, 144, 20, 345, 198, 250, 304], doors = [];
   ANG.forEach((a, i) => { const t = a * PI / 180, x = Math.cos(t) * 18, z = Math.sin(t) * 18, h = putHut(g, G, 3.8 + (i % 3) * 0.3, 3.1, 2.05, i + 5, x, z, face(x, z, 0, 0), { solids }); h.userData.noBatch = false; doors.push([Math.cos(t) * 15.2, Math.sin(t) * 15.2]); });
@@ -122,7 +125,11 @@ export function buildTown() {
      "Our house is burning" and the far view from the ridge show it (review, 14 December 2026: the glow alone read as nothing at dawn) */
   burn.slice(-3).forEach((s, i) => { const B = blaze({ w: 4.4, d: 4.4, eave: 2.0, ridge: 4.0, seed: 3 + i, smoke: 12, sparks: 30 }); B.position.set(s.position.x, s.position.y - 2.6, s.position.z); B.userData.setLevel(0.55); B.visible = false; g.add(B); s.userData.blaze = B; });
   const fireLight = new THREE.PointLight(0xff7a30, 0, 90, 1.2); fireLight.position.set(6, 9, 6); g.add(fireLight);
-  const hearth = new THREE.PointLight(0xffa050, 0, 16, 1.6); hearth.position.set(-3, 1.0, 3); g.add(hearth);
+  const hearth = new THREE.PointLight(0xffa050, 0, 24, 1.5); hearth.position.set(-3, 1.0, 3); g.add(hearth);
+  /* the night of chapter 5: a small fire glows in each doorway round the clearing, and one more lights the far side, so the town at night is
+     warm pools of light in the dark, not one flat grey (owner, 18 December 2026). Shown only that night (resetScenery in main.js). */
+  const doorGlow = grp(g); ANG.forEach((a) => { const t = a * PI / 180, x = Math.cos(t) * 16.15, z = Math.sin(t) * 16.15, s = glowSprite(0.95, 0xff9a48); s.position.set(x, G.h(x, z) + 0.5, z); s.material.opacity = 0.6; doorGlow.add(s); }); doorGlow.visible = false;
+  const farGlow = new THREE.PointLight(0xff8c48, 0, 20, 1.6); farGlow.position.set(Math.cos(250 * PI / 180) * 14.5, G.h(0, -14) + 1.2, Math.sin(250 * PI / 180) * 14.5); g.add(farGlow);
   const sIn = pathLength(pathIn.dense), sBack = pathLength(back.dense);
   const people = [
     person('mimba', 'mimba', 'Auntie Mimba', -18.4, 4.2, face(-18.4, 4.2, -12, 3), { when: [20, 29] }), person('cubbenah', 'cubbenah', 'Cubbenah', 9.2, 1.6, face(9.2, 1.6, 0, 3), { when: [20, 29], props: [['RightHand', 'horn']] }), person('beneba', 'beneba', 'Beneba', -2.2, 8.2, face(-2.2, 8.2, 4, 9), { when: [20, 29] }),
@@ -138,7 +145,7 @@ export function buildTown() {
     ...[[-2, 2], [2.5, -1], [-4, -4], [5, 4], [0, 7], [-7, 1], [3, -6.5], [-1.5, -8]].map(([x, z], i) => extra(i === 0 ? 'officer' : 'soldier', x, z, i * 1.3, 'Idle', { when: [55, 59], props: [['RightHand', 'musket']], far: true })),
   ];
   return { id: 'town', group: g, G, solids, start: { x: 36, z: 61.2, yaw: 0.35 }, env: ENV.morning, backdrop: { lift: -14, mist: -30 }, people, extras, fire, smokers: [{ x: -3, y: 0.9, z: 3, rate: 1.2 }, { x: -5.6, y: 0.8, z: 5.2, rate: 0.8 }],
-    spots: { farHuts: far.spots.length, pathIn, back, sIn, sBack, yams, doors: doors.slice(0, 3), horn: [9.2, 1.6], rock: [rx, slabY, rz], backGate: [-9, -9.5], ridge: [ridge.x, ridge.y, ridge.z], knoll, guns, burn, fireLight, hearth, tree: [7.5, -6] } };
+    spots: { farHuts: far.spots.length, pathIn, back, sIn, sBack, yams, doors: doors.slice(0, 3), doorGlow, farGlow, horn: [9.2, 1.6], rock: [rx, slabY, rz], backGate: [-9, -9.5], ridge: [ridge.x, ridge.y, ridge.z], knoll, guns, burn, fireLight, hearth, tree: [7.5, -6] } };
 }
 
 /* ============ chapters 3 and 4: the watch rock and the narrow path ============ */
@@ -151,13 +158,13 @@ export function buildWatch() {
   const climb = { w: 0.85, nowalk: true, pts: [[-31, 27, -11], [-23, 32, -17], [-12, 31, -19.5], [0, 28, -20.5], [12, 27, -21.5], [22, 31, -23.5], [24, 40, -27], [14, 47, -29.5], [2, 52, -31.5], [-2, 62, -35], [8, 70, -38.5], [20, 76, -41.5], [32, 86, -46.5], [40, 100, -52.5]] };
   const rock = { x: 0, z: 0, r: 4.6, y: 0, earth: 0.3, bench: 1.3 }, nook = { x: -12.6, z: -0.5, r: 1.7, y: -0.35, bench: 2 };
   const G = makeGround({ base: (x, z) => { const d = Math.hypot(x, z), end = 14 + 22 * smooth(-12, -30, x); return -15 * smooth(4.5, end, z) - 0.4 * Math.max(0, z - 14) - 0.06 * x + 0.46 * Math.max(0, -z - 5) + (fbm(x * 0.04, z * 0.04, 4, 71) - 0.5) * 9 * smooth(14, 55, d) * (z > 0 && z < 90 && Math.abs(x - 6) < 40 ? 0.35 : 1); }, trails: [spur, climb], flats: [rock, nook] });
-  g.add(landMesh(G, { size: 380, seg: 170, seed: 14 })); trails(g, G);
+  const land = landMesh(G, { size: 380, seg: 170, seed: 14, grass: true }), landY = land.userData.heightAt; g.add(land); trails(g, G);
   /* the rock: two boulders to hide between at the edge, one more beside, and the bare cliff under it */
   for (const [x, z, s, sd] of [[1.9, 4.5, 1.0, 2], [-1.7, 4.6, 0.9, 7], [3.7, 2.2, 0.9, 4]]) put(g, G, boulder(s, sd), x, z, sd * 1.3, { sink: 0.2, solids, r: s * 1.05 });
   const cliff = grp(g);   /* the face of the cliff below the rock: one thing made of boulders that run into each other on purpose */
   for (const [x, z, s, sd] of [[5.6, 7.2, 3.0, 8], [-5.2, 7.4, 2.6, 5], [0.4, 8.6, 3.4, 3], [10, 8.5, 2.6, 6], [-10, 9.5, 2.4, 9], [3, 12, 3.0, 11], [-4, 12.5, 2.6, 12]]) { const b = boulder(s, sd); b.position.set(x, G.h(x, z) - s * 0.25, z); cliff.add(b); taken.add(x, z, s * 1.1); }
   /* trenches beside the top of the path, each with a forked stick to rest a gun on (Thicknesse and Dallas, on a Windward town in 1739) */
-  const sp = pathLength(spur.dense), TR = [0.5, 0.68, 0.88].map((k) => { const [x, z, a] = pathAt(spur.dense, sp * k), nx = Math.cos(a), nz = -Math.sin(a), tx = x + nx * 1.75, tz = z + nz * 1.75, t = put(g, G, trench(false), tx, tz, a + PI / 2); return { x: tx, z: tz, ax: x + nx * 0.4, az: z + nz * 0.4, t, fx: tx + Math.sin(a) * 1.5, fz: tz + Math.cos(a) * 1.5 }; });
+  const sp = pathLength(spur.dense), TR = [0.5, 0.68, 0.88].map((k) => { const [x, z, a] = pathAt(spur.dense, sp * k), nx = Math.cos(a), nz = -Math.sin(a), tx = x + nx * 1.75, tz = z + nz * 1.75, ry = a + PI / 2, cr = Math.cos(ry), sr = Math.sin(ry), h0 = landY(tx, tz), t = put(g, G, trench(false, (lx, lz) => landY(tx + lx * cr + lz * sr, tz - lx * sr + lz * cr) - h0, (k * 100) | 0), tx, tz, ry); t.position.y = h0;   /* the rim follows the land as drawn (props.js trench, engine/pit.js, land.js heightAt) */ return { x: tx, z: tz, ax: x + nx * 0.4, az: z + nz * 0.4, t, fx: tx + Math.sin(a) * 1.5, fz: tz + Math.cos(a) * 1.5 }; });
   const sticks = put(g, G, grp(), 2.7, -2.5, 0); for (let i = 0; i < 4; i++) { const f = forkStick(1.05); f.rotation.z = PI / 2 - 0.1; f.position.set(0, 0.06 + i * 0.05, i * 0.09 - 0.14); f.rotation.y = 0.2 * i; sticks.add(f); } sticks.userData.noBatch = true;
   /* forest. No tall trees between the rock and the valley, and no bushes on the path itself, so the soldiers can be seen. */
   const offRock = (x, z) => Math.hypot(x, z) > 6.2 && distToPath(climb.dense, x, z) > 2.6, openView = (x, z) => Math.hypot(x, z) > 15 && !(z > -2 && z < 112 && Math.abs(x - 6 - z * 0.1) < 20 + z * 0.7) && distToPath(spur.dense, x, z) > 5 && distToPath(climb.dense, x, z) > 6;
@@ -194,7 +201,7 @@ export function buildWatch() {
     person('mama3', 'mama', 'Mama', -12.9, -0.9, face(-12.9, -0.9, -11, 1.8), { when: [33, 39] }), person('mama4', 'mama', 'Mama', -2.7, -1.9, face(-2.7, -1.9, 0, 1), { when: [43, 49] }),
   ];
   const extras = [...fighters, ...column, ...TR.map((t) => ({ ...fighter(r, pick), x: t.fx, z: t.fz, ry: face(t.fx, t.fz, 10, 40), anim: 'Idle', when: [34, 49], far: true, fixed: true }))];
-  return { id: 'watch', group: g, G, solids, start: { x: -1.2, z: -2.6, yaw: PI }, env: ENV.haze, backdrop: { lift: -18, mist: -46 }, people, extras, tick: (dt, t) => { if (redline.visible) lineTick(t); },
+  return { id: 'watch', group: g, G, solids, grass: { clear: TR.map((t) => [t.x - 1.6, t.z - 1.6, t.x + 1.6, t.z + 1.6]) },   /* no blades in the trench holes (engine/pit.js) */ start: { x: -1.2, z: -2.6, yaw: PI }, env: ENV.haze, backdrop: { lift: -18, mist: -46 }, people, extras, tick: (dt, t) => { if (redline.visible) lineTick(t); },
     titleView: { x: -1, y: 2.5, z: -6.5, yaw: PI + 0.12, pitch: -0.1, env: ENV.dawn }, toned: [{ mat: farSpur.material, k: 0.5 }],
     spots: { spur, climb, sClimb: pathLength(climb.dense), look: [0, 3.5], place: [0.2, 4.0], trenches: TR, sticks, cover, redline, farSpur, far: [FS.x, FS.y + FS.H, FS.z], posts }, farH };
 }
@@ -209,7 +216,7 @@ export function buildNewTown() {
   const toRiver = { w: 1.3, pts: [[11, 3, 0], [16, 4.6, -0.3], [21, 6, -0.9]] };
   const main = { x: 0, z: 0, r: 13, y: 0, bench: 9, earth: 0.6 }, knoll = { x: -9, z: -37, r: 6, y: 2.4, bench: 8, nowalk: true, earth: 0.3 };
   const G = makeGround({ base: (x, z) => { const d = Math.hypot(x, z); return (fbm(x * 0.04, z * 0.04, 3, 81) - 0.5) * 2.4 + smooth(34, 120, d) * (16 + fbm(x * 0.02, z * 0.02, 4, 83) * 46) * (x > 16 ? 0.55 : 1) - 1.9 * Math.exp(-Math.pow((x - riverX(z)) / 4.2, 2)); }, trails: [toRiver], flats: [main, knoll] });
-  g.add(landMesh(G, { size: 360, seg: 150, seed: 18 })); trails(g, G);
+  g.add(landMesh(G, { size: 360, seg: 150, seed: 18, grass: true })); trails(g, G);
   const rd = []; for (let z = -120; z <= 120; z += 6) rd.push([riverX(z), z, 0]); const water = streamMesh(smoothPath(rd, 2), 4.4, -1.15, { speed: 1.1 }); g.add(water);
   plant(g, rockGeo(4), rockMat(), spotsOn(G, 46, [16, -60, 38, 60], 15, (x, z) => Math.abs(x - riverX(z)) < 5.5 && G.trailness(x, z) < 0.05, { smin: 0.3, smax: 1.2, room: 1.15 }), { sink: 0.2 });
   /* new houses round the clearing and across the valley floor */

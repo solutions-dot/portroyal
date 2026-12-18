@@ -10,6 +10,7 @@
    Coordinates are metres; y is up; yaw 0 looks toward -z. */
 import * as THREE from 'three';
 import { roundDot } from '../../../engine/dot.js';
+import { groundTex } from '../../../engine/ground.js';
 import { cv, rng, std, T } from './gfx.js';
 
 import { vnoise, fbm } from '../../../engine/ridges.js';
@@ -83,7 +84,10 @@ export const PALETTE = {
   cane: { a: [0.30, 0.46, 0.18], b: [0.40, 0.54, 0.22], rock: [0.42, 0.40, 0.36], earth: [0.50, 0.32, 0.20], low: [0.22, 0.38, 0.16] },
 };
 /* size: metres across. seg: squares across. pow > 1 packs the squares closer near the middle, where you walk. */
-export function landMesh(G, { size = 320, seg = 150, pow = 1.55, palette = PALETTE.hill, seed = 3, sink = 0.07 } = {}) {
+/* grass: the land wears the engine's grass photograph (engine/ground.js), tinted to the palette's own green, and the vertex colours keep only the
+   change from that green (slope, rock, trail earth, low ground). Then the engine's blades grow on it (engine/grass.js grassOnGround finds grass ground by
+   its picture), which a land in plain colours never had: Nanny Town's estate had no blades at all (owner, 18 December 2026: "no grass effects"). */
+export function landMesh(G, { size = 320, seg = 150, pow = 1.55, palette = PALETTE.hill, seed = 3, sink = 0.07, grass = false, repeat = 1.6 } = {}) {
   const geo = new THREE.PlaneGeometry(size, size, seg, seg); geo.rotateX(-Math.PI / 2); const p = geo.attributes.position, half = size / 2, n = p.count, on = new Float32Array(n), uv = geo.attributes.uv;
   for (let i = 0; i < n; i++) { const u = p.getX(i) / half, v = p.getZ(i) / half, x = Math.sign(u) * Math.pow(Math.abs(u), pow) * half, z = Math.sign(v) * Math.pow(Math.abs(v), pow) * half, y = G.h(x, z); on[i] = G.trailness(x, z); p.setXYZ(i, x, y - sink * on[i], z); uv.setXY(i, x / 7, z / 7); }
   geo.computeVertexNormals(); const nor = geo.attributes.normal, col = new Float32Array(n * 3), c = [0, 0, 0];
@@ -93,8 +97,23 @@ export function landMesh(G, { size = 320, seg = 150, pow = 1.55, palette = PALET
     const rk = smooth(0.86, 0.62, ny) * (0.6 + k2 * 0.4); for (let j = 0; j < 3; j++) c[j] = mixN(c[j], palette.rock[j] * (0.8 + k2 * 0.4), rk);
     const e = on[i] * (0.82 + k2 * 0.18); for (let j = 0; j < 3; j++) c[j] = mixN(c[j], palette.earth[j] * (0.85 + k2 * 0.3), e);
     col[i * 3] = c[0]; col[i * 3 + 1] = c[1]; col[i * 3 + 2] = c[2]; }
+  let map;
+  if (grass) {   /* the photograph carries the mean green (its picture's light and dark too); the vertex colours become the change from it */
+    const lin = [0, 1, 2].map((j) => (palette.a[j] + palette.b[j]) / 2), cs = new THREE.Color().setRGB(lin[0], lin[1], lin[2], THREE.LinearSRGBColorSpace).getStyle(THREE.SRGBColorSpace).match(/[\d.]+/g).map(Number);
+    map = groundTex('grass', [repeat, repeat], cs.slice(0, 3)); for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) col[i * 3 + j] /= lin[j];
+  } else map = _detail = _detail || DETAIL();
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  _detail = _detail || DETAIL(); const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, map: _detail, roughness: 1 })); m.receiveShadow = true; m.userData.noBatch = true; m.name = 'land'; return m;
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, map, roughness: 1 })); m.receiveShadow = true; m.userData.noBatch = true; m.name = 'land';
+  /* the height of the land as drawn (its triangles), not as G.h gives it: on a curved hill the two differ by a few centimetres to tens of them, and a
+     small thing laid on the land (a trench's rim, engine/pit.js) must follow what you see. heightAt(x, z) in the mesh's own space (it sits at the origin). */
+  const P = geo.attributes.position, row = seg + 1, inv = (w) => Math.sign(w) * Math.pow(Math.min(1, Math.abs(w) / half), 1 / pow);
+  m.userData.heightAt = (x, z) => { const fx = (inv(x) + 1) / 2 * seg, fz = (inv(z) + 1) / 2 * seg, ix = Math.max(0, Math.min(seg - 1, Math.floor(fx))), iz = Math.max(0, Math.min(seg - 1, Math.floor(fz)));
+    const a = ix + row * iz, b = ix + row * (iz + 1), c = ix + 1 + row * (iz + 1), d = ix + 1 + row * iz;
+    const tri = (i, j, k) => { const x1 = P.getX(i), z1 = P.getZ(i), x2 = P.getX(j), z2 = P.getZ(j), x3 = P.getX(k), z3 = P.getZ(k), den = (z2 - z3) * (x1 - x3) + (x3 - x2) * (z1 - z3);
+      const l1 = ((z2 - z3) * (x - x3) + (x3 - x2) * (z - z3)) / den, l2 = ((z3 - z1) * (x - x3) + (x1 - x3) * (z - z3)) / den, l3 = 1 - l1 - l2;
+      return { ok: l1 >= -1e-4 && l2 >= -1e-4 && l3 >= -1e-4, y: l1 * P.getY(i) + l2 * P.getY(j) + l3 * P.getY(k) }; };
+    const t1 = tri(a, b, d); if (t1.ok) return t1.y; const t2 = tri(b, c, d); return t2.ok ? t2.y : G.h(x, z); };
+  return m;
 }
 
 /* a strip that follows a dense path over the land: w is half its width; the texture runs along it */
@@ -155,14 +174,14 @@ export function makeSmoke(scene, n = 60) {
 /* ---------- times of day. top/hor: sky colours. fog: haze colour, near and far. hemi: [sky, ground, strength]. sun: [colour, strength, direction].
    green/haze: the far ridges. mist: [colour, how thick]. ---------- */
 export const ENV = {
-  night: { top: 0x040714, hor: 0x1a2a4c, fog: 0x0f1a30, fogN: 6, fogF: 120, hemi: [0x6f86c0, 0x1a2230, 0.95], sun: [0x9fb8ff, 0.8, [-30, 42, -18]], stars: 1, moon: 1, green: 0x0c1c22, haze: 0x1a2a4c, mist: [0x30446a, 0.55], light: 0.12 },
+  night: { top: 0x040714, hor: 0x1a2a4c, fog: 0x0b1426, fogN: 16, fogF: 135, hemi: [0x56689c, 0x121820, 0.56], sun: [0xa8beff, 0.96, [-30, 42, -18]], stars: 1, moon: 1, green: 0x0c1c22, haze: 0x1a2a4c, mist: [0x2a3c60, 0.42], light: 0.12 },   /* moonlight that throws shadows, less blue fill and fog from nearer by, so the night has depth and darks (owner, 18 December 2026: "washed out") */
   predawn: { top: 0x1a2752, hor: 0x8a6a84, fog: 0x4a4a6a, fogN: 10, fogF: 190, hemi: [0xa8a0c8, 0x2a2a38, 1.05], sun: [0xffb890, 0.6, [-44, 6, -8]], stars: 0.45, moon: 0.4, green: 0x16303a, haze: 0x7a6a8c, mist: [0x8a82a6, 0.8], light: 0.3 },
   dawn: { top: 0x4a6aa8, hor: 0xffc08a, fog: 0xe6b494, fogN: 22, fogF: 260, hemi: [0xffe0c4, 0x4a4648, 1.45], sun: [0xffb070, 1.7, [-46, 9, -10]], stars: 0.05, moon: 0, green: 0x24503c, haze: 0xf0bc9c, mist: [0xffdcc0, 0.9], light: 0.62 },
   morning: { top: 0x5a9ede, hor: 0xe6e2cc, fog: 0xd6e0d8, fogN: 60, fogF: 330, hemi: [0xfff2dc, 0x6a6a50, 1.95], sun: [0xffe2b4, 2.2, [-34, 24, -16]], stars: 0, moon: 0, green: 0x2c5e40, haze: 0xc4d8e0, mist: [0xf2f4ee, 0.85], light: 1 },
   day: { top: 0x4c98e0, hor: 0xcfe4ec, fog: 0xcbdfe4, fogN: 80, fogF: 360, hemi: [0xeaf4ff, 0x7a7a58, 1.85], sun: [0xfff2dc, 2.2, [-24, 34, -12]], stars: 0, moon: 0, green: 0x2a5c3e, haze: 0xb8d2e2, mist: [0xf4f6f2, 0.7], light: 1 },
   haze: { top: 0x7ea6c8, hor: 0xdfe4dc, fog: 0xd0d8d0, fogN: 46, fogF: 300, hemi: [0xf2f0e2, 0x74745c, 1.75], sun: [0xfff0d4, 1.9, [-20, 30, -14]], stars: 0, moon: 0, green: 0x2a5642, haze: 0xcad6d6, mist: [0xe9eee8, 0.95], light: 0.9 },
   gold: { top: 0x4a78b8, hor: 0xf8c680, fog: 0xe6bc8c, fogN: 40, fogF: 280, hemi: [0xffe2b8, 0x5a4c40, 1.7], sun: [0xffb060, 2.1, [38, 12, 10]], stars: 0, moon: 0, green: 0x2c5038, haze: 0xeec49a, mist: [0xffe2c0, 0.8], light: 0.85 },
-  firenight: { top: 0x070812, hor: 0x3a2428, fog: 0x1c1418, fogN: 5, fogF: 110, hemi: [0x8a7a9a, 0x2a1c18, 0.9], sun: [0xa8b4f0, 0.6, [-26, 40, -14]], stars: 0.8, moon: 0.7, green: 0x100f14, haze: 0x3a2428, mist: [0x4a3a44, 0.6], light: 0.12 },
+  firenight: { top: 0x04060f, hor: 0x241a2a, fog: 0x0e0d18, fogN: 14, fogF: 125, hemi: [0x5a6492, 0x1a1210, 0.5], sun: [0xa8b8f4, 0.95, [-26, 40, -14]], stars: 1, moon: 1, green: 0x0b1418, haze: 0x241a2a, mist: [0x2c2a40, 0.34], light: 0.12 },   /* the night the town is taken: moonlight with shadows and real darks, the warmth coming from the town's own fires, not a pink haze over everything (owner, 18 December 2026: "needs some better lighting and environment") */
 };
 const _c1 = new THREE.Color(), _c2 = new THREE.Color();
 export function mixEnv(a, b, k) {

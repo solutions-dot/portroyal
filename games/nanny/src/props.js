@@ -6,6 +6,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { cv, grain, rng, T, std, solid, flat, mesh, box, cyl, grp } from './gfx.js';
 import { rockGeo } from './flora.js';
 import { hearthFire } from '../../../engine/flame.js';   /* the shared fire (Port Royal's tavern hearth) */
+import { dugPit } from '../../../engine/pit.js';   /* the trenches: holes you can see into */
+import { isPhone } from '../../../engine/perf.js';
 
 const PI = Math.PI;
 const memo = {}, once = (k, fn) => memo[k] || (memo[k] = fn());
@@ -116,11 +118,12 @@ export function yamHill(grown = 1, seed = 1) {
 export function forkStick(h = 1.15) {
   const g = grp(); cyl(0.022, 0.03, h, PM.woodPale, 0, h / 2, 0, g, 5); for (const s of [-1, 1]) { const b = cyl(0.016, 0.02, 0.26, PM.woodPale, s * 0.07, h + 0.09, 0, g, 5); b.rotation.z = -s * 0.6; } g.userData.handleY = h * 0.62; return g;
 }
-/* a trench beside the path: a dark hole about four feet deep with a rim of dug earth. stick: show the forked stick in front (toward +z). */
-export function trench(stick = false) {
-  const g = grp(), hole = mesh(new THREE.CircleGeometry(0.62, 14), PM.dark, 0, 0.035, 0, g); hole.rotation.x = -PI / 2; hole.scale.set(1.25, 0.8, 1);
-  for (let i = 0; i < 9; i++) { const a = i / 9 * PI * 2, s = mesh(new THREE.SphereGeometry(0.2, 7, 5, 0, PI * 2, 0, PI / 2), PM.earth, Math.cos(a) * 0.85, 0, Math.sin(a) * 0.58, g); s.scale.set(1.2, 0.55 + (i % 3) * 0.2, 1); }
-  const fs = forkStick(1.0); fs.position.set(0, 0, 0.72); fs.visible = stick; g.add(fs); g.userData.stick = fs; g.userData.noBatch = true; return g;
+/* a trench beside the path: a hole about four feet deep (Thicknesse and Dallas, 1739), long along the path, with the dug earth thrown up round it
+   (engine/pit.js: you can see down into it). hy(lx, lz): the land's height at a point of the trench's own plane, against its middle, so the rim follows the slope.
+   stick: show the forked stick, pushed into the rim on the far side (toward +z), leaning a little. */
+export function trench(stick = false, hy = () => 0, seed = 1) {
+  const g = grp(), rx = 0.8, rz = 0.5; g.add(dugPit({ rx, rz, depth: 1.2, hy, seed, earth: 0x7a4e30, dark: 0x1a120b, lite: isPhone() }));
+  const fs = forkStick(1.0), sz = rz * 1.35; fs.position.set(0.12, hy(0.12, sz) - 0.12, sz); fs.rotation.x = 0.08; fs.visible = stick; g.add(fs); g.userData.stick = fs; g.userData.noBatch = true; g.userData.foot = 1.2; return g;
 }
 /* a long gun of the 1730s (a flintlock musket). It stands on its butt; userData.handleY is where a hand holds it; userData.muzzle is the far end.
    Walnut stock with a shaped butt and a brass butt plate, a slim wrist, the lock (plate, cock with its flint, pan and steel), a brass trigger guard,
@@ -197,6 +200,8 @@ export function paperStone() {
   const cover = grp(g, 0, top + 0.022, 0); cover.userData.noBatch = true; box(0.6, 0.014, 0.44, PM.cloth, 0, 0, 0, cover); cover.rotation.y = 0.08; g.userData.cover = cover; g.userData.top = top;
   g.userData.foot = 0.85; return g;
 }
+/* the watchman's stick: a plain length of wood, held near the top. */
+export function staff(h = 1.5) { const g = grp(); cyl(0.018, 0.024, h, PM.wood, 0, h / 2, 0, g, 6); g.userData.handleY = h * 0.8; return g; }
 /* the watchman's lantern: a candle in a tin and horn case, hung from a ring. userData.flame is the glow. */
 export function lantern() {
   const g = grp(); cyl(0.07, 0.075, 0.03, PM.iron, 0, 0.015, 0, g, 8); const gl = cyl(0.058, 0.058, 0.17, new THREE.MeshBasicMaterial({ color: 0xffd98a }), 0, 0.115, 0, g, 8); cyl(0.02, 0.075, 0.07, PM.iron, 0, 0.235, 0, g, 8);
@@ -243,6 +248,27 @@ export function attach(model, boneName, obj, pos = [0, 0, 0], rot = [0, 0, 0], s
    and hides the felt hat. It is sized from the body's own felt hat in the head bone's space (crown and brim), so it covers the hair just as that hat did:
    a felt crown, and a brim turned up on three sides, with its corners at the front and the two back sides, edged with a narrow light tape. */
 const _tv = new THREE.Vector3();
+/* a wide plain straw hat, put on over a body's own cap (which is hidden): the estate watchman's. The hat and its shape are our guess, not from a source.
+   Fitted the way cockedHat is: measured from the cap the body was built with, so it sits on that head. */
+export function strawHat(model, color = 0xa88c52) {
+  let cap = null; model.traverse((o) => { if (o.isSkinnedMesh && (o.material.name || '') === 'Hat') cap = o; });
+  const head = model.getObjectByName('mixamorigHead'); if (!cap || !head) return null;
+  const sk = cap.skeleton, bi = sk.bones.findIndex((b) => b.name === 'mixamorigHead'); if (bi < 0) return null;
+  const P = cap.geometry.attributes.position; let y0 = 1e9, y1 = -1e9, cx = 0, cz = 0, R = 0; const pts = [];
+  for (let i = 0; i < P.count; i++) { _tv.fromBufferAttribute(P, i).applyMatrix4(cap.bindMatrix).applyMatrix4(sk.boneInverses[bi]); pts.push(_tv.clone()); y0 = Math.min(y0, _tv.y); y1 = Math.max(y1, _tv.y); cx += _tv.x; cz += _tv.z; }
+  cx /= pts.length; cz /= pts.length; for (const p of pts) R = Math.max(R, Math.hypot(p.x - cx, p.z - cz));
+  const H = y1 - y0, mat = new THREE.MeshStandardMaterial({ color, roughness: 1, side: THREE.DoubleSide }), band = new THREE.MeshStandardMaterial({ color: 0x3a2e22, roughness: 0.9 }), g = new THREE.Group(); g.position.set(cx, 0, cz);
+  const rc = R * 1.06, base = y0 + H * 0.1;
+  const crown = new THREE.Mesh(new THREE.CylinderGeometry(rc * 0.9, rc, H * 1.05, 16, 1), mat); crown.position.y = base + H * 0.525; g.add(crown);
+  const top = new THREE.Mesh(new THREE.CircleGeometry(rc * 0.9, 16), mat); top.rotation.x = -PI / 2; top.position.y = base + H * 1.05; g.add(top);
+  const tie = new THREE.Mesh(new THREE.CylinderGeometry(rc * 1.005, rc * 1.005, H * 0.16, 16, 1, true), band); tie.position.y = base + H * 0.09; g.add(tie);
+  /* the brim: wide and a little limp, drooping toward its edge */
+  const N = 40, M = 5, Rb = rc * 2.35, pos = [], idx = [];
+  for (let j = 0; j <= M; j++) for (let i = 0; i <= N; i++) { const a = i / N * PI * 2, t = j / M, rr = rc * 0.99 + (Rb - rc * 0.99) * t, y = base + 0.003 - Math.pow(t, 1.8) * H * 0.32 * (1 + 0.25 * Math.cos(2 * a)); pos.push(Math.sin(a) * rr, y, Math.cos(a) * rr); }
+  for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i, b = a + 1, c = a + N + 1, d = c + 1; idx.push(a, c, b, b, c, d); }
+  const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); bg.setIndex(idx); bg.computeVertexNormals(); g.add(new THREE.Mesh(bg, mat));
+  g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } }); head.add(g); return g;
+}
 export function cockedHat(model, color = 0x16141a, lace = 0xd8d0b8) {
   let felt = null; model.traverse((o) => { if (o.isSkinnedMesh && (o.material.name || '') === 'Hat') felt = o; });
   const head = model.getObjectByName('mixamorigHead'); if (!felt || !head) return null;

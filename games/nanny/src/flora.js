@@ -3,10 +3,11 @@
    spotsOn() picks places on the land; plant() and plantCards() put a shape at every spot. cottonTree() is the one big hero tree.
    Which plants grew at Old Nanny Town is not recorded: this is a general picture of moist hill forest, and docs/games/nanny.md says so. */
 import * as THREE from 'three';
+import { plantCaneField } from '../../../engine/cane.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { cv, rng, T } from './gfx.js';
 import { vnoise } from './land.js';
-import { leafCrownGeo, leafMat, barkMat as floraBark, treeParts } from '../../../engine/flora.js';
+import { leafCrownGeo, leafMat, bloomMat, barkMat as floraBark, treeParts } from '../../../engine/flora.js';
 import { instanceForest } from '../../../engine/forest.js';
 
 const M4 = new THREE.Matrix4(), V = new THREE.Vector3(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S = new THREE.Vector3(), C = new THREE.Color();
@@ -53,7 +54,7 @@ export function treeGeo(kind = 'broad', seed = 1) {
 }
 /* the forest's trees are the engine's (engine/flora.js, 28 November 2026): a real trunk and limbs in bark, a crown of real leaves. Each kind is two shapes
    (wood, leaves) drawn at every spot. They were faceted green balls on sticks (treeGeo above, kept only for anything that still asks for it). */
-const SHAPES = { broad: { kind: 'broad', h: 8.6 }, tall: { kind: 'plane', h: 14.5 }, bush: { kind: 'bush', h: 1.7 } };
+const SHAPES = { broad: { kind: 'broad', h: 8.6 }, tall: { kind: 'plane', h: 14.5 }, bush: { kind: 'bush', h: 1.7 }, mahoe: { kind: 'mahoe', h: 10 }, cedar: { kind: 'cedar', h: 9 } };   /* mahoe, cedar: blue mahoe and white cedar in flower, both native to Jamaica's moist hill forest (engine/flora.js; owner, 18 December 2026: "more variety of indigenous trees.. including some with Flora") */
 /* drawn by patches with a lighter tree from FAR metres on (engine/forest.js, 30 November 2026): about a third of the leaf cards far off, and a patch out of
    view is not drawn, so the town keeps inside the triangle budget (it drew 1.2 million, every tree counted whether in view or not) */
 const FAR = 35, CELL = 70;
@@ -67,6 +68,8 @@ export function plantTrees(parent, kind, seed, spots, opts = {}) {
   if (wood) out.push(...wood.meshes);
   const leaves = P.leaves && instanceForest(parent, [{ dist: 0, parts: [{ geo: P.leaves, mat: leafMat(), name: nm + ' leaves' }] }, { dist: FAR, parts: [{ geo: L.leaves || P.leaves, mat: leafMat(), name: nm + ' leaves' }] }], spots, { name: nm + ' leaves', shadow, place: place(0.14), cell: CELL });
   if (leaves) { for (const im of leaves.meshes) im.userData.leaves = true; out.push(...leaves.meshes); }
+  const bloom = P.bloom && instanceForest(parent, [{ dist: 0, parts: [{ geo: P.bloom, mat: bloomMat(), name: nm + ' blossoms' }] }, { dist: FAR, parts: [{ geo: L.bloom || P.bloom, mat: bloomMat(), name: nm + ' blossoms' }] }], spots, { name: nm + ' blossoms', shadow: false, place: place(0.04), cell: CELL });
+  if (bloom) { for (const im of bloom.meshes) im.userData.leaves = true; out.push(...bloom.meshes); }
   return out;
 }
 /* a rock: a lumpy grey stone with a little moss on top */
@@ -89,10 +92,8 @@ export function frondGeo(n, L, W, a0, a1, seed = 1, y0 = 0, segs = 4) {
    So each triangle is added twice, wound both ways, with the same upward normal: both faces take the same light. */
 function bothFaces(g) { const i = g.index.array, out = new (i.constructor)(i.length * 2); out.set(i); for (let k = 0; k < i.length; k += 3) { out[i.length + k] = i[k]; out[i.length + k + 1] = i[k + 2]; out[i.length + k + 2] = i[k + 1]; } g.setIndex(new THREE.BufferAttribute(out, 1)); return g; }
 const cardMats = {};
-export const cardMat = (kind) => cardMats[kind] || (cardMats[kind] = new THREE.MeshLambertMaterial({ map: kind === 'banana' ? T.bananaLeaf() : kind === 'cane' ? caneTex() : kind === 'tuft' ? T.tuft() : T.leaf(), alphaTest: 0.35 }));
-const caneTex = () => cv(128, 256, (x, w, h) => { x.clearRect(0, 0, w, h); for (let i = 0; i < 7; i++) { const bx = 14 + i * 16 + Math.random() * 6; x.strokeStyle = ['#b8b060', '#a8a458', '#c4b868'][i % 3]; x.lineWidth = 5; x.beginPath(); x.moveTo(bx, h); x.lineTo(bx + (Math.random() - 0.5) * 10, h * 0.32); x.stroke();
-  for (let j = 0; j < 5; j++) { const y = h * (0.1 + j * 0.13), dir = (j % 2 ? 1 : -1) * (14 + Math.random() * 22); x.strokeStyle = j % 2 ? '#6a9a3a' : '#7fae42'; x.lineWidth = 4; x.beginPath(); x.moveTo(bx, y + h * 0.22); x.quadraticCurveTo(bx + dir * 0.6, y, bx + dir, y + 12 + Math.random() * 26); x.stroke(); } } }, [1, 1], true);
-/* two upright cards crossed at right angles: grass, cane */
+export const cardMat = (kind) => cardMats[kind] || (cardMats[kind] = new THREE.MeshLambertMaterial({ map: kind === 'banana' ? T.bananaLeaf() : kind === 'tuft' ? T.tuft() : T.leaf(), alphaTest: 0.35 }));
+/* two upright cards crossed at right angles: grass tufts */
 export function crossGeo() { const a = new THREE.PlaneGeometry(1, 1), b = new THREE.PlaneGeometry(1, 1); a.translate(0, 0.5, 0); b.translate(0, 0.5, 0); b.rotateY(Math.PI / 2); const g = mergeGeometries([a, b], false); const n = g.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 1, 0); return bothFaces(g); }
 
 /* ---------- placing things on the land ---------- */
@@ -134,7 +135,7 @@ export function plantPalms(parent, spots, seed = 9) {
 }
 export const plantGroundFerns = (parent, spots, seed = 7) => plant(parent, frondGeo(7, 0.75, 0.26, 0.85, -0.35, seed, 0.02, 3), cardMat('leaf'), spots, { vary: 0.12, sink: 0, shadow: false, tint: 0xcfe8b8 });
 export const plantGrass = (parent, spots, { h = 0.5, w = 0.8, tint = 0x6c8a52 } = {}) => { const g = crossGeo(); g.scale(w, h, w); return plant(parent, g, cardMat('tuft'), spots, { vary: 0.05, sink: 0.02, shadow: false, tint }); };
-export const plantCane = (parent, spots) => { const g = crossGeo(); g.scale(1.5, 2.9, 1.5); return plant(parent, g, cardMat('cane'), spots, { vary: 0.1, sink: 0.05, shadow: false }); };
+export const plantCane = (parent, spots) => plantCaneField(parent, spots, { h: 2.9, seed: 4, vary: 0.12 });   /* the engine's cane: jointed stalks and arching leaves (engine/cane.js; it was two crossed cards with stripes painted on, owner 18 December 2026) */
 
 /* the usual forest for a place: big trees, tall trees, bushes, tree ferns, ground ferns, grass and rocks, kept off the trails.
    opts.keep(x, z): extra places to leave clear. Returns the tree spots (so a place can make them solid). */
@@ -144,7 +145,7 @@ export function forest(parent, G, area, { seed = 11, trees = 120, tall = 40, bus
   const ok = offTrail(G), okk = (x, z, y) => ok(x, z, y) && keep(x, z) && keepTrees(x, z) && !G.walkable(x, z, -1.7), okFern = (x, z, y) => ok(x, z, y) && keep(x, z) && keepTrees(x, z) && !G.walkable(x, z, -0.5), okNear = (x, z, y) => G.trailness(x, z) < 0.02 && keep(x, z);
   const K = LOW ? 0.6 : 1; trees = Math.round(trees * K); tall = Math.round(tall * K); bushes = Math.round(bushes * K); ferns = Math.round(ferns * K); ground = Math.round(ground * K); grass = Math.round(grass * K);
   const A = spotsOn(G, trees, area, seed, okk, { smin: 0.75, smax: 1.5, room: 0.45 }), B = spotsOn(G, tall, area, seed + 1, okk, { smin: 0.8, smax: 1.3, room: 0.5 });
-  for (let v = 0; v < 3; v++) plantTrees(parent, 'broad', seed + v * 5, A.filter((_, i) => i % 3 === v), { name: 'tree' }); plantTrees(parent, 'tall', seed + 9, B.filter((_, i) => i % 2 === 0), { name: 'tall tree' }); plantTrees(parent, 'tall', seed + 13, B.filter((_, i) => i % 2 === 1), { name: 'tall tree' });
+  for (let v = 0; v < 5; v++) plantTrees(parent, v < 3 ? 'broad' : v === 3 ? 'mahoe' : 'cedar', seed + v * 5, A.filter((_, i) => i % 5 === v), { name: v < 3 ? 'tree' : v === 3 ? 'blue mahoe' : 'white cedar' });   /* two in five of the big trees are in flower */ plantTrees(parent, 'tall', seed + 9, B.filter((_, i) => i % 2 === 0), { name: 'tall tree' }); plantTrees(parent, 'tall', seed + 13, B.filter((_, i) => i % 2 === 1), { name: 'tall tree' });
   plantTrees(parent, 'bush', seed + 3, spotsOn(G, bushes, area, seed + 2, okNear, { smin: 0.7, smax: 1.7 }).filter((p) => !G.walkable(p.x, p.z, -1.5 * p.s)), { sink: 0.1, shadow: false, name: 'bush' });   /* a bush spreads about 1.5 m at its size: kept that far from ground you can walk on */
   plantTreeFerns(parent, spotsOn(G, ferns, area, seed + 3, okFern, { smin: 0.7, smax: 1.3, room: 0.16 }), seed);
   const nearArea = near || area; plantGroundFerns(parent, spotsOn(G, ground, nearArea, seed + 4, okNear, { smin: 0.7, smax: 1.5 }), seed);
