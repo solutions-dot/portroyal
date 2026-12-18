@@ -136,7 +136,7 @@
  "smile": 0.2,
  "eyes": 0.0,
  "outfit": {
-  "garment": "toigo_male_suit_tie_and_jacket",
+  "garment": "male_elegantsuit01",
   "hemfollow": true
  }
 }
