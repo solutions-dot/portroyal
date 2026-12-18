@@ -63,7 +63,8 @@ export function dugPit({ rx = 0.75, rz = 0.5, depth = 1.2, hy = () => 0, spoil =
     stencilWrite: true, stencilRef: ref, stencilFunc: THREE.EqualStencilFunc, stencilZPass: THREE.KeepStencilOp, stencilFail: THREE.KeepStencilOp }));
   /* no stencil buffer: the inside would paint over the whole scene where its shape falls, so it goes back to an ordinary depth-tested mesh (hidden
      under the land) and the opening shows the land. Checked once, on its first draw. */
-  inside.onBeforeRender = (renderer) => { const at = renderer.getContext().getContextAttributes(); if (!at || !at.stencil) { inside.material.depthTest = true; inside.material.stencilWrite = false; } inside.onBeforeRender = () => {}; };
+  inside.onBeforeRender = (renderer) => { const rt = renderer.getRenderTarget(), at = renderer.getContext().getContextAttributes(), has = rt ? !!rt.stencilBuffer : !!(at && at.stencil);   /* the target being drawn into now: a post-processing pass draws into its own (engine/look.js) */
+    inside.material.depthTest = !has; inside.material.stencilWrite = has; };
   inside.renderOrder = 21; inside.castShadow = false; inside.receiveShadow = false; inside.userData.noAudit = true; inside.name = 'pitInside'; inside.frustumCulled = false; g.add(inside);
   g.userData.pit = { rx, rz, depth, rim, mask, inside };
   return g;
