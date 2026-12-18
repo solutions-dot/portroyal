@@ -142,7 +142,7 @@ First pass done: trees, palms, bushes, hills, ground, grass and rocks are shared
 - [ ] **Melissa's church hall**: a seated man's hands come within 6 cm of something on his lap in about half the audit runs (likely from the cast-motion work).
 
 ## Nanny Town (games/nanny)
-- [ ] **Nanny Town voices (owner, 18 December 2026).** The abeng lines and the title intro are recorded with the owner's pick (`<<ɑ|ˈb|ɛ|ŋ>>` in `RESPELL`). Still to do: the owner to listen to the new title intro, and settle "Mama" by ear ("MAH-mah"). See `docs/games/nanny.md`, "Voices (18 December 2026)".
+- [ ] **Nanny Town voices (owner, 18 December 2026).** The abeng lines and the title intro are recorded with the owner's pick (`<<ɑ|ˈb|ɛ|ŋ>>` in `RESPELL`). The owner approved the new title intro. Still to do: settle "Mama" by ear ("MAH-mah"). See `docs/games/nanny.md`, "Voices (18 December 2026)".
 
 - [x] **Audit after the waterfall came out.** The waterfall on the western hill of New Nanny Town (`buildNewTown` in `src/places.js`) was removed, and the place's `tick` that moved its water went with it. Run `?test=audit&p=newtown` and `?test=layout`. Expect 0 issues.
   Removed the leftover waterfall mist emitter that crashed New Nanny Town on load. Chromium reported `AUDIT 0` for all four places and `LAYOUT 0` at all four sizes. The autoplayer finished all six chapters.
