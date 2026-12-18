@@ -154,15 +154,15 @@
   "stem": "c-b74307a7"
  },
  {
-  "key": "Quamin|Hear that horn? They know we are coming.",
+  "key": "Quamin|Hear that abeng? They know we are coming.",
   "who": "Quamin",
-  "text": "Hear that horn? They know we are coming.",
-  "spoken": "Hear that horn? They know we are coming.",
+  "text": "Hear that abeng? They know we are coming.",
+  "spoken": "Hear that <<ɑ|ˈb|ɛ|ŋ>>? They know we are coming.",
   "voice": "90543854-f1d7-4ed4-b265-44eeb96e4d80",
   "voiceName": "quamin",
   "emotion": "content",
   "speed": 0.97,
-  "stem": "c-0f3d0fb0"
+  "stem": "c-19852519"
  },
  {
   "key": "Auntie Mimba|Welcome, child. You walked a long way.",
@@ -253,15 +253,15 @@
   "stem": "c-1e0b33a5"
  },
  {
-  "key": "Cubbenah|I keep the horn. I will teach you.",
+  "key": "Cubbenah|I keep the abeng. I will teach you.",
   "who": "Cubbenah",
-  "text": "I keep the horn. I will teach you.",
-  "spoken": "I keep the horn. I will teach you.",
+  "text": "I keep the abeng. I will teach you.",
+  "spoken": "I keep the <<ɑ|ˈb|ɛ|ŋ>>. I will teach you.",
   "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
   "voiceName": "cubbenah",
   "emotion": "content",
   "speed": 0.97,
-  "stem": "c-9b8d96ec"
+  "stem": "c-37f8c95b"
  },
  {
   "key": "Beneba|Are you new? I am Beneba.",
@@ -341,15 +341,15 @@
   "stem": "c-803b3292"
  },
  {
-  "key": "Cubbenah|Well blown! The horn talks across the valleys.",
+  "key": "Cubbenah|Well blown! The abeng talks across the valleys.",
   "who": "Cubbenah",
-  "text": "Well blown! The horn talks across the valleys.",
-  "spoken": "Well blown! The horn talks across the valleys.",
+  "text": "Well blown! The abeng talks across the valleys.",
+  "spoken": "Well blown! The <<ɑ|ˈb|ɛ|ŋ>> talks across the valleys.",
   "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
   "voiceName": "cubbenah",
   "emotion": "excited",
   "speed": 1.03,
-  "stem": "c-8422cede"
+  "stem": "c-66a04bd2"
  },
  {
   "key": "Cubbenah|Our lookouts use it to warn the town.",
@@ -649,15 +649,15 @@
   "stem": "c-e2b0cd88"
  },
  {
-  "key": "Cubbenah|You blew that horn well.",
+  "key": "Cubbenah|You blew the abeng well.",
   "who": "Cubbenah",
-  "text": "You blew that horn well.",
-  "spoken": "You blew that horn well.",
+  "text": "You blew the abeng well.",
+  "spoken": "You blew the <<ɑ|ˈb|ɛ|ŋ>> well.",
   "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
   "voiceName": "cubbenah",
   "emotion": "content",
   "speed": 0.97,
-  "stem": "c-78f45103"
+  "stem": "c-22b7dfd0"
  },
  {
   "key": "Cubbenah|Yes. They will come again.",
@@ -704,15 +704,15 @@
   "stem": "c-28ee128e"
  },
  {
-  "key": "Mama|Wake up, child! The horn!",
+  "key": "Mama|Hurry, child! The abeng!",
   "who": "Mama",
-  "text": "Wake up, child! The horn!",
-  "spoken": "Wake up, child! The horn!",
+  "text": "Hurry, child! The abeng!",
+  "spoken": "Hurry, child! The <<ɑ|ˈb|ɛ|ŋ>>!",
   "voice": "ed788daa-b057-48f5-9b02-b2bd28179002",
   "voiceName": "mama",
   "emotion": "excited",
   "speed": 1.05,
-  "stem": "c-4044a117"
+  "stem": "c-e42abcc5"
  },
  {
   "key": "Mama|Soldiers are on the path. Very many.",
@@ -880,15 +880,15 @@
   "stem": "c-9b8e3acf"
  },
  {
-  "key": "Cubbenah|Now my horn calls people to meet.",
+  "key": "Cubbenah|Now my abeng calls people to meet.",
   "who": "Cubbenah",
-  "text": "Now my horn calls people to meet.",
-  "spoken": "Now my horn calls people to meet.",
+  "text": "Now my abeng calls people to meet.",
+  "spoken": "Now my <<ɑ|ˈb|ɛ|ŋ>> calls people to meet.",
   "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
   "voiceName": "cubbenah",
   "emotion": "content",
   "speed": 0.97,
-  "stem": "c-39451a74"
+  "stem": "c-abc036fa"
  },
  {
   "key": "Cubbenah|The peace has rules. Some are hard.",

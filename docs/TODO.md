@@ -142,7 +142,7 @@ First pass done: trees, palms, bushes, hills, ground, grass and rocks are shared
 - [ ] **Melissa's church hall**: a seated man's hands come within 6 cm of something on his lap in about half the audit runs (likely from the cast-motion work).
 
 ## Nanny Town (games/nanny)
-- [ ] **Voice the abeng lines (owner, 18 December 2026: "Lets come back to the voices").** The words say abeng now; 14 lines and the title intro need new clips, and the voice must say "ah-BENG" and "MAH-mah". No spelling tried so far sounded right to the owner. List and tries: `docs/games/nanny.md`, "The abeng and peenie wallies in the words". `tests/voice-coverage.mjs` fails on Nanny Town until they are recorded.
+- [ ] **Nanny Town voices (owner, 18 December 2026).** The 14 abeng lines are recorded with the owner's pick, `<<ɑ|ˈb|ɛ|ŋ>>` in `RESPELL`. Still to do: record look3 ("Soldiers. Far off, an abeng sounds the warning.") again, and any other line the owner hears wrong; join the five new parts of the title intro (`nanny-town-intro.mp3` still says "horn signals"); settle "Mama" by ear ("MAH-mah"). See `docs/games/nanny.md`, "Voices (18 December 2026)".
 
 - [x] **Audit after the waterfall came out.** The waterfall on the western hill of New Nanny Town (`buildNewTown` in `src/places.js`) was removed, and the place's `tick` that moved its water went with it. Run `?test=audit&p=newtown` and `?test=layout`. Expect 0 issues.
   Removed the leftover waterfall mist emitter that crashed New Nanny Town on load. Chromium reported `AUDIT 0` for all four places and `LAYOUT 0` at all four sizes. The autoplayer finished all six chapters.

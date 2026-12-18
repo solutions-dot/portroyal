@@ -108,16 +108,16 @@
   "stem": "c-fa17f832"
  },
  {
-  "key": "Cubbenah|Hold the horn steady. Breathe slow.",
+  "key": "Cubbenah|Hold the abeng steady. Breathe slow.",
   "who": "Cubbenah",
-  "text": "Hold the horn steady. Breathe slow.",
-  "spoken": "Hold the horn steady. Breathe slow.",
+  "text": "Hold the abeng steady. Breathe slow.",
+  "spoken": "Hold the <<ɑ|ˈb|ɛ|ŋ>> steady. Breathe slow.",
   "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
   "voiceName": "cubbenah",
   "mood": "explain",
   "emotion": "calm",
   "speed": 0.95,
-  "stem": "c-52854076"
+  "stem": "c-37abe403"
  },
  {
   "key": "Cubbenah|The path is steep. That is good for us.",
@@ -192,16 +192,16 @@
   "stem": "c-b5b0b604"
  },
  {
-  "key": "Cubbenah|Listen for the far horns.",
+  "key": "Cubbenah|Listen for the far abeng calls.",
   "who": "Cubbenah",
-  "text": "Listen for the far horns.",
-  "spoken": "Listen for the far horns.",
+  "text": "Listen for the far abeng calls.",
+  "spoken": "Listen for the far <<ɑ|ˈb|ɛ|ŋ>> calls.",
   "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
   "voiceName": "cubbenah",
   "mood": "explain",
   "emotion": "serious",
   "speed": 0.97,
-  "stem": "c-1f76efd4"
+  "stem": "c-eed6e960"
  },
  {
   "key": "Mama|Stay low. I will see you after.",
@@ -372,16 +372,16 @@
   "stem": "c-3524e681"
  },
  {
-  "key": "Cubbenah|I still keep the horn.",
+  "key": "Cubbenah|I still keep the abeng.",
   "who": "Cubbenah",
-  "text": "I still keep the horn.",
-  "spoken": "I still keep the horn.",
+  "text": "I still keep the abeng.",
+  "spoken": "I still keep the <<ɑ|ˈb|ɛ|ŋ>>.",
   "voice": "2bd626f2-4c0c-44f0-940b-034afd5701eb",
   "voiceName": "cubbenah",
   "mood": "calm",
   "emotion": "proud",
   "speed": 0.97,
-  "stem": "c-68cce514"
+  "stem": "c-d3e3f765"
  },
  {
   "key": "Beneba|Come and see the paper!",
