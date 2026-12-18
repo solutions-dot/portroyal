@@ -26,7 +26,7 @@ export function fitCoats(scene, name) {
   const family = String(name || "").split("/").pop().replace(/_(phone|focus|crowd|lo|mid|far)$/, '');
   const early = /^(tk_(redcoat|militia|overseer|clerk)|kh_french|pn_(judge|merchant[123]|barnet|dillon|fetherston|norris))$/.test(family);
   const later = /^(sp_(briggs|clerk|fitton|judge|merchant2?|wylie)|hx_(callendar|clerk|hutchinson|hutton|officer|townman))$/.test(family);
-  const suit = /^mb_(vestryman|soldier|deacon|gordon|townman|bogle)$/.test(family) || /^(sangster(1933|1967)|br_man33b|sg_(clerk|dixon|marshal|mp)63[abc]?)$/.test(family) || COATK[family] === 'suit' || COATK[family.replace(/_[bcd]$/, '')] === 'suit';   /* Sangster's jackets had the same raised shoulder cap, a hump when the arms come forward (owner, 15 December 2026) */
+  const suit = /^mb_(vestryman|soldier|deacon|gordon|townman|bogle)$/.test(family) || COATK[family] === 'suit' || COATK[family.replace(/_[bcd]$/, '')] === 'suit';   /* the old fitted suit's raised shoulder cap, a hump when the arms come forward (owner, 15 December 2026); a suit modelled square (coat-kinds.json 'square', the Sangster men in suit 2) is left as built: its shoulder is put right when the body is built (tools/garvey/era.py, "shoulderfix"; owner, 18 December 2026) */
   const bands = scene.getObjectByName('Collar');
   if (!(coat || late || suit || early || later) || fitted.has(scene)) return;
   const neck = scene.getObjectByName('mixamorigNeck');
@@ -144,3 +144,22 @@ export function pinToCoat(scene) {
     si.needsUpdate = sw.needsUpdate = true;
   }
 }
+
+/* Where cloth bends at the shoulder joint, the fake folds of engine/look.js are left off (owner, 18 December 2026: the suit was "lumpy"). The rest pose
+   holds the arms out, so a hanging arm reads as a deep bend at the shoulder, and the folds drew a crumpled patch over the top of every sleeve, where real
+   cloth lies smooth. A point is marked (attribute foldOff = 1) when it follows the shoulder or the upper arm and not the forearm, in any of its four
+   bones (the first try, the first two bones alone, left the patch: those points follow the collarbone and the chest as well); the elbow (upper arm and
+   forearm together) and the knees keep their folds. A body without the mark keeps every fold. */
+const UPPER = /(Left|Right)(Shoulder|Arm)$/, LOWER = /(Left|Right)ForeArm$/;
+function markMesh(o) {
+  const g = o.geometry, si = g && g.attributes.skinIndex, sw = g && g.attributes.skinWeight; if (!si || !sw || !o.skeleton || g.attributes.foldOff) return;
+  const kind = o.skeleton.bones.map((b) => UPPER.test(b.name) ? 1 : LOWER.test(b.name) ? 2 : 0);
+  const off = new Float32Array(si.count); let any = false;
+  for (let i = 0; i < si.count; i++) { let up = false, low = false;
+    for (let k = 0; k < 4; k++) { if (sw.getComponent(i, k) <= 0) continue; const c = kind[si.getComponent(i, k)]; if (c === 1) up = true; else if (c === 2) low = true; }
+    if (up && !low) { off[i] = 1; any = true; } }
+  if (any) g.setAttribute('foldOff', new T.BufferAttribute(off, 1));
+}
+export function markShoulderFolds(scene) { scene.traverse((o) => { if (o.isSkinnedMesh) markMesh(o); }); }
+/* and every skinned mesh the moment it is bound to its skeleton, as engine/hands.js does: a body joined into one piece (engine/joinbody.js) is a new geometry */
+{ const bind = T.SkinnedMesh.prototype.bind; T.SkinnedMesh.prototype.bind = function (skeleton, bindMatrix) { bind.call(this, skeleton, bindMatrix); try { markMesh(this); } catch (e) { /* a body that cannot be read keeps its folds */ } }; }

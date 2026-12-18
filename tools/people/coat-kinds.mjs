@@ -22,8 +22,13 @@ function reach(mesh) {
 /* the names in a body's file, read from its table of contents without opening the shapes */
 function names(file) { const m = readFileSync(file, 'utf8').match(/Z2xU[A-Za-z0-9+/=]+/); if (!m) return []; const b = Buffer.from(m[0], 'base64'); if (b.readUInt32LE(0) !== 0x46546c67) return [];
   try { return (JSON.parse(b.slice(20, 20 + b.readUInt32LE(12)).toString()).nodes || []).map((x) => x.name || ''); } catch { return []; } }
+/* suits modelled with square shoulders, which the fit must leave as they are (owner, 18 December 2026: "i prefered the shoulders and body of the suit 2 guy";
+   the fit, made for the old suit's high sleeve caps, pulled these down and in). A body counts when its Jacket's mesh is one of these garments. */
+const SQUARE = /^male_elegantsuit01\b/;
+function jacketGarment(json) { const n = (json.nodes || []).find((x) => /^Jacket/.test(x.name || '') && x.mesh != null); return n ? (json.meshes?.[n.mesh]?.name || '') : ''; }
 export async function coatKind(file) {
   const src = readFileSync(file, 'utf8'), m = src.match(/Z2xU[A-Za-z0-9+/=]+/); if (!m) return null;
+  { const b = Buffer.from(m[0], 'base64'); try { if (SQUARE.test(jacketGarment(JSON.parse(b.slice(20, 20 + b.readUInt32LE(12)).toString())))) return 'square'; } catch {} }
   const { scene } = await loader.parseAsync(Uint8Array.from(Buffer.from(m[0], 'base64')).buffer, '');
   if (scene.getObjectByName('CoatNeck') || scene.getObjectByName('CoatCollar')) return null;
   scene.updateMatrixWorld(true);

@@ -2761,6 +2761,28 @@ if OLD and PART.get('breeches') and G.get('breechkind','plain')!='trousers':    
         wu=next((g.weight for g in v.groups if up and g.group==up.index),0.0)
         if wu<=0: continue
         up.add([v.index],wu*(1-f),'REPLACE'); wl=next((g.weight for g in v.groups if g.group==lg.index),0.0); lg.add([v.index],wl+wu*f,'REPLACE')
+# (suit 2, owner 18 December 2026: "the shoulders are deformed") the cloth above the shoulder joint followed the upper arm, so as the arm came down it
+# swung outward round the joint and swelled into a hump. A shoulder seam stays with the body: above the joint, on the jacket and its lapels, the upper
+# arm's weight passes to the shoulder bone, all of it a hand's breadth above, none of it level with the joint, so the sleeve still turns with the arm.
+_SFO = P.get('outfit') or {}
+if _SFO.get('shoulderfix', _SFO.get('garment') in ('male_elegantsuit01',)):
+    for _k in ('Jacket', 'Lapels'):
+        _o = bpy.data.objects.get(_k)
+        if not _o: continue
+        for _sd in ('Left', 'Right'):
+            _ga = _o.vertex_groups.get('mixamorig:%sArm' % _sd); _gs = _o.vertex_groups.get('mixamorig:%sShoulder' % _sd) or _o.vertex_groups.new(name='mixamorig:%sShoulder' % _sd)
+            if not _ga: continue
+            _hx = abs(J('%sArm' % _sd).x); _hz = J('%sArm' % _sd).z; _n = 0
+            for v in _o.data.vertices:
+                wc = (_o.matrix_world @ v.co)
+                if (wc.x > 0) != (_sd == 'Left') and abs(wc.x) > 0.01: continue
+                f = sstep(_hz - 0.005 * s, _hz + float(_SFO.get('sf_band', 0.05)) * s, wc.z) * sstep(_hx - 0.12 * s, _hx - 0.06 * s, abs(wc.x))
+                if f <= 0: continue
+                wa = next((g.weight for g in v.groups if g.group == _ga.index), 0.0)
+                if wa <= 0: continue
+                ws = next((g.weight for g in v.groups if g.group == _gs.index), 0.0)
+                _ga.add([v.index], wa * (1 - f), 'REPLACE'); _gs.add([v.index], ws + wa * f, 'REPLACE'); _n += 1
+            print('SHOULDERSEAM', _k, _sd, _n)
 def aim(n,t):
     pb=rig.pose.bones[n]; bpy.context.view_layer.update(); M=pb.matrix.copy()
     q=(M.to_3x3()@Vector((0,1,0))).normalized().rotation_difference(Vector(t).normalized()); hd=M.to_translation()
@@ -2773,6 +2795,56 @@ for side,sx in (('Left',1),('Right',-1)):
         for pb,ang in zip(pbs,(16,22,16)):
             bpy.context.view_layer.update(); M=pb.matrix.copy(); hd=M.to_translation(); pb.matrix=Matrix.Translation(hd)@Matrix.Rotation(math.radians(ang),4,ax)@Matrix.Translation(-hd)@M
 bpy.context.view_layer.update()
+# the arms come down above by plain skinning, and over the shoulder that bends the modelled cloth: the top of the sleeve swings out and up in a rounded hump
+# (owner, 18 December 2026, suit 2: "the shoulders are deformed ... Look back at the original imported suit"). For a fitted suit modelled with square
+# shoulders (outfit "shoulderfix", on for male_elegantsuit01), Blender's Corrective Smooth is run over the shoulder and the top of the sleeve, with the
+# suit as it was modelled for its rest shape, so the lowered cloth keeps that shape; each point is then moved back through its own bones, so that the
+# export, which lowers the arms again the same way, gives the corrected shoulder. The jacket and its lapels are smoothed as one piece, so their seam holds.
+_SFO = P.get('outfit') or {}
+if _SFO.get('shoulderfix', _SFO.get('garment') in ('male_elegantsuit01',)):
+    from mathutils.kdtree import KDTree as _SFK
+    _sfo = [bpy.data.objects[k] for k in ('Jacket', 'Lapels') if bpy.data.objects.get(k)]
+    if _sfo:
+        _cp = []
+        for o in _sfo:
+            c = o.copy(); c.data = o.data.copy(); bpy.context.scene.collection.objects.link(c); _cp.append(c)
+        for o in bpy.context.view_layer.objects: o.select_set(False)
+        for c in _cp: c.select_set(True)
+        bpy.context.view_layer.objects.active = _cp[0]; bpy.ops.object.join(); tmp = _cp[0]
+        tb = bmesh.new(); tb.from_mesh(tmp.data); bmesh.ops.remove_doubles(tb, verts=tb.verts, dist=0.0002); tb.to_mesh(tmp.data); tb.free(); tmp.data.update()
+        _vg = tmp.vertex_groups; _gi = {g.index: g.name for g in _vg}; zw = _vg.new(name='SFZ')
+        for v in tmp.data.vertices:
+            up = sum(g.weight for g in v.groups if _gi.get(g.group, '').split(':')[-1] in ('LeftShoulder', 'RightShoulder', 'LeftArm', 'RightArm'))
+            lo = sum(g.weight for g in v.groups if _gi.get(g.group, '').split(':')[-1] in ('LeftForeArm', 'RightForeArm'))
+            w = min(1.0, up) * (1.0 - min(1.0, lo)) * sstep(SH.z - 0.20 * s, SH.z - 0.07 * s, v.co.z)
+            if w > 0.001: zw.add([v.index], w, 'REPLACE')
+        cs = tmp.modifiers.new('SF', 'CORRECTIVE_SMOOTH'); cs.factor = float(_SFO.get('sf_factor', 1.0)); cs.iterations = int(_SFO.get('sf_iter', 20))
+        cs.smooth_type = 'LENGTH_WEIGHTED'; cs.rest_source = 'ORCO'; cs.vertex_group = 'SFZ'; cs.use_pin_boundary = True
+        bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); ev = tmp.evaluated_get(dg); em = ev.to_mesh()
+        B = [tmp.matrix_world @ v.co for v in em.vertices]; ev.to_mesh_clear()
+        kd = _SFK(len(tmp.data.vertices))
+        for i, v in enumerate(tmp.data.vertices): kd.insert(tmp.matrix_world @ v.co, i)
+        kd.balance()
+        _bm = {}
+        for pb in rig.pose.bones: _bm[pb.name] = rig.matrix_world @ pb.matrix @ rig.data.bones[pb.name].matrix_local.inverted() @ rig.matrix_world.inverted()
+        moved = 0
+        for o in _sfo:
+            gi = {g.index: g.name for g in o.vertex_groups}; mw = o.matrix_world; mwi = mw.inverted()
+            for v in o.data.vertices:
+                rw = mw @ v.co; _c, j, d = kd.find(rw)
+                if d > 0.001 or (B[j] - rw).length < 1e-9: continue
+                tot = 0.0; M = Matrix(((0, 0, 0, 0), (0, 0, 0, 0), (0, 0, 0, 0), (0, 0, 0, 0)))
+                for g in v.groups:
+                    n = gi.get(g.group)
+                    if n in _bm and g.weight > 0: M = M + _bm[n] * g.weight; tot += g.weight
+                if tot <= 0: continue
+                M = M * (1.0 / tot)
+                try: v.co = mwi @ (M.inverted() @ B[j]); moved += 1
+                except ValueError: pass
+            o.data.update()
+        bpy.data.objects.remove(tmp)
+        print('SHOULDERFIX', moved)
+    bpy.context.view_layer.update()
 if os.environ.get('FOLDS'):      # how many faces of each piece face the wrong way (folded over), which a game draws as a hole
     for o in clothes:
         b=bmesh.new(); b.from_mesh(o.data); b.normal_update(); nf=0
