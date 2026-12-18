@@ -96,7 +96,7 @@
  "face": "strong",
  "outfit": {
   "garment": "male_elegantsuit01",
-  "hemfollow": true
+  "hemfollow": "full", "trimtrousers": true, "trimmargin": 0.02
  },
  "crowd": true
 }

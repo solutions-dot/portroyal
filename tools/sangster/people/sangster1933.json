@@ -151,7 +151,7 @@
  "eyes": 0.0,
  "outfit": {
   "garment": "male_elegantsuit01",
-  "hemfollow": true
+  "hemfollow": "full", "trimtrousers": true, "trimmargin": 0.02
  },
  "note": "Donald Sangster at 21, 1933. Seen only far off and from behind in the Black River film. No photograph of him in 1933 was found: a younger, leaner version of the 1967 likeness, in a pale suit.",
  "crowd": true
