@@ -2737,11 +2737,20 @@ if 'breeches' in PART and (not P.get('outfit') or _HEMF):      # (a fitted garme
             if side_arm(v.co) is not None and abs(v.co.x)>SX*0.8: continue
             f=sstep(_z1,_z1-0.04,v.co.z) if _k=='shirt' else sstep(_z1,_z0,v.co.z)
             if _HEMFULL and _k in ('jacket','jbuttons_'): f=sstep(_HJZ+0.03*s,_HJZ-0.04*s,v.co.z)      # ("hemfollow": "full") all of the trousers' movement from just below the hip joint down, not a slow ramp to the hem: half on the hips, the skirt stayed behind and a seated thigh came through it
-            if _HEMFULL and _k in ('jacket','jbuttons_') and v.co.y<J('Hips').y: f*=sstep(0.0,0.045*s,abs(v.co.x))      # the two front edges, where one lies over the other below the last button, stay with the hips and so with each other: each on its own leg, they parted in a stride and the coat looked torn open (owner, 18 December 2026: "this looks torn")
+            # (owner, 18 December 2026: "this looks torn", then "keep working on it") across the front of the skirt each point shares its own leg's movement with
+            # the other leg's: half and half at the middle, all its own from 10 cm out. In a stride the two legs swing opposite ways, so the middle hangs
+            # still and the hem slopes evenly from one side to the other with no step or V; seated, both legs rise together and the skirt lies on the lap.
+            # Tried and dropped: the middle strip on the hips alone (a V below the last button), and the front following its leg less toward the hem
+            # (the thigh came through the coat, and the lap sank into the legs when seated).
+            _mx=(0.5+0.5*min(1.0,abs(v.co.x)/(0.10*s))) if (_HEMFULL and _k in ('jacket','jbuttons_') and v.co.y<J('Hips').y) else 1.0
             if f<=0 or v.co.z<_z0-0.01: continue
             _c,_i,_d=_kd.find(v.co)
             if _d>0.06: continue
             bw={_bn[g.group]:g.weight for g in _br.data.vertices[_i].groups if _bn[g.group].startswith('mixamorig:') and g.weight>0}; tb=sum(bw.values()) or 1
+            if _mx<1.0:
+                _sw=lambda n: n.replace('Left','\0').replace('Right','Left').replace('\0','Right'); _b2={}
+                for n,w in bw.items(): _b2[n]=_b2.get(n,0)+w*_mx; _b2[_sw(n)]=_b2.get(_sw(n),0)+w*(1-_mx)
+                bw=_b2
             old={_o.vertex_groups[g.group].name:g.weight for g in v.groups if _o.vertex_groups[g.group].name.startswith('mixamorig:')}; to=sum(old.values()) or 1
             for _gn in [_o.vertex_groups[g.group].name for g in v.groups if _o.vertex_groups[g.group].name.startswith('mixamorig:')]: _o.vertex_groups[_gn].remove([v.index])      # names first: removing while walking v.groups read freed entries
             for n in set(old)|set(bw):
