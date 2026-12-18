@@ -5,6 +5,8 @@ import { sagRope } from "../../../engine/rope.js";
    Every place lists its people with something to do (engine/ambient.js behaviours), its walking walls, what the story changes in it
    (Q.reveal, Q.enter) and its part in a camera scene (Q.films). The ships, their gear and the shark are built in ships.js.
    Story people: person(). Background people: crowd(), each a body made for the year and the place (tools/shark-papers/people). */
+import { groundFeet } from "../../../engine/anim.js";
+import { fishingLine, GUIDE, SPACING, takeLine, haul, release, runAt } from "./haul.js";
 import { pull, strokeLean } from '../../../engine/oarhands.js';
 import * as THREE from "three";
 import { vessel } from "../../../engine/vessel.js";   /* small open things with a real opening */
@@ -513,9 +515,13 @@ function deck() {
   shark.visible = false;
   add(Q, shark, REST[0], REST[2], 0, REST[3]);
   shark.rotation.z = 0.12;
+  const fishHook = dyn(S.sharkHook()), splice = fishHook.getObjectByName("Hook splice");
+  fishHook.visible = false;
+  shark.add(fishHook);
   const sharkWall = [99, 99, 99, 99];
   Q.walls.push(sharkWall);
   const showShark = (on) => {
+    fishHook.visible = false;
     shark.visible = on;
     shark.userData.wriggle?.(0);
     shark.position.set(REST[0], 0, REST[2]);
@@ -558,20 +564,36 @@ function deck() {
   };
 
   /* ---- the catch, as a camera scene: the line goes tight, all hands haul, the shark comes over the side ---- */
-  const film = { on: false, homes: null, rope: unitRope(0.016), rope2: unitRope(0.016), rope3: unitRope(0.016) };
-  film.rope.visible = film.rope2.visible = film.rope3.visible = false;
-  Q.group.add(film.rope, film.rope2, film.rope3);
-  /* the hands stand in a line facing aft under the main boom, each with his hands on the fall as it comes down from the block at the boom end:
-     the owner's "Pulling A Rope" clip pulls hand over hand on a rope from above, so the line is led that way (it ran level at their waists) */
-  const BLOCK = [-0.92, 2.36, 8.85], FALL = [-1.3, 1.12, 4.1], TAIL = [-1.22, 0.04, 3.3];
-  const block = grp();
-  cyl(0.07, 0.07, 0.06, S.SM.woodDark, 0, 0, 0, block, 10).rotation.z = Math.PI / 2;
-  S.rope([0, 0.03, 0], [0, 0.12, 0], 0.012, S.SM.hemp, block, 4);   /* its strop round the boom */
-  block.position.set(...BLOCK);
-  block.visible = false;
-  Q.group.add(block);
-  const ROW = [[-1.3, 8.1], [-1.3, 7.25], [-1.3, 6.4], [-1.3, 5.55], [-1.3, 4.7]],
-    ROUND = [[-0.55, 8.65], [-0.25, 7.15], [-0.18, 6.0], [-0.22, 4.95], [-0.85, 4.2]],   /* where the hands stand round the shark once it is on deck: each steps inboard from his place on the line, so no path crosses another */
+  const film = { on: false, homes: null };
+  const gear = dyn(grp()), fall = fishingLine(S.SM.hemp);
+  fall.mesh.name = "Hauling line";
+  gear.add(fall.mesh);
+  gear.visible = false;
+  Q.group.add(gear);
+
+  // A swinging davit on the port quarter keeps the loaded line outside the
+  // hull. A second block on the stern post leads the fall to the crew.
+  const heel = [-1.96, 2.38, 9.14], arm = unitRope(0.064, S.SM.spar), stay = unitRope(0.013, S.SM.tar);
+  gear.add(arm, stay);
+  for (const [x, y, z] of [heel, GUIDE]) {
+    box(0.13, y, 0.13, S.SM.wood, x, y / 2, z, gear);
+    box(0.14, 0.045, 0.14, S.SM.iron, x, y - 0.09, z, gear);
+  }
+  function block() {
+    const g = grp();
+    for (const s of [-1, 1]) cyl(0.088, 0.088, 0.026, S.SM.woodDark, s * 0.04, 0, 0, g, 14).rotation.z = Math.PI / 2;
+    cyl(0.022, 0.022, 0.12, S.SM.brass, 0, 0, 0, g, 8).rotation.z = Math.PI / 2;
+    gear.add(g);
+    return g;
+  }
+  const headBlock = block(), turnBlock = block();
+  turnBlock.position.set(...GUIDE);
+  turnBlock.rotation.y = -0.82;
+  const coil = S.coil(0.21, 4);
+  coil.position.set(-0.94, 0, 3.8);
+  gear.add(coil);
+  const ROW = [8.14, 7.28, 6.42, 5.56, 4.7],
+    ROUND = [[-0.55, 8.65], [-0.32, 7.15], [-0.32, 6.0], [-0.32, 4.95], [-0.85, 4.2]],
     _nose = new THREE.Vector3();
   const sm = (k) => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
   Q.films.catch = (t) => {
@@ -579,85 +601,122 @@ function deck() {
     if (t < 0) {
       if (film.homes)
         hands.forEach((n, i) => {
+          release(n.m);
           const h = film.homes[i];
           n.x = h[0];
           n.z = h[1];
-          n.m.position.set(h[0], 0, h[1]);
+          n.m.position.set(h[0], h[3], h[1]);
           n.m.rotation.set(0, h[2], 0);
           (i < 2 ? Q.storyLife : Q.life).hold(n, false);
-          n.ctl.rest?.();
+          n.ctl.rest();
         });
       film.homes = null;
-      film.on = false;
-      film.rope.visible = film.rope2.visible = film.rope3.visible = block.visible = false;
+      film.on = gear.visible = false;
+      hook.visible = lineOn;
       showShark(false);
+      pullLine();
       return;
     }
     if (!film.homes) {
-      film.homes = hands.map((n) => [n.x, n.z, n.m.rotation.y]);
+      film.homes = hands.map((n) => [n.x, n.z, n.m.rotation.y, n.m.position.y]);
       film.on = true;
       hands.forEach((n, i) => (i < 2 ? Q.storyLife : Q.life).hold(n, true));
       film.clip = "";
     }
-    /* the hands: Mr Fitton at the taffrail from the start; the others come to the line when it goes tight */
-    const hauling = t >= 5.5 && t < 17.6,
-      clip = t < 5.5 ? "IdleM" : t < 17.6 ? "PullRope" : t < 19 ? "PullStop" : "Cheer";   /* the owner's Mixamo clips: hand over hand on the line, then the last heave as they let go */
+    const together = t >= 5.5, holding = t < 18.8, back = sm((t - 18.8) / 1.25);
+    const clip = !together ? "FishIdle" : holding ? "PullRope" : t < 20.05 ? "WalkM" : "Cheer";
+    const grips = [];
     hands.forEach((n, i) => {
-      /* as the fish swings in over the rail, the hands step back out of its way to their places round where it will lie (it came down through them) */
-      const back = sm((t - 17.6) / 1.4),
-        at = t >= 19 ? ROUND[i] : t >= 17.6 ? [ROW[i][0] + (ROUND[i][0] - ROW[i][0]) * back, ROW[i][1] + (ROUND[i][1] - ROW[i][1]) * back] : i === 0 || t >= 5.5 ? ROW[i] : film.homes[i];
-      n.x = at[0];
-      n.z = at[1];
-      n.m.position.set(at[0], 0, at[1]);   /* the pull is in the clip itself now: no made-up lean or bob */
-      if (i === 0 || t >= 5.5) n.m.rotation.set(0, t < 17.6 ? 0 : face(at[0], at[1], REST[0], REST[2]), 0);
+      if (i && !together) return;
+      const { m, ctl } = n;
+      if (clip !== film.clip) {
+        release(m);
+        if (holding) {
+          takeLine(m, ctl);
+          if (!together) ctl.snap(clip);
+        } else ctl.play(clip, clip === "Cheer");
+      }
+      n.x = -0.68 + (ROUND[i][0] + 0.68) * back;
+      n.z = ROW[i] + (ROUND[i][1] - ROW[i]) * back;
+      m.position.set(n.x, m.position.y, n.z);
+      const facing = face(n.x, n.z, REST[0], REST[2]);
+      m.rotation.set(0, -1.52 + (facing + 1.52) * back, 0);
+      if (holding) {
+        // Sample from film time, including after a pause or seek. Skip the
+        // lead-in with arms at rest and let each man take up the strain in turn.
+        ctl.cur.time = together ? 1 + (t - 5.5) * 0.97 + i * 0.065 : t % ctl.cur.getClip().duration;
+        ctl.mx.update(0);
+        groundFeet(m);
+        grips.push(haul(m, n.z));
+      }
     });
-    if (film.clip !== clip) {
-      film.clip = clip;
-      hands.forEach((n, i) => (i === 0 || t >= 5.5) && n.ctl.play(i === 0 && t < 5.5 ? "FishIdle" : clip, true));   /* Mr Fitton works the line, waiting for the bite (the owner's Mixamo "Fishing Idle") */
-    }
-    /* the shark: under the stern on the line, then up the side and over the rail, then down on the deck */
-    const up = sm((t - 13.5) / 4.5),
-      over = sm((t - 18) / 2.6),
-      out = t >= 13.5;
+    film.clip = clip;
+
+    const up = sm((t - 13.5) / 4.5), lift = sm((t - 17.75) / 1.15),
+      swing = sm((t - 18.9) / 1.34), out = t >= 13.5;
+    const angle = -0.73 + 0.84 * (swing - sm((t - 20.8) / 2));
+    const tip = [heel[0] + 3 * Math.sin(angle), 3.22, heel[2] - 3 * Math.cos(angle)];
+    stretch(arm, heel, tip);
+    stretch(stay, [0, 8.5, MAIN + 0.38], tip);
+    headBlock.position.set(...tip);
+    headBlock.rotation.y = angle;
     bigOut = out;
-    shark.visible = out;
-    const f = fins[0].position;
+    fishHook.visible = shark.visible = out;
     if (out) {
-      /* a hooked fish comes up head first: it hangs from the hook in its mouth, nose up, its body down the ship's side, while the hands haul the line
-         down through the block on the boom; at the rail it is swung in and laid down flat on the deck (it floated level in the air: owner, 25 November 2026) */
-      const lift = sm(over / 0.45), swing = sm((over - 0.4) / 0.6);   /* first hoisted clear above the rail, then swung in and lowered */
-      shark.rotation.set(1.25 * (1 - swing) - 0.55 * lift * (1 - swing), REST[3] + (1 - swing) * 0.5, 0.12 * swing);   /* nose up: the head (local -z) turned toward +y */
-      shark.position.set(0, 0, 0);
-      shark.updateMatrixWorld();
-      const off = shark.parent.worldToLocal(shark.localToWorld(_nose.set(0, 0.2, -1.6))).clone(),
-        nz = 8.6 - 1.0 * up, nx = -(half(nz) + 1.15), ny = SEA + 0.15 + (1.15 - SEA - 0.15) * up,   /* clear of the ship's side where it narrows to the stern */
-        hang = [nx - off.x, ny - off.y, nz - off.z];
-      const hy = hang[1] + 1.15 * lift;   /* lifted till its belly clears the rail */
-      shark.position.set(hang[0] + (REST[0] - hang[0]) * swing, hy + (0 - hy) * swing, hang[2] + (REST[2] - hang[2]) * swing);
-      /* it fights all the way: hard sweeps of the tail as it comes up the side, still thrashing over the rail, then a few flaps on the deck that
-         die away (all hands keep clear; nobody is hurt) */
+      // Hoist head first, clear the rail with the tail, then swing in and lower.
+      const lower = sm((t - 19.82) / 0.78);
+      const pitch = (1.25 - 0.93 * lift) * (1 - 0.55 * swing) * (1 - lower);
+      shark.rotation.set(pitch, REST[3] - (1 - lift) * 0.19, 0.12 * swing);
+      const off = _nose.set(0, 0.198, -1.585).applyQuaternion(shark.quaternion);
+      const nz = 8.6 - 2.35 * up - 0.85 * lift, nx = -(half(nz) + 1.15);
+      const ny = SEA + 0.15 + (1 - SEA) * up + 1.15 * lift;
+      shark.position.set(THREE.MathUtils.lerp(nx - off.x, REST[0], swing),
+        (ny - off.y - 0.34 * swing) * (1 - lower), THREE.MathUtils.lerp(nz - off.z, REST[2], swing) + 0.4 * Math.sin(Math.PI * swing));
       const settled = Math.max(0, t - 20.6);
-      const fight = (.34 - .12 * over) * (1 - sm(settled / 4.2));
-      const phase = t * 9.5 - 3 * settled;
-      shark.userData.wriggle?.(fight, phase, t < 18 ? 0.25 * Math.sin(t * 3.1) : 0);
+      const fight = (0.34 - 0.12 * swing) * (1 - sm(settled / 4.2));
+      shark.userData.wriggle?.(fight, t * 9.5 - 3 * settled, t < 18 ? 0.25 * Math.sin(t * 3.1) : 0);
+      shark.userData.lipPoint(fishHook.position);
     }
-    /* the line: from the hands over the taffrail to the fish; a second part from the main boom end lifts it in */
+
+    hook.visible = line.visible = lead.visible = false;
+    gear.visible = true;
+    const slack = sm((t - 20.45) / 1.1);
+    const sag = 0.012 + 0.32 * slack, drift = 0.006 * Math.sin(t * 4) - 0.22 * slack;
     if (out) {
-      shark.updateMatrixWorld();
-      shark.localToWorld(_nose.set(0, 0.2, -1.6));   /* the hook is in its mouth */
+      // Follow the tangent at the hook end of the bowed line. The hook
+      // turns about the lip and the rope leaves the end of its splice.
+      const target = fall.pullTarget(_nose, tip, sag, drift);
+      fishHook.userData.aim(shark.worldToLocal(gear.localToWorld(target)));
+      fall.start(gear.worldToLocal(splice.localToWorld(_nose.set(0, 0.1, 0))).toArray());
+    } else {
+      const approach = sm((t - 10) / 3.5);
+      fall.start([THREE.MathUtils.lerp(-3.6 + 0.5 * Math.sin(t * 1.3), -half(8.6) - 1.15, approach),
+        SEA - 0.1 + 0.25 * approach, 12.6 + Math.sin(t * 0.9) * 0.4 * (1 - approach) - 4 * approach]);
     }
-    /* before it comes up, the hooked shark is out in the water astern, pulling this way and that: the scene places it itself (the place's tickers do not
-       run while a camera scene plays, so the circling fin could sit anywhere, even on the deck, and the line cut across it through Mr Fitton) */
-    const nose = out ? [_nose.x, _nose.y, _nose.z] : [-3.6 + Math.sin(t * 1.3) * 0.5, SEA - 0.1, 12.6 + Math.sin(t * 0.9) * 0.4];
-    line.visible = lead.visible = false;   /* the step's own line is replaced by the scene's */
-    /* the hauling part runs along the row of hands at hand height, beside them (it ran across the row through their bodies: owner's screenshot),
-       then turns to the lead (the cleat, then the rail as the fish comes up) */
-    const leadP = t < 5.5 ? CLEAT : BLOCK;
-    block.visible = t >= 5.5 && t < 20.5;
-    film.rope.visible = t < 19.5;
-    film.rope2.visible = film.rope3.visible = t >= 5.5 && t < 20.5;
-    if (film.rope.visible) stretch(film.rope, leadP, nose);   /* from the fish up to the block (or, while Mr Fitton waits, to the cleat) */
-    if (film.rope2.visible) { stretch(film.rope2, BLOCK, FALL); stretch(film.rope3, FALL, TAIL); }   /* the fall down through the hands, its end on the deck */
+    fall.span(tip, sag, drift);
+    fall.span(GUIDE, 0.025);
+    if (holding) {
+      const ease = THREE.MathUtils.clamp(0.5 + 3 * (grips.at(-1) - ROW[grips.length - 1]), 0, 1);
+      for (const z of grips) {
+        fall.span(runAt(z + SPACING), 0.006 + 0.01 * ease);
+        fall.span(runAt(z - SPACING));
+      }
+      const end = grips.at(-1) - SPACING - 0.065;
+      fall.span(runAt(end));
+      const slack = 0.03 * Math.sin(t * 3);
+      fall.span([GUIDE[0] + slack, runAt(end)[1] - 0.125, end - 0.17], -0.028);
+      fall.span([GUIDE[0], 0.115, end - 0.38], 0.036, slack);
+      fall.span([GUIDE[0], 0.03, end - 0.49], 0.018);
+      if (!together) fall.span([GUIDE[0], 0.03, 3.86], 0, -0.09);
+    } else {
+      // Once made fast at the stern, the loose part falls onto the planks.
+      const drop = sm((t - 18.8) / 0.46);
+      fall.span([GUIDE[0] + 0.3 * drop, 1.12 - 1.09 * drop, 8.4], 0.12 * drop);
+      fall.span([GUIDE[0] + 0.3 * drop, 0.95 - 0.92 * drop, 4.36], 0, 0.06 * drop);
+      fall.span([GUIDE[0], 0.03, 3.86], 0.13 * (1 - drop));
+    }
+    fall.span([coil.position.x, 0.04, coil.position.z]);
+    fall.finish();
   };
 
   /* ---- dawn, as a camera scene: the ship becalmed, the sharks at the bullock, the Sparrow in shore; Mr Fitton points to her at the end ---- */

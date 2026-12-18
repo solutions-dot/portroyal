@@ -636,25 +636,40 @@ export function spyglass() {
 }
 /* an officer's cocked hat of the 1790s, worn across the head: a low crown and a brim turned up before and behind, a black cockade and a loop of gold lace */
 export function cockedHat() {
-  const g = grp(),
-    felt = solid(0x121214, 0.85, 0, DS),
-    sh = new THREE.Shape();
-  sh.moveTo(-0.23, 0);
-  sh.quadraticCurveTo(-0.24, 0.07, -0.13, 0.12);
-  sh.quadraticCurveTo(0, 0.19, 0.13, 0.12);
-  sh.quadraticCurveTo(0.24, 0.07, 0.23, 0);
-  sh.quadraticCurveTo(0, -0.035, -0.23, 0);
-  const flap = new THREE.ExtrudeGeometry(sh, { depth: 0.012, bevelEnabled: false, curveSegments: 6 });
-  const crown = mesh(new THREE.SphereGeometry(0.098, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), felt, 0, 0, 0, g);
-  crown.scale.set(1.0, 0.75, 1.12);
-  for (const s of [-1, 1]) {
-    const f = mesh(flap, felt, 0, -0.005, s * 0.085, g);
-    f.rotation.x = -s * 0.16;
+  const g = grp(), felt = solid(0x18181d, 0.93, 0, DS);
+  const crown = mesh(new THREE.SphereGeometry(1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), felt, 0, -0.009, 0, g);
+  crown.scale.set(0.101, 0.111, 0.121);
+
+  // One continuous brim, folded up against the crown fore and aft.
+  // Its two wings taper to turned-up points over the ears.
+  const points = [], faces = [], edge = [], N = 48;
+  for (let i = 0; i <= N; i++) {
+    const a = i * Math.PI * 2 / N, x = Math.cos(a), z = Math.sin(a), rise = Math.abs(z);
+    const rim = new THREE.Vector3(0.204 * x, 0.019 + 0.112 * rise ** 2, 0.105 * z);
+    edge.push(rim);
+    points.push(0.087 * x, -0.007, 0.104 * z,
+      0.155 * x, -0.009, 0.136 * z,
+      0.19 * x, 0.007 + 0.018 * rise, 0.137 * z, ...rim.toArray());
+    for (let j = 0; i && j < 3; j++) {
+      const k = 4 * i + j;
+      faces.push(k - 4, k, k + 1, k - 4, k + 1, k - 3);
+    }
   }
-  /* the brim's ends closing at each side */
-  for (const s of [-1, 1]) box(0.05, 0.02, 0.17, felt, s * 0.2, 0.004, 0.005, g);
-  cyl(0.03, 0.03, 0.006, solid(0x0a0a0b, 0.5), 0.07, 0.085, 0.108, g, 10).rotation.x = Math.PI / 2 - 0.16;   /* the cockade */
-  box(0.012, 0.09, 0.004, SM.brass, 0.07, 0.05, 0.106, g).rotation.x = -0.16;
+  const brim = new THREE.BufferGeometry();
+  brim.setAttribute("position", new THREE.Float32BufferAttribute(points, 3));
+  brim.setIndex(faces);
+  brim.computeVertexNormals();
+  mesh(brim, felt, 0, 0, 0, g);
+  const binding = solid(0x302d2a, 0.8);
+  mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(edge.slice(0, -1), true), N, 0.004, 6, true), binding, 0, 0, 0, g);
+  // Cockade pinned to the sloping front face, with a brass loop and button.
+  const badge = grp();
+  badge.position.set(0.066, 0.068, 0.117);
+  badge.rotation.set(-0.3, 0.25, 0);
+  g.add(badge);
+  cyl(0.026, 0.026, 0.009, binding, 0, 0.012, 0.003, badge, 16).rotation.x = Math.PI / 2;
+  for (const s of [-1, 1]) rope([0, -0.031, 0.011], [0.006 * s, 0.033, 0.01], 0.0025, SM.brass, badge);
+  cyl(0.008, 0.008, 0.005, SM.brass, 0, -0.03, 0.013, badge, 10).rotation.x = Math.PI / 2;
   g.traverse((o) => (o.userData.noBatch = true));
   return g;
 }
@@ -925,6 +940,60 @@ export function fin(s = 1) {
 }
 
 /* ---------- the shark ---------- */
+// The bend seats in the port side of the mouth. The hook is rigid, with
+// its origin where the point enters the lip and its eye out past the jaw.
+export function sharkHook() {
+  const g = grp();
+  g.name = "Shark hook";
+  const width = 0.075;
+  const points = [
+    [-0.037, 0.026], [0, 0], [0.031, -0.023], [0.061, -0.016],
+    [width, 0.012], [width, 0.07], [width, 0.129],
+  ];
+  const path = new THREE.CatmullRomCurve3(points.map(([x,y]) => new THREE.Vector3(x,y,0)));
+  mesh(new THREE.TubeGeometry(path, 30, 0.01, 8), SM.iron, 0, 0, 0, g);
+  const eye = mesh(new THREE.TorusGeometry(0.028, 0.009, 8, 20), SM.iron, width, 0.155, 0, g);
+  eye.name = "Hook eye";
+  const splice = hookSplice();
+  splice.rotation.y = Math.PI / 2;
+  eye.add(splice);
+
+  // Aim the straight shank along the loaded line. The eye is offset from
+  // the point by the width of the bend, so compensate for that offset
+  // instead of aiming the point itself at the block. All in shark space.
+  const along = new THREE.Vector3(), across = new THREE.Vector3(), normal = new THREE.Vector3();
+  const basis = new THREE.Matrix4();
+  g.userData.aim = (target) => {
+    along.subVectors(target, g.position);
+    const correction = Math.asin(width / along.length());
+    along.normalize();
+    across.set(-1, 0, 0).projectOnPlane(along).normalize().applyAxisAngle(along, -0.62);
+    normal.crossVectors(across, along);
+    g.quaternion.setFromRotationMatrix(basis.makeBasis(across, along, normal));
+    g.rotateZ(correction);
+  };
+  return g;
+}
+
+// Spliced loop through the iron eye. Local Y points up the standing part,
+// X crosses through the ring, and the seizing binds the two legs together.
+function hookSplice() {
+  const g = grp();
+  g.name = "Hook splice";
+  const path = new THREE.CatmullRomCurve3([
+    [-0.008, 0.103], [-0.027, 0.056], [-0.029, 0.021], [0, 0],
+    [0.029, 0.021], [0.027, 0.056], [0.008, 0.103],
+  ].map(([x,y]) => new THREE.Vector3(x,y,0)));
+  mesh(new THREE.TubeGeometry(path, 24, 0.014, 8), SM.hemp, 0, 0, 0, g);
+  for (let i = 0; i < 4; i++) {
+    const turn = mesh(new THREE.TorusGeometry(0.023, 0.0055, 6, 14),
+      SM.wood, 0, 0.081 + 0.01 * i, 0, g);
+    turn.rotation.x = Math.PI / 2;
+    turn.scale.x = 1.27 - 0.08 * i;
+  }
+  return g;
+}
+
 /* A large shark, about 3.4 m, lying on its belly. No kind of shark is recorded, so it is a plain large shark: grey above, pale below,
    a blunt pointed snout, five gill slits, a tall back fin and a tail with a long upper lobe. Head toward -z. */
 export function shark(L = 3.4, swimming = false) {
@@ -978,13 +1047,26 @@ export function shark(L = 3.4, swimming = false) {
     const dark = solid(0x263038,.48);
     const crease = (points,r) => {
       const path = new THREE.CatmullRomCurve3(points.map(([x,y,z])=>new THREE.Vector3(side*x,y,z)));
-      g.add(new THREE.Mesh(new THREE.TubeGeometry(path,10,r,5,false),dark));
+      const tube = new THREE.Mesh(new THREE.TubeGeometry(path,10,r,6,false),dark);
+      g.add(tube);
+      return tube;
     };
     for (let i=0;i<5;i++) {
       const z=-1.19+.057*i, x=.258+.007*i;
       crease([[x-.029,.366,z],[x,.29,z-.021],[x-.006,.205,z-.018],[x-.039,.15,z+.004]],.006);
     }
-    crease([[0,.198,-1.585],[.104,.193,-1.536],[.17,.19,-1.43],[.209,.196,-1.345]],.006);
+    const mouth = crease([[0,.198,-1.585],[.104,.193,-1.536],[.17,.19,-1.43],[.209,.196,-1.345]],.006);
+    if (side < 0) {
+      mouth.name = "Port lip";
+      // Read the last ring at the corner of the animated mouth. Opposite vertices
+      // give the center even when the shark twists or lifts its head.
+      const other = new THREE.Vector3();
+      g.userData.lipPoint = (target) => {
+        const pos = mouth.geometry.attributes.position;
+        const ring = pos.count - 7; // Six sides plus the repeated seam vertex.
+        return target.fromBufferAttribute(pos, ring).lerp(other.fromBufferAttribute(pos, ring + 3), 0.5);
+      };
+    }
     mesh(new THREE.SphereGeometry(.011,8,6),dark,side*.135,.24,-1.596,g);
     mesh(new THREE.SphereGeometry(.029,14,10),solid(0x586361,.31),side*.204,.311,-1.417,g);
     mesh(new THREE.SphereGeometry(.021,12,8),solid(0x0b1217,.13),side*.218,.313,-1.42,g);

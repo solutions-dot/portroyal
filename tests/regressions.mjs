@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Scene, SkinnedMesh, Mesh, MeshBasicMaterial, BoxGeometry, BufferGeometry, Float32BufferAttribute, Color, Vector3 } from 'three';
+import { Scene, SkinnedMesh, Mesh, MeshBasicMaterial, BoxGeometry, BufferGeometry, Float32BufferAttribute, Color, Vector3, Raycaster } from 'three';
 import { repairLegacyVertexColours } from '../engine/colours.js';
 import { releaseOnBlur } from '../engine/input.js';
 import { snapMeshes, insideBoxFootprint } from '../engine/audit.js';
@@ -539,6 +539,55 @@ import './follow-lead.mjs';
 import './return-talk.mjs';
 import './watch.mjs';
 import './menu-watch.mjs';
+
+test('Shark Papers: the line bows between the grips and stays centered through both fists', async () => {
+  const { fishingLine, GUIDE, SPACING, runAt } = await import('../games/shark-papers/src/haul.js');
+  const rope = fishingLine(new MeshBasicMaterial());
+  const { geometry } = rope.mesh;
+  const positions = geometry.attributes.position;
+  // Average opposite points on the tube to measure the center of each ring.
+  const point = (i) => new Vector3().fromBufferAttribute(positions, i);
+  const center = (ring) => point(8 * ring).lerp(point(8 * ring + 4), 0.5);
+  for (const z of [8.14, 7.93, 8.17]) {
+    rope.start(GUIDE);
+    rope.span(runAt(z + SPACING), 0.015);
+    rope.span(runAt(z - SPACING));
+    rope.finish();
+    assert.ok(center(3).y < runAt((GUIDE[2] + z + SPACING) / 2)[1] - 0.014);
+    for (const [ring, offset] of [[6, SPACING], [9, 0], [12, -SPACING]]) {
+      assert.ok(center(ring).distanceTo(new Vector3(...runAt(z + offset))) < 1e-5);
+    }
+    assert.equal(geometry.attributes.position, positions);
+  }
+});
+
+test('Shark Papers: the hook seats in the moving lip and follows the rope through the splice', async () => {
+  const { shark, sharkHook } = await import('../games/shark-papers/src/ships.js');
+  const { fishingLine } = await import('../games/shark-papers/src/haul.js');
+  const fish = shark(), hook = sharkHook(), rope = fishingLine(new MeshBasicMaterial());
+  fish.add(hook);
+  const lip = fish.getObjectByName('Port lip').geometry.attributes.position;
+  const eye = hook.getObjectByName('Hook eye'), splice = hook.getObjectByName('Hook splice');
+  const center = (p, i, j) => new Vector3().fromBufferAttribute(p, i).lerp(new Vector3().fromBufferAttribute(p, j), 0.5);
+  for (const [end, sag, drift] of [[[-0.6, 1.7, -3], 0.012, 0], [[-0.15, 3, 0.2], 0.33, -0.22]]) {
+    fish.userData.wriggle(0.34, end[1], drift);
+    fish.userData.lipPoint(hook.position);
+    hook.userData.aim(rope.pullTarget(new Vector3(), end, sag, drift));
+    assert.ok(hook.position.distanceTo(center(lip, lip.count - 7, lip.count - 4)) < 1e-6);
+    const tip = hook.localToWorld(center(hook.children[0].geometry.attributes.position, 0, 4));
+    const hits = new Raycaster(tip, new Vector3(-1, 0, 0)).intersectObject(fish.children[0]);
+    assert.equal(hits.length, 1);
+    assert.ok(hits[0].distance > 0.01);
+    const start = splice.localToWorld(new Vector3(0, 0.1, 0));
+    rope.start(start.toArray());
+    rope.span(end, sag, drift);
+    rope.finish();
+    const p = rope.mesh.geometry.attributes.position;
+    assert.ok(start.distanceTo(center(p, 0, 4)) < 1e-6);
+    const pull = center(p, 8, 12).sub(start);
+    assert.ok(pull.angleTo(start.sub(eye.getWorldPosition(new Vector3()))) < 1e-5);
+  }
+});
 
 test('Shark Papers: the tail flexes more than the nose and settles without drift', async () => {
   const { shark } = await import('../games/shark-papers/src/ships.js');

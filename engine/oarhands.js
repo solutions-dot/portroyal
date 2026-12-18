@@ -149,7 +149,7 @@ function fitFist(model, side, radius) {
   best.local = new THREE.Vector3().addScaledVector(e1, best.cx).addScaledVector(e2, best.cy).addScaledVector(U, best.al);
   return best;
 }
-function fistFit(model, side, radius) {
+export function fistFit(model, side, radius) {
   const hand = model.getObjectByName('mixamorig' + side + 'Hand'); let m = FIST_FIT.get(hand); if (!m) FIST_FIT.set(hand, (m = new Map()));
   if (!m.has(radius)) m.set(radius, fitFist(model, side, radius)); return m.get(radius);
 }

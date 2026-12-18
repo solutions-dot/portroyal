@@ -982,8 +982,12 @@ function tick(dt, now = performance.now()) {
   const W = { px: S.x, pz: S.z, talking, story: Q.people.filter((n) => n.m.visible && story.marked(n.id)), view: { x: camera.position.x, z: camera.position.z, yaw: S.yaw } };
   const t = now / 1000;
   if (!lifeStill) for (const f of Q.tickers) f(t, dt);   /* the place's effects (water, smoke, steam, fire) run through a look shot too, as in Golden Table: a look shows the thing moving (rule 13) */
-  Q.life.tick(lifeStill ? 0 : dt, W);
-  Q.storyLife.tick(lifeStill ? 0 : dt, { ...W, story: [] });
+  // A zero-time ambient tick still spreads the arms and grounds the cast.
+  // Preserve the complete pose when the catch is paused.
+  if (!(DIR.paused && DIR.key === "catch")) {
+    Q.life.tick(lifeStill ? 0 : dt, W);
+    Q.storyLife.tick(lifeStill ? 0 : dt, { ...W, story: [] });
+  }
   for (const n of Q.people)
     if (n.fol) followTick(n, frozen ? 0 : dt, { px: S.x, pz: S.z, walls: Q.walls, bounds: Q.bounds, blocked: (x, z, r) => blocked(Q, x, z, r), others: Q.people, talking, view: { x: camera.position.x, z: camera.position.z, yaw: S.yaw } });   /* view: a follower keeps out of the middle of your view (engine/follow.js) */
   shadows(Q);
