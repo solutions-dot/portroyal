@@ -2695,12 +2695,15 @@ if 'breeches' in PART and (not P.get('outfit') or _HEMF):      # (a fitted garme
     for _v in _br.data.vertices: _kd.insert(_v.co,_v.index)
     _kd.balance(); _bn={g.index:g.name for g in _br.vertex_groups}; _btop=max(v.co.z for v in _br.data.vertices if abs(v.co.x)<0.12)
     _jz0=(min(v.co.z for v in PART['jacket'].data.vertices)-0.01) if (_HEMF and PART.get('jacket')) else HIP+0.03      # the fitted jacket hangs lower: its whole skirt, from the hem up, follows the trousers
-    for _k,_z0,_z1 in (('jacket',_jz0,HIP+0.12),('coat',HIP-0.02,HIP+0.10))+((('shirt',CROTCH-0.06,_btop),) if not G.get('untucked') else ()):
+    _HEMFULL=(P.get('outfit') or {}).get('hemfollow')=='full'; _HJZ=J('LeftUpLeg').z
+    if _HEMFULL and bpy.data.objects.get('JButtons'): PART['jbuttons_']=bpy.data.objects['JButtons']
+    for _k,_z0,_z1 in (('jacket',_jz0,HIP+0.12),('coat',HIP-0.02,HIP+0.10))+((('jbuttons_',_jz0,HIP+0.12),) if PART.get('jbuttons_') else ())+((('shirt',CROTCH-0.06,_btop),) if not G.get('untucked') else ()):
         _o=PART.get(_k)
         if _o is None: continue
         for v in _o.data.vertices:
             if side_arm(v.co) is not None and abs(v.co.x)>SX*0.8: continue
             f=sstep(_z1,_z1-0.04,v.co.z) if _k=='shirt' else sstep(_z1,_z0,v.co.z)
+            if _HEMFULL and _k in ('jacket','jbuttons_'): f=sstep(_HJZ+0.03*s,_HJZ-0.04*s,v.co.z)      # ("hemfollow": "full") all of the trousers' movement from just below the hip joint down, not a slow ramp to the hem: half on the hips, the skirt stayed behind and a seated thigh came through it
             if f<=0 or v.co.z<_z0-0.01: continue
             _c,_i,_d=_kd.find(v.co)
             if _d>0.06: continue
@@ -2710,6 +2713,23 @@ if 'breeches' in PART and (not P.get('outfit') or _HEMF):      # (a fitted garme
             for n in set(old)|set(bw):
                 w=old.get(n,0)/to*(1-f)+bw.get(n,0)/tb*f
                 if w>0.002: (_o.vertex_groups.get(n) or _o.vertex_groups.new(name=n)).add([v.index],w,'REPLACE')
+    PART.pop('jbuttons_',None)
+    if (P.get('outfit') or {}).get('trimtrousers') and PART.get('jacket'):      # (trial, 18 December 2026) what the jacket hides of the trousers is cut away, as the shirt's hidden part is: a face whose outward line meets the jacket within 6 cm, at least 3.5 cm in from any edge of the jacket, is never seen, so it need not be there to come through
+        from mathutils.kdtree import KDTree as _KDT
+        _jb=bmesh.new(); _jb.from_mesh(PART['jacket'].data); _jb.normal_update(); _jt=BVHTree.FromBMesh(_jb)
+        _bd=[v.co.copy() for v in _jb.verts if v.is_boundary]; _kt=_KDT(len(_bd))
+        for _i,_c in enumerate(_bd): _kt.insert(_c,_i)
+        _kt.balance(); _tb=bmesh.new(); _tb.from_mesh(_br.data); _tb.normal_update(); _del=[]; _hy=J('Hips').y; _mg=float((P.get('outfit') or {}).get('trimmargin',0.035))
+        for f in _tb.faces:
+            ok=True
+            for q in [f.calc_center_median()]+[v.co for v in f.verts]:
+                out=Vector((q.x,q.y-_hy,0))
+                if out.length<1e-5: ok=False; break
+                out.normalize(); hit=_jt.ray_cast(q+out*0.0005,out,0.06)
+                if hit[0] is None or _kt.find(hit[0])[2]<_mg: ok=False; break
+            if ok: _del.append(f)
+        bmesh.ops.delete(_tb,geom=_del,context='FACES'); bmesh.ops.delete(_tb,geom=[v for v in _tb.verts if not v.link_faces],context='VERTS')
+        _tb.to_mesh(_br.data); _tb.free(); _jb.free(); _br.data.update(); print('TRIMTROUSERS',len(_del))
     if PART.get('shirt') and not OLD and G.get('trousers') and not G.get('skirt') and not G.get('untucked'):      # later trousers: the shirt tail more than 3 cm inside the waistband is never seen; seated, it pushed out at the fork
         _sb=bmesh.new(); _sb.from_mesh(PART['shirt'].data); bmesh.ops.delete(_sb,geom=[f for f in _sb.faces if cz(f).z<_btop-0.03 and side_arm(cz(f)) is None],context='FACES'); bmesh.ops.delete(_sb,geom=[v for v in _sb.verts if not v.link_faces],context='VERTS'); _sb.to_mesh(PART['shirt'].data); _sb.free()
     if PART.get('shirt') and not G.get('untucked'):      # and a tucked shirt lies inside the breeches' waist, never over it
