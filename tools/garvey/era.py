@@ -2841,9 +2841,6 @@ if P.get('outfit'):      # the fitted suit (23 November 2026): the cloth check f
     if _O['Breeches'] and _O['Jacket']:
         _hz = J('Hips').z; _hy = J('Hips').y
         print('SYNC Jacket to the trousers over the seat', sync_weights(_O['Jacket'], _O['Breeches'], lambda c: _hz - 0.30 * s < c.z < _hz + 0.04 * s and c.y > _hy, 0.04))
-        # and over the lap (17 December 2026): seated, the thighs rise level and the front of the jacket below the hips, weighted to the hips and spine, stayed upright,
-        # so the trousers came 19 mm out through it on Mr Sangster's seat at his desk. Below the hips the front of the jacket now takes the trousers' weights too, and lies on the lap.
-        print('SYNC Jacket to the trousers over the lap', sync_weights(_O['Jacket'], _O['Breeches'], lambda c: _hz - 0.30 * s < c.z < _hz - 0.01 * s and c.y < _hy, 0.04))
 if G.get('woman') and PART.get('waistcoat') and PART.get('shirt'):
     # A woman's bodice lies over her blouse everywhere (owner, 23 November 2026: "the top of the blouse"). Over the bust the blouse stood out past the bodice, and the line
     # where the two crossed showed as a jagged edge. Each point of the bodice with blouse at or outside it is pushed out to lie 5 mm over the blouse.
