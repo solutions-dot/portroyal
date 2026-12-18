@@ -4898,7 +4898,8 @@ varying float vFold;`:"")).replace("#include <begin_vertex>",`#include <begin_ve
 	vFold = 0.0;
 	#ifdef USE_SKINNING
 	{ vec3 fA = normalize(boneMatX[1].xyz), fB = normalize(boneMatY[1].xyz);      /* how far this joint is bent from the rest pose, where two bones share the point */
-	  vFold = clamp((1.0 - dot(fA, fB)) * 1.8, 0.0, 1.0) * clamp(4.0 * skinWeight.x * skinWeight.y, 0.0, 1.0); }
+	  vFold = clamp((1.0 - dot(fA, fB)) * 1.8, 0.0, 1.0) * clamp(4.0 * skinWeight.x * skinWeight.y, 0.0, 1.0);
+	  vFold *= 1.0 - smoothstep(0.0, 0.35, normal.y); }      /* never on cloth that faces up at rest (owner, 18 December 2026: "These are still not right"): over the top of a shoulder the cloth is stretched as the arm hangs, and it bunches underneath, at the armpit. There the folds came out as a patch of scales on every jacket's shoulder */
 	#endif`)),n.fragmentShader=n.fragmentShader.replace("#include <common>",`#include <common>
 `+_m+(Sm?`
 varying float vFold;`:"")).replace("#include <color_fragment>",`#include <color_fragment>
