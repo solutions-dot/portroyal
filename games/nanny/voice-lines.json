@@ -99,7 +99,7 @@
  },
  {
   "key": "Who you are. You are a child on a sugar estate in Jamaica, about 1730. You and your Mama are enslaved. Tonight you walk to freedom. You, Mama and the people you meet are fictional.",
-  "stem": "n-72bc2ec2",
+  "stem": "n-72bc2ec2m",
   "text": "Who you are. You are a child on a sugar estate in Jamaica, about seventeen thirty. You and your Mama are enslaved. Tonight you walk to freedom. You, Mama and the people you meet are fictional.",
   "emotion": "neutral",
   "speed": 0.95
@@ -113,7 +113,7 @@
  },
  {
   "key": "Talk to Mama and Quamin first.",
-  "stem": "n-ad1eccc7",
+  "stem": "n-ad1eccc7m",
   "text": "Talk to Mama and Quamin first.",
   "emotion": "neutral",
   "speed": 0.93
