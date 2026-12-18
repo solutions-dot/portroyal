@@ -26,10 +26,10 @@ _REGIONS = {
 }
 # A garment whose parts share a texture box with other parts is split by whole texture islands instead: each island goes to the first
 # rectangle that holds the centre of its texture box, and a rule with a polygon then moves the island's faces inside it to another part
-# (a tie printed on the same island as the shirt front and collar).
+# (a tie printed on the same island as the shirt front and collar). Suit 2's tie polygon is the hull of every face whose texture is the tie's blue: the first one left the tip as shirt, so white showed below the tie (owner, 18 December 2026: "the tie looks terrible").
 _ISLANDS = {
     'male_elegantsuit01': [('JButtons', 0.12, 0.33, 0.90, 0.99), ('Shirt', 0.40, 0.43, 0.88, 0.92), ('Shirt', 0.33, 0.39, 0.58, 0.87),
-                           ('Tie', 'Shirt', [(.3631, .8244), (.3662, .8224), (.3704, .8256), (.3744, .8302), (.3787, .8357), (.3904, .8533), (.3934, .8583), (.3963, .8647), (.3996, .8727), (.4077, .8973), (.409, .9046), (.4081, .9127), (.3966, .9171), (.3911, .9125), (.386, .9066), (.3718, .8841), (.3696, .8753), (.3683, .8673), (.3654, .8486), (.3638, .8359)])],      # MakeHuman's own two-button suit (CC0, 2020): a squarer, firmer shoulder
+                           ('Tie', 'Shirt', [(0.3609, 0.8178), (0.3630, 0.8177), (0.3735, 0.8296), (0.3903, 0.8494), (0.4096, 0.8974), (0.4101, 0.9071), (0.4094, 0.9130), (0.3996, 0.9178), (0.3933, 0.9138), (0.3858, 0.9076), (0.3685, 0.8702), (0.3612, 0.8207)])],      # MakeHuman's own two-button suit (CC0, 2020): a squarer, firmer shoulder
 }
 def _island_tags(bm, uvl, rules):
     bm.faces.ensure_lookup_table(); par = list(range(len(bm.faces)))
@@ -129,6 +129,9 @@ elif OUTFIT_PHASE == 'finish':
                 if _OF['garment'] in _ISLANDS:      # straight out from the neck: this suit's turned-down collar is one folded sheet, so the fall faces in, and pushed along its own normal it went into the band in ragged teeth
                     d = Vector((v.co.x - NJ.x, v.co.y - NJ.y, 0)); v.co += (d.normalized() if d.length > 1e-6 else v.normal) * 0.0075 * k      # 7.5 mm: at 4.5 the necks of four of Sangster's men came 2 to 8 mm through its band
                 else: v.co += v.normal * 0.0045 * k
+        if name == 'Tie' and _OF['garment'] in _ISLANDS and b.verts:      # the knot comes 4 mm forward, over the collar points where they meet: under them it was hidden and the tie read as a flat strip (owner, 18 December 2026: "the tie looks terrible")
+            _tz = max(v.co.z for v in b.verts); _kn = float(_OF.get('knot', 0.004))
+            for v in b.verts: v.co.y -= _kn * sstep(_tz - 0.05 * s, _tz - 0.02 * s, v.co.z)
         b.to_mesh(o.data); b.free()
         o.data.materials.clear(); o.data.materials.append(colmat('Buttons' if name == 'JButtons' else name))
         if 'Col' in o.data.color_attributes: o.data.color_attributes.remove(o.data.color_attributes['Col'])
