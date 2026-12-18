@@ -264,5 +264,12 @@
   "text": "A flower for Miss Dora, who sang.",
   "emotion": "content",
   "speed": 0.93
+ },
+ {
+  "key": "A letter for Miss Iris. Dear Miss Iris, I still wear the blue dress you made for my wedding. My daughter wants one just the same when she is big. You taught me to sew a straight seam. I teach her now. With love from Port Antonio, your Pauline.",
+  "stem": "n-1aebae76",
+  "text": "A letter for Miss Iris. Dear Miss Iris, I still wear the blue dress you made for my wedding. My daughter wants one just the same when she is big. You taught me to sew a straight seam. I teach her now. With love from Port Antonio, your Pauline.",
+  "emotion": "neutral",
+  "speed": 0.95
  }
 ]

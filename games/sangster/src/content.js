@@ -16,12 +16,14 @@ export const GAME = {
     { icon: "💵", label: "The $100 note", page: "note100", img: "recap/note100.jpg" },
   ],
 };
+/* each intro says something the chapter's first film or card does not (owner, 17 December 2026: "check for duplication of chapter texts"): they used to
+   repeat its opening lines, word for word in chapter 1 ("Jamaica has been independent for eight months", heard twice in ten seconds) */
 export const CHAPTERS = [
-  { id: "budget", name: "The Budget", year: "April 1963", first: 8, last: 24, place: "ministry", caption: "The Ministry of Finance, Kingston · April 1963", intro: "Jamaica has been independent for eight months. It is Budget week." },
-  { id: "captain", name: "Two Captains", year: "1965", first: 30, last: 36, place: "office", caption: "Jamaica House, Kingston · 1965", intro: "Two years on. The Prime Minister is very ill." },
-  { id: "builder", name: "The Quiet Builder", year: "1966", first: 40, last: 47, place: "school", caption: "Jamaica · 1966", intro: "New schools are opening. The party must choose a deputy." },
-  { id: "dayzero", name: "Day 0", year: "21 and 22 February 1967 · Day 0", first: 50, last: 57, place: "hall", caption: "Kingston · February 1967", intro: "Election night. By tomorrow, he will be Prime Minister." },
-  { id: "ill", name: "Taken Ill", year: "18 to 20 March 1967 · Days 24 to 26", first: 60, last: 65, place: "valeroyal", caption: "Vale Royal, Kingston · March 1967", intro: "Twenty-four days in, he falls ill." },
+  { id: "budget", name: "The Budget", year: "April 1963", first: 8, last: 24, place: "ministry", caption: "The Ministry of Finance, Kingston · April 1963", intro: "A young country. A big speech to get ready." },
+  { id: "captain", name: "Two Captains", year: "1965", first: 30, last: 36, place: "office", caption: "Jamaica House, Kingston · 1965", intro: "Two years on. Jamaica needs a steady hand." },
+  { id: "builder", name: "The Quiet Builder", year: "1966", first: 40, last: 47, place: "school", caption: "Jamaica · 1966", intro: "The party must choose a deputy." },
+  { id: "dayzero", name: "Day 0", year: "21 and 22 February 1967 · Day 0", first: 50, last: 57, place: "hall", caption: "Kingston · February 1967", intro: "His 48 days as Prime Minister begin here." },
+  { id: "ill", name: "Taken Ill", year: "18 to 20 March 1967 · Days 24 to 26", first: 60, last: 65, place: "valeroyal", caption: "Vale Royal, Kingston · March 1967", intro: "Day 24. Worry comes to Vale Royal." },
   { id: "vote", name: "The Vote", year: "5 to 11 April 1967 · Days 42 to 48", first: 70, last: 75, place: "hall", caption: "Kingston · April 1967", intro: "He lies very ill in Canada. The party must choose." },
   { id: "goodbye", name: "The Long Goodbye", year: "17 April 1967, and today", first: 80, last: 89, place: "church", caption: "Kingston · April 1967", intro: "Jamaica says goodbye to Sir Donald." },
 ];
@@ -256,15 +258,17 @@ export const FILMS = {
   funeral: {
     place: "church", next: 85, journal: "funeral", title: "The state funeral",
     read: ["On Monday 17 April 1967 a gun carriage carried Sir Donald's coffin through Kingston, past Gordon House.", "He was buried in the George VI Memorial Park, now National Heroes Park. Guns fired a salute, and a bugle played the Last Post."],
-    captions: [[0.5, "Monday 17 April 1967. The state funeral.", "funeral-0_5"], [6, "The procession will pass Gordon House, where he read his Budgets.", "funeral-6"], [12, "At the park, guns fire a salute.", "funeral-12"], [18, "A bugle plays the Last Post.", "funeral-18"], [24, "He is buried beneath the green willows.", "funeral-24"]],
-    shots: [{ t: 0, p: [12, 2.6, 3.2], look: [-6, 5, -14] }, { t: 6, p: [10, 1.8, 3.6], look: [-2, 1.2, 0] }, { t: 11.9, p: [7, 1.7, 3.4], look: [-4, 1.2, 0] },
-      /* the park, George VI Memorial Park: a cut from the church street (engine/shotpath.js) */
-      { t: 12, p: [10, 4.2, -128.5], look: [-1, 0.8, -140], cut: true }, { t: 13.9, p: [9.4, 4.0, -129], look: [-1, 0.8, -140] },
-      /* the saluting guns beyond the crowd, close enough to see the smoke of each shot */
-      { t: 14, p: [-19.0, 1.7, -144.2], look: [-12.0, 1.0, -150.6], cut: true }, { t: 17.9, p: [-18.8, 1.75, -144.5], look: [-12.0, 1.1, -150.6] },
+    captions: [[0.5, "Monday 17 April 1967. The state funeral.", "funeral-0_5"], [6, "The procession moves on through Kingston.", "funeral-6"], [12, "At the park, guns fire a salute.", "funeral-12"], [18, "A bugle plays the Last Post.", "funeral-18"], [24, "He is buried in the park, among the trees.", "funeral-24"]],
+    /* each caption over what it names (owner, 17 December 2026: "Words dont match onscreen visuals"): the procession going on from where the close-up left it
+       (places2.js STOP), away east down the street between the crowds; the guns from the first shot of the salute; the bugler; the grave. It used to say "will
+       pass Gordon House" over the church, "guns fire" over the crowd with no gun in view, and "green willows" over trees that are not willows */
+    shots: [{ t: 0, p: [-9.5, 1.9, 3.6], look: [0, 1.2, -0.4] }, { t: 5.9, p: [-9.0, 2.2, 3.4], look: [2, 1.1, -0.3] },
+      { t: 6, p: [-13, 4.6, 5.2], look: [8, 0.6, -0.8], cut: true }, { t: 11.9, p: [-12.4, 4.8, 5.0], look: [10, 0.6, -0.8] },
+      /* George VI Memorial Park: a cut from the street to the saluting guns beyond the crowd, close enough to see the smoke of each shot (engine/shotpath.js) */
+      { t: 12, p: [-19.0, 1.7, -144.2], look: [-12.0, 1.0, -150.6], cut: true }, { t: 17.9, p: [-18.8, 1.75, -144.5], look: [-12.0, 1.1, -150.6] },
       { t: 18, p: [4.1, 1.6, -139.3], look: [3.2, 1.45, -142.6], cut: true }, { t: 23.9, p: [3.9, 1.62, -139.5], look: [3.1, 1.42, -142.6] },   /* from the bugler's right front, so the bugle at his lips shows */
       { t: 24, p: [0, 9, -124], look: [-2, 0.5, -140], cut: true }, { t: 30, p: [0, 11, -121], look: [-3, 1.5, -142] }],
-    fov: [[0, 46], [6, 40], [12, 42], [14, 46], [18, 36], [24, 44]],
+    fov: [[0, 46], [6, 40], [12, 46], [18, 36], [24, 44]],
     acts: [],   /* the place moves the gun carriage and the soldiers (places.js Q.films.funeral) */
     sounds: [[0.3, "begin"], [2, "drum"], [12, "gun"], [14, "gun"], [16, "gun"], [18, "bugle"]],
     duration: 30,

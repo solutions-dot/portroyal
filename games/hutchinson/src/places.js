@@ -148,7 +148,7 @@ function road() {
   for (const z of [5.1, 6.9]) strip(Q, 500, 0.34, std(T.dirt([200, 1], [160, 142, 108])), 0, z, 0.016);   /* cart ruts */
   hills(Q, 3, true, [0, Math.PI, Math.atan2(-60, -150)]);
   /* the castle, two miles off on its rise: you can see the towers from here */
-  const rise = add(Q, S.karstHill(36, 14, 9, [0.4, 0.42, 0.28], 17), -150, -60, -1);   /* a level top 17 m round the middle, wider than the castle with its towers (it was 12 m and the corners hung over the slope) */
+  const rise = add(Q, S.karstHill(58, 14, 9, [0.27, 0.36, 0.2], 17), -150, -60, -1);   /* broad and low, a rise and not a mound, in the same green as the wooded ranges behind it (owner, 17 December 2026: "the hill the castle is on ... no longer matched our graphics": its pale dry tone read as a grey heap of gravel against them);  a level top 17 m round the middle, wider than the castle with its towers (it was 12 m and the corners hung over the slope) */
   const far = add(Q, S.farCastle(1.6), -150, -60, -1 + (rise.userData.top ?? 13.6) - 0.3, 0.5);   /* on the hill's top, a little into it (it hung in the air over a domed top: owner, 29 November 2026) */
   far.traverse((o) => (o.userData.far = true));
   /* the pen wall along the north side of the road, its gate standing open */
@@ -305,18 +305,24 @@ function road() {
      It sets off far up the road while the camera looks at the castle, so at 20.5 s, as the caption says, it is seen coming, and it comes
      at a brisk walk (about 2.3 m/s, 39 m in 17 s); it walks by itself
      from how far it moves (engine/mule.js), so the film only sets where it is. */
-  const MULEWAY = [[-45, 5.8], [-14, 5.8], [-11.6, 5.7], [-10, 5.4], [-8.7, 4.95], [-7.7, 4.55], [-7, 4.25]];   /* a gentle bend to the wall, not a corner (owner, 17 December 2026: "turns too sharply to the wall") */
+  /* its way: down the middle of the road, then a curve of 2.15 m radius into the wall, so it arrives facing the wall (rotation pi/2) as a led animal turns,
+     and slows over its last steps to a stop (owner, 17 December 2026, twice: "turns too sharply to the wall", then "the donkey turning at the end ... looks
+     unnatural": the path bent only 12 degrees while the body was swung a quarter turn over the last 11 m, so it walked sideways and pivoted on the spot). */
+  const R = 2.15, CX = -7 - R, CZ = 4.25, MULEWAY = [[-45, CZ + R], [CX, CZ + R]];
+  for (let i = 1; i <= 9; i++) { const a = (i / 9) * (Math.PI / 2); MULEWAY.push([CX + R * Math.sin(a), CZ + R * Math.cos(a)]); }
+  const AHEAD = [...MULEWAY, [-7, CZ - 3]],   /* for the heading only: the way runs on past the wall, so the look-ahead never folds back on itself at the end */
+    LEN = MULEWAY.reduce((s, q, i) => (i ? s + Math.hypot(q[0] - MULEWAY[i - 1][0], q[1] - MULEWAY[i - 1][1]) : 0), 0),
+    LEN2 = LEN + 3;
   Q.films.opening = (t) => {
-    const k = t < 0 ? 1 : (t - 16.15) / 16.8,   /* far up the road (35 m off) when the caption says it comes down that road at 20.5 s, at the wall by 33 s: a brisk walk, 2.3 m/s (owner, 17 December 2026: "it speaks of a man coming down the road.. but in the shot he is already beside us") */
-      p = along(MULEWAY, k);
+    const f = t < 0 ? 1 : (t - 16.15) / 16.8,   /* far up the road (35 m off) when the caption says it comes down that road at 20.5 s, at the wall by 33 s: a brisk walk, 2.3 m/s (owner, 17 December 2026: "it speaks of a man coming down the road.. but in the shot he is already beside us") */
+      g = Math.min(1, f),
+      v0 = 1 / 0.925,
+      k = g < 0.85 ? v0 * g : v0 * (0.85 + (g - 0.85) - (g - 0.85) ** 2 / 0.3),   /* steady, then slowing evenly to a stand over the last 15% of the time */
+      p = along(MULEWAY, k),
+      q = along(AHEAD, (k * LEN + 0.7) / LEN2);   /* heading toward a point 0.7 m ahead along the way: it eases round the curve */
     stray.position.set(p[0], 0, p[1]);
-    /* along() gives the heading of a body that faces +z; the mule faces +x, so a quarter turn less. Over the last steps it turns
-       to face the wall where Sampson ties it. */
-    const q = along(MULEWAY, Math.min(1, k) + 0.04), h = k >= 0.96 ? p[2] : Math.atan2(q[0] - p[0], q[1] - p[1]);   /* heading toward a point a little ahead, so it eases round the bend */
-    const ry = h - Math.PI / 2, u = Math.min(1, Math.max(0, (k - 0.7) / 0.3)),   /* the last quarter turn is spread over the last 30% of the walk */
-      d = Math.atan2(Math.sin(Math.PI / 2 - ry), Math.cos(Math.PI / 2 - ry));
-    stray.rotation.y = ry + d * u * u * (3 - 2 * u);
-    stray.visible = k >= 0;
+    stray.rotation.y = Math.atan2(q[0] - p[0], q[1] - p[1]) - Math.PI / 2;   /* along() is for a body that faces +z; the mule faces +x, so a quarter turn less */
+    stray.visible = f >= 0;
   };
   for (const [x, z, s] of [[-16.8, 10.9, 1.2], [3, 11.1, 1], [15.5, 10.6, 1.3], [-4, 10.9, 0.9], [-9, 11.2, 1.1]]) solid1(Q, W.scrub(x * 7 + 3, s), x, z, 0.5, 0.5);
   scatter(Q.group, (i) => W.scrub(i + 30, 0.8 + (i % 3) * 0.3), 36, [-60, 14, 60, 60], [], 7);
@@ -439,14 +445,18 @@ function castle() {
   /* it hears you, turns, and walks over to the wall, nodding as it comes */
   Q.reveal.jackass = (seen) => {
     const k = K(seen),
-      turn = span(k, 0, 0.35),
-      walk = span(k, 0.25, 1);
-    jack.position.set(mix(15.6, 17.2, walk), 0, mix(2.0, 5.0, walk));   /* it walks by itself as it moves (engine/mule.js) */
-    /* the mule faces +x at rotation 0, so a body facing (dx, dz) has rotation.y = -atan2(dz, dx). It turns to face the way it walks
-       (1.6 m across, 3 m on toward the wall), then eases to face the wall as it arrives, so it never walks sideways. */
-    const heading = -Math.atan2(5.0 - 2.0, 17.2 - 15.6);
-    jack.rotation.y = mix(mix(-0.6, heading, turn), -Math.PI / 2, span(k, 0.7, 1));
+      walk = span(k, 0.18, 1),
+      w = walk * walk * (3 - 2 * walk);   /* it sets off and comes to a stand gently */
+    /* it stops 2.9 m short of the yard wall, where the look camera aims (16.9, 3.6), facing you: the wall is taller than a jackass, and walking right up to it (z 5.0) it went out of sight behind the
+       coping stones, its head turned along the wall (owner, 17 December 2026: "the donkey turning at the end ... looks unnatural") */
+    const x = mix(15.6, 16.9, w), z = mix(2.0, 3.6, w);
+    jack.position.set(x, 0, z);   /* it walks by itself as it moves (engine/mule.js) */
+    /* the mule faces +x at rotation 0, so a body facing (dx, dz) has rotation.y = -atan2(dz, dx). It turns its head first, then its body as it sets off,
+       toward the way it walks, and over the walk eases on round to face the wall and you (rotation -pi/2), so it never walks sideways or pivots in place. */
+    const heading = -Math.atan2(3.6 - 2.0, 16.9 - 15.6), r0 = span(k, 0, 0.3);
+    jack.rotation.y = mix(mix(-0.6, heading, r0 * r0 * (3 - 2 * r0)), -Math.PI / 2, span(k, 0.45, 1) ** 1.5);
   };
+
   /* a riding hat between the roots of the cotton tree: you find it, and hang it where it can be seen */
   const hat = add(Q, P.feltHat(), 0.1, 5.5, 0.045);   /* 4.5 cm up: the tilted brim's low edge (0.2 m x sin 0.08) then clears the ground */
   hat.rotation.z = 0.08;

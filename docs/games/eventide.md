@@ -324,7 +324,7 @@ Every place was almost silent: the levels were multiplied by 0.4 in `audioTick`,
 
 Every look is now a close-up moment (owner rule 13, `engine/lookshot.js` through `engine/lookkit.js`).
 - **Read the letter to Miss Iris**: the letter, folded in three, opens in your hands as the camera finds Miss Iris; then the letter card and her answer.
-- **Listen to the radio** (dusk): the camera comes down to Miss Iris's radio on its little table; the aerial pulls up, the dial glows and the knob turns, with the hiss and a far voice; then the radio's lines, and the camera eases back.
+- **Listen to the radio** (dusk): the camera comes down to Miss Iris's radio on its little table; the aerial pulls up, the dial glows and the knob turns, with the hiss and a far voice; then the radio's lines, and the camera eases back. The radio's two lines are spoken by a fictional newsreader in the owner's saved "Male generic" Cartesia voice (17 December 2026; `"The radio"` in `tools/audio/eventide-cast.mjs`, which now also reads `RADIO`). Miss Pauline's letter to Miss Iris is read by the Narrator.
 - **Look at the story board** (the monument): the board's face is now a line of six dates (1870, 1980, 1980, 1981, 1985, 2026) and each lights in turn; then the timeline quiz.
 - **Read the words**: the plaque's real words light line by line in the sun; the card is gone, the two lines say it.
 - Checks: `?test=audit` 0 in every chapter, with `engine/audit-reveal.js` on the radio's moving parts (in the full ward copy, which the look shows while it plays).

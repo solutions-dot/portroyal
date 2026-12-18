@@ -287,12 +287,12 @@ elif OUTFIT_PHASE == 'finish':
     # over the seat the walking thigh still carried the trousers 2 cm out through the jacket at the back vent and the front opening below the last button. Where the
     # jacket covers them (a ray outward from the point, and from 1 to 4 cm below it, and 1.5 and 3 cm to each side, meets the jacket within 8 cm) nobody sees the trousers, so they need not stand
     # out; the pull fades out over the last 4 cm above the jacket's edge, so the trousers below the hem and in the front opening keep their own line. Opt-in.
-    if 'Jacket' in _new and 'Breeches' in _new and _OF.get('seatin'):
+    if 'Jacket' in _new and 'Breeches' in _new and _OF.get('seatin', True) is not False:      # on for every fitted suit since 17 December 2026 (owner: "fix that posture and body in all games"); "seatin": false turns it off
         from mathutils.bvhtree import BVHTree as _BVH3
         _jb3 = bmesh.new(); _jb3.from_mesh(_new['Jacket'].data); _jt3 = _BVH3.FromBMesh(_jb3); _jb3.free()
         _st3 = tree      # the body as it was when the build began (by now the skin under the clothes has been cut away); it holds MakeHuman's helper shapes too, so a point is only ever moved inward
         _hy3, _hz3 = J('Hips').y, J('Hips').z; _n = 0
-        _clr3 = 0.005 if _OF.get('seatin') is True else -float(_OF['seatin'])      # "seatin": a number instead of true lets the covered trousers lie that far inside where the skin was (it is cut away under the clothes, so nothing shows): Morant Bay's vestryman, whose trousers were already skin-tight, still had his lifting thigh 2 cm through the panel under the hip-pocket flap
+        _clr3 = 0.005 if _OF.get('seatin', True) is True else -float(_OF['seatin'])      # "seatin": a number instead of true lets the covered trousers lie that far inside where the skin was (it is cut away under the clothes, so nothing shows): Morant Bay's vestryman, whose trousers were already skin-tight, still had his lifting thigh 2 cm through the panel under the hip-pocket flap
         for v in _new['Breeches'].data.vertices:
             if not (_hz3 - 0.30 * s < v.co.z < _hz3 + 0.14 * s): continue
             out = Vector((v.co.x, v.co.y - _hy3, 0)); out = out.normalized() if out.length > 1e-6 else Vector((0, 1, 0))
@@ -305,6 +305,35 @@ elif OUTFIT_PHASE == 'finish':
             if (tgt - v.co).dot(out) >= 0: continue      # a helper shape outside the trousers: never pull them out
             v.co = v.co.lerp(tgt, k * k); _n += 1
         _new['Breeches'].data.update(); print('OUTFIT trousers drawn in under the jacket', _n)
+    # padded shoulders (17 December 2026, owner: "The shoulders look a little drawn in for the body of sangster and others"). Fitted point by point, the jacket fell
+    # from the collar to the arm along the body's own sloping, dipping shoulder, so a man in a suit looked narrow and drawn in. A suit of the 1920s to the 1960s
+    # has a padded shoulder that runs straight from the collar to the shoulder point. Seen from the front, in each 1.2 cm strip out from the collar, the jacket's ridge
+    # is filled up to a straight line from its height where the shoulder seam leaves the collar to its height at the shoulder point, raised 1 cm there; each point under the top rises by
+    # what the top rose, fading out 6 cm down, so the underarm, the collar and the lapel edges keep their shape. (Lifting by a fixed ramp made round humps at the
+    # shoulder points with the dip still between: tried and seen the same day.) "pad": 0 turns it off, a number sets the rise.
+    _pad = _OF.get('pad', 0.010)
+    if 'Jacket' in _new and _pad:
+        _ax = abs(SX); _n = 0; _B = 0.012 * s; _x0, _x1 = 0.105 * s, _ax + 0.01 * s
+        _top = {}
+        for v in _new['Jacket'].data.vertices:
+            c = v.co; ax = abs(c.x)
+            if c.z < SH.z - 0.06 * s or ax > _x1 + _B: continue
+            kk = (c.x > 0, int(ax / _B)); _top[kk] = max(_top.get(kk, -9), c.z)      # the shoulder's ridge, strip by strip out from the collar
+        def _lift(c):
+            ax = abs(c.x); side = c.x > 0; ix = int(ax / _B)
+            if not (_x0 < ax < _x1 + 0.03 * s): return 0.0
+            t0 = _top.get((side, int(_x0 / _B))); t1 = _top.get((side, int(_x1 / _B))); tx = _top.get((side, ix))
+            if t0 is None or t1 is None or tx is None: return 0.0
+            u = min(1.0, (ax - _x0) / (_x1 - _x0)); want = t0 + (t1 + _pad * s - t0) * u
+            fade = 1 - sstep(_x1, _x1 + 0.03 * s, ax)      # over the sleeve head it eases back to the sleeve
+            return max(0.0, want - tx) * fade * sstep(tx - 0.06 * s, tx - 0.01 * s, c.z)
+        for _k in ('Jacket', 'Lapels', 'JButtons'):      # the lapels by the jacket's own rise where they lie, so no step shows at their edge
+            if _k not in _new: continue
+            for v in _new[_k].data.vertices:
+                d = _lift(v.co)
+                if d > 1e-4: v.co.z += d; _n += 1
+            _new[_k].data.update()
+        print('OUTFIT shoulders padded', _n)
     # the back vent closes: the two edges of the slit at the back of the jacket are drawn together to overlap by a few millimetres, as a real vent's
     # underlap does, so the trousers no longer show through it (the cloth check found them there by up to 24 mm in every pose, in every game with this suit)
     if 'Jacket' in _new and _OF.get('closevent', True):

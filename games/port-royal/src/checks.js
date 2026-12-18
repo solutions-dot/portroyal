@@ -326,6 +326,7 @@ async function runHeads(A, q) {
 /* ---------- wiring ---------- */
 export function wireChecks(A) {
   const q = new URLSearchParams(location.search), t = q.get('test');
+  window.__GAME = A;   /* dev only, as other games: review tools read the game's state */
   if (t !== 'all') wireShared(makeAdapter(A), CHECK_TABLES);   /* window.__adapter for the review tools, as every game (engine/checks.js) */
   if (!t) return;
   const start = async () => { await makeAdapter(A).ready(); };

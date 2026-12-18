@@ -502,5 +502,12 @@
   "text": "The End. Marcus Garvey, Amy Ashwood and Amy Jacques Garvey were real people. Their words here are fictional. Check the facts in the Journal against books and archives, and ask your own questions. Thank you for walking through this story. You can read your journey in the Journal.",
   "emotion": "sympathetic",
   "speed": 0.92
+ },
+ {
+  "key": "Reset. Start this chapter again, or start the whole story again.",
+  "stem": "n-8ca76e6b",
+  "text": "Reset. Start this chapter again, or start the whole story again.",
+  "emotion": "neutral",
+  "speed": 0.95
  }
 ]

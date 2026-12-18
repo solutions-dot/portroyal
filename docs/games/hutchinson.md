@@ -111,7 +111,7 @@ The owner: "there is nothing to actually see... no action of actually looking be
 | The pack mule | the flap lifts; a tin cup and a folded shirt come into view by the bedroll |
 | The hat in the roots | the hat is lifted from the roots and hung by its crown on a broken branch stub on the trunk (the stub is new; the hat floated before) |
 | Drawing the water | the windlass crank and roller turn and the bucket comes up out of the well; then Juba's pail is full |
-| The strayed jackass | it turns and walks over to the yard wall, nodding as it comes |
+| The strayed jackass | it turns its head, then its body, and walks over toward the yard wall, easing round as it comes to stand facing you 2.9 m short of the wall, where the look camera aims: the wall is taller than a jackass, and right up against it the jackass went out of sight behind the coping stones (owner, 17 December 2026: "the donkey turning at the end ... looks unnatural") |
 | The strongbox | the lid swings up; the watches glint one after another in the candle light |
 | The coats | the cloth is drawn along its rail and the coats come into view |
 | The loophole | the board comes off and is leaned below; daylight falls in |
@@ -152,6 +152,7 @@ Why these: the suggested "dry road at dusk" became an afternoon, because chapter
 The owner: "the mountains in these games dont look as good as the other games". The near hills were flat-shaded with hard white patches and speckled colour, and the far ones a ring of grey-green domes.
 
 - **Far ridges** are now the engine's (`engine/ridges.js`, made in `src/main.js` as `RIDGES`), as in Nanny Town: rings of jagged ridges that follow the camera and go blue into the haze. St Ann has a full ring, lower than Nanny's mountains (limestone hill country all round). Spanish Town has them only to the north (`shape`; north is -z), the hills of St Catherine above the plain. `light()` tones them for each hour: a place light may give `haze` and `glow` (dusk 0.62, late dusk 0.4, dawn in Spanish Town 0.55, day 1); the hall, indoors, draws none. The old `hillRing` backdrops are gone from `hills()` and the town.
+- **The castle's rise on the road** (17 December 2026, owner: "the hill the castle is on in the distance also no longer matched our graphics"): it is the engine's wooded hill in the same green as the ranges behind it, broad and low (58 m round, 14 m high, a level top 17 m round). It was a pale dry tone that read as a grey heap of gravel, and steep-sided. In the opening film the pack mule now comes down the middle of the road, curves into the wall on a 2.15 m radius and slows to a stand facing it; before, its path bent only 12 degrees while its body was swung a quarter turn, so it walked sideways and pivoted on the spot.
 - **Near hills** (`cockpitHill`, `karstHill` in `src/scenery.js`) are smooth-shaded and coloured by soft noise through one `forest()` helper: a canopy of darker and lighter greens, shaded by height, with a few small warm grey limestone patches on the steep sides among the trees. No white, no speckle.
 - **The sinkhole's rock walls** are warm grey limestone with moss and ferns gathering toward the wooded top.
 
