@@ -385,7 +385,7 @@ const isLeafGreen = (c) => c.g > c.r * 1.12 && c.g > c.b * 1.2 && c.g > 0.02;   
 export function leafable(o) {
   if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || o.userData.noLeaf || o.userData.leaves) return false;
   const g = o.geometry, m = o.material; if (!g || g.type !== 'IcosahedronGeometry' || !m || Array.isArray(m) || !m.color || m.map || m.transparent || m.isMeshBasicMaterial) return false;
-  const rad = g.parameters?.radius || 0; if (rad < 0.17 || !(isLeafGreen(m.color) || isBloom(m.color))) return false;
+  const rad = g.parameters?.radius || 0; if (rad < 0.17 || !(o.userData.leafy || isLeafGreen(m.color) || isBloom(m.color))) return false;   /* userData.leafy: leaves of any colour (a croton's gold; Windrush, owner 18 December 2026: "these blocky plants were missed") */
   return !(m.emissive && (m.emissive.r + m.emissive.g + m.emissive.b) > 0.02);
 }
 export function leafify(root) {
