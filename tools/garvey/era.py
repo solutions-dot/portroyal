@@ -2689,6 +2689,39 @@ if 'breeches' in PART and PART.get('shirt') and bpy.data.objects.get('Belt') and
     bmesh.ops.delete(_jb,geom=[f for f in _jb.faces if cz(f).z>_jt and side_arm(cz(f)) is None],context='FACES'); bmesh.ops.delete(_jb,geom=[v for v in _jb.verts if not v.link_faces],context='VERTS')
     _jb.to_mesh(PART['breeches'].data); _jb.free(); PART['breeches'].data.update()
 _HEMF=bool((P.get('outfit') or {}).get('hemfollow'))      # (8 December 2026, Sangster) a fitted suit can opt in with "hemfollow": true, so its jacket's lower part also moves with the trousers (seated, the thighs came through the front of the fitted jacket). Opt-in, so the people already wearing the suit in live games do not change (owner: "just focus on this game")
+# ("outfit": {"ease": 0.02, "drape": 0.12}; owner, 18 December 2026, Marcus Garvey: "the jacket looks too tight on his stomach ... it should be a bit looser")
+# a fitted jacket follows the body closely, so over a full stomach it clung like a jersey and tucked in under it. "drape": below the stomach's fullest line
+# the jacket's front (with its lapels and buttons) hangs nearly straight down, coming back by only that much for each unit it falls, as cloth does, and no
+# longer follows the body in under the stomach. "ease": the jacket also stands out from the body by that share of its distance from the spine, none at the
+# chest and all of it from the middle of the torso down. Sleeves stay as they are. A first try with ease alone (0.06) only made him look bigger.
+_EASE=(P.get('outfit') or {}).get('ease',0); _DRAPE=(P.get('outfit') or {}).get('drape',0)
+if (_EASE or _DRAPE) and bpy.data.objects.get('Jacket'):
+    _ec=J('Spine'); _en=0; _eo=[bpy.data.objects[k] for k in ('Jacket','Lapels','JButtons') if bpy.data.objects.get(k)]
+    _body=lambda v: not (side_arm(v.co) is not None and abs(v.co.x)>SX*0.8)
+    if _EASE:
+        for _o in _eo:
+            for v in _o.data.vertices:
+                if not _body(v): continue
+                f=_EASE*sstep(J('Spine2').z,J('Spine1').z,v.co.z)
+                if f>0: v.co.x=v.co.x*(1+f); v.co.y=_ec.y+(v.co.y-_ec.y)*(1+f); _en+=1
+    if _DRAPE:
+        _bw=0.025; _pk={}      # the fullest (furthest forward) point of the jacket's front in each 2.5 cm strip across the body
+        for v in bpy.data.objects['Jacket'].data.vertices:
+            if not _body(v) or v.co.y>_ec.y-0.03 or v.co.z>J('Spine2').z: continue
+            b=round(v.co.x/_bw)
+            if b not in _pk or v.co.y<_pk[b][0]: _pk[b]=(v.co.y,v.co.z)
+        def _peak(x):
+            t=x/_bw; b0=math.floor(t); a=t-b0; p0=_pk.get(b0) or _pk.get(b0+1); p1=_pk.get(b0+1) or _pk.get(b0)
+            return None if p0 is None else (p0[0]*(1-a)+p1[0]*a, p0[1]*(1-a)+p1[1]*a)
+        for _o in _eo:
+            for v in _o.data.vertices:
+                if not _body(v) or v.co.y>_ec.y-0.03: continue
+                pk=_peak(v.co.x)
+                if pk is None or v.co.z>=pk[1]: continue
+                lim=pk[0]+_DRAPE*(pk[1]-v.co.z)
+                if v.co.y>lim: v.co.y=lim; _en+=1
+    for _o in _eo: _o.data.update()
+    print('EASE',_EASE,'DRAPE',_DRAPE,_en)
 if 'breeches' in PART and (not P.get('outfit') or _HEMF):      # (a fitted garment keeps MakeHuman's own weights unless it opts in) the bottom of a jacket and the tucked part of a shirt move with the trousers under them: on the hips' weights alone, a seated thigh rose through the jacket's hem, and a tucked shirt slid out over the waistband
     from mathutils.kdtree import KDTree
     _br=PART['breeches']; _kd=KDTree(len(_br.data.vertices))
@@ -2704,6 +2737,7 @@ if 'breeches' in PART and (not P.get('outfit') or _HEMF):      # (a fitted garme
             if side_arm(v.co) is not None and abs(v.co.x)>SX*0.8: continue
             f=sstep(_z1,_z1-0.04,v.co.z) if _k=='shirt' else sstep(_z1,_z0,v.co.z)
             if _HEMFULL and _k in ('jacket','jbuttons_'): f=sstep(_HJZ+0.03*s,_HJZ-0.04*s,v.co.z)      # ("hemfollow": "full") all of the trousers' movement from just below the hip joint down, not a slow ramp to the hem: half on the hips, the skirt stayed behind and a seated thigh came through it
+            if _HEMFULL and _k in ('jacket','jbuttons_') and v.co.y<J('Hips').y: f*=sstep(0.0,0.045*s,abs(v.co.x))      # the two front edges, where one lies over the other below the last button, stay with the hips and so with each other: each on its own leg, they parted in a stride and the coat looked torn open (owner, 18 December 2026: "this looks torn")
             if f<=0 or v.co.z<_z0-0.01: continue
             _c,_i,_d=_kd.find(v.co)
             if _d>0.06: continue
@@ -2785,6 +2819,7 @@ if OLD and PART.get('breeches') and G.get('breechkind','plain')!='trousers':    
 # swung outward round the joint and swelled into a hump. A shoulder seam stays with the body: above the joint, on the jacket and its lapels, the upper
 # arm's weight passes to the shoulder bone, all of it a hand's breadth above, none of it level with the joint, so the sleeve still turns with the arm.
 _SFO = P.get('outfit') or {}
+if _SFO.get('shoulderfix', _SFO.get('garment') in ('male_elegantsuit01',)) and bpy.data.objects.get('Jacket'): bpy.data.objects['Jacket']['squareshoulder']=1      # read by tools/people/coat-kinds.mjs: the engine's shoulder fit (engine/coat-fit.js) must leave this jacket as built
 if _SFO.get('shoulderfix', _SFO.get('garment') in ('male_elegantsuit01',)):
     for _k in ('Jacket', 'Lapels'):
         _o = bpy.data.objects.get(_k)

@@ -498,7 +498,9 @@ elif OUTFIT_PHASE == 'finish':
         def _del(v):
             inside = v[dl].get(dg.index, 0) > 0
             if not inv: inside = not inside
-            return inside and v.co.z < NZ - 0.035 and (bg is None or v[dl].get(bg.index, 0) > 0)
+            # out on the shoulder, clear of the collar's opening, hidden skin goes at any height: a broad man's shoulder stands higher than the line that
+            # keeps his neck, and it came out through the jacket there (Marcus Garvey's stockier build, 18 December 2026)
+            return inside and (v.co.z < NZ - 0.035 or abs(v.co.x) > 0.085 * s) and (bg is None or v[dl].get(bg.index, 0) > 0)
         dead = [f for f in b.faces if all(_del(v) for v in f.verts)]
         bmesh.ops.delete(b, geom=dead, context='FACES'); bmesh.ops.delete(b, geom=[v for v in b.verts if not v.link_faces], context='VERTS')
         b.to_mesh(h.data); b.free(); h.data.update(); print('OUTFIT skin removed', len(dead))
