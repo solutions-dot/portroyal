@@ -1150,7 +1150,7 @@ export function crotonHedge(len, seed = 2) {
     cols = [0x8a2a22, 0xc8a030, 0x3a6a2a, 0xa84a22, 0x4a7a2a];
   for (let x = 0.3; x < len; x += 0.55) {
     const s = 0.35 + r() * 0.15;
-    mesh(new THREE.IcosahedronGeometry(s, 0), flat(cols[(r() * cols.length) | 0]), x, s * 1.1, (r() - 0.5) * 0.15, g).scale.y = 1.4;
+    const b = mesh(new THREE.IcosahedronGeometry(s, 0), flat(cols[(r() * cols.length) | 0]), x, s * 1.1, (r() - 0.5) * 0.15, g); b.scale.y = 1.4; b.userData.leafy = true;   /* croton leaves come in gold as well as red and green: all of them become leaf sprays (engine leafify) */
   }
   return g;
 }

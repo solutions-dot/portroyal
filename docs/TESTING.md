@@ -139,6 +139,22 @@ The rules every character must meet are in `docs/PEOPLE.md`; the checklist is in
 
 Owner rule, for every game: these checks are wired into the dev build, and **every place must report 0 issues** before work is called done. Looking for floating lamps, people stuck in walls and overlapping text one screenshot at a time does not scale. The shared code is `engine/audit.js` (place, held and people checks). The layout test lives in each game's `main.js`.
 
+### Run only the checks a change needs (owner, 18 December 2026)
+
+The owner: "the held item check should only run if something is changed in a particular game.. same with other checks. I am continuously updating all games, so running the checks over and over is a waste of resources." So a check runs on a game only when that game's own work, or a shared file it uses, changed in a way the check can see. The 0-issue rule above still holds for every game and check that a change touches.
+
+- **Pick the games.** A change inside `games/<game>/` checks that game only. A change in `engine/` checks only the games that use the changed file (`grep -l "engine/<file>" games/*/src/*.js`), not all of them by habit.
+- **Pick the checks.** Run only the checks that look at what changed:
+  - scenery, trees, ground, buildings, furniture: the place audit (`audit`);
+  - what a person holds or carries, or a hand or arm pose: `held`;
+  - screen words, cards, buttons, the HUD: `layout`;
+  - a person's body or clothes: owner rule 15 (`tools/review/full-check.mjs`) for the people changed;
+  - story steps or goals: the autoplayer on the chapters changed.
+  A scenery change does not run `held`; a dialogue change does not run `audit`.
+- **Do not re-run** a check that already passed on a game since the files it looks at last changed.
+- **Name what was not run** in the report or the PR, with the reason ("held not run: no carried item changed").
+- `run-test.mjs all` is for a change that really reaches every game (a shared rule in `engine/audit.js` itself, say), and only for the check that change affects.
+
 | Check | URL (dev build only) | What it finds |
 |---|---|---|
 | Place audit | `?test=audit`, or `?test=audit&p=hill,road` for some places | **float**: a sign, lamp, roof or step that touches nothing connected to the ground. **inside**: a person inside a solid box or cylinder, or inside a walking wall; and (`auditBodies`) a person whose body is cut by, enclosed by, or standing inside the shin-high outline of any solid shape, tested on its real triangles, including merged shapes (a whole tree) and every copy of an instanced shape (a forest, rocks, far huts). It checks where each person stands, at their own height and width (a child is smaller), every 30 cm along a walker's loop, and along the routes a game passes as `place.routes` (followers, guides, people sent somewhere). Leaf cards, see-through and unlit things, planes and thin small plants are walked through and not judged. **stuck**: the start, a thing to do or a person to talk to that cannot be reached by walking. **overlap**: two people standing in the same spot, or someone on a walker's path or on the player's start. **seated**: a person who sits too low (the seat passes through the thighs), hangs above the seat, sits on nothing, cuts into the back of the seat or a wall, or faces the back of a seat; and (24 November 2026, owner: "He has no space") has **no room in front**: a solid within 15 cm of the chest, or a tray or shelf within 6 cm of the thighs and the hands resting on them. A game wires it by calling `auditSeated` for each seated person after posing them (Bog Walk, Air Jamaica). **rest**: a pot, jar, bucket, gourd, plant pot or lamp (an upright cylinder or lathe shape, or a squashed ball) that touches nothing holding it up: not on the ground, not really touching a table, shelf, stage or fire's stones below it, not fixed to a bracket at its top and not hung from a thin hook or chain. **overlap**: two separate solid things that cut more than 4 cm into each other (a plant through a hut wall, a trunk inside a rock, two rocks run together); pieces of one object, and two pieces of a place's own fabric (walls, beams, floors added straight to the place), are not compared. **plain**: a large lit surface (2.5 m by 1.2 m or more) with no texture (`engine/plain-audit.js`, owner 14 December 2026); texture it or set `userData.plain` with the reason. |

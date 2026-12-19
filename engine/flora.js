@@ -108,6 +108,25 @@ export function leafMat() {
   startWind();
   return _leaf;
 }
+/* blossoms (owner, 18 December 2026: "we need more variety of indigenous trees.. including some with Flora.. not just this scene in this game, but all").
+   A picture drawn here: little five-petalled flowers in loose clusters, white on clear, so each tree's own colour tints them in its vertices.
+   Lit like the leaves (the same breeze, the same light through them), so blossoms never glow at night. */
+let _bloomTex = null, _bloom = null;
+function bloomTex() {
+  if (_bloomTex) return _bloomTex;
+  let c = null; if (HAS_DOC) { c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), r = rngOf(31);
+    for (let k = 0; k < 90; k++) { const cx = 16 + r() * 224, cy = 16 + r() * 224, R = 8 + r() * 5, turn = r() * 6.3;   /* small flowers, many to a card (owner, 18 December 2026: "the blossoms are too big now") */
+      for (let i = 0; i < 5; i++) { const a = turn + i / 5 * Math.PI * 2, px = cx + Math.cos(a) * R * 0.62, py = cy + Math.sin(a) * R * 0.62, g = 228 + r() * 27 | 0;
+        x.fillStyle = `rgb(${g},${g},${g})`; x.beginPath(); x.ellipse(px, py, R * 0.62, R * 0.4, a, 0, 6.3); x.fill(); }
+      x.fillStyle = 'rgb(150,140,110)'; x.beginPath(); x.arc(cx, cy, R * 0.22, 0, 6.3); x.fill(); } }
+  const t = c ? new THREE.CanvasTexture(c) : new THREE.Texture(); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return (_bloomTex = t);
+}
+export function bloomMat() {
+  if (_bloom) return _bloom;
+  _bloom = leafMat().clone(); _bloom.map = bloomTex(); _bloom.alphaTest = 0.42; _bloom.name = 'flora blossoms'; _bloom.userData.noGrain = _bloom.userData.noSurface = true;
+  _bloom.onBeforeCompile = leafMat().onBeforeCompile; _bloom.customProgramCacheKey = () => 'flora-bloom-1';
+  return _bloom;
+}
 export function barkMat(kind = 'bark') {
   if (_bark[kind]) return _bark[kind];
   const m = new THREE.MeshStandardMaterial({ map: tex(kind), vertexColors: true, roughness: 1, metalness: 0 });
@@ -202,16 +221,24 @@ const KINDS = {
   poinciana: { trunk: 0.38, wide: 0.78, tall: 0.17, lift: 0.80, limbs: 6, rise: 0.38, tiles: 'fine', tint: [0.92, 1.0, 0.70], dense: 1.05, cardS: 1.15, bark: [1.9, 1.8, 1.6], girth: 0.055 },
   cotton:    { trunk: 0.58, wide: 0.42, tall: 0.22, lift: 0.84, limbs: 6, rise: 0.3, tiles: 'broad', tint: [0.74, 0.88, 0.66], dense: 1.3, cardS: 1.25, bark: [2.1, 2.05, 1.95], girth: 0.05, buttress: true },
   casuarina: { trunk: 0.3, wide: 0.24, tall: 0.42, lift: 0.62, limbs: 7, rise: 0.95, tiles: 'fine', tint: [0.58, 0.68, 0.5], dense: 1.4, cardS: 1.2, bark: [1.5, 1.4, 1.25], girth: 0.03 },   /* tall and narrow, fine grey-green needles in drooping sprays */
+  /* three flowering trees native to Jamaica (sources in docs/ENGINE.md, "Flowering native trees"). bloom: n, the share of leaf cards that get a
+     blossom card as well; s, its size as a share of a leaf card; cols, the flower colours ([r, g, b], picked per card). */
+  mahoe:     { trunk: 0.36, wide: 0.40, tall: 0.38, lift: 0.69, limbs: 5, rise: 0.85, tiles: 'broad', tint: [0.70, 0.86, 0.68], dense: 1.1, cardS: 1.05, bark: [1.45, 1.38, 1.25], girth: 0.05,
+               bloom: { n: 0.6, s: 0.6, cols: [[1.0, 0.86, 0.22], [1.0, 0.62, 0.16], [0.86, 0.3, 0.12], [0.7, 0.12, 0.12]] } },   /* blue mahoe: flowers open bright yellow, then orange red, then crimson */
+  cedar:     { trunk: 0.44, wide: 0.48, tall: 0.28, lift: 0.77, limbs: 5, rise: 0.68, tiles: 'broad', tint: [0.78, 0.92, 0.68], dense: 0.75, cardS: 1.05, bark: [1.8, 1.7, 1.5], girth: 0.045,
+               bloom: { n: 0.85, s: 0.62, cols: [[1.0, 0.86, 0.92], [1.0, 0.94, 0.96], [0.96, 0.78, 0.88]] } },   /* white cedar (Tabebuia heterophylla): pale pink to nearly white trumpets at the branch ends, few leaves while in flower */
+  lignum:    { trunk: 0.26, wide: 0.52, tall: 0.40, lift: 0.62, limbs: 6, rise: 0.7, tiles: 'fine', tint: [0.58, 0.76, 0.52], dense: 1.45, cardS: 0.9, bark: [1.3, 1.24, 1.14], girth: 0.07,
+               bloom: { n: 0.7, s: 0.55, cols: [[0.34, 0.42, 0.98], [0.48, 0.38, 0.94], [0.3, 0.38, 0.92]] } },   /* lignum vitae: a small, dense, rounded tree with blue to purple flowers */
   plane:     { trunk: 0.42, wide: 0.42, tall: 0.36, lift: 0.72, limbs: 5, rise: 0.85, tiles: 'broad', tint: [0.86, 0.98, 0.70], dense: 1.0, cardS: 1.1, bark: [2.3, 2.25, 2.0], girth: 0.045 },
 };
 const N_MAX = PHONE ? 150 : 260;   /* small cards close up read as leaves; big ones showed square edges (owner, 28 November 2026, the Mad Master cotton tree) */
 /* the games light a place more softly than a bare test scene, and leaves in shade went nearly black: every leaf colour is lifted by this (judge it in a game picture, as with skin) */
 const LEAF_LIGHT = 2.3, BARK_LIGHT = 1.25;
 
-export function treeParts({ kind = 'broad', h = 5.5, seed = 1, tone = 0, cards = 1, girth = 0, plainStem = false, spread = 1, bare = false, lite = false } = {}) {   /* lite: the same tree with fewer sides on its trunk and limbs (about half the wood's triangles), for the far tier of plantTrees: the shape and every limb stay where they were, so the tree does not change as it is swapped */   /* bare: no leaves at all, a tree stripped by a hurricane (the photographs of Hurricane Melissa's west show grey skeletons) */   /* girth: the trunk's radius in metres. plainStem: a buttressed trunk is round again by chest height (something hangs on it) */
+export function treeParts({ kind = 'broad', h = 5.5, seed = 1, tone = 0, cards = 1, girth = 0, plainStem = false, spread = 1, bare = false, lite = false, bloom: opts_bloom = true } = {}) {   /* lite: the same tree with fewer sides on its trunk and limbs (about half the wood's triangles), for the far tier of plantTrees: the shape and every limb stay where they were, so the tree does not change as it is swapped */   /* bare: no leaves at all, a tree stripped by a hurricane (the photographs of Hurricane Melissa's west show grey skeletons) */   /* girth: the trunk's radius in metres. plainStem: a buttressed trunk is round again by chest height (something hangs on it) */
   if (kind === 'palm') return palmParts({ h, seed });
   if (kind === 'bush') return bushParts({ s: h, seed });
-  const K = KINDS[kind] || KINDS.broad, r = rngOf(seed * 7919 + 13), wood = new Acc(), leaves = new Acc(), fruit = new Acc();
+  const K = KINDS[kind] || KINDS.broad, r = rngOf(seed * 7919 + 13), wood = new Acc(), leaves = new Acc(), fruit = new Acc(), bloom = new Acc();
   const H = h * 1.08, th = H * K.trunk * (0.92 + r() * 0.16), r0 = girth || clamp(h * K.girth + 0.06, 0.16, K.buttress ? 1.6 : 0.46);
   const bark = (k) => [K.bark[0] * k * BARK_LIGHT, K.bark[1] * k * BARK_LIGHT, K.bark[2] * k * BARK_LIGHT];
   /* the trunk: a flared foot, then a slightly bent stem */
@@ -259,8 +286,15 @@ export function treeParts({ kind = 'broad', h = 5.5, seed = 1, tone = 0, cards =
     c.set(mid.x + Math.cos(a) * ring * RW * rad, mid.y + yy * RT * rad, mid.z + Math.sin(a) * ring * RW * rad); put(c, inner, s);
   }
   if (!bare) for (const t of tips) { c.copy(t); c.y += s * 0.12; put(c, false, s * 0.92); }
+  if (K.bloom && !bare && opts_bloom !== false) {   /* blossoms on the outside of the crown and at the twig ends, its own random stream so the leaves stay where they were */
+    const B = K.bloom, rb = rngOf(seed * 104729 + 7), nb = Math.round(n * B.n * (PHONE ? 0.7 : 1)), uvB = [0.02, 0.02, 0.98, 0.98];
+    const putB = (at, size) => { randUnit(rb, f).multiplyScalar(0.8).addScaledVector(_a.copy(at).sub(mid).normalize(), 0.9).normalize(); const cc = B.cols[(rb() * B.cols.length) | 0], k = 1.15 + rb() * 0.2; card(bloom, at, f, rb() * 6.283, size * (0.8 + rb() * 0.4), uvB, mid, [cc[0] * k, cc[1] * k, cc[2] * k], 0.15); };
+    for (let i = 0; i < nb; i++) { const a = rb() * 6.283, yy = clamp(Math.pow(rb(), 0.6) * 1.2 - 0.25, -0.3, 0.98), ring = Math.sqrt(Math.max(0.05, 1 - yy * yy)), rad = 1.06 + rb() * 0.08;
+      c.set(mid.x + Math.cos(a) * ring * RW * rad, mid.y + yy * RT * rad, mid.z + Math.sin(a) * ring * RW * rad); putB(c, s * B.s); }
+    for (const t of tips) { c.copy(t); c.y += s * 0.35; putB(c, s * B.s); }
+  }
   if (K.fruit) for (let i = 0; i < 9; i++) { const a = r() * 6.283, rad = 0.35 + r() * 0.5; c.set(mid.x + Math.cos(a) * RW * rad, mid.y - RT * (0.25 + r() * 0.3) * Math.sqrt(1 - rad * rad * 0.8), mid.z + Math.sin(a) * RW * rad); ball(fruit, c, 0.075 + r() * 0.02, K.fruit, 1.3); }
-  return { wood: wood.geo(), leaves: bare ? null : leaves.geo(), fruit: bare ? null : fruit.geo(), barkKind: 'bark', height: H, crown: { mid, RW, RT } };
+  return { wood: wood.geo(), leaves: bare ? null : leaves.geo(), fruit: bare ? null : fruit.geo(), bloom: bare ? null : bloom.geo(), barkKind: 'bark', height: H, crown: { mid, RW, RT } };
 }
 
 /* a coconut palm. h: the height of the trunk. */
@@ -351,7 +385,7 @@ const isLeafGreen = (c) => c.g > c.r * 1.12 && c.g > c.b * 1.2 && c.g > 0.02;   
 export function leafable(o) {
   if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || o.userData.noLeaf || o.userData.leaves) return false;
   const g = o.geometry, m = o.material; if (!g || g.type !== 'IcosahedronGeometry' || !m || Array.isArray(m) || !m.color || m.map || m.transparent || m.isMeshBasicMaterial) return false;
-  const rad = g.parameters?.radius || 0; if (rad < 0.17 || !(isLeafGreen(m.color) || isBloom(m.color))) return false;
+  const rad = g.parameters?.radius || 0; if (rad < 0.17 || !(o.userData.leafy || isLeafGreen(m.color) || isBloom(m.color))) return false;   /* userData.leafy: leaves of any colour (a croton's gold; Windrush, owner 18 December 2026: "these blocky plants were missed") */
   return !(m.emissive && (m.emissive.r + m.emissive.g + m.emissive.b) > 0.02);
 }
 export function leafify(root) {
@@ -384,6 +418,7 @@ export function makeTree(opts = {}) {
   const P = treeParts(opts), g = new THREE.Group(), kind = opts.kind || 'broad'; g.name = kind === 'palm' ? 'palm' : kind === 'bush' ? 'bush' : 'tree';
   if (P.wood) { const m = new THREE.Mesh(P.wood, barkMat(P.barkKind)); m.userData.floraPart = true; m.userData.veg = true; m.userData.stem = 0.3; m.name = g.name + ' trunk'; m.castShadow = true; m.receiveShadow = true; g.add(m); }
   if (P.leaves) { const m = new THREE.Mesh(P.leaves, leafMat()); m.name = g.name + ' leaves'; m.castShadow = true; m.receiveShadow = false; m.userData.leaves = m.userData.floraPart = m.userData.veg = true; g.add(m); }
+  if (P.bloom) { const m = new THREE.Mesh(P.bloom, bloomMat()); m.name = g.name + ' blossoms'; m.castShadow = false; m.receiveShadow = false; m.userData.leaves = m.userData.floraPart = m.userData.veg = true; g.add(m); }
   if (P.fruit) { const m = new THREE.Mesh(P.fruit, fruitMat()); m.userData.floraPart = true; m.name = g.name + ' fruit'; m.castShadow = false; g.add(m); }
   g.userData.veg = true; g.userData.flora = kind; g.userData.crown = P.crown; g.userData.height = P.height;
   /* the tree's own box (in its own space), kept because a game may batch its meshes away into one big mesh: a check that later measures the
@@ -396,7 +431,14 @@ export function treeBox(tree) {
   tree.updateWorldMatrix(true, false);
   return tree.userData.box ? tree.userData.box.clone().applyMatrix4(tree.matrixWorld) : new THREE.Box3().setFromObject(tree);
 }
-export const tree = (h = 5.5, seed = 1, tone = 0, opts = {}) => makeTree({ kind: 'broad', h, seed, tone, ...opts });
+/* tree(): the everyday tree every game plants. Every game's tree() stands in Jamaica, so about one tree in three grows as one of the native flowering
+   kinds, picked from the seed (the same tree every time): blue mahoe, white cedar, or (a small tree) lignum vitae. opts.plain keeps the plain broad tree;
+   opts.kind names one. */
+export const nativeKind = (h, seed) => { const k = ((Math.abs(seed | 0) * 2654435761) >>> 0) % 9; return k === 0 ? 'mahoe' : k === 3 ? 'cedar' : k === 7 ? (h <= 8 ? 'lignum' : 'mahoe') : 'broad'; };
+export const tree = (h = 5.5, seed = 1, tone = 0, opts = {}) => makeTree({ kind: opts.plain ? 'broad' : nativeKind(h, seed), h, seed, tone, ...opts });
+export const blueMahoe = (h = 9, seed = 1) => makeTree({ kind: 'mahoe', h, seed });
+export const whiteCedar = (h = 8, seed = 1) => makeTree({ kind: 'cedar', h, seed });
+export const lignumVitae = (h = 5, seed = 1) => makeTree({ kind: 'lignum', h, seed });
 export const mangoTree = (h = 6.5, seed = 1) => makeTree({ kind: 'mango', h, seed });
 export const poinciana = (h = 7, seed = 1) => makeTree({ kind: 'poinciana', h, seed });
 export const cottonTree = (h = 13, seed = 3, opts = {}) => makeTree({ kind: 'cotton', h, seed, ...opts });

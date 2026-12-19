@@ -20,7 +20,12 @@ const STR = String.raw`'((?:\\.|[^'\\])*)'|"((?:\\.|[^"\\])*)"|\x60((?:\\.|[^\x6
 const SKIP_FILES = /^(dev|checks|checktables|test.*|autoplay.*)\.js$/;
 const NEVER = new Set(["You", "Y", "Me", "I", "Nanny", "Haile Selassie I", "Mortimo Planno"]);
 /* constants a game uses for a speaker's name (const QU = 'Quamin') */
-function consts(src) { const m = {}; for (const x of src.matchAll(new RegExp(String.raw`\bconst\s+([A-Z][A-Z0-9_]*)\s*=\s*(?:${STR})\s*[;,]`, "g"))) m[x[1]] = unq(x[2] ?? x[3] ?? x[4]); return m; }
+function consts(src) { const m = {}; for (const x of src.matchAll(new RegExp(String.raw`\bconst\s+([A-Z][A-Z0-9_]*)\s*=\s*(?:${STR})\s*[;,]`, "g"))) m[x[1]] = unq(x[2] ?? x[3] ?? x[4]);
+  /* a chained declaration names several speakers at once (Nanny Town: const Y = 'You', MA = 'Mama', QU = 'Quamin', ...); only the first was read, so those
+     games' talk lines were never checked (18 December 2026, found when the abeng lines were rewritten) */
+  for (const d of src.matchAll(new RegExp(String.raw`\bconst\s+[A-Z][A-Z0-9_]*\s*=\s*(?:${STR})(?:\s*,\s*[A-Z][A-Z0-9_]*\s*=\s*(?:${STR}))+\s*;`, "g")))
+    for (const x of d[0].matchAll(new RegExp(String.raw`([A-Z][A-Z0-9_]*)\s*=\s*(?:${STR})`, "g"))) if (!(x[1] in m)) m[x[1]] = unq(x[2] ?? x[3] ?? x[4]);
+  return m; }
 export function storyLines(game) {
   const dir = `${ROOT}${game}/src/`; if (!existsSync(dir)) return [];
   const files = readdirSync(dir).filter((f) => f.endsWith(".js") && !SKIP_FILES.test(f)), out = [];

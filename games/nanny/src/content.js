@@ -24,12 +24,12 @@ export const GOALS = {
   20: () => 'Climb the narrow path to the town.',
   21: () => 'Talk to Auntie Mimba, Cubbenah and Beneba.',
   22: (P) => `Help Auntie Mimba plant yams: ${P.yam || 0} of 3.`,
-  23: () => 'Go to Cubbenah and learn the horn.',
+  23: () => 'Go to Cubbenah and learn the abeng.',
   24: () => 'Talk to Auntie Mimba.',
   25: () => 'Well done! Next, the watchers.',
   30: () => 'Talk to Quamin and Cubbenah at the watch rock.',
   31: () => 'Look out over the valley from the rock.',
-  32: () => 'Pass the horn call on.',
+  32: () => 'Pass the abeng call on.',
   33: (P) => P.carry ? 'Carry the stick to a trench.' : `Pick up a forked stick: ${P.fork || 0} of 3 set.`,
   34: () => 'Talk to Mama at the top of the path.',
   35: () => 'Well done! Next, the narrow path.',
@@ -79,7 +79,7 @@ export const TALK = {
     { who: QU, text: 'Those are the Blue Mountains.', unlock: 'mountains' },
     { who: Y, text: 'They are so high!' },
     { who: QU, text: 'High and steep. That keeps us safe.' },
-    { who: QU, text: 'Hear that horn? They know we are coming.' },
+    { who: QU, text: 'Hear that abeng? They know we are coming.' },
   ],
   /* ===== chapter 2: Nanny Town, about 1730 ===== */
   mimba: () => [
@@ -91,7 +91,7 @@ export const TALK = {
   cubbenah: () => [
     { who: CU, text: 'Two people cannot walk it side by side.', unlock: 'path' },
     { who: CU, text: 'That is why the town is here.' },
-    { who: CU, text: 'I keep the horn. I will teach you.' },
+    { who: CU, text: 'I keep the abeng. I will teach you.' },
   ],
   beneba: () => [
     { who: BE, text: 'Are you new? I am Beneba.' },
@@ -103,7 +103,7 @@ export const TALK = {
     { who: MI, text: 'We grow plantains too. The hunters bring wild hog.' },
   ],
   cubHorn: () => [
-    { who: CU, text: 'Well blown! The horn talks across the valleys.', unlock: 'horn' },
+    { who: CU, text: 'Well blown! The abeng talks across the valleys.', unlock: 'horn' },
     { who: CU, text: 'Our lookouts use it to warn the town.' },
     { who: CU, text: 'Look up there. On the high rock.' },
   ],
@@ -144,7 +144,7 @@ export const TALK = {
     { who: CU, text: 'When I nod, blow the call.' },
   ],
   cub4b: () => [
-    { who: CU, text: 'You blew that horn well.' },
+    { who: CU, text: 'You blew the abeng well.' },
     { who: Y, text: 'Will they come again?' },
     { who: CU, text: 'Yes. They will come again.', unlock: 'attacks' },
   ],
@@ -156,7 +156,7 @@ export const TALK = {
   ],
   /* ===== chapter 5: 1734 ===== */
   mama5: () => [
-    { who: MA, text: 'Wake up, child! The horn!' },
+    { who: MA, text: 'Hurry, child! The abeng!' },
     { who: MA, text: 'Soldiers are on the path. Very many.' },
     { who: MA, text: 'This time they carry small cannon.' },
     { who: Y, text: 'What do we do?' },
@@ -188,7 +188,7 @@ export const TALK = {
     { who: MA, text: 'Yes. Peace was made last year.', unlock: 'treaty' },
   ],
   cub6: () => [
-    { who: CU, text: 'Now my horn calls people to meet.' },
+    { who: CU, text: 'Now my abeng calls people to meet.' },
     { who: CU, text: 'We must send back people who escape to us.' },
     { who: Y, text: 'What happens to them?' },
     { who: CU, text: 'They are taken back to the estates.' },
@@ -228,10 +228,10 @@ export const LATER = {
   quamin: () => ['Walk where I walk.', 'Watch for the lantern.'],
   quaminTop: () => ['The town is up there, in the mist.', 'Not far now.'],
   mimba: (s) => [s.job === 'garden' ? 'My best helper! The yams are growing.' : 'The yams are growing well.', 'Everybody works here. Everybody eats.'],
-  cubbenah: () => ['Hold the horn steady. Breathe slow.', 'The path is steep. That is good for us.'],
+  cubbenah: () => ['Hold the abeng steady. Breathe slow.', 'The path is steep. That is good for us.'],
   beneba: () => ['Race you to the cotton tree!', 'Did you see the high rock?'],
   quamin3: () => ['I am watching the river trail.', 'Hours of warning. That is our gift.'],
-  cubbenah3: () => ['Eyes on the valley.', 'Listen for the far horns.'],
+  cubbenah3: () => ['Eyes on the valley.', 'Listen for the far abeng calls.'],
   mama3: () => ['Stay low. I will see you after.', 'Keep that cloak on.'],
   mama4: () => ['Come here, child. Stay near me.', 'You were brave today.'],
   mama5: () => ['Quickly, child!', 'No time. Wake them!'],
@@ -239,7 +239,7 @@ export const LATER = {
   phibba: () => ['I am holding your hand.', 'Do not let go.'],
   mama5b: () => ['Houses can be built again.', 'We walk at first light.'],
   mama6: () => ['A new town. The same people.', 'The river sings here.'],
-  cub6: () => ['Peace has rules. Some are hard.', 'I still keep the horn.'],
+  cub6: () => ['Peace has rules. Some are hard.', 'I still keep the abeng.'],
   beneba6: (s, c = {}) => c.others === false ? ['First see Mama and Cubbenah. Then come to the stone.'] : ['Come and see the paper!', 'Do you want to play again? Ask me.'],
 };
 
@@ -253,10 +253,10 @@ export const SAY = {
   roadGo: 'Now! Cross while the light is far.',
   roadSeen: 'Too close! Back into the shadows.',
   stream: 'Cold water. Step from stone to stone.',
-  climb: 'The trail climbs into the forest. Fireflies blink.',
+  climb: 'The trail climbs into the forest. Peenie wallies blink.',
   dawn1: 'The sky turns from black to rose.',
   dawn2: 'Mountain after mountain, as far as you can see.',
-  dawn3: 'Far above, a horn calls.',
+  dawn3: 'Far above, an abeng calls.',
   townIn: 'Smoke from cook fires. Voices. A town in the sky.',
   yam: ['You press a yam top into the mound.', '', 'Three yam hills, ready to grow.'],
   nanny1: 'Everyone turns toward the high rock.',
@@ -264,16 +264,16 @@ export const SAY = {
   nanny3: 'That is Nanny. Her people call her Granny Nanny.',
   look1: 'Mist fills the valley like a white sea.',
   look2: 'Far down, something moves. A thin red line.',
-  look3: 'Soldiers. A far horn has seen them too.',
+  look3: 'Soldiers. Far off, an abeng sounds the warning.',
   relay: 'Listen to the call. Then blow it back.',
-  answer: 'Horns answer from every ridge.',
+  answer: 'Abengs answer from every ridge.',
   fork: ['A forked stick, to rest a gun on.', '', 'Three trenches ready.'],
   cloak: 'Leaves on your back. You look like a bush.',
   f1: 'The forest is still. Not a leaf moves.',
   f2: 'They come up the path, one by one.',
   f3: 'A drum taps. A trumpet calls.',
   f4: 'Cubbenah nods.',
-  f5: 'Horns answer from every side. Not a person can be seen.',
+  f5: 'Abengs answer from every side. Not a person can be seen.',
   f6: 'The soldiers stop. They look up into the trees.',
   f7: 'Smoke and thunder. Stay low!',
   f8: 'Cubbenah nods again.',
@@ -292,7 +292,7 @@ export const SAY = {
 /* ---------- cards ---------- */
 export const CARDS = {
   fight: { title: 'The narrow path', paras: ['The next part is loud.', 'It shows a fight from far away.'], go: 'Begin', skip: 'Read what happened instead' },
-  fightRead: { title: 'What happened', paras: ['Soldiers climbed the narrow path in a single line. Horns called from every side, but nobody could be seen.', 'Guns fired from the bush. Then the hillside filled with people. The soldiers went back down the mountain.'], go: 'Go on' },
+  fightRead: { title: 'What happened', paras: ['Soldiers climbed the narrow path in a single line. Abengs called from every side, but nobody could be seen.', 'Guns fired from the bush. Then the hillside filled with people. The soldiers went back down the mountain.'], go: 'Go on' },
   fightEnd: { title: 'The soldiers went back', paras: ['This fight is fictional. It shows how a fight on the path may have gone.', 'In this war people were hurt and killed, on both sides. We do not show that.'], go: 'Go on' },
   guns: { title: 'The guns in the night', paras: ['The next part is loud.', 'You will hear cannon and see fire far away.'], go: 'Begin', skip: 'Read what happened instead' },
   gunsRead: { title: 'What happened', paras: ['In 1734 soldiers dragged small cannon up the narrow path. They fired on the town and burnt many houses.', 'In this game, your family climbs the back trail and gets away.'], go: 'Go on' },
@@ -304,12 +304,12 @@ export const CARDS = {
 /* who you are, at the very start (owner, 21 November 2026): words from the journal page "You in this game" */
 export const YOU = { title: 'Who you are', paras: ['You are a child on a sugar estate in Jamaica, about 1730.', 'You and your Mama are enslaved. Tonight you walk to freedom.', 'You, Mama and the people you meet are fictional.'], go: 'Begin' };
 /* the end-of-game recap (engine/recap.js): three things you learned, each opens its journal page */
-export const RECAP = [{ icon: '\u26F0\uFE0F', label: 'The Maroons', page: 'maroons', img: 'recap/maroons.jpg' }, { icon: '\uD83D\uDCEF', label: 'The horn', page: 'horn', img: 'recap/horn.jpg' }, { icon: '\uD83D\uDCDC', label: 'The paper with her name', page: 'patent', img: 'recap/patent.jpg' }];
+export const RECAP = [{ icon: '\u26F0\uFE0F', label: 'The Maroons', page: 'maroons', img: 'recap/maroons.jpg' }, { icon: '\uD83D\uDCEF', label: 'The abeng', page: 'horn', img: 'recap/horn.jpg' }, { icon: '\uD83D\uDCDC', label: 'The paper with her name', page: 'patent', img: 'recap/patent.jpg' }];
 export const CHOICE_NAMES = {
   job: { watch: 'In Nanny Town you chose to watch from the high rock.', garden: 'In Nanny Town you chose to help in the gardens.', run: 'In Nanny Town you chose to carry messages.' },
 };
 
-/* ---------- the horn calls. L is a long note, S a short one. These calls are fictional: the real ones belong to the Maroons. ---------- */
+/* ---------- the abeng calls. L is a long note, S a short one. These calls are fictional: the real ones belong to the Maroons. ---------- */
 export const CALLS = { well: { name: 'All is well', notes: 'LL' }, come: { name: 'Come home', notes: 'SSL' }, danger: { name: 'Soldiers on the trail', notes: 'LSS' }, ready: { name: 'Be ready', notes: 'SLS' }, now: { name: 'Now!', notes: 'SSS' }, all: { name: 'All together', notes: 'LLS' } };
 
 /* ---------- the journal. simple: for everyone. deeper: for older readers and teachers, with where each fact comes from. ---------- */
@@ -317,7 +317,7 @@ export const JOURNAL = [
   { id: 'you', title: 'You in this game', simple: ['You are fictional.', 'You are a child who walks to Nanny Town.', 'Mama, Quamin and the people you talk to are fictional too.', 'Nanny, her town and the soldiers were real.'],
     deeper: ['We know very little about any one family in Nanny Town.', 'So this game follows a fictional family through real events.', 'Each page says what comes from written records, what Maroon families tell, and what is fictional.'] },
   { id: 'enslaved', title: 'Enslaved', simple: ['Enslaved means forced to work, unpaid, and not free to leave.', 'In Jamaica, very many African people were enslaved on sugar estates.', 'Some escaped to the mountains.'],
-    deeper: ['The English took Jamaica from Spain in 1655.', 'People who had been enslaved by the Spanish went into the eastern mountains. So did some Taino people, who lived in Jamaica first.', 'Later, more people escaped from the estates and joined them.', 'The estate, the watchman and the night walk in this game are fictional.'] },
+    deeper: ['The English took Jamaica from Spain in 1655.', 'People who had been enslaved by the Spanish went into the eastern mountains. So did some Taino people, who lived in Jamaica first.', 'Later, more people escaped from the estates and joined them.', 'Estates also made enslaved men keep watch at night. The watchman in this game is enslaved too.', 'The estate, the watchman and the night walk in this game are fictional.'] },
   { id: 'maroons', title: 'The Maroons', simple: ['Maroons were people who escaped slavery and lived free in the mountains.', 'They built their own towns and grew their own food.', 'In the east were the Windward Maroons. In the west were the Leeward Maroons.'],
     deeper: ['Nanny’s people were Windward Maroons, in the Blue Mountains of Portland.', 'Cudjoe led the Leeward Maroons.', 'Maroon towns are still there today: Moore Town, Charles Town, Scott’s Hall and Accompong.'] },
   { id: 'mountains', title: 'The Blue Mountains', simple: ['The Blue Mountains are the highest mountains in Jamaica.', 'They are often covered in mist.', 'Steep ridges and thick forest made them hard to reach.'],
@@ -330,8 +330,8 @@ export const JOURNAL = [
     deeper: ['The Akan people live in what is now Ghana.', 'Edward Long printed the boys’ names in 1774. Later lists give the girls’ names.', 'Cudjoe is Monday. Cubbenah is Tuesday. Quao is Thursday. Mimba is a Saturday girl. Phibba is a Friday girl.', 'Quamin, Mimba, Cubbenah, Beneba and Phibba in this game are fictional.'] },
   { id: 'food', title: 'Food in the hills', simple: ['Maroons grew yams and plantains.', 'They hunted wild hogs.', 'They cooked the meat slowly over a fire. This is called jerk.'],
     deeper: ['Soldiers who came to a Windward town in 1739 saw yams and plantains growing.', 'A writer named Dallas wrote in 1803 of "jerked hog broiling" at a Maroon camp.', 'We have no list of healing plants from that time, so the game names none.'] },
-  { id: 'horn', title: 'The horn', simple: ['Maroons used a cow horn to send messages across the valleys.', 'Today it is called the abeng.', 'Different calls meant different things.'],
-    deeper: ['In 1739 a soldier named Thicknesse heard Maroon horns answer all around him.', 'He wrote that "not a man of them was to be seen".', 'Dallas wrote in 1803 that each person had a call of their own.', 'The calls in this game are fictional. The real ones belong to the Maroons.'] },
+  { id: 'horn', title: 'The abeng', simple: ['The abeng is made from a cow’s horn.', 'Maroons blew it to send messages across the valleys.', 'Different calls meant different things.'],
+    deeper: ['You blow an abeng through a small hole cut in its side, near the tip.', 'In 1739 a soldier named Thicknesse heard Maroon abengs answer all around him. He called them horns.', 'He wrote that "not a man of them was to be seen".', 'Dallas wrote in 1803 that each person had a call of their own.', 'The calls in this game are fictional. The real ones belong to the Maroons.'] },
   { id: 'nanny', title: 'Nanny', simple: ['Nanny led the Windward Maroons of this town.', 'Maroons call her Granny Nanny.', 'Nobody wrote down her words. So in this game she does not speak.'],
     deeper: ['Maroon tradition says she came from the Akan people, and was a healer and a leader in war.', 'We do not know when she was born or when she died.', 'Nobody drew her from life. Nobody knows what she looked like.', 'The best known picture shows her in a head wrap and beads. It was drawn long after her time.', 'This game follows that picture, and only shows her from far away.', 'Nobody knows her colours. The game dresses her in red so you can see her.'] },
   { id: 'sentries', title: 'Hours of warning', simple: ['Maroon lookouts watched the trails far below.', 'They could give five or six hours of warning.'],
@@ -381,7 +381,7 @@ export const LINE_MOOD = {
   'Look. Morning is coming.': 'point',
   'Those are the Blue Mountains.': 'point',
   'High and steep. That keeps us safe.': 'explain',
-  'Hear that horn? They know we are coming.': 'happy',
+  'Hear that abeng? They know we are coming.': 'happy',
   /* chapter 2: Nanny Town */
   'Welcome, child. You walked a long way.': 'greet',
   'This is Nanny Town.': 'point',
@@ -391,15 +391,14 @@ export const LINE_MOOD = {
   'You climbed the path. Good legs!': 'happy',
   'Two people cannot walk it side by side.': 'explain',
   'That is why the town is here.': 'explain',
-  'I keep the horn. I will teach you.': 'calm',
+  'I keep the abeng. I will teach you.': 'calm',
   'Are you new? I am Beneba.': 'greet',
   'I was born on a Tuesday. That is my name.': 'happy',
   'I will show you everything!': 'happy',
   'The gardens, the big cotton tree, the high rock.': 'point',
   'Good work. Yams feed us for many months.': 'happy',
   'We grow plantains too. The hunters bring wild hog.': 'explain',
-  'Now go and find Cubbenah. He has the horn.': 'point',
-  'Well blown! The horn talks across the valleys.': 'happy',
+  'Well blown! The abeng talks across the valleys.': 'happy',
   'Our lookouts use it to warn the town.': 'explain',
   'Look up there. On the high rock.': 'point',
   'That was Nanny. She leads this town.': 'explain',
@@ -417,7 +416,6 @@ export const LINE_MOOD = {
   'Soldiers. They have come before.': 'afraid',
   'You chose the watch. I am glad.': 'happy',
   'Today you watch with me.': 'calm',
-  'Keep the horn ready, little one.': 'explain',
   'If a call comes, we pass it on.': 'explain',
   'Go to the edge. Look out over the valley.': 'point',
   'Hear them? The whole mountain knows now.': 'afraid',
@@ -433,7 +431,7 @@ export const LINE_MOOD = {
   'Do not be afraid. We know this mountain.': 'calm',
   'When I nod, blow the call.': 'explain',
   'They have gone back down the mountain.': 'calm',
-  'You blew that horn well.': 'happy',
+  'You blew the abeng well.': 'happy',
   'Will they come again?': 'afraid',
   'Yes. They will come again.': 'sad',
   'You are safe! Let me look at you.': 'happy',
@@ -441,7 +439,7 @@ export const LINE_MOOD = {
   'It is not always so, child.': 'sad',
   'I know, Mama.': 'sad',
   /* chapter 5: 1734, the cannon and the flight */
-  'Wake up, child! The horn!': 'afraid',
+  'Hurry, child! The abeng!': 'afraid',
   'Soldiers are on the path. Very many.': 'afraid',
   'This time they carry small cannon.': 'afraid',
   'What do we do?': 'afraid',
@@ -464,7 +462,7 @@ export const LINE_MOOD = {
   'We built again, here by the river.': 'calm',
   'Is the fighting over?': 'question',
   'Yes. Peace was made last year.': 'yes',
-  'Now my horn calls people to meet.': 'calm',
+  'Now my abeng calls people to meet.': 'calm',
   'The peace has rules. Some are hard.': 'sad',
   'We must send back people who escape to us.': 'sad',
   'What happens to them?': 'question',
@@ -487,14 +485,14 @@ export const LINE_MOOD = {
   'My best helper! The yams are growing.': 'happy',
   'The yams are growing well.': 'calm',
   'Everybody works here. Everybody eats.': 'explain',
-  'Hold the horn steady. Breathe slow.': 'explain',
+  'Hold the abeng steady. Breathe slow.': 'explain',
   'The path is steep. That is good for us.': 'explain',
   'Race you to the cotton tree!': 'happy',
   'Did you see the high rock?': 'question',
   'I am watching the river trail.': 'calm',
   'Hours of warning. That is our gift.': 'explain',
   'Eyes on the valley.': 'point',
-  'Listen for the far horns.': 'explain',
+  'Listen for the far abeng calls.': 'explain',
   'Stay low. I will see you after.': 'afraid',
   'Keep that cloak on.': 'explain',
   'Come here, child. Stay near me.': 'calm',
@@ -509,7 +507,7 @@ export const LINE_MOOD = {
   'A new town. The same people.': 'happy',
   'The river sings here.': 'happy',
   'Peace has rules. Some are hard.': 'sad',
-  'I still keep the horn.': 'calm',
+  'I still keep the abeng.': 'calm',
   'Come and see the paper!': 'point',
   'Do you want to play again? Ask me.': 'question',
 };

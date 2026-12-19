@@ -38,6 +38,7 @@ export function snapMeshes(group, { shown = false } = {}) {   /* shown: leave ou
     if (o.geometry.type === 'BoxGeometry') { o.geometry.computeBoundingBox(); e.lb = o.geometry.boundingBox.clone(); e.inv = o.matrixWorld.clone().invert(); e.sc = Math.cbrt(Math.abs(o.matrixWorld.determinant())) || 1; }   /* the exact box, for seats */
     if (o.userData.wheelR) { e.wheel = o.userData.wheelR * (Math.cbrt(Math.abs(o.matrixWorld.determinant())) || 1); e.wc = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld); e.wv = o.parent; }
     e.leafy = leafable(o);   /* leafify will turn it into leaves (engine/batch.js runs after this look) */
+    e.par = o.parent ? o.parent.uuid : '';   /* for the leaf-ball check: a ball of another colour among leaves */
     e.prop = propsOf([o])[0]; out.push(e); }   /* the props check's notes, taken now: a mesh merged into a batch later is detached and would read as standing at the origin */
     if (o.isInstancedMesh && o.visible && !o.isSkinnedMesh && (SOLID.has(o.geometry.type) || !isCard(o.material))) {   /* each drawn copy of an instanced shape (tree trunks, huts, whole trees, rocks) is kept aside, for the overlap check (solid shapes only) and the bodies check (auditBodies) */
       if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); const m4 = new THREE.Matrix4(), mat = [].concat(o.material)[0];
@@ -130,7 +131,11 @@ export function auditPlace(place) {
   /* a ball of leaves left in a place: a faceted green or olive ball that engine/flora.js leafify did not turn into leaf cards (a dull olive, or a part kept out of
      the batch). The owner's rule: never build leaves from balls (the Mad Master's scrub, 29 November 2026, was four olive balls that passed every check). */
   const greenish = (h) => { const v = parseInt(String(h).slice(1), 16), r = (v >> 16) & 255, g = (v >> 8) & 255, b = v & 255; return g > 38 && g > r * 1.02 && g > b * 1.15; };
-  for (const m of L) { if ((m.geo !== 'IcosahedronGeometry' && m.geo !== 'DodecahedronGeometry') || m.leafy || m.unlit || !m.col || !greenish(m.col)) continue; const s3 = m.b.getSize(new THREE.Vector3()); if (Math.min(s3.x, s3.y, s3.z) < 0.25) continue; const c = m.b.getCenter(new THREE.Vector3());
+  /* and a ball of any colour in the same group as balls that do become leaves: a hedge of mixed colours where only the green ones turned (Windrush's
+     croton hedge kept its gold balls, owner 18 December 2026: "these blocky plants were missed"). Mark such a ball userData.leafy. */
+  const leafyPar = new Set(L.filter((m) => m.leafy && m.par).map((m) => m.par));
+  const vivid = (h) => { const v = parseInt(String(h).slice(1), 16), r = (v >> 16) & 255, g = (v >> 8) & 255, bl = v & 255, mx = Math.max(r, g, bl), mn = Math.min(r, g, bl); return mx > 90 && (mx - mn) / mx > 0.5; };   /* a strong colour (gold, red), not a grey or brown stone beside a weed (Brixton's rubble) */
+  for (const m of L) { if ((m.geo !== 'IcosahedronGeometry' && m.geo !== 'DodecahedronGeometry') || m.leafy || m.unlit || !m.col || !(greenish(m.col) || (leafyPar.has(m.par) && vivid(m.col)))) continue; const s3 = m.b.getSize(new THREE.Vector3()); if (Math.min(s3.x, s3.y, s3.z) < 0.25) continue; const c = m.b.getCenter(new THREE.Vector3());
     stuck.push(`ball of leaves@(${c.x.toFixed(1)},${c.y.toFixed(1)},${c.z.toFixed(1)}) a faceted ${m.geo.replace('Geometry', '').toLowerCase()} ${m.col}: build leaves from engine/flora.js (leafCrownGeo, makeTree) or engine/plants.js`); }
   return { id: place.id, floating, inside: inside.concat(overlap, cut, wcut, plant), stuck: stuck.concat(place.fights === false ? [] : L.fights || [], L.cloth || [], plainNow(L.plain)) };
 }

@@ -14,13 +14,16 @@ export const LOOKS = {
   mama: L('maroon_woman', { Shirt: 0xd8ccae, Skirt: 0x2f3f6a, Hat: 0xc9962e }, { hat: 'Hat', h: 1.74, skin: 1.15 }),   /* a little lighter: her face at night measured 71 of the 75 the face check needs (review, 14 December 2026) */
   mamaOld: L('maroon_elder_woman', { Shirt: 0xd8ccae, Skirt: 0x2f3f6a, Hat: 0xc9962e }, { hat: 'Hat', h: 1.72 }),
   mimba: L('maroon_elder_woman', { Shirt: 0xc9bb98, Skirt: 0x7a4a2e, Hat: 0x2f3f6a }, { hat: 'Hat', h: 1.72 }),
-  /* Nanny: a head wrap, a plain light garment and a string of beads, after the best known picture of her (which was drawn long after her time). Seen far off only.
+  /* Nanny: a head wrap and a plain light garment, after the best known picture of her (which was drawn long after her time). Seen far off only.
+     No string of beads: from a distance the beads at her neck read as torn cloth (owner, 18 December 2026: "if this is supposed to be a chain, please remove it").
      The wrap and a sash are red (owner, 29 November 2026): in pale cloth she was lost against the trees behind the rock. No source gives her colours. */
-  nanny: L('maroon_elder_woman', { Shirt: 0xe6dcc4, Skirt: 0xd4c7a6, Hat: 0xa8202a, Belt: 0xa8202a }, { hat: 'Hat', h: 1.72, beads: true, sash: true }),
+  nanny: L('maroon_elder_woman', { Shirt: 0xe6dcc4, Skirt: 0xd4c7a6, Hat: 0xa8202a, Belt: 0xa8202a }, { hat: 'Hat', h: 1.72, sash: true }),
   benebaGrown: L('maroon_woman', { Shirt: 0xe2d8c0, Skirt: 0xa8402e, Hat: 0x2f3f6a }, { hat: 'Hat', h: 1.74 }),
   quamin: L('maroon_scout', { Shirt: 0xc9bb98, Breeches: 0x5a4636 }, { h: 1.8, skin: 1.06 }),   /* 74 of 75 at night */
   cubbenah: L('maroon_man', { Shirt: 0xd8ccae, Breeches: 0x6a4a34, Hat: 0x4a3a2a }, { hat: 'Hat', h: 1.84 }),
-  watchman: L('maroon_man', { Shirt: 0x9a9484, Breeches: 0x3a342c, Hat: 0x2a2620 }, { hat: 'Hat', h: 1.84 }),
+  /* the estate watchman is enslaved too (owner, 18 December 2026: "Keep him enslaved but change his look"). He wore Cubbenah's body and cap, so he read as one of the Maroons:
+     now an older body with grey hair, a wide straw hat, a blue-grey shirt and dark drawers of estate cloth, a watch stick and the lantern. The look is our guess. */
+  watchman: L('maroon_elder', { Shirt: 0x5c6878, Breeches: 0x4a4238 }, { hat: false, straw: 0xa88c52, h: 1.78 }),
   elder: L('maroon_elder', { Shirt: 0xc9bb98, Breeches: 0x5a4636, Hat: 0x6a5a40 }, { hat: 'Hat', h: 1.8 }),
   beneba: L('maroon_girl', { Shirt: 0xd8ccae, Skirt: 0xd8ccae }, { scale: 0.8, h: 1.36 }),
   phibba: L('maroon_child', { Shirt: 0xe2d8c0, Skirt: 0xe2d8c0 }, { scale: 0.62, h: 1.06 }),

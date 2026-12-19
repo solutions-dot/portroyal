@@ -542,7 +542,7 @@ function drawGlow(renderer, scene, camera, st) {
 function composerFor(renderer, scene, camera, st) {
   const pr = renderer.getPixelRatio(), size = renderer.getSize(new THREE.Vector2());
   if (!st.comp) {
-    const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });   /* keeps the anti-aliasing the canvas had */
+    const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4, stencilBuffer: true });   /* keeps the anti-aliasing the canvas had; a stencil, so a dug hole (engine/pit.js) is masked here as on the canvas */
     rt.__look = true;   /* materials write display colour into it, as to the screen (toneInPass) */
     st.comp = new EffectComposer(renderer, rt); for (const t of [st.comp.renderTarget1, st.comp.renderTarget2]) t.__look = true;   /* the scene may be drawn into either */
     st.rp = new RenderPass(scene, camera); st.comp.addPass(st.rp);

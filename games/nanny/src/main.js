@@ -3,6 +3,7 @@ import { grassOnGround, groundStep } from '../../../engine/grass.js';
 import { screenBusy } from '../../../engine/story-next.js';
 import { dressHistoricalChild } from '../../../engine/child-looks.js';
 import { autoLook } from "../../../engine/auto-look.js";
+import { createLookAssist } from "../../../engine/lookassist.js";
 import '../../../engine/cinebars.js';   /* the letterbox bars' CSS, one copy for every game */
 import { sunShadow } from '../../../engine/sunshadow.js';
 import { sceneWarning, sceneIsCalm, endSceneWarning, readWhatHappened, skipWhat } from '../../../engine/scene-warning.js';
@@ -54,7 +55,7 @@ import { addRecap } from '../../../engine/recap.js';   /* three things you learn
 import * as SFX from './sfx.js';
 import { makeLooks } from '../../../engine/lookkit.js';   /* a close look at a thing (owner rule 13) */
 import { HATS, LOOKS, KID } from './cast.js';
-import { musket, lantern, horn, leafCloak, beads, sash, attach, basketOf, cockedHat, forkStick } from './props.js';
+import { musket, lantern, staff, horn, leafCloak, beads, sash, attach, basketOf, cockedHat, strawHat, forkStick } from './props.js';
 import { lifeFor, lifeKey, MOOD } from './life.js';
 import { animCheck } from './animcheck.js';   /* dev check only (?test=anim), dropped from the public build */
 import { checkAll, CHECKS, hipRatio } from '../../../engine/checks.js';   /* dev only: every shared check at once (?test=all) */
@@ -79,7 +80,7 @@ const TS = QUICK ? 0.06 : 1;   /* time scale for scripted scenes in tests */
 
 /* ---------- renderer, camera, light, sky, the far ridges and the mist ---------- */
 const canvas = $('stage');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, stencil: true });   /* stencil: the trenches are holes you can see into (engine/pit.js) */
 tunePixels(renderer);   /* pixel cap and slow-frame drop (engine/perf.js) */ renderer.outputColorSpace = THREE.SRGBColorSpace; GFX.aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 const scene = new THREE.Scene(); const camera = new THREE.PerspectiveCamera(66, 1, 0.1, 900); scene.add(camera); if (__DEV__) { window.__scene = scene; window.__camera = camera; queueMicrotask(() => { window.__renderer = renderer; }); }
 const hemi = new THREE.HemisphereLight(0xffffff, 0x887766, 2); scene.add(hemi); const sun = new THREE.DirectionalLight(0xfff0d0, 2); sun.position.set(10, 20, 10); scene.add(sun); scene.add(sun.target);
@@ -130,7 +131,7 @@ canvas.addEventListener('pointerdown', (e) => {
 });
 canvas.addEventListener('pointermove', (e) => {
   if (e.pointerId === stick.id) { stick.dx = Math.max(-1, Math.min(1, (e.clientX - stick.x0) / 50)); stick.dy = Math.max(-1, Math.min(1, (e.clientY - stick.y0) / 50)); }
-  else if (e.pointerId === look.id) { const dx = e.clientX - look.x, dy = e.clientY - look.y; look.x = e.clientX; look.y = e.clientY; look.moved += Math.abs(dx) + Math.abs(dy); if (look.moved > 8) TC.cancel(); state.yaw -= dx * 0.005; state.pitch = Math.max(-1.2, Math.min(1.2, state.pitch - dy * 0.004)); }
+  else if (e.pointerId === look.id) { const dx = e.clientX - look.x, dy = e.clientY - look.y; look.x = e.clientX; look.y = e.clientY; look.moved += Math.abs(dx) + Math.abs(dy); if (look.moved > 8) TC.cancel(); ASSIST.touch(performance.now()); state.yaw -= dx * 0.005; state.pitch = Math.max(-1.2, Math.min(1.2, state.pitch - dy * 0.004)); }
 });
 const endPointer = (e) => { if (e.pointerId === stick.id) { stick.id = null; stick.dx = stick.dy = 0; } if (e.pointerId === look.id) { if (look.moved < 8) { const p = tapPerson(e.clientX, e.clientY); if (p) startTalk(p); } look.id = null; } };
 canvas.addEventListener('pointerup', endPointer); canvas.addEventListener('pointercancel', endPointer);
@@ -142,9 +143,9 @@ function stickUI() {
 /* ---------- people: this game's bodies (tools/nanny/people/), recoloured per person (cast.js); places are built when a chapter needs them ---------- */
 const BASES = {}, basePromises = {};
 function loadBase(id) { return BASES[id] ? Promise.resolve(BASES[id]) : (basePromises[id] = basePromises[id] || model(id).then((g) => { g.scene.traverse((o) => { if (o.isSkinnedMesh) o.frustumCulled = false; }); BASES[id] = g; return g; })); }
-const PROPS = { musket: (s) => musket(!s.fixed && !s.fine), lantern: () => lantern(), horn: () => horn() };   /* people far off carry the plain musket; the ones you can walk up to carry the full one */
+const PROPS = { musket: (s) => musket(!s.fixed && !s.fine), lantern: () => lantern(), staff: () => staff(), horn: () => horn() };   /* people far off carry the plain musket; the ones you can walk up to carry the full one */
 /* how each thing is carried (engine/grip.js): scale is its size, lift how far the arm is held out from the body. After changing these run ?test=held. */
-const GRIP = { musket: { scale: 1, lift: 0.3, straighten: 0.9 }, lantern: { scale: 1.1, lift: 0.5 }, horn: { scale: 1, lift: 0.45 } };
+const GRIP = { musket: { scale: 1, lift: 0.3, straighten: 0.9 }, lantern: { scale: 1.1, lift: 0.5 }, staff: { scale: 1, lift: 0.3, straighten: 0.9 }, horn: { scale: 1, lift: 0.45 } };
 function makeBody(s) {
   const m = skClone(BASES[s.bodyId || s.base].scene);
   const offHats = (HATS[s.base] || []).filter((h) => h !== s.hat);   /* a body carries several hats; show the one this person wears (s.hat), or none */
@@ -161,6 +162,7 @@ function makeBody(s) {
   for (const [bone, prop] of s.props || []) { const o = PROPS[prop](s), G = GRIP[prop]; grip(m, bone.replace('Hand', ''), o, { handleY: o.userData.handleY, scale: G.scale, yaw: G.yaw || 0, lift: Math.max(0.3, G.lift || 0), straighten: G.straighten ?? 0.8 }); m.userData.held.push({ obj: o, bone, label: prop }); if (o.userData.flame) m.userData.flame = o.userData.flame; }
   if (s.lampLight) { const L = new THREE.PointLight(0xffc878, 5.5, 15, 1.6); L.position.set(0.35, 0.95, 0.35); m.add(L); m.userData.lamp = L; }
   if (s.cocked) cockedHat(m, (s.tint && s.tint.Hat) || 0x16141a, (s.tint && s.tint.Bands) || 0xd8d0b8);   /* the 1730s soldiers' three-cornered hat, in place of the builder's round felt hat (props.js) */
+  if (s.straw) strawHat(m, s.straw);   /* the estate watchman's straw hat, over his hidden cap (props.js) */
   if (s.cloak) leafCloak(m, (s.x * 7 + s.z * 3) | 0); if (s.beads) attach(m, 'Neck', beads(), [0, 0.0, 0.015]); if (s.sash) sash(m);
   if (s.life?.load === 'basket') {
     const basket = basketOf('yam');
@@ -181,7 +183,7 @@ function buildPlace(id) {   /* the geometry only: quick, and enough for a title 
   if (PL[id]) return PL[id]; const P = BUILD[id](); P.group.visible = false; scene.add(P.group); P.actions = []; P.bodies = []; P.npcs = []; P.specs = { people: P.people, extras: P.extras }; P.people = []; P.extras = []; P.populated = false; PL[id] = P;
   P.bounds = P.G.bounds; P.solidWalls = P.solids.map(([x, z, r]) => [x - r * 0.7, z - r * 0.7, x + r * 0.7, z + r * 0.7]); P.walls = P.G.walls(0.5).concat(P.solidWalls);
   P.solidBoxes = P.solids.flatMap(([x, z, r]) => { const R = r + 0.05, a = 0.8 * R, b = 0.62 * R; return [[x - a, z - a, x + a, z + a], [x - R, z - b, x + R, z + b], [x - b, z - R, x + b, z + R]]; });   /* three boxes that together hold each round footprint whole and hug it closely: routes round them never cut into one (engine/follow.js goTo) */
-  grassOnGround(P.group, { h: 0.55, heads: 'spike' });   /* the 1730s: native grasses, before Guinea grass came; blades on the grass ground only (engine/grass.js) */
+  grassOnGround(P.group, { h: 0.55, heads: 'spike', ...(P.grass || {}) });   /* the 1730s: native grasses, before Guinea grass came; blades on the grass ground only (engine/grass.js) */
   if (__DEV__) P.snap = snapMeshes(P.group); P.batch = batchStatic(P.group);
   P.group.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && !Array.isArray(o.material) && !o.material.transparent && !(o.material.alphaTest > 0) && o.name !== 'land' && !o.material.isMeshBasicMaterial) o.castShadow = o.receiveShadow = true; });
   if (ACTIONS_FOR[id]) P.actions = ACTIONS_FOR[id](P); P.reveal = id === 'newtown' && P.spots.stone ? { paper: (k) => paperCover(P, +k) } : {}; return P;
@@ -448,6 +450,18 @@ function endTalk(finished) { DC.end();
   if (cloakLine) { cloakLine = false; setTimeout(() => say(SAY.cloak, 3600), 350); }
 }
 let cloakLine = false;
+/* walking down the spur with a forked stick, the view eases down toward the next trench that has none, so it is not missed below the eye line
+   (owner, 18 December 2026: "as the hill descends, the player is still looking upright and could miss the location"). Shared assist (engine/lookassist.js):
+   any drag or arrow key gives the view back to the player for a moment; it lets go within reach, where the action's own turn (engine/auto-look.js) takes over,
+   and levels the view again once the sticks are set. */
+const ASSIST = createLookAssist({ cone: 0.3, maxPitch: 0.55 });
+function assistTrench(P, dt, now) {
+  let tg = null;
+  if (id0(P) === 'watch' && stage === 33 && ctr.carry && state.started && !busy && !frozen && !DIR.on && !SG.on && !panelsOpen()) {
+    let b = 12; for (let i = 0; i < P.spots.trenches.length; i++) { const t = P.spots.trenches[i]; if (ctr['f' + i]) continue; const d = Math.hypot(state.x - t.x, state.z - t.z), da = Math.hypot(state.x - t.ax, state.z - t.az); if (d < b && da > 2.3) { b = d; tg = { x: t.x, y: groundAt(t.x, t.z) + 0.2, z: t.z }; } }
+  }
+  ASSIST.tick(state, tg, dt, now, { eye: camera.position.y });
+}
 /* the forked stick you are carrying, low in front of you (camera space), so you can see it in your hands on the way to the trench */
 let HELD = null;
 function heldStick(on) { if (on && !HELD) { HELD = forkStick(1.05); HELD.scale.setScalar(0.38); HELD.position.set(0.16, -0.25, -0.62); HELD.rotation.set(-0.5, 0.35, 1.05); HELD.traverse((o) => { if (o.isMesh) { o.renderOrder = 10; o.frustumCulled = false; } }); camera.add(HELD); } if (HELD) HELD.visible = !!on; }
@@ -500,7 +514,7 @@ function startScene(i, st) {
 /* put the place's moving things as they should be when a chapter (or a saved stage) starts */
 function resetScenery(P, i, st) {
   const S = P.spots;
-  if (id0(P) === 'town') { S.yams.forEach((y, k) => { y.userData.vine.visible = i !== 1 || st > 22; y.userData.vine.scale.y = 1; }); S.guns.forEach((g) => { g.visible = false; }); S.burn.forEach((b) => { b.visible = false; }); S.fireLight.intensity = 0; S.hearth.intensity = i === 4 ? 2.4 : 0; if (P.fire.userData.flame) P.fire.userData.flame.visible = true;
+  if (id0(P) === 'town') { S.yams.forEach((y, k) => { y.userData.vine.visible = i !== 1 || st > 22; y.userData.vine.scale.y = 1; }); S.guns.forEach((g) => { g.visible = false; }); S.burn.forEach((b) => { b.visible = false; }); S.fireLight.intensity = 0; S.hearth.intensity = i === 4 ? 14 : 0; S.doorGlow.visible = i === 4; S.farGlow.intensity = i === 4 ? 8 : 0; if (P.fire.userData.flame) P.fire.userData.flame.visible = true;
     if (i === 1 && st >= 21) { state.x = 3.4; state.z = 8.4; state.yaw = 0.5; } if (i === 4) { state.x = -4.6; state.z = 8.8; state.yaw = 1.0; } if (i === 4 && st >= 55) arriveRidge(true); }
   if (id0(P) === 'watch') { S.trenches.forEach((t) => { t.t.userData.stick.visible = i === 3 || st > 33; }); S.cover.forEach((c) => { c.visible = true; c.scale.set(1, 1, 1); c.rotation.z = 0; }); S.redline.visible = false; S.sticks.visible = !(i === 3 || st > 33); if (i === 3) { state.x = -1.6; state.z = -1.4; state.yaw = PI; } }
   if (id0(P) === 'newtown') S.hearth.intensity = 0;
@@ -543,7 +557,7 @@ const HORN_CHOICES = [{ key: 'S', label: 'Short', mark: 'dot' }, { key: 'L', lab
 const hornItems = (notes) => [...notes].map((n) => ({ cls: n === 'L' ? 'l' : 's' }));
 function hornRound(id, far, who) {
   const c = CALLS[id];
-  return { name: '“' + c.name + '”', choices: HORN_CHOICES, items: hornItems(c.notes), expect: [...c.notes], listenTip: far ? 'Listen to the far horn.' : 'Listen to ' + who + '.',
+  return { name: '“' + c.name + '”', choices: HORN_CHOICES, items: hornItems(c.notes), expect: [...c.notes], listenTip: far ? 'Listen to the far abeng.' : 'Listen to ' + who + '.',
     answerTip: isTouch ? 'Your turn. Tap Short and Long.' : 'Your turn. Tap the buttons, or press 1 and 2.', wrongTip: 'Not quite. Start the call again.', doneTip: 'Well blown!',
     onTap: (n) => SFX.hornNote(SFX.NOTE[n], { far: 0, pitch: 392, vol: 0.34 }),
     async listen({ lit, alive, ts }) {
@@ -584,7 +598,7 @@ const ACTIONS_FOR = {
     /* forked sticks: pick one up from the pile, carry it (it shows in your hands), set it by a trench; three times (owner, 30 November 2026: "We dont
        actually pickup and carry the forked sticks") */
     { label: 'Pick up a forked stick', st: 33, x: P.spots.sticks.position.x + 0.9, z: P.spots.sticks.position.z + 0.9, r: 2.2, focus: () => P.spots.sticks, on: () => stage === 33 && !ctr.carry && (ctr.fork || 0) < 3, go: () => { ctr.carry = 1; const k = P.spots.sticks.children[ctr.fork || 0], lift = () => { if (stage !== 33 || !ctr.carry) return; if (k) k.visible = false; heldStick(true); }; SFX.rustle(); refreshGoal(true); if (k) pickUpLook(k, { camera, kind: 'forked-stick', then: lift }); else lift(); } },   /* the close-up of the stick where it lies in the pile, then it is in your hands (engine/story.js pickUpLook); ctr.carry is set at once, so a second press cannot lift two */
-    ...P.spots.trenches.map((t, i) => ({ label: 'Set the forked stick', st: 33, x: t.ax, z: t.az, r: 2.2, on: () => stage === 33 && ctr.carry && !ctr['f' + i], go: () => { ctr['f' + i] = 1; ctr.carry = 0; heldStick(false); const n = ctr.fork = (ctr.fork || 0) + 1; t.t.userData.stick.visible = true; P.spots.sticks.visible = n < 3; SFX.dig(0.14); say(SAY.fork[n - 1], 3200); refreshGoal(true); if (n >= 3) setStage(34); } })),
+    ...P.spots.trenches.map((t, i) => ({ label: 'Set the forked stick', st: 33, x: t.ax, z: t.az, r: 2.2, focus: () => [t.x, groundAt(t.x, t.z) + 0.15, t.z], on: () => stage === 33 && ctr.carry && !ctr['f' + i], go: () => { ctr['f' + i] = 1; ctr.carry = 0; heldStick(false); const n = ctr.fork = (ctr.fork || 0) + 1; t.t.userData.stick.visible = true; P.spots.sticks.visible = n < 3; SFX.dig(0.14); say(SAY.fork[n - 1], 3200); refreshGoal(true); if (n >= 3) setStage(34); } })),
     { label: 'Take your place', st: 41, x: P.spots.place[0], z: P.spots.place[1], r: 2.0, on: () => stage === 41 && !FIGHT.on, go: () => fightIntro() },
   ],
   newtown: (P) => [
@@ -635,7 +649,7 @@ ON[14] = async () => {
 ON[20] = () => { const P = PL.town, S = P.spots, q = byId('quaminT'), m = byId('mamaT'); if (!q || !m) return; const [qx, qz] = pathAt(S.pathIn.dense, 5); q.x = qx; q.z = qz; m.x = P.start.x + 0.7; m.z = P.start.z + 1.3; lead(q, S.pathIn.dense, FOLLOW.quaminT); follow(m, FOLLOW.mamaT);   /* Quamin starts ahead of you, Mama behind you */ };
 ON[21] = () => { const q = byId('quaminT'), m = byId('mamaT'); for (const n of [q, m]) if (n && n.fol) goTo(n, n.hx, n.hz, { face: n.ry0 });   /* home round the fire and the stools, not through them */ if (cur === 'town') say(SAY.townIn, 4200); };
 function townTick(dt, t) {
-  const P = P_(), S = P.spots; if (P.fire.userData.flame) P.fire.userData.flame.scale.set(0.9 + Math.sin(t * 11) * 0.08, 1.1 + Math.sin(t * 7.3) * 0.14, 1); if (S.hearth.intensity > 0) S.hearth.intensity = 2.2 + Math.sin(t * 13) * 0.3 + Math.sin(t * 5.1) * 0.3;
+  const P = P_(), S = P.spots; if (P.fire.userData.flame) P.fire.userData.flame.scale.set(0.9 + Math.sin(t * 11) * 0.08, 1.1 + Math.sin(t * 7.3) * 0.14, 1); if (S.hearth.intensity > 0) S.hearth.intensity = 13 + Math.sin(t * 13) * 1.2 + Math.sin(t * 5.1) * 1.2; if (S.farGlow.intensity > 0) S.farGlow.intensity = 7.5 + Math.sin(t * 11.3) * 0.9 + Math.sin(t * 4.3) * 0.8;
   if (stage === 20 && pathS(S.pathIn.dense, state.x, state.z) >= S.sIn - 1.2) setStage(21);
   for (const b of S.burn) if (b.userData.blaze) b.userData.blaze.visible = b.visible;   /* the real fires follow their glows */
   if (stage >= 55 && stage <= 59) for (const b of S.burn) if (b.visible && Math.random() < dt * 0.5) smoke.emit(b.position, new THREE.Vector3(0.5, 1.8 + Math.random(), 0.2), { size: 2.2, grow: 8, life: 8, color: 0x5a524c, opacity: 0.42 });
@@ -775,7 +789,7 @@ async function ridgeDawn(skipped) {   /* the top of the back trail: the sun come
   say(SAY.n7, 5000); await cut([a[0] + 1.5, h + 1.2, a[2] + 1], [a[0] + 4, h + 2.4, a[2] + 3.5], [a[0] + 30, h - 6, a[2] + 20], [0, 2, 0], 7, 34); if (ep !== EP) return; await e1; await wait(1200); if (ep !== EP) return;
   finish();
 }
-function arriveRidge(quiet) { const P = PL.town, S = P.spots; state.x = S.ridge[0] + 1.6; state.z = S.ridge[2] + 1.4; state.yaw = -2.2; state.pitch = -0.12; S.burn.forEach((b) => { b.visible = true; }); S.hearth.intensity = 0; if (P.fire.userData.flame) P.fire.userData.flame.visible = false; if (quiet) { setEnv(ENV.dawn); S.fireLight.intensity = 0; } }
+function arriveRidge(quiet) { const P = PL.town, S = P.spots; state.x = S.ridge[0] + 1.6; state.z = S.ridge[2] + 1.4; state.yaw = -2.2; state.pitch = -0.12; S.burn.forEach((b) => { b.visible = true; }); S.hearth.intensity = 0; S.doorGlow.visible = false; S.farGlow.intensity = 0; if (P.fire.userData.flame) P.fire.userData.flame.visible = false; if (quiet) { setEnv(ENV.dawn); S.fireLight.intensity = 0; } }
 
 /* ---------- chapter 6: the paper, and today ---------- */
 ON[63] = async () => {
@@ -865,12 +879,13 @@ function update(dt, now) {
   const P = P_(); if (!P) return; const t = (now || 0) / 1000;
   if (DIR.on) { DIR.t += dt; if (DIR.t >= DIR.dur && DIR.resolve) { const r = DIR.resolve; DIR.resolve = null; r(true); } }
   if (state.started && !busy && !frozen && !DIR.on) {
+    if ((keys.has('arrowleft') || keys.has('arrowright')) && !SG.on) ASSIST.touch(now || performance.now());   /* the player has the view (engine/lookassist.js) */
     if (keys.has('arrowleft') && !SG.on) state.yaw += 1.8 * dt; if (keys.has('arrowright') && !SG.on) state.yaw -= 1.8 * dt;
     if (!moveLock) { let f = stick.id !== null ? -stick.dy : 0, r = stick.id !== null ? stick.dx : 0;
       if (keys.has('w') || keys.has('arrowup')) f += 1; if (keys.has('s') || keys.has('arrowdown')) f -= 1; if (keys.has('d')) r += 1; if (keys.has('a')) r -= 1; const len = Math.hypot(f, r);
       if (len > 0.05) { const fx = -Math.sin(state.yaw), fz = -Math.cos(state.yaw);
         const dx = (fx * f - fz * r) / len, dz = (fz * f + fx * r) / len;
-        const sp = guidedSpeed(P.people, state, dx, dz, keys.has('shift') ? 3.6 : 2.3) * Math.min(1, len);
+        const sp = guidedSpeed(P.people, state, dx, dz, keys.has('shift') ? 4.0 : 2.6) * Math.min(1, len);   /* a little quicker than 2.3 (owner, 18 December 2026: "increase the speed of the player walk slightly") */
         [state.x, state.z] = clampPos(state.x + dx * sp * dt, state.z + dz * sp * dt); stepT -= dt * sp; if (stepT <= 0) { stepT = 1.35; stepSound(groundStep(cur === 'estate' && state.z < -11.2 && state.z > -15.9 ? 'water' : 'grass', state.x, state.z)); } } }
   }
   if ((frameN & 7) === 0) for (const n of P.extras) { if (n.scripted) continue; const d = Math.hypot(state.x - n.x, state.z - n.z); n.m.visible = (n.far || d < 70) && !n.hidden && !n.cue; }
@@ -879,6 +894,7 @@ function update(dt, now) {
   near = null; if (state.started && !busy && !frozen && !DIR.on && !SG.on) { let b = 2.6; for (const n of P.people) { const d = Math.hypot(state.x - n.x, state.z - n.z); if (n.m && n.m.visible && d < b) { b = d; near = n; } } for (const a of P.actions) if (a.on() && Math.hypot(state.x - a.x, state.z - a.z) < a.r) near = a; }
   const tb = $('talk'); tb.hidden = !(near && near.go); if (near && near.go) tb.textContent = near.label;
   autoLook(state, camera, scene, $('talk'), near?.go && near.st === stage && near, near && (near.id || near.label), near && [near.x, near.z]);
+  assistTrench(P, dt, now || performance.now());
   for (const n of P.npcs) if (n.m.visible && n.ctl && !n.amb) { n.ctl.mx.update(dt); n.ctl.tick(dt); if (n.m.userData.grips) gripTick(n.m); }
   frameN++; for (const m of P.bodies) if (m.visible && !m.userData.amb) groundFeet(m);
   for (const n of P.npcs) if (n.fol && n.m.visible) groundFeet(n.m);   /* walkers on a slope: half a second pass closes most of the eased gap when the other foot lands, without a jump (?test=walkers) */   /* every frame: on a slope, every other frame shows as a bounce */
@@ -1137,8 +1153,8 @@ function devViews() {
   const walkAlong = (dense, s0, v = 2.3) => (t) => { const [x, z] = pathAt(dense, Math.min(pathLength(dense) - 1, s0 + t * v)); state.x = x; state.z = z; };
   const roam = (pts, v = 1.6) => { let i = 0; return (t, dt) => { const to = pts[i % pts.length], d = Math.hypot(to[0] - state.x, to[1] - state.z); if (d < 0.2) { i++; return; } const k = Math.min(1, v * dt / d); [state.x, state.z] = clampPos(state.x + (to[0] - state.x) * k, state.z + (to[1] - state.z) * k); state.yaw = Math.atan2(-(to[0] - state.x), -(to[1] - state.z)); }; };
   const ANIM_SCENES = () => [
-    { name: 'estate at night', setup: () => go('estate', 10, 2, 40.6, 0.25, 0), seconds: 25 },
-    { name: 'the estate trail', setup: async () => { await go('estate', 11, 2, 40.6, 0.25, 0); ON[11](); }, step: (t) => walkAlong(PL.estate.spots.trail.dense, 1, 1.6)(t), seconds: 30 },
+    { name: 'estate at night', setup: () => go('estate', 10, 2, 42, 0.2, 0), seconds: 25 },
+    { name: 'the estate trail', setup: async () => { await go('estate', 11, 2, 42, 0.2, 0); ON[11](); }, step: (t) => walkAlong(PL.estate.spots.trail.dense, 1, 1.6)(t), seconds: 30 },
     { name: 'the town, morning', setup: () => go('town', 21, 4.6, 9.6, 0.6, 0), step: roam([[-2, 7], [-12, 4], [-18, 5.6], [-8, -2], [6, -3], [8, 3.2], [2, 8]]), seconds: 70 },
     { name: 'the town, Nanny on the rock', setup: async () => { await go('town', 24, 0.5, 6.5, 0, 0.12); }, step: roam([[-3, 6], [3, 4], [0.5, 6.5]], 0.8), seconds: 30 },
     { name: 'the town at night', setup: () => go('town', 51, -4.6, 8.8, 1.0, 0), step: roam([[-8, 12], [-3, 12.5], [3, -6], [-4, 2]]), seconds: 45 },

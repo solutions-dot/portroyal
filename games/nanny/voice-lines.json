@@ -99,7 +99,7 @@
  },
  {
   "key": "Who you are. You are a child on a sugar estate in Jamaica, about 1730. You and your Mama are enslaved. Tonight you walk to freedom. You, Mama and the people you meet are fictional.",
-  "stem": "n-72bc2ec2",
+  "stem": "n-72bc2ec2m",
   "text": "Who you are. You are a child on a sugar estate in Jamaica, about seventeen thirty. You and your Mama are enslaved. Tonight you walk to freedom. You, Mama and the people you meet are fictional.",
   "emotion": "neutral",
   "speed": 0.95
@@ -113,7 +113,7 @@
  },
  {
   "key": "Talk to Mama and Quamin first.",
-  "stem": "n-ad1eccc7",
+  "stem": "n-ad1eccc7m",
   "text": "Talk to Mama and Quamin first.",
   "emotion": "neutral",
   "speed": 0.93
@@ -175,9 +175,9 @@
   "speed": 0.93
  },
  {
-  "key": "The trail climbs into the forest. Fireflies blink.",
-  "stem": "n-9ac9dba2",
-  "text": "The trail climbs into the forest. Fireflies blink.",
+  "key": "The trail climbs into the forest. Peenie wallies blink.",
+  "stem": "n-d4fe542c",
+  "text": "The trail climbs into the forest. Peenie wallies blink.",
   "emotion": "neutral",
   "speed": 0.93
  },
@@ -196,9 +196,9 @@
   "speed": 0.93
  },
  {
-  "key": "Far above, a horn calls.",
-  "stem": "n-a3fe2270",
-  "text": "Far above, a horn calls.",
+  "key": "Far above, an abeng calls.",
+  "stem": "n-6827183b",
+  "text": "Far above, an <<ɑ|ˈb|ɛ|ŋ>> calls.",
   "emotion": "neutral",
   "speed": 0.93
  },
@@ -252,9 +252,9 @@
   "speed": 0.93
  },
  {
-  "key": "Soldiers. A far horn has seen them too.",
-  "stem": "n-ba5826b5",
-  "text": "Soldiers. A far horn has seen them too.",
+  "key": "Soldiers. Far off, an abeng sounds the warning.",
+  "stem": "n-f245f01a",
+  "text": "Soldiers. Far off, an <<ɑː|ˈb|ɛ|ŋ>> sounds the warning.",
   "emotion": "neutral",
   "speed": 0.93
  },
@@ -266,9 +266,9 @@
   "speed": 0.93
  },
  {
-  "key": "Horns answer from every ridge.",
-  "stem": "n-e810e20b",
-  "text": "Horns answer from every ridge.",
+  "key": "Abengs answer from every ridge.",
+  "stem": "n-bcc54f26",
+  "text": "<<ɑ|ˈb|ɛ|ŋ|z>> answer from every ridge.",
   "emotion": "neutral",
   "speed": 0.93
  },
@@ -308,9 +308,9 @@
   "speed": 0.93
  },
  {
-  "key": "Horns answer from every side. Not a person can be seen.",
-  "stem": "n-a88855c6",
-  "text": "Horns answer from every side. Not a person can be seen.",
+  "key": "Abengs answer from every side. Not a person can be seen.",
+  "stem": "n-eb463427",
+  "text": "<<ɑ|ˈb|ɛ|ŋ|z>> answer from every side. Not a person can be seen.",
   "emotion": "neutral",
   "speed": 0.93
  },

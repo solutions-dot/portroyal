@@ -203,6 +203,10 @@ The count fits the record: the JLP won 33 seats to the PNP's 20 (see the facts t
 - All the shared checks (`?test=all`: journal, links, accessibility, keys, chapters, steps, map, faces, budget, autoplay, camera, rule 4, sound, continuity, errors) are 0, and so are audit, held, layout, ambient, resume, skin and walkers. Fixes on the way: Mr Dixon and Miss Gayle are named as fictional on the "you" page; Mr Sangster is listed as real in `checktables.js`; the clerk's chair is 12 cm further from his desk; the members' chairs in Gordon House are 30 cm back from their desks, so their hands no longer cut through the desk tops (the owner saw this on the menu picture); the member who sat beside the Minister's walk moved along the bench; the chamber's flag stand is turned so the flag hangs out into the room. The cloth check still lists Sangster's trousers through his jacket when seated (the suit garment, as above).
 - A menu card picture is ready, `menu/sangster.jpg`: Budget Day in Gordon House, the whole chamber, from `?shot=film&key=budget&at=22&c=3.0,3.1,5.2&l=-1.3,0.6,-3.4` and flipped left to right so the card's words do not cover Sangster (owner, 9 December 2026). The Jamaican flag reads the same either way. The game is not on the menu yet, and its title is now "Sir Donald Sangster: Forty-Eight Days".
 
+## The lectern in the party hall (18 December 2026)
+
+The owner: "the podium is slanted the wrong way". Its top board tipped down toward the hall. It now rises toward the hall and slopes down to the speaker, who stands behind it on the stage side, and the body's own top is cut on the same slope so the board lies on it. The microphone stands at the back edge and leans toward the speaker. `hall()` in `src/places2.js`.
+
 ## Rules to carry over (owner rules 1 to 22)
 
 - **Fictional protagonist, said so in the journal** (rule 3). Sangster, Bustamante, Shearer, Tavares, Lightbourne, Seaga and the Governor-General are real: they may say only sourced words or imagined everyday ones, and the journal says which (rule 3, 16 November 2026). Choose now whether Bustamante speaks. Independence already lets him speak.

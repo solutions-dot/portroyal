@@ -18,7 +18,7 @@ All ten bodies and their light copies were rebuilt with the fixed shared builder
 These sit on top of the owner's rules in `CLAUDE.md`. They exist because Nanny is thinly documented and her people's heritage is living.
 
 1. **Nanny never speaks.** Nobody wrote down her words, so the game gives her none. Other people talk about her.
-2. **Nanny is only seen from far away.** Nobody drew her from life. The face on the 500 dollar note comes from a student's drawing made in 1976. She stands on the high rock in chapter 2 and under the meeting tree in chapter 6, and you cannot walk up to her. Her look (a head wrap, a plain light garment, a string of beads) follows the best known picture of her, which the owner supplied. That picture was drawn long after her time, and the journal says so. Her wrap and a sash at her waist are red (owner, 29 November 2026): in pale cloth she was lost against the trees behind the rock. No source gives her colours. The sash is the body's own fitted belt in red, with a knot and two ends at the left hip (`sash()` in `props.js`). The rock scene ends on a slow push in (field of view 7 degrees) so she fills the middle of the picture. Until 29 November 2026 she stood inside the rock, not on it: Nanny Town's `stand()` put every background person on the land, which is metres below the flat stone. It now keeps a height given to that person (`ground`).
+2. **Nanny is only seen from far away.** Nobody drew her from life. The face on the 500 dollar note comes from a student's drawing made in 1976. She stands on the high rock in chapter 2 and under the meeting tree in chapter 6, and you cannot walk up to her. Her look (a head wrap and a plain light garment) follows the best known picture of her, which the owner supplied. That picture was drawn long after her time, and the journal says so. The picture also shows beads; the game leaves them off, because at a distance they read as torn cloth at her neck (owner, 18 December 2026). Her wrap and a sash at her waist are red (owner, 29 November 2026): in pale cloth she was lost against the trees behind the rock. No source gives her colours. The sash is the body's own fitted belt in red, with a knot and two ends at the left hip (`sash()` in `props.js`). The rock scene ends on a slow push in (field of view 7 degrees) so she fills the middle of the picture. Until 29 November 2026 she stood inside the rock, not on it: Nanny Town's `stand()` put every background person on the land, which is metres below the flat stone. It now keeps a height given to that person (`ground`).
 3. **Sacred objects, never ceremonies** (owner, 26 November 2026, revising "nothing sacred is shown": "those sacred items are what would make it more educational and interactive to see them"). A sacred object or place may be shown when a written source or published Maroon tradition describes it, with its meaning said only as far as the source says it, and the journal naming the source. Still never shown: a Kromanti ceremony, song, drumming or language, a burial, the Bump Grave's rites, or a named healing plant; the journal says these exist and are private. Nothing new of this kind has been added to Nanny Town yet: each object needs its own source and should go to the Moore Town Maroons with the rest of the review (rule 7).
 4. **The word "obeah" is not used.** It was the colonists' word. The 1733 record that uses it is described without it.
 5. **Every journal page says where its facts come from**: written records, Maroon tradition, or fiction made for this game. The last chapter turns this into a game ("How do we know?").
@@ -33,10 +33,10 @@ You are fictional: a child, first person. The view is at the normal walking heig
 | # | When and where | Walk and do | Remembered choice |
 |---|---|---|---|
 | 1 | About 1730, a sugar estate at night (`estate`) | Talk to Mama and Quamin. Follow Quamin along the cane. Cross the cart road while the watchman's lantern is far away (if he comes close you go back to the shadows and try again). Cross the stream, climb the hill, watch the sun rise on the Blue Mountains. | None |
-| 2 | About 1730, Nanny Town (`town`) | Climb the narrow path with Mama and Quamin. Talk to Auntie Mimba, Cubbenah and Beneba. Plant three yams. Learn two horn calls. See Nanny, far off on the high rock. | The work you choose: watch, garden or carry messages. Mimba and Cubbenah remember it. |
-| 3 | About 1731, the watch rock (`watch`) | Talk to Quamin and Cubbenah. Look out over the valley and see a thin red line of soldiers, far away. Pass two horn calls on. Set three forked sticks by the trenches. Mama gives you a cloak of leaves. | None |
+| 2 | About 1730, Nanny Town (`town`) | Climb the narrow path with Mama and Quamin. Talk to Auntie Mimba, Cubbenah and Beneba. Plant three yams. Learn two abeng calls. See Nanny, far off on the high rock. | The work you choose: watch, garden or carry messages. Mimba and Cubbenah remember it. |
+| 3 | About 1731, the watch rock (`watch`) | Talk to Quamin and Cubbenah. Look out over the valley and see a thin red line of soldiers, far away. Pass two abeng calls on. Set three forked sticks by the trenches. Mama gives you a cloak of leaves. | None |
 | 4 | About 1731, the same rock | The fight (see below). Then talk to Cubbenah and Mama. | None. You can choose "Read what happened instead". |
-| 5 | 1734, Nanny Town at night | The horn wakes you. Knock on three doors. Find little Phibba by the cotton tree; she holds your hand. Climb the back trail while small cannon fire behind you. At the top the sun rises and you look back once. | None. You can choose "Read what happened instead". |
+| 5 | 1734, Nanny Town at night | The abeng wakes you. Knock on three doors. Find little Phibba by the cotton tree; she holds your hand. Climb the back trail while small cannon fire behind you. At the top the sun rises and you look back once. | None. You can choose "Read what happened instead". |
 | 6 | 5 August 1740, New Nanny Town (`newtown`), then today | Talk to Mama, Cubbenah and Beneba. Look at the paper on the flat stone: the real words. Beneba's two lines on how we know things. A card about today, then the end card. | Nothing: the "how do we know?" game and the "Nanny today" questions (the old "Why do we remember Nanny?" choice, moved out on 6 December 2026) are optional Activities, open together once the story is finished |
 
 Rule of truth: real events stay as they happened. Choices change only what people say and the "Your journey" page.
@@ -46,7 +46,7 @@ Rule of truth: real events stay as they happened. Choices change only what peopl
 Same idea as the Port Royal earthquake and the Kendal crash: an opt-in card first ("It is loud, and it may be scary"), then phases. You stand at the edge of the watch rock between two boulders and cannot walk, but you can look round.
 
 1. The forest is still. A camera shot down the path: red coats come out of the mist in single file. A drum and a trumpet.
-2. Cubbenah nods. You blow "Now!" on the horn. Horns answer from every side, and nobody can be seen.
+2. Cubbenah nods. You blow "Now!" on the abeng. Abengs answer from every side, and nobody can be seen.
 3. The soldiers stop. Guns flash and smoke from the bushes, and the soldiers fire back at nothing. A "Stay low!" button lets you duck behind the rock (your leaf cloak closes in).
 4. Cubbenah nods again. You blow "All together". The bushes are cut away at one stroke and the hillside is full of Maroons.
 5. The soldiers turn and run back down the mountain. Birds sing.
@@ -142,7 +142,7 @@ A research pass read the sources below. The full report was a working file and i
 | 1734: Captain Stoddart attacked with "portable swivel guns"; "many were slain" | The journal names Stoddart and says a planter wrote that many were killed | Edwards. He gives no day or month and no source. |
 | 1734: other accounts | The journal and a card give all three | One account (Gleaner, 2021) says troops under a Captain Brook reached the town on 17 December 1734 and found it empty. A 2018 thesis by Michael Siva is reported to argue fewer than ten Maroons died; we have not read it. Stoddart's and Brooks's attacks may be two events. |
 | Houses burnt by the militia and rebuilt by the Maroons in the four years of fighting before the treaty | Used | Jamaica National Heritage Trust |
-| Horns: Maroons answered the soldiers' trumpet with horns, "not a man of them was to be seen"; each person had a call | Used. The word "abeng" is given as today's name. | Thicknesse (1788), an eyewitness in 1739; Dallas (1803). About Quao's town, not Nanny Town. Neither uses the word abeng. |
+| Horns: Maroons answered the soldiers' trumpet with horns, "not a man of them was to be seen"; each person had a call | Used. The game says "abeng" everywhere (owner, 18 December 2026: the abeng was "constantly referred to as a horn"); the journal says the 1739 writers called it a horn. | Thicknesse (1788), an eyewitness in 1739; Dallas (1803). About Quao's town, not Nanny Town. Neither uses the word abeng. |
 | Sentries gave "five or six hours notice" | Used in the journal; in dialogue it is "hours of warning" | Thicknesse and Dallas, on Quao's town |
 | Trenches about four feet deep along the path, with forked sticks to rest guns on | Used | Thicknesse and Dallas, on Quao's town |
 | "An acre of under wood" cut away and the hillside "covered with" Maroons | Used as the turning point of the fight | Thicknesse, on Quao's town |
@@ -182,7 +182,7 @@ Real people in the game: Nanny appears and never speaks. Quao, Cudjoe, Stoddart 
 - **The huts.** No drawing or description of Nanny Town's houses survives. Ours have woven-stick walls and thatch.
 - **Clothes.** One line survives about a Leeward captain in 1738: loose drawers to the knee, a small round hat, no shirt. The Maroon men's shirts have a plain rounded opening with no band or collar (`"collar": false` in their recipes; owner, 21 November 2026): nothing describes Windward Maroon shirts, the one description has none, and a loose open neck suits the heat. A shirt of the period was usually gathered into a narrow neckband (Port Royal's working men wear one), so a band would not be wrong, only unrecorded here. The militia and redcoats keep their neck stocks. Nothing on Windward dress, women or children. Ours are plain cloth in earth colours and indigo. The soldiers wear red coats and round felt hats; cocked hats would be right for the 1730s.
 - **The layout of every place.** The town on a shoulder with one narrow path and a back trail, the watch rock, the knoll for the guns ("a small eminence, commanding the huts" in Edwards), the new town by a river.
-- **The horn calls.** All six are fictional. The real calls belong to the Maroons.
+- **The abeng calls.** All six are fictional. The real calls belong to the Maroons.
 - **The estate.** A general picture. It is not a real estate.
 
 ## Characters
@@ -192,8 +192,8 @@ The bodies are this game's own, built from the recipes in `tools/nanny/people/` 
 | Body | Who |
 |---|---|
 | `maroon_scout` | Quamin, village men without a cap, fighters |
-| `maroon_man` | Cubbenah, the estate watchman, village men and fighters with a knitted cap |
-| `maroon_elder` | the old man of the town |
+| `maroon_man` | Cubbenah, village men and fighters with a knitted cap |
+| `maroon_elder` | the old man of the town; the estate watchman (chapter 1), with a straw hat (`strawHat` in `props.js`) over his hidden cap, a blue-grey shirt, a watch stick (`staff`) and the lantern |
 | `maroon_woman` | Mama, Beneba grown up, village women |
 | `maroon_elder_woman` | Auntie Mimba, Mama in 1740, Nanny (seen far off only), old women |
 | `maroon_girl`, `maroon_child`, `maroon_boy` | Beneba, Phibba, village children (built big with `upscale`, shrunk in `cast.js` by 1 / upscale) |
@@ -217,7 +217,7 @@ Every story caption (`SAY` in `src/content.js`, 45 lines) is read by the Narrato
 4. **Read every line aloud** for the 6+ level. All dialogue is new wording.
 5. **Phones.** The autoplayer and the layout test pass at phone sizes, but nobody has played it on a real phone. The fight has about 35 people on screen; watch the frame rate.
 6. **The watchman.** If he sees you, you go back a few steps. There is no setting to switch the lantern off for a child who finds it hard.
-7. **Sound.** The horn is synthesised. A recording of a real abeng, given with permission, would be far better.
+7. **Sound.** The abeng is synthesised. A recording of a real abeng, given with permission, would be far better.
 8. **Screen shake.** The guns and the fight shake the camera, and there is no setting to turn that off.
 9. **Chapter 6 "today".** It is a card and two journal pages. A walk in Moore Town today would be better, and should only be made with the town's help.
 
@@ -260,3 +260,26 @@ Places the player has finished with are unloaded completely when a chapter start
 - **No red head-ties on villagers.** Red is Nanny's mark (`LOOKS.nanny`); `WRAP` in `cast.js` has an ochre in its place, so no villager seen up close reads as her.
 - **Gunsmoke.** Each shot in the fight leaves a thicker black-powder cloud (`gunFlash(..., smokeAmt)`), so "Smoke and thunder" shows from the rock.
 - **Review adapter.** `?review=1` sets `window.__adapter` for `tools/review/story-shots.mjs`. A whole run takes about two hours in the software renderer; pass `--stall 900` so the long films are seen to the end.
+
+## The abeng and peenie wallies in the words (18 December 2026)
+
+The owner: "the abeng is constantly referred to as a horn.. i need it to be revoiced and written correctly", and "its not \"fireflies\".. its \"Peenie Wally\"". Every word the player reads now says abeng (goals, talk lines, repeat lines, story captions, the What happened card, the recap and journal title, the title page and the menu card), and the forest caption says "Peenie wallies blink." The journal page keeps the record honest: the abeng is made from a cow's horn, and Thicknesse (1788) called them horns. Code names (`horn()`, `hornGame`, the journal id `horn`) are unchanged so saves keep working.
+
+**Voices (18 December 2026).** The owner picked "abeng" by ear from four new takes: it is written for the voice in sound symbols, `<<ɑ|ˈb|ɛ|ŋ>>` (ah-BENG; plural with `z`), in `RESPELL` (`tools/audio/voice-script.mjs`), so every game says it the same way and the screen keeps "abeng". The 14 changed lines are recorded with it (Quamin, Cubbenah's six, Mama "Hurry, child! The abeng!", the narrator's dawn3, look3, answer, f5 and climb), at -19 LUFS, with word times and lip tracks. The owner heard five wrong at first (Cubbenah's "I keep the abeng", "You blew the abeng well", "Hold the abeng steady", "I still keep the abeng", and look3); each was made twice more and the owner picked by ear: two of them ("I keep the abeng" and look3) use a longer first sound, `<<ɑː|ˈb|ɛ|ŋ>>`, written in their `spoken` field. A speech-to-text check is no judge here: it heard look3 as right and missed others. The skip card fightRead is never read aloud (owner rule 19), so it has no clip. The title intro (`nanny-town-intro.mp3`) is made again in the Narrator voice (mysterious, speed 0.95): the title and the four sentences of the title page, 600 ms apart, two-pass loudnorm (-19.3 LUFS, -2.3 dB true peak), mono, 64 kbps, 16.8 s; it now says "abeng calls", not "horn signals", and the owner heard it and approved it (18 December 2026). "Mama" is settled by ear too: in Mama's own voice the plain spelling sounded right to the owner, so the spelling stays plain, and the two Narrator lines that say it ("Talk to Mama and Quamin first." and the "Who you are" card) were recorded again and the owner picked the takes (18 December 2026; new stems with an `m` so no old copy is played from a cache). Beneba's line is unchanged.
+
+## The estate watchman (18 December 2026)
+
+The owner: "i feel this character would mostly be an enslaver.. but it looks like a slave", then "Keep him enslaved but change his look". He wore Cubbenah's body, cap and colours, so he read as one of the Maroons. Now he is the `maroon_elder` body (another face, grey hair) in a wide straw hat (`strawHat`, made in the game and fitted from the cap it hides), a blue-grey shirt and dark drawers, with a watch stick in his left hand (`staff`) and the lantern in his right. The journal's "Enslaved" page says: "Estates also made enslaved men keep watch at night. The watchman in this game is enslaved too." His hat, its shape and his colours are our guess, not from a source. Checked: `?test=held` 0, `?test=audit` 0, and the model view beside Cubbenah and Quamin from four sides.
+
+## The scenes, 18 December 2026
+
+What the owner asked, and what changed:
+- **"the fist scene ... the environment feels washed out" / "no grass effects".** The estate night has moonlight that casts shadows, less blue fill and nearer fog, darker ground, the engine's grass, and the engine's sugar cane (`engine/cane.js`). Mama and Quamin now stand in front of you at the start ("start with both of them in view of me").
+- **"where is the grass that we have in the other games?"** The town, the watch hill and the new town grow the engine's grass blades too (`landMesh(..., { grass: true })`), kept out of the trench holes.
+- **The trenches ("fix up this area for the forked sticks").** Each trench is a real dug hole (`engine/pit.js`) that follows the slope, with its spoil rim and clods; the forked stick stands at its end. While you carry a stick near an empty trench the view turns down to it (`engine/lookassist.js`), and arriving at one turns you to face it.
+- **Walking** is a little quicker: 2.6 m a second (4.0 with Shift) ("increase the speed of the player walk slightly").
+- **The night the town is taken (chapter 5)** ("needs some better lighting and environment"): `ENV.firenight` is moonlight with shadows and real darks instead of a pink haze, the cook fire lights the ground round it, a small fire glows in each doorway, and one more light warms the far side of the clearing.
+- **Trees ("more variety of indigenous trees.. including some with Flora").** Two in five of the forest's big trees are blue mahoe or white cedar in flower (`engine/flora.js`, docs/ENGINE.md, "Flowering native trees"). The season is not checked.
+- **Nanny's top ("the chest of Nanny's outfit is torn").** The phone copy of the elder woman's body had a band collar that dipped inside the neckline at the throat; it is left off (`_drop` in `engine/clothfix-hide.json`) until the body is rebuilt without it. Her string of beads is gone too: from a distance it read as torn cloth. Looked at: Nanny standing and walking from the front, three-quarter, side and back, on the computer and phone bodies, her chest close up; old Mama and Mimba (the same body) close up, phone copy. Still visible: a small blue patch of skirt at old Mama's waist in the phone copy, seen from the front.
+- **Mama's wake-up line** is now "Hurry, child! The abeng!" (you are already awake; owner: "Re-write line.. to perhaps \"Hurry Child\"").
+
